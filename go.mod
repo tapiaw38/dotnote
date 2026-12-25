@@ -3,7 +3,7 @@ module dotnote
 go 1.26.0
 
 require (
-	github.com/godbus/dbus/v5 v5.2.2
+	github.com/godbus/dbus/v5 v5.2.4
 	github.com/google/uuid v1.6.0
 	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/stretchr/testify v1.12.1
