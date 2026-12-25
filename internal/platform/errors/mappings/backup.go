@@ -1,0 +1,20 @@
+package mappings
+
+var (
+	BackupSizeLimitError          = define("backup:size", KindInvalid, "This library exceeds the 128 MB backup size limit.")
+	BackupPausedError             = define("backup:paused", KindLocked, "Restore your library before overwriting this backup.")
+	BackupNotRegularError         = define("backup:file", KindInvalid, "backup is not a regular file")
+	BackupTooLargeError           = define("backup:file-size", KindInvalid, "backup exceeds size limit")
+	BackupDestinationError        = define("backup:destination", KindInvalid, "backup destination is not a regular file")
+	BackupExistsError             = define("backup:destination", KindConflict, "backup already exists")
+	BackupFolderTypeError         = define("backup:folder-type", KindInvalid, "The backup folder is not a regular directory.")
+	BackupFolderInvalidError      = define("backup:folder", KindInvalid, "Invalid Dotnote backup folder.")
+	BackupFolderForeignError      = define("backup:owner", KindConflict, "This backup folder belongs to another library. Choose a different location or restore from it.")
+	BackupReferenceError          = define("backup:reference", KindInvalid, "invalid backup attachment reference")
+	BackupMissingAttachmentsError = define("backup:attachments", KindInvalid, "backup is missing referenced attachments")
+	BackupAttachmentReadError     = define("backup:attachment-read", KindInternal, "Could not back up a referenced attachment.")
+	BackupReadError               = define("backup:read", KindInternal, "Could not read that backup.")
+	BackupCreateError             = define("backup:create", KindInternal, "Could not create the backup.")
+	BackupRestoreError            = define("backup:restore", KindInternal, "Could not restore the backup.")
+	BackupAutomaticError          = define("backup:automatic", KindInternal, "Could not update the automatic backup.")
+)

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Dotnote Orbit</title>
+  <defs>
+    <path id="orbit" fill-rule="evenodd" d="M165 89C236 45 322 58 386 111C455 169 458 258 419 332C383 401 312 448 234 445C155 442 90 400 67 329C37 236 83 140 165 89ZM217 170C173 197 150 244 163 290C175 332 215 354 257 348C301 342 340 310 355 269C370 228 354 190 322 170C289 149 250 151 217 170Z"/>
+    <clipPath id="cut"><use xlink:href="#orbit"/></clipPath>
+    <linearGradient id="base" x1="117" y1="99" x2="399" y2="410" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A6C8FF"/>
+      <stop offset=".38" stop-color="#8595FA"/>
+      <stop offset=".72" stop-color="#8763EA"/>
+      <stop offset="1" stop-color="#5C38CB"/>
+    </linearGradient>
+    <linearGradient id="fold" x1="70" y1="329" x2="455" y2="155" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A5AFFA"/>
+      <stop offset=".43" stop-color="#B2A1F6"/>
+      <stop offset=".8" stop-color="#855FE6"/>
+      <stop offset="1" stop-color="#6446DD"/>
+    </linearGradient>
+    <linearGradient id="light" x1="153" y1="67" x2="385" y2="377" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity=".85"/>
+      <stop offset=".45" stop-color="#F3EFFF" stop-opacity=".32"/>
+      <stop offset=".8" stop-color="#CCAFFF" stop-opacity=".15"/>
+      <stop offset="1" stop-color="#E0B7FF" stop-opacity=".55"/>
+    </linearGradient>
+    <linearGradient id="depth" x1="80" y1="112" x2="393" y2="430" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#869EE6"/>
+      <stop offset=".72" stop-color="#7654C9"/>
+      <stop offset="1" stop-color="#5839C0"/>
+    </linearGradient>
+    <radialGradient id="dot" cx=".27" cy=".2" r=".88">
+      <stop stop-color="#D9D4FF"/>
+      <stop offset=".44" stop-color="#AC95FA"/>
+      <stop offset=".78" stop-color="#8063EF"/>
+      <stop offset="1" stop-color="#6745D6"/>
+    </radialGradient>
+    <filter id="soft" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="5"/></filter>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter>
+  </defs>
+  <g transform="translate(7 0)">
+    <use xlink:href="#orbit" fill="#46359A" opacity=".09" transform="translate(0 12)" filter="url(#shadow)"/>
+    <use xlink:href="#orbit" fill="url(#depth)" transform="translate(0 6)"/>
+    <use xlink:href="#orbit" fill="url(#base)"/>
+    <g clip-path="url(#cut)">
+      <!-- A broad sweeping fold gives the loop its own continuous-ribbon geometry. -->
+      <path d="M49 292C141 380 227 391 308 347C385 305 415 226 406 144C456 181 478 258 443 339C391 461 280 487 169 448C89 420 47 365 49 292Z" fill="url(#fold)"/>
+      <path d="M49 292C141 380 227 391 308 347C385 305 415 226 406 144" fill="none" stroke="#684BC8" stroke-opacity=".20" stroke-width="6" filter="url(#soft)"/>
+      <path d="M77 296C58 224 103 145 170 101C235 59 313 69 375 119" fill="none" stroke="#F6F7FF" stroke-width="7" stroke-linecap="round" opacity=".58" filter="url(#soft)"/>
+      <path d="M165 285C176 333 215 358 260 351C301 345 344 312 357 273" fill="none" stroke="#5340BA" stroke-width="9" opacity=".23" filter="url(#soft)"/>
+      <use xlink:href="#orbit" fill="none" stroke="url(#light)" stroke-width="4"/>
+    </g>
+    <circle cx="258" cy="258" r="38" fill="#684ACB"/>
+    <circle cx="258" cy="253" r="38" fill="url(#dot)"/>
+    <path d="M230 244A31 31 0 0 1 266 224" fill="none" stroke="#FFF" stroke-width="4" stroke-linecap="round" opacity=".48" filter="url(#soft)"/>
+  </g>
+</svg>

@@ -1,0 +1,30 @@
+# Dependencies and build output
+node_modules/
+/frontend/dist/*
+!/frontend/dist/.gitkeep
+
+# Local tooling artifacts (Craft Anything / checks)
+investigation.cany/
+craft.json
+feed.json
+usage.json
+build-activity.log
+checks/
+
+# Editor / OS
+.DS_Store
+*.log
+*.bak-*
+
+# Local screenshots for our own comparison (not part of the project)
+design/screenshots/
+build/bin/
+frontend/package.json.md5
+
+# Local helper scripts
+/scripts/*
+!/scripts/commentscan/
+!/scripts/*.mjs
+
+# Coverage output
+coverage.out

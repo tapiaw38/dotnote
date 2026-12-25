@@ -1,0 +1,139 @@
+{
+  "parse": [
+    {
+      "input": "a0000000-0000-4000-8000-000000000001",
+      "result": null
+    },
+    {
+      "input": "A0000000-0000-4000-8000-000000000001",
+      "result": null
+    },
+    {
+      "input": "  a0000000-0000-4000-8000-000000000001  ",
+      "result": null
+    },
+    {
+      "input": "dotnote:a0000000-0000-4000-8000-000000000001",
+      "result": {
+        "id": "a0000000-0000-4000-8000-000000000001",
+        "anchor": ""
+      }
+    },
+    {
+      "input": "dotnote:a0000000-0000-4000-8000-000000000001#heading",
+      "result": {
+        "id": "a0000000-0000-4000-8000-000000000001",
+        "anchor": "heading"
+      }
+    },
+    {
+      "input": "dotnote:a0000000-0000-4000-8000-000000000001#año",
+      "result": {
+        "id": "a0000000-0000-4000-8000-000000000001",
+        "anchor": "año"
+      }
+    },
+    {
+      "input": "dotnote:a0000000-0000-4000-8000-000000000001%23x",
+      "result": {
+        "id": "a0000000-0000-4000-8000-000000000001",
+        "anchor": "x"
+      }
+    },
+    {
+      "input": "[Title](dotnote:a0000000-0000-4000-8000-000000000001)",
+      "result": {
+        "id": "a0000000-0000-4000-8000-000000000001",
+        "anchor": ""
+      }
+    },
+    {
+      "input": "[Ti\\]tle](dotnote:a0000000-0000-4000-8000-000000000001#a)",
+      "result": {
+        "id": "a0000000-0000-4000-8000-000000000001",
+        "anchor": "a"
+      }
+    },
+    {
+      "input": "[a\nb](dotnote:a0000000-0000-4000-8000-000000000001)",
+      "result": null
+    },
+    {
+      "input": "[x](dotnote:a0000000-0000-4000-8000-000000000001) extra",
+      "result": null
+    },
+    {
+      "input": "dotnote:bad",
+      "result": null
+    },
+    {
+      "input": "abc",
+      "result": null
+    },
+    {
+      "input": "",
+      "result": null
+    },
+    {
+      "input": null,
+      "result": null
+    },
+    {
+      "input": 12,
+      "result": null
+    },
+    {
+      "input": "[x](http://example.com)",
+      "result": null
+    },
+    {
+      "input": "[x](dotnote:a0000000-0000-4000-8000-000000000001 \"t\")",
+      "result": null
+    },
+    {
+      "input": "dotnote:a0000000-0000-4000-8000-000000000001#a b",
+      "result": null
+    },
+    {
+      "input": "dotnote:%E0%A4%A",
+      "result": null
+    }
+  ],
+  "linkText": [
+    {
+      "note": {
+        "id": "a0000000-0000-4000-8000-000000000001",
+        "title": "Plain"
+      },
+      "heading": null,
+      "result": "[Plain](dotnote:a0000000-0000-4000-8000-000000000001)"
+    },
+    {
+      "note": {
+        "id": "a0000000-0000-4000-8000-000000000001",
+        "title": ""
+      },
+      "heading": null,
+      "result": "[Untitled note](dotnote:a0000000-0000-4000-8000-000000000001)"
+    },
+    {
+      "note": {
+        "id": "a0000000-0000-4000-8000-000000000001",
+        "title": "A [b] \\ c\nd"
+      },
+      "heading": null,
+      "result": "[A \\[b\\] \\\\ c d](dotnote:a0000000-0000-4000-8000-000000000001)"
+    },
+    {
+      "note": {
+        "id": "a0000000-0000-4000-8000-000000000001",
+        "title": "Doc"
+      },
+      "heading": {
+        "id": "my-section",
+        "text": "My [section]"
+      },
+      "result": "[Doc › My \\[section\\]](dotnote:a0000000-0000-4000-8000-000000000001#my-section)"
+    }
+  ]
+}

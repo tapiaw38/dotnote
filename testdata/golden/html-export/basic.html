@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample</title>
+<style>
+:root { color-scheme: light; --ink:#202124; --muted:#61646a; --line:#e1e2e5; --paper:#fff; --code:#f6f8fa; --link:#087f77; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.55 Arial, "Liberation Sans", sans-serif; }
+main.markdown { max-width: 860px; margin: 0 auto; padding: 32px 24px 64px; overflow-wrap: anywhere; }
+h1,h2,h3,h4 { line-height: 1.25; margin-bottom: .55em; }
+h1,h2 { border-bottom: 1px solid var(--line); padding-bottom: .3em; }
+a { color: var(--link); }
+code { font: .91em "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; background: var(--code); border-radius: 3px; padding: 1px 3px; }
+pre { background: var(--code); border: 1px solid var(--line); border-radius: 5px; padding: 10px; overflow: auto; white-space: pre-wrap; word-break: break-word; }
+pre code { background: transparent; padding: 0; border-radius: 0; }
+blockquote { border-left: 3px solid #9bb1c6; margin-left: 0; padding-left: 12px; color: var(--muted); }
+table { border-collapse: collapse; }
+th, td { border: 1px solid var(--line); padding: 4px 8px; }
+img { max-width: 100%; height: auto; }
+.img { max-width: 100%; height: auto; }
+.math.display { display: block; overflow-x: auto; margin: .8em 0; text-align: center; }
+.math-error { color: #8c1f36; background: #ffe5e9; border-radius: 3px; padding: 0 3px; font-family: monospace; }
+.color-swatch { display: inline-block; width: 1em; height: 1em; vertical-align: middle; margin-left: 4px; border-radius: 3px; border: 1px solid var(--line); }
+.mermaid-diagram svg { max-width: 100%; height: auto; }
+.mermaid-diagram { overflow-x: auto; }
+.md-task-done { text-decoration: line-through; }
+</style>
+</head>
+<body>
+<main class="markdown">
+<h1 id="dn-heading-hello">Hello</h1>
+<p>World <a href="other.html">Other</a></p>
+</main>
+</body>
+</html>

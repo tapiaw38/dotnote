@@ -1,0 +1,391 @@
+{
+  "fixture": "library/full.json",
+  "cases": [
+    {
+      "name": "create",
+      "now": 1700003600000,
+      "proposal": {
+        "kind": "create",
+        "notebookId": "b0000000-0000-4000-8000-000000000005",
+        "title": "New",
+        "after": "# New\n"
+      },
+      "inputUnmodified": true,
+      "result": {
+        "id": "created-0001",
+        "note": {
+          "id": "created-0001",
+          "notebookId": "b0000000-0000-4000-8000-000000000005",
+          "title": "New",
+          "body": "# New\n",
+          "status": "Active",
+          "tags": [],
+          "createdAt": 1700003600000,
+          "updatedAt": 1700003600000
+        },
+        "noteCount": 24,
+        "firstNoteId": "created-0001"
+      }
+    },
+    {
+      "name": "create with template",
+      "now": 1700003600000,
+      "proposal": {
+        "kind": "create",
+        "notebookId": "b0000000-0000-4000-8000-000000000005",
+        "title": "New",
+        "after": "x",
+        "templateId": "note:template:idea"
+      },
+      "inputUnmodified": true,
+      "result": {
+        "id": "created-0001",
+        "note": {
+          "id": "created-0001",
+          "notebookId": "b0000000-0000-4000-8000-000000000005",
+          "title": "New",
+          "body": "x",
+          "status": "Active",
+          "tags": [],
+          "createdAt": 1700003600000,
+          "updatedAt": 1700003600000,
+          "sourceTemplateId": "note:template:idea"
+        },
+        "noteCount": 24,
+        "firstNoteId": "created-0001"
+      }
+    },
+    {
+      "name": "create unknown notebook",
+      "now": 1700003600000,
+      "proposal": {
+        "kind": "create",
+        "notebookId": "b0000000-0000-4000-8000-000000000099",
+        "title": "New",
+        "after": ""
+      },
+      "inputUnmodified": true,
+      "error": "The destination notebook no longer exists."
+    },
+    {
+      "name": "patch",
+      "now": 1700003600000,
+      "proposal": {
+        "kind": "patch",
+        "notebookId": "b0000000-0000-4000-8000-000000000003",
+        "expected": {
+          "id": "a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "body": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "updatedAt": 1699992800000,
+          "status": "Active"
+        },
+        "after": "New body\n"
+      },
+      "inputUnmodified": true,
+      "result": {
+        "id": "a0000000-0000-4000-8000-000000000004",
+        "note": {
+          "id": "a0000000-0000-4000-8000-000000000004",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "title": "Draft: chapter 1",
+          "body": "New body\n",
+          "tags": [
+            "writing",
+            "draft"
+          ],
+          "status": "Active",
+          "updatedAt": 1700003600000,
+          "createdAt": 1699481600000,
+          "revisions": [
+            {
+              "title": "Draft: chapter 1",
+              "body": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+              "updatedAt": 1699992800000,
+              "savedAt": 1700003600000
+            }
+          ]
+        },
+        "noteCount": 23,
+        "firstNoteId": "a0000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "name": "patch note with existing revisions",
+      "now": 1700003600000,
+      "proposal": {
+        "kind": "patch",
+        "notebookId": "b0000000-0000-4000-8000-000000000002",
+        "expected": {
+          "id": "a0000000-0000-4000-8000-000000000001",
+          "title": "Welcome to Dotnote",
+          "body": "# Make room for ideas\n\nDotnote is a quiet place for notes. Write Markdown here.\n\n- Create a note with `Ctrl+N`\n\nSee [API](dotnote:a0000000-0000-4000-8000-000000000007#rest).",
+          "notebookId": "b0000000-0000-4000-8000-000000000002",
+          "updatedAt": 1700000000000,
+          "status": "Active"
+        },
+        "after": "Changed\n"
+      },
+      "inputUnmodified": true,
+      "result": {
+        "id": "a0000000-0000-4000-8000-000000000001",
+        "note": {
+          "id": "a0000000-0000-4000-8000-000000000001",
+          "notebookId": "b0000000-0000-4000-8000-000000000002",
+          "title": "Welcome to Dotnote",
+          "body": "Changed\n",
+          "tags": [
+            "welcome",
+            "guide"
+          ],
+          "status": "Active",
+          "updatedAt": 1700003600000,
+          "pinned": true,
+          "createdAt": 1699222400000,
+          "revisions": [
+            {
+              "title": "Welcome to Dotnote",
+              "body": "# Make room for ideas\n\nDotnote is a quiet place for notes. Write Markdown here.\n\n- Create a note with `Ctrl+N`\n\nSee [API](dotnote:a0000000-0000-4000-8000-000000000007#rest).",
+              "updatedAt": 1700000000000,
+              "savedAt": 1700003600000
+            },
+            {
+              "title": "Welcome",
+              "body": "Old body",
+              "updatedAt": 1699827200000,
+              "savedAt": 1699827260000
+            },
+            {
+              "title": "Hello",
+              "body": "Older body",
+              "updatedAt": 1699568000000,
+              "savedAt": 1699568000000
+            }
+          ]
+        },
+        "noteCount": 23,
+        "firstNoteId": "a0000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "name": "patch note without createdAt",
+      "now": 1700003600000,
+      "proposal": {
+        "kind": "patch",
+        "notebookId": "b0000000-0000-4000-8000-000000000005",
+        "expected": {
+          "id": "a0000000-0000-4000-8000-000000000017",
+          "title": "Legacy note",
+          "body": "A note saved before creation dates existed.",
+          "notebookId": "b0000000-0000-4000-8000-000000000005",
+          "updatedAt": 1697408000000,
+          "status": "Completed"
+        },
+        "after": "Edited\n"
+      },
+      "inputUnmodified": true,
+      "result": {
+        "id": "a0000000-0000-4000-8000-000000000017",
+        "note": {
+          "id": "a0000000-0000-4000-8000-000000000017",
+          "notebookId": "b0000000-0000-4000-8000-000000000005",
+          "title": "Legacy note",
+          "body": "Edited\n",
+          "tags": [
+            "legacy"
+          ],
+          "status": "Completed",
+          "updatedAt": 1700003600000,
+          "revisions": [
+            {
+              "title": "Legacy note",
+              "body": "A note saved before creation dates existed.",
+              "updatedAt": 1697408000000,
+              "savedAt": 1700003600000
+            }
+          ],
+          "createdAt": 1697408000000
+        },
+        "noteCount": 23,
+        "firstNoteId": "a0000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "name": "patch with note changed",
+      "now": 1700003600000,
+      "proposal": {
+        "kind": "patch",
+        "notebookId": "b0000000-0000-4000-8000-000000000003",
+        "expected": {
+          "id": "a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "body": "stale",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "updatedAt": 1699992800000,
+          "status": "Active"
+        },
+        "after": "x"
+      },
+      "inputUnmodified": true,
+      "error": "The note changed since the agent read it. Reject this proposal and ask the agent to read the note again."
+    },
+    {
+      "name": "patch for trashed note",
+      "now": 1700003600000,
+      "proposal": {
+        "kind": "patch",
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "expected": {
+          "id": "a0000000-0000-4000-8000-000000000015",
+          "title": "Deleted old plan",
+          "body": "An old plan that was removed.",
+          "notebookId": "b0000000-0000-4000-8000-000000000001",
+          "updatedAt": 1699956800000,
+          "status": "Active"
+        },
+        "after": "x"
+      },
+      "inputUnmodified": true,
+      "error": "The note changed since the agent read it. Reject this proposal and ask the agent to read the note again."
+    },
+    {
+      "name": "patch for missing note",
+      "now": 1700003600000,
+      "proposal": {
+        "kind": "patch",
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "expected": {
+          "id": "a0000000-0000-4000-8000-000000000099",
+          "title": "Draft: chapter 1",
+          "body": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "updatedAt": 1699992800000,
+          "status": "Active"
+        },
+        "after": "x"
+      },
+      "inputUnmodified": true,
+      "error": "The note changed since the agent read it. Reject this proposal and ask the agent to read the note again."
+    },
+    {
+      "name": "status",
+      "now": 1700003600000,
+      "proposal": {
+        "kind": "status",
+        "notebookId": "b0000000-0000-4000-8000-000000000003",
+        "expected": {
+          "id": "a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "body": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "updatedAt": 1699992800000,
+          "status": "Active"
+        },
+        "after": "Completed"
+      },
+      "inputUnmodified": true,
+      "result": {
+        "id": "a0000000-0000-4000-8000-000000000004",
+        "note": {
+          "id": "a0000000-0000-4000-8000-000000000004",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "title": "Draft: chapter 1",
+          "body": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+          "tags": [
+            "writing",
+            "draft"
+          ],
+          "status": "Completed",
+          "updatedAt": 1700003600000,
+          "createdAt": 1699481600000
+        },
+        "noteCount": 23,
+        "firstNoteId": "a0000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "name": "status invalid",
+      "now": 1700003600000,
+      "proposal": {
+        "kind": "status",
+        "notebookId": "b0000000-0000-4000-8000-000000000003",
+        "expected": {
+          "id": "a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "body": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "updatedAt": 1699992800000,
+          "status": "Active"
+        },
+        "after": "Nope"
+      },
+      "inputUnmodified": true,
+      "error": "Invalid note status."
+    },
+    {
+      "name": "status on note without createdAt",
+      "now": 1700003600000,
+      "proposal": {
+        "kind": "status",
+        "notebookId": "b0000000-0000-4000-8000-000000000005",
+        "expected": {
+          "id": "a0000000-0000-4000-8000-000000000017",
+          "title": "Legacy note",
+          "body": "A note saved before creation dates existed.",
+          "notebookId": "b0000000-0000-4000-8000-000000000005",
+          "updatedAt": 1697408000000,
+          "status": "Completed"
+        },
+        "after": "Active"
+      },
+      "inputUnmodified": true,
+      "result": {
+        "id": "a0000000-0000-4000-8000-000000000017",
+        "note": {
+          "id": "a0000000-0000-4000-8000-000000000017",
+          "notebookId": "b0000000-0000-4000-8000-000000000005",
+          "title": "Legacy note",
+          "body": "A note saved before creation dates existed.",
+          "tags": [
+            "legacy"
+          ],
+          "status": "Active",
+          "updatedAt": 1700003600000,
+          "createdAt": 1697408000000
+        },
+        "noteCount": 23,
+        "firstNoteId": "a0000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "name": "unknown kind",
+      "now": 1700003600000,
+      "proposal": {
+        "kind": "delete",
+        "notebookId": "b0000000-0000-4000-8000-000000000003",
+        "expected": {
+          "id": "a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "body": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "updatedAt": 1699992800000,
+          "status": "Active"
+        }
+      },
+      "inputUnmodified": true,
+      "error": "Unknown proposal."
+    },
+    {
+      "name": "missing expected",
+      "now": 1700003600000,
+      "proposal": {
+        "kind": "patch",
+        "notebookId": "b0000000-0000-4000-8000-000000000003",
+        "after": "x"
+      },
+      "inputUnmodified": true,
+      "error": "Unknown proposal."
+    }
+  ]
+}

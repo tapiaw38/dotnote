@@ -1,0 +1,38 @@
+[
+  {
+    "id": "intro",
+    "text": "Intro",
+    "line": 1,
+    "level": 1
+  },
+  {
+    "id": "intro-2",
+    "text": "Intro",
+    "line": 3,
+    "level": 2
+  },
+  {
+    "id": "intro-3",
+    "text": "Intro",
+    "line": 5,
+    "level": 3
+  },
+  {
+    "id": "intro-2-2",
+    "text": "Intro 2",
+    "line": 7,
+    "level": 2
+  },
+  {
+    "id": "intro-4",
+    "text": "Intro",
+    "line": 9,
+    "level": 2
+  },
+  {
+    "id": "intro-2-3",
+    "text": "intro-2",
+    "line": 11,
+    "level": 2
+  }
+]

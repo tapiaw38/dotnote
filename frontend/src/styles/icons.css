@@ -1,0 +1,52 @@
+
+.ui-icon[data-icon='guide-rocket'] { --glyph: url('../assets/icons/chrome/guide-rocket.svg'); }
+.ui-icon[data-icon='circle-plus'] { --glyph: url('../assets/icons/chrome/circle-plus.svg'); }
+.ui-icon[data-icon='chrome-panel-left'] { --glyph: url('../assets/icons/chrome/panel-left.svg'); }
+.ui-icon[data-icon='chrome-focus'] { --glyph: url('../assets/icons/chrome/focus.svg'); }
+.ui-icon[data-icon='chrome-unfocus'] { --glyph: url('../assets/icons/chrome/unfocus.svg'); }
+.ui-icon[data-icon='chrome-back'] { --glyph: url('../assets/icons/chrome/back.svg'); }
+.ui-icon[data-icon='chrome-forward'] { --glyph: url('../assets/icons/chrome/forward.svg'); }
+.ui-icon[data-icon='chrome-split'] { --glyph: url('../assets/icons/chrome/split.svg'); }
+.ui-icon[data-icon='chrome-compose'] { --glyph: url('../assets/icons/chrome/compose.svg'); }
+.ui-icon[data-icon='chrome-overflow'] { --glyph: url('../assets/icons/chrome/overflow.svg'); }
+.ui-icon {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  vertical-align: middle;
+  background-color: currentColor;
+  mask: var(--glyph) center / contain no-repeat;
+}
+.ui-icon[data-icon='check'] { --glyph: url('../assets/icons/lucide/check.svg'); }
+.ui-icon[data-icon='chevron-left'] { --glyph: url('../assets/icons/lucide/chevron-left.svg'); }
+.ui-icon[data-icon='chevron-right'] { --glyph: url('../assets/icons/lucide/chevron-right.svg'); }
+.ui-icon[data-icon='circle'] { --glyph: url('../assets/icons/lucide/circle.svg'); }
+.ui-icon[data-icon='compass'] { --glyph: url('../assets/icons/lucide/compass.svg'); }
+.ui-icon[data-icon='download'] { --glyph: url('../assets/icons/lucide/download.svg'); }
+.ui-icon[data-icon='ellipsis'] { --glyph: url('../assets/icons/lucide/ellipsis.svg'); }
+.ui-icon[data-icon='file-text'] { --glyph: url('../assets/icons/lucide/file-text.svg'); }
+.ui-icon[data-icon='palette'] { --glyph: url('../assets/icons/chrome/palette.svg'); }
+.ui-icon[data-icon='keyboard'] { --glyph: url('../assets/icons/chrome/keyboard.svg'); }
+.ui-icon[data-icon='plug'] { --glyph: url('../assets/icons/chrome/plug.svg'); }
+.ui-icon[data-icon='agent'] { --glyph: url('../assets/icons/chrome/agent.svg'); }
+.ui-icon[data-icon='notebook'] { --glyph: url('../assets/icons/chrome/notebook.svg'); }
+.ui-icon[data-icon='trash-2'] { --glyph: url('../assets/icons/lucide/trash-2.svg'); }
+.ui-icon[data-icon='triangle-alert'] { --glyph: url('../assets/icons/lucide/triangle-alert.svg'); }
+.ui-icon[data-icon='folder'] { --glyph: url('../assets/icons/lucide/folder.svg'); }
+.ui-icon[data-icon='maximize'] { --glyph: url('../assets/icons/lucide/maximize.svg'); }
+.ui-icon[data-icon='panel-left'] { --glyph: url('../assets/icons/lucide/panel-left.svg'); }
+.ui-icon[data-icon='pin-off'] { --glyph: url('../assets/icons/lucide/pin-off.svg'); }
+.ui-icon[data-icon='pin'] { --glyph: url('../assets/icons/lucide/pin.svg'); }
+.ui-icon[data-icon='plus'] { --glyph: url('../assets/icons/lucide/plus.svg'); }
+.ui-icon[data-icon='search'] { --glyph: url('../assets/icons/lucide/search.svg'); }
+.ui-icon[data-icon='filter'] { --glyph: url('../assets/icons/lucide/filter.svg'); }
+.ui-icon[data-icon='settings'] { --glyph: url('../assets/icons/lucide/settings.svg'); }
+.ui-icon[data-icon='square-pen'] { --glyph: url('../assets/icons/lucide/square-pen.svg'); }
+.ui-icon[data-icon='trash-2'] { --glyph: url('../assets/icons/lucide/trash-2.svg'); }
+.ui-icon[data-icon='x'] { --glyph: url('../assets/icons/lucide/x.svg'); }
+.ui-icon[data-icon='arrow-down-up'] { --glyph: url('../assets/icons/lucide/arrow-down-up.svg'); }
+.ui-icon[data-icon='pencil'] { --glyph: url('../assets/icons/lucide/pencil.svg'); }
+.ui-icon[data-icon='columns-2'] { --glyph: url('../assets/icons/lucide/columns-2.svg'); }
+.ui-icon[data-icon='eye'] { --glyph: url('../assets/icons/lucide/eye.svg'); }
+.ui-icon[data-icon='layout-template'] { --glyph: url('../assets/icons/lucide/layout-template.svg'); }

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Dotnote
+Comment=Local-first Markdown notes
+Exec=dotnote
+Icon=dotnote
+Terminal=false
+Categories=Office;TextEditor;
+StartupWMClass=dotnote

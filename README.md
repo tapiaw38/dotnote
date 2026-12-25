@@ -1,0 +1,256 @@
+# Dotnote
+
+A local-first Markdown notes app for Linux (Wayland and X11) and Windows, built with Go, Vue 3 and [Wails](https://wails.io). Your notes live in a SQLite database on your machine.
+
+## Features
+
+- **Organization:** nested notebooks, tags, statuses (Active, On hold, Completed, Dropped), pinned notes, trash and revisions.
+- **Editor:** Markdown with edit, split and preview views; focus mode; optional Vim mode; tables, task lists, alerts, `$$…$$` math, Mermaid diagrams and emoji.
+- **Links:** between notes with `dotnote:<id>`, also to a heading or specific lines.
+- **Templates** for notes and notebooks.
+- **Import and export:** Markdown files or folders, HTML export and publishing as a GitHub Gist.
+- **Folder sync:** keep a notebook and a folder of `.md` files in step, both ways.
+- **Agents over MCP** (Claude Code, Codex and others), with change approval.
+- **Optional AI:** suggestions and editing with Anthropic, OpenAI or an OpenAI-compatible provider.
+- **Backups**, manual and automatic.
+
+## Install
+
+On Linux (x86-64, glibc 2.35 or newer, GTK 3 and WebKitGTK 4.1):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/tapiaw38/dotnote/main/install.sh | sh
+dotnote
+```
+
+It downloads the latest [release](https://github.com/tapiaw38/dotnote/releases), verifies its SHA-256 checksum and installs it for your user under `~/.local`. It never runs `sudo`: if a library is missing, it prints the command for your distribution. Run it again to update; your notes and settings are kept.
+
+To install a specific release:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/tapiaw38/dotnote/main/install.sh | DOTNOTE_VERSION=0.2.0 sh
+```
+
+To uninstall (your notes in `~/.config/Dotnote` are not touched):
+
+```sh
+rm -f ~/.local/bin/dotnote
+rm -f ~/.local/share/applications/dotnote.desktop
+rm -f ~/.local/share/applications/dotnote-wails.desktop
+rm -f ~/.local/share/icons/hicolor/512x512/apps/dotnote.png
+rm -f ~/.local/share/icons/hicolor/512x512/apps/dotnote-wails.png
+```
+
+If `dotnote.desktop` belongs to another app, the installer used `dotnote-wails.desktop`: skip the `dotnote.desktop` and `dotnote.png` lines.
+
+## Install on Windows
+
+On Windows 10 or 11 (x86-64), with the Microsoft Edge WebView2 Runtime, from PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/tapiaw38/dotnote/main/install.ps1 | iex
+```
+
+It verifies the checksum, installs `dotnote.exe` in `%LocalAppData%\Programs\Dotnote`, adds a Start menu shortcut and puts the folder on your user `PATH`. It never asks for administrator rights. Run it again to update; set `$env:DOTNOTE_VERSION = '0.2.0'` first to install a specific release.
+
+The executable is not code-signed. If you download it by hand from the releases page, SmartScreen may warn: check it against `SHA256SUMS`, then choose **More info → Run anyway**.
+
+To uninstall (your notes in `%AppData%\Dotnote` are not touched), close Dotnote and run:
+
+```powershell
+$directory = "$env:LOCALAPPDATA\Programs\Dotnote"
+Remove-Item -Recurse -Force $directory
+Remove-Item -Force "$([Environment]::GetFolderPath('Programs'))\Dotnote.lnk"
+$key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment', $true)
+$entries = $key.GetValue('Path', '', 'DoNotExpandEnvironmentNames') -split ';' | Where-Object { $_ -and $_ -ne $directory }
+$key.SetValue('Path', ($entries -join ';'), 'ExpandString')
+$key.Close()
+```
+
+Differences from Linux:
+
+- PDF export needs Microsoft Edge.
+- System-wide shortcuts are registered by Dotnote itself (Preferences → Keybindings), with accelerators such as `<Ctrl><Alt>d`. Register them again after restarting the app.
+- File names are compared ignoring case, and names Windows reserves (such as `CON`) get a `_` prefix in synced folders.
+
+## Profile
+
+The default profile is `~/.config/Dotnote` on Linux (`XDG_CONFIG_HOME` is honored) and `%AppData%\Dotnote` on Windows. To use another one, for example when testing:
+
+```sh
+dotnote --user-data-dir /tmp/dotnote-test
+```
+
+## Main shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl+N` | New note |
+| `Ctrl+T` | New note from template |
+| `Ctrl+K` | Quick open |
+| `Ctrl+F` | Search |
+| `Ctrl+E` | Preview |
+| `Ctrl+P` | Split view |
+| `Ctrl+/` | Show or hide the sidebar |
+| `Ctrl+Shift+D` | Focus mode |
+| `Ctrl+,` | Preferences |
+
+You can change them in Preferences → Keybindings.
+
+## Folder sync
+
+Link a folder from a notebook's menu; its `.md` files and the notes are kept identical.
+
+- If both sides change the same note, it is marked as a conflict and both versions are kept. The conflict clears once they match again.
+- If the folder disappears (branch switch, folder moved or archived), the link pauses and the sidebar says so. It resumes on its own if the folder comes back at the same path, or you can pick the new location without losing the last common version.
+- If a file that was already synced goes missing, it is not recreated and the note is not deleted. The note offers “Recreate file” or “Stop syncing this note”.
+
+## Agents (MCP)
+
+In Preferences → Agent bridge, enable access, choose which notebooks to share and copy the command for your agent:
+
+```sh
+claude mcp add dotnote --scope user -- dotnote mcp --user-data-dir ~/.config/Dotnote
+codex mcp add dotnote -- dotnote mcp --user-data-dir ~/.config/Dotnote
+```
+
+Dotnote must be running. Agents propose changes and you approve them; direct write is opt-in. Linking or moving a folder always needs approval. If you edit a note that an agent has just changed, your text is kept separately as a “(conflicted copy)”. The guide for agents is in [`skills/dotnote/SKILL.md`](skills/dotnote/SKILL.md).
+
+# Development, build and install
+
+## Requirements (Linux)
+
+Go 1.26, Node.js/npm, the Wails CLI, GTK 3 and the WebKitGTK 4.1 development packages (`pkg-config` must find `gtk+-3.0` and `webkit2gtk-4.1`). Install the Wails CLI with:
+
+```sh
+go install github.com/wailsapp/wails/v2/cmd/wails@v2.15.0
+```
+
+Add `$(go env GOPATH)/bin` to your `PATH`.
+
+## Commands
+
+```sh
+cd frontend && npm ci && npm run build
+cd ..
+go test ./...
+wails dev
+wails build -tags webkit2_41
+```
+
+Wails runs the frontend hooks declared in `wails.json`; the explicit npm command checks the frontend on its own. The build produces `build/bin/dotnote` with the frontend embedded, so running it does not need Node.js.
+
+To check the requirements, build and install this checkout for the current user (binary in `~/.local/bin`, icon and desktop entry in `~/.local/share`):
+
+```sh
+./install.sh --check
+./install.sh
+```
+
+`./install.sh --release` installs the published release from a checkout instead. If a `dotnote.desktop` launcher that does not belong to this install already exists, the app is registered as `dotnote-wails.desktop` so it is not overwritten. To uninstall, see [Install](#install).
+
+## Quick capture and secondary window
+
+The binary accepts the global flags `--quick-note` (opens a compact capture window that saves to the selected notebook and discards empty notes) and `--toggle-window` (shows or hides the main window). If Dotnote is already running for the profile, the second instance forwards those flags to it; add `--user-data-dir <profile>` to target a specific profile.
+
+System-wide shortcuts are registered through the XDG `org.freedesktop.portal.GlobalShortcuts` portal (Preferences → Keybindings → System-wide shortcuts). When the compositor does not provide that portal, Preferences shows the commands to bind in your desktop instead:
+
+```sh
+dotnote --toggle-window
+dotnote --quick-note
+```
+
+## Local HTTP API (optional)
+
+The local HTTP API is off by default. Enable it in Preferences → Integrations → Local HTTP API. It listens only on `127.0.0.1` (default port 19840) and uses a bearer token stored in the system keyring, which you can copy or regenerate. Read-only mode rejects writes with `403`; updates require the note's `version` (`updatedAt`) and return `409` if it is stale.
+
+```sh
+TOKEN='<token copied from Preferences>'
+BASE='http://127.0.0.1:19840'
+
+curl -s -H "Authorization: Bearer $TOKEN" "$BASE/notes"
+curl -s -H "Authorization: Bearer $TOKEN" --get --data-urlencode 'q=tag:release status:Active' "$BASE/notes"
+curl -s -H "Authorization: Bearer $TOKEN" "$BASE/notebooks"
+curl -s -H "Authorization: Bearer $TOKEN" "$BASE/tags"
+
+curl -s -X POST -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"title":"From script","body":"# Hello","tags":["api"]}' "$BASE/notes"
+
+# Use the returned updatedAt as version in PATCH:
+curl -s -X PATCH -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"version":1700000000000,"title":"Updated","body":"New body","status":"Completed"}' "$BASE/notes/<id>"
+
+curl -s -X DELETE -H "Authorization: Bearer $TOKEN" "$BASE/notes/<id>"
+```
+
+## Canonical local library (SQLite)
+
+The library (notes, notebooks, tags, statuses, revisions, trash, activity and metadata) lives in `<profile>/library.sqlite`; SQLite is the only source of truth. On the first run with a valid `notes.json`, a dated backup is created in `<profile>/backups/` and everything is migrated in one transaction without modifying the source JSON. After migrating, `notes.json` stays as an untouched backup file that is never read or updated at runtime. Preferences (`workspace-settings.json`, `ui-state.json`, `onboarding.json`) and keyring credentials remain outside SQLite.
+
+Manual and automatic backups are consistent SQLite snapshots that include the referenced attachments, even those referenced only by revisions and templates. Restoring prepares and validates the copy before replacing the database and keeps a recovery copy. Folder sync still exchanges Markdown per notebook and applies changes to the SQLite repository, without using `notes.json`. If `library.sqlite` is corrupt or cannot be opened, the app blocks writes and shows the error; recover by restoring a SQLite snapshot, with no fallback to JSON.
+
+## Tests
+
+```sh
+make test
+make gen-mocks
+make check-arch
+cd frontend
+npm run build
+npm run format:check
+npm run test:modal
+npm run test:services
+npm run test:agent
+npm run test:editor
+npm run test:table
+npm run test:slash
+npm run test:images
+npm run test:external
+npm run test:narrow
+npm run test:remote
+npm run test:preview
+npm run test:vim
+```
+
+`make gen-mocks` regenerates the `mockgen` mocks and must leave no `git diff`. `make check-arch` enforces the layer rules on Go and the frontend, the no-comments rule, `go vet` and the architecture tests.
+
+The browser-based frontend tests need Chromium: Playwright's (`~/.cache/ms-playwright`) or the one set in `CHROME`. Always use temporary profiles, never `~/.config/Dotnote`.
+
+## Architecture
+
+The backend is hexagonal, modeled on `auth-api-be`; the frontend is layered, modeled on `practiq-fe`.
+
+- **Domain** (`internal/domain`): pure Go standard library, no serialization tags. Business rules are receiver methods on the entities; partial updates use `Optional[T]` and `*Patch` structs.
+- **DTO boundaries:** persistence codecs live in the datasources, use cases declare `XInput` and `XOutput{Data}` with explicit `*OutputData` mappers, and each entry point (Wails, HTTP API, MCP) has its own `*Request` structs. Domain structs never cross a serialization boundary.
+- **Errors:** a catalog in `internal/platform/errors/mappings` with codes of the form `{domain}:{action}:{type}`.
+- **Frontend flow:** `service -> Pinia store -> composable -> component`. Only services talk to Wails, stores receive their service by injection, and only composables emit notices. Components declare their contracts in a sibling `Component.types.ts`.
+- **No comments in code.** Intent goes in names and types; non-obvious constraints are documented in [`docs/`](docs).
+
+The full rules and the order for building a feature are in [`AGENTS.md`](AGENTS.md).
+
+## Layout
+
+| Path | Contents |
+| --- | --- |
+| `internal/domain` | pure entities, value types and business rules |
+| `internal/usecases` | one use case per operation, with `engine/` coordinators for long-lived work |
+| `internal/adapters/datasources` | SQLite and filesystem repositories, codecs and embedded catalogs |
+| `internal/adapters/integrations` | HTTP, Unix sockets, keyring, PDF and desktop ports |
+| `internal/adapters/wails`, `httpapi`, `mcpserver` | transport adapters |
+| `internal/platform` | bootstrap, app context, error catalog and shared utilities |
+| `frontend/src` | Vue 3 interface: `services`, `stores`, `composables`, `components`, `views`, `types` |
+| `docs` | runtime constraints for the backend, Wails, editor and preview |
+| `skills/dotnote` | guide for agents |
+| `design` | design and migration notes |
+
+## License
+
+Copyright (C) 2026 Walter Tapia.
+
+Dotnote is free software under the [GNU Affero General Public License, version 3](LICENSE) (`AGPL-3.0-only`). It comes with no warranty. The [Lucide](https://lucide.dev) icons keep their own [ISC license](frontend/src/assets/icons/lucide/LICENSE).
+
+The license does not cover the Dotnote name or logo: see [TRADEMARKS.md](TRADEMARKS.md). To contribute, read [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Known limitation
+
+The window asks for a minimum width of 720 px. Some tiling compositors ignore it and, below that width, clip the right edge.

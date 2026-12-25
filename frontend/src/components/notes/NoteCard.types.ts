@@ -1,0 +1,21 @@
+import type { Note } from '../../types/library'
+
+export type NoteCardProps = {
+  note: Note
+  notebookName: string
+  notebookPath?: string
+  notebookIcon?: string
+  showPath?: boolean
+  selected: boolean
+  bulkSelected?: boolean
+  dateValue: number
+  agentMark?: 'read' | 'write'
+  dragging?: boolean
+  dropMark?: 'before' | 'after'
+}
+
+export type NoteCardEmits = {
+  select: [id: string, event: MouseEvent]
+  context: [id: string]
+  openNotebook: [id: string | null]
+}

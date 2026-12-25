@@ -1,0 +1,79 @@
+[
+  {
+    "id": "notebook:knowledge-base",
+    "title": "Knowledge base",
+    "description": "Reference notes with topics, sources and an inbox.",
+    "notebook": { "name": "Knowledge base", "icon": "📚" },
+    "children": [
+      { "key": "inbox", "name": "Inbox" },
+      { "key": "topics", "name": "Topics" },
+      { "key": "sources", "name": "Sources" }
+    ],
+    "tags": ["reference", "topic", "source"],
+    "notes": [
+      { "book": "inbox", "title": "Inbox note", "body": "## To process\n\n- Capture questions and links here.\n", "tags": ["reference"] },
+      { "book": "topics", "title": "Topic note", "body": "## Summary\n\nWhat should this topic explain?\n\n## Details\n\n", "tags": ["topic"] },
+      { "book": "sources", "title": "Source note", "body": "## Source\n\n- Link:\n- Key takeaways:\n", "tags": ["source"] }
+    ]
+  },
+  {
+    "id": "notebook:product",
+    "title": "Product development",
+    "description": "Discover, design and deliver product work.",
+    "notebook": { "name": "Product development", "icon": "🚀" },
+    "children": [
+      { "key": "discovery", "name": "Discovery" },
+      { "key": "specs", "name": "Specs" },
+      { "key": "releases", "name": "Releases" }
+    ],
+    "tags": ["product", "spec", "release"],
+    "notes": [
+      { "book": "discovery", "title": "Discovery interview", "body": "## Customer\n\n## Problem\n\n## Evidence\n", "tags": ["product"] },
+      { "book": "specs", "title": "Feature spec", "body": "## Problem\n\n## Proposal\n\n## Scope\n", "tags": ["spec"] },
+      { "book": "releases", "title": "Release checklist", "body": "- [ ] Verify build\n- [ ] Update notes\n- [ ] Announce\n", "tags": ["release"] }
+    ]
+  },
+  {
+    "id": "notebook:side-projects",
+    "title": "Side projects",
+    "description": "Ideas, plans and experiments for side projects.",
+    "notebook": { "name": "Side projects", "icon": "🛠️" },
+    "children": [
+      { "key": "ideas", "name": "Ideas" },
+      { "key": "active", "name": "Active" }
+    ],
+    "tags": ["idea", "experiment"],
+    "notes": [
+      { "book": "ideas", "title": "Idea capture", "body": "## Idea\n\n## Why it matters\n\n## Next step\n", "tags": ["idea"] },
+      { "book": "active", "title": "Experiment log", "body": "## Hypothesis\n\n## Result\n", "tags": ["experiment"] }
+    ]
+  },
+  {
+    "id": "notebook:daily-journal",
+    "title": "Daily journal",
+    "description": "A daily note folder with reflection prompts.",
+    "notebook": { "name": "Daily journal", "icon": "📓" },
+    "children": [
+      { "key": "today", "name": "Today" }
+    ],
+    "tags": ["journal", "daily"],
+    "notes": [
+      { "book": "today", "title": "Today", "body": "## Focus\n\n## Notes\n\n## Gratitude\n", "tags": ["daily"] }
+    ]
+  },
+  {
+    "id": "notebook:reading",
+    "title": "Reading",
+    "description": "Track books and reading notes.",
+    "notebook": { "name": "Reading", "icon": "📖" },
+    "children": [
+      { "key": "queue", "name": "Queue" },
+      { "key": "notes", "name": "Book notes" }
+    ],
+    "tags": ["reading", "book"],
+    "notes": [
+      { "book": "queue", "title": "Reading queue", "body": "## Up next\n\n- \n", "tags": ["reading"] },
+      { "book": "notes", "title": "Book note", "body": "## Book\n\n## Ideas\n\n## Quotes\n", "tags": ["book"] }
+    ]
+  }
+]

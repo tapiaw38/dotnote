@@ -1,0 +1,4874 @@
+{
+  "builtinCount": 35,
+  "builtin": [
+    {
+      "id": "note:template:feasibility-spike",
+      "title": "Feasibility spike",
+      "category": "Brainstorming",
+      "status": "active",
+      "meta": {
+        "title": "Feasibility spike",
+        "description": "Time-box a question and find out whether something can be done."
+      },
+      "body": "## Question\n\nWhat do we need to know, and what depends on the answer?\n\n## Time box\n\n- Spend at most:\n- Stop early if:\n\n## Experiments\n\n| Tried | Saw | Means |\n| --- | --- | --- |\n|  |  |  |\n\n## Answer\n\n**Yes / No / Only if…**\n\n## Next step\n"
+    },
+    {
+      "id": "note:template:idea",
+      "title": "Idea",
+      "category": "Brainstorming",
+      "meta": {
+        "title": "Idea",
+        "description": "Park an idea with enough context to judge it later."
+      },
+      "body": "## In one sentence\n\n## Who would notice\n\n## Why now\n\n## Smallest version worth trying\n\n## Reasons it might not work\n\n## Revisit on\n"
+    },
+    {
+      "id": "note:template:options-comparison",
+      "title": "Options comparison",
+      "category": "Brainstorming",
+      "status": "active",
+      "meta": {
+        "title": "Options comparison",
+        "description": "Put a few choices side by side and record which one wins."
+      },
+      "body": "## Decision to make\n\n## What matters most\n\n1.\n2.\n3.\n\n## Options\n\n| Criterion | Option A | Option B | Option C |\n| --- | --- | --- | --- |\n| Cost |  |  |  |\n| Effort |  |  |  |\n| Risk |  |  |  |\n\n## Choice\n\nWe pick … because …\n\n## What would change our mind\n"
+    },
+    {
+      "id": "note:template:bug-fix",
+      "title": "Bug fix",
+      "category": "Debugging",
+      "status": "active",
+      "meta": {
+        "title": "Bug fix",
+        "description": "Follow a defect from report to verified fix."
+      },
+      "body": "## Report\n\n- Expected:\n- Actual:\n- Where:\n\n## Reproduce\n\n1.\n\n## Cause\n\n## Fix\n\n## Proof\n\n- [ ] A test fails without the fix\n- [ ] The same test passes with it\n- [ ] Nearby behavior still works\n"
+    },
+    {
+      "id": "note:template:crash-bug",
+      "title": "Crash bug",
+      "category": "Debugging",
+      "status": "active",
+      "meta": {
+        "title": "Crash bug",
+        "description": "Investigate a program that stops unexpectedly."
+      },
+      "body": "## Crash\n\n- First seen:\n- Version and system:\n- How often:\n\n## Stack trace\n\n```text\n```\n\n## Last actions before it\n\n1.\n\n## Hypotheses\n\n- [ ]\n\n## Root cause\n\n## Fix and guard\n\n- [ ] Handle the failing case\n- [ ] Add a regression test\n- [ ] Check that no user data was left half written\n"
+    },
+    {
+      "id": "note:template:data-integrity-bug",
+      "title": "Data integrity bug",
+      "category": "Debugging",
+      "status": "active",
+      "meta": {
+        "title": "Data integrity bug",
+        "description": "Handle lost, duplicated or corrupted data with care."
+      },
+      "body": "> [!WARNING]\n> Copy the affected data before touching it.\n\n## What is wrong\n\n## Scope\n\n- Records affected:\n- Since when:\n- Still happening: yes / no\n\n## Stop the damage\n\n- [ ]\n\n## How bad values got written\n\n## Repair\n\n- [ ] Write the repair script\n- [ ] Run it on a copy\n- [ ] Compare counts before and after\n- [ ] Run it for real\n\n## Prevent it\n\nWhich constraint, transaction or check would have refused the bad write?\n"
+    },
+    {
+      "id": "note:template:dependency-bug",
+      "title": "Dependency bug",
+      "category": "Debugging",
+      "status": "active",
+      "meta": {
+        "title": "Dependency bug",
+        "description": "Track a problem that comes from a library or service you use."
+      },
+      "body": "## Dependency\n\n- Name:\n- Version that works:\n- Version that fails:\n\n## Symptom\n\n## Minimal example\n\n```text\n```\n\n## Upstream\n\n- Issue:\n- Their changelog says:\n\n## What we do meanwhile\n\n- [ ] Pin the version\n- [ ] Work around it\n- [ ] Note when to remove the workaround\n"
+    },
+    {
+      "id": "note:template:hang-bug",
+      "title": "Hang bug",
+      "category": "Debugging",
+      "status": "active",
+      "meta": {
+        "title": "Hang bug",
+        "description": "Find out why something freezes or never finishes."
+      },
+      "body": "## What stops responding\n\n## How to trigger it\n\n## Where it is stuck\n\nStack or thread dump taken during the hang:\n\n```text\n```\n\n## Waiting for\n\n- [ ] A lock\n- [ ] Network or disk\n- [ ] A loop that does not end\n- [ ] A reply that never comes\n\n## Fix\n\n## Limits added\n\nTimeouts or cancellation so it cannot hang silently again:\n"
+    },
+    {
+      "id": "note:template:performance-improvement",
+      "title": "Performance improvement",
+      "category": "Debugging",
+      "status": "active",
+      "meta": {
+        "title": "Performance improvement",
+        "description": "Make something faster, with numbers before and after."
+      },
+      "body": "## Complaint\n\nWhat feels slow, and to whom?\n\n## Target\n\n- Today:\n- Good enough:\n\n## How we measure\n\n- Data set:\n- Machine:\n- Command:\n\n```sh\n```\n\n## Profile\n\nWhere the time goes:\n\n| Part | Time | Share |\n| --- | --- | --- |\n|  |  |  |\n\n## Changes tried\n\n| Change | Result | Kept |\n| --- | --- | --- |\n|  |  |  |\n\n## After\n\n## Cost\n\nWhat got more complex or uses more memory?\n"
+    },
+    {
+      "id": "note:template:platform-bug",
+      "title": "Platform-specific bug",
+      "category": "Debugging",
+      "status": "active",
+      "meta": {
+        "title": "Platform-specific bug",
+        "description": "A defect that shows up on one system or device only."
+      },
+      "body": "## Where it happens\n\n| System | Version | Fails |\n| --- | --- | --- |\n|  |  |  |\n\n## Behavior there\n\n## Behavior elsewhere\n\n## What differs\n\nPaths, permissions, fonts, line endings, libraries, hardware…\n\n## Fix\n\n- [ ] Keep the difference in one place\n- [ ] Verify on the failing system\n- [ ] Verify that the others did not change\n"
+    },
+    {
+      "id": "note:template:race-condition-bug",
+      "title": "Race condition bug",
+      "category": "Debugging",
+      "status": "active",
+      "meta": {
+        "title": "Race condition bug",
+        "description": "Pin down a bug that depends on timing."
+      },
+      "body": "## Symptom\n\nHow often, and under what load?\n\n## Shared state\n\n## Bad interleaving\n\n| Step | First actor | Second actor |\n| --- | --- | --- |\n| 1 |  |  |\n| 2 |  |  |\n\n## Make it happen on purpose\n\n## Fix\n\nWhich guarantee closes the window: lock, transaction, single owner, idempotency?\n\n## Test\n\n- [ ] Run it many times in a row without failures\n"
+    },
+    {
+      "id": "note:template:security-bug",
+      "title": "Security bug",
+      "category": "Debugging",
+      "status": "active",
+      "meta": {
+        "title": "Security bug",
+        "description": "Contain, fix and disclose a vulnerability."
+      },
+      "body": "> [!CAUTION]\n> Keep this note private until a fix is released. Do not paste real secrets.\n\n## Weakness\n\n## Who could exploit it\n\n## What they would get\n\n## Severity\n\nLow / Medium / High / Critical, because …\n\n## Plan\n\n- [ ] Contain\n- [ ] Rotate exposed credentials\n- [ ] Fix and test\n- [ ] Release\n- [ ] Tell the people affected\n"
+    },
+    {
+      "id": "note:template:troubleshooting-log",
+      "title": "Troubleshooting log",
+      "category": "Debugging",
+      "status": "active",
+      "meta": {
+        "title": "Troubleshooting log",
+        "description": "Keep a running record while you chase a problem."
+      },
+      "body": "## Problem\n\n## Environment\n\n## Log\n\n| Time | Tried | Result |\n| --- | --- | --- |\n|  |  |  |\n\n## Ruled out\n\n-\n\n## What worked\n\n## For next time\n"
+    },
+    {
+      "id": "note:template:adr",
+      "title": "Architecture decision record (ADR)",
+      "category": "Documentation",
+      "meta": {
+        "title": "ADR: name the decision",
+        "description": "Record an architecture decision and the reasons behind it."
+      },
+      "body": "- Date: {{ 'now' | date: '%Y-%m-%d' }}\n- State: proposed\n\n## Situation\n\nWhat forces us to decide?\n\n## Decision\n\nWe will …\n\n## Alternatives we rejected\n\n-\n\n## Consequences\n\n- Easier:\n- Harder:\n\n## Review when\n"
+    },
+    {
+      "id": "note:template:server-architecture",
+      "title": "Server architecture",
+      "category": "Documentation",
+      "meta": {
+        "title": "Server architecture",
+        "description": "Describe how a backend is put together."
+      },
+      "body": "## Purpose\n\n## Picture\n\n```mermaid\ngraph LR\n  Client --> API --> Database\n```\n\n## Parts\n\n| Part | Responsibility | Owner |\n| --- | --- | --- |\n|  |  |  |\n\n## Data\n\nWhat is stored, where, and for how long?\n\n## Failure\n\n| If this fails | Users see | We do |\n| --- | --- | --- |\n|  |  |  |\n\n## Security\n\n## Running it\n\nDeploy, logs, backups and alerts.\n\n## Growth\n\nWhat breaks first with ten times the load?\n"
+    },
+    {
+      "id": "note:template:codebase-exploration",
+      "title": "Codebase exploration",
+      "category": "Learning",
+      "status": "active",
+      "meta": {
+        "title": "Codebase exploration",
+        "description": "Map an unfamiliar repository as you read it."
+      },
+      "body": "## What I want to understand\n\n## How to run it\n\n```sh\n```\n\n## Entry points\n\n-\n\n## Map\n\n| Folder | What lives there |\n| --- | --- |\n|  |  |\n\n## One request, end to end\n\n1.\n\n## Conventions\n\n## Surprises\n\n## Open questions\n\n- [ ]\n"
+    },
+    {
+      "id": "note:template:concept-deep-dive",
+      "title": "Concept deep dive",
+      "category": "Learning",
+      "meta": {
+        "title": "Concept deep dive",
+        "description": "Study one idea until you can explain it."
+      },
+      "body": "## Concept\n\n## Plain explanation\n\nExplain it to someone new, without jargon.\n\n## How it works\n\n## Example\n\n```text\n```\n\n## When it helps, when it hurts\n\n## Often confused with\n\n## Sources\n\n-\n"
+    },
+    {
+      "id": "note:template:reading-summary",
+      "title": "Reading summary",
+      "category": "Learning",
+      "status": "active",
+      "meta": {
+        "title": "Reading summary",
+        "description": "Keep what matters from a book or article."
+      },
+      "body": "## Source\n\n## Main argument\n\n## Three things to keep\n\n1.\n2.\n3.\n\n## Disagree or unsure\n\n## Use it for\n"
+    },
+    {
+      "id": "note:template:tool-hands-on",
+      "title": "Tool hands-on",
+      "category": "Learning",
+      "meta": {
+        "title": "Tool hands-on",
+        "description": "Notes from trying a tool for the first time."
+      },
+      "body": "## Tool\n\n## What I hoped it would do\n\n## Setup\n\n```sh\n```\n\n## First task\n\n## Good\n\n## Annoying\n\n## Keep it?\n\nYes / No / Later, because …\n"
+    },
+    {
+      "id": "note:template:architectural-changes-plan",
+      "title": "Architectural changes plan",
+      "category": "Planning",
+      "status": "active",
+      "meta": {
+        "title": "Architectural changes plan",
+        "description": "Plan a change that moves boundaries in a system."
+      },
+      "body": "## Today\n\n## Problem with today\n\n## Target shape\n\n```mermaid\ngraph LR\n  Before --> After\n```\n\n## Not changing\n\n## Stages\n\nEach stage can ship and be rolled back on its own.\n\n- [ ] Stage 1:\n- [ ] Stage 2:\n- [ ] Remove the old path\n\n## Data migration\n\n## Rollback\n\n## Risks\n"
+    },
+    {
+      "id": "note:template:feature-plan",
+      "title": "Feature planning",
+      "category": "Planning",
+      "meta": {
+        "title": "Feature planning",
+        "description": "Shape a feature before building it."
+      },
+      "body": "## User and need\n\n## What they can do afterwards\n\n## Out of scope\n\n## Flow\n\n1.\n\n## Edge cases\n\n- Empty:\n- Error:\n- Offline:\n\n## Done when\n\n- [ ]\n"
+    },
+    {
+      "id": "note:template:implementation-plan",
+      "title": "Implementation plan",
+      "category": "Planning",
+      "status": "active",
+      "meta": {
+        "title": "Implementation plan",
+        "description": "Break agreed work into steps that can be checked."
+      },
+      "body": "## Goal\n\n## Background\n\nLinks to the decision or specification.\n\n## Approach\n\n## Files and interfaces\n\n| Place | Change |\n| --- | --- |\n|  |  |\n\n## Steps\n\n- [ ] 1.\n- [ ] 2.\n- [ ] 3.\n\n## Verification\n\n```sh\n```\n\n## Risks and unknowns\n\n## Progress notes\n"
+    },
+    {
+      "id": "note:template:project-brief",
+      "title": "Project brief",
+      "category": "Planning",
+      "status": "active",
+      "meta": {
+        "title": "Project brief",
+        "description": "Agree what a project is for before starting."
+      },
+      "body": "## Why\n\n## For whom\n\n## Outcome\n\nHow we will know it worked:\n\n## Scope\n\n- In:\n- Out:\n\n## Constraints\n\nTime, money, people, technology.\n\n## People\n\n| Role | Name |\n| --- | --- |\n| Decides |  |\n| Builds |  |\n\n## First milestone\n"
+    },
+    {
+      "id": "note:template:refactoring-plan",
+      "title": "Refactoring plan",
+      "category": "Planning",
+      "status": "active",
+      "meta": {
+        "title": "Refactoring plan",
+        "description": "Improve structure without changing behavior."
+      },
+      "body": "## Pain\n\n## Behavior that must not change\n\n## Safety net\n\n- [ ] Tests cover the behavior above\n\n## Small steps\n\n- [ ]\n\n## Stop when\n"
+    },
+    {
+      "id": "note:template:release-plan",
+      "title": "Release plan",
+      "category": "Planning",
+      "meta": {
+        "title": "Release plan",
+        "description": "Get a version out and know how to undo it."
+      },
+      "body": "## Version\n\n## Includes\n\n## Before\n\n- [ ] Checks are green\n- [ ] Changelog written\n- [ ] Upgrade tried from the previous version\n\n## Release\n\n- [ ] Tag and publish\n- [ ] Install the published build\n\n## After\n\n- [ ] Watch for reports\n\n## If it goes wrong\n"
+    },
+    {
+      "id": "note:template:test-plan",
+      "title": "Test plan",
+      "category": "Planning",
+      "status": "active",
+      "meta": {
+        "title": "Test plan",
+        "description": "Decide what to verify and how."
+      },
+      "body": "## Under test\n\n## Risks worth testing\n\n## Cases\n\n| Case | Steps | Expected | Result |\n| --- | --- | --- | --- |\n|  |  |  |  |\n\n## Automated\n\n## By hand\n\n## Not covered\n\n## Ready to ship when\n"
+    },
+    {
+      "id": "note:template:chore",
+      "title": "Chore",
+      "category": "Productivity",
+      "status": "active",
+      "meta": {
+        "title": "Chore",
+        "description": "A small maintenance task."
+      },
+      "body": "## Task\n\n## Why\n\n## Steps\n\n- [ ]\n\n## Check\n"
+    },
+    {
+      "id": "note:template:daily-report",
+      "title": "Daily Report",
+      "category": "Productivity",
+      "meta": {
+        "title": "{{ 'now' | date: '%Y-%m-%d' }} - Daily Report",
+        "description": "What moved today and what comes next."
+      },
+      "body": "## Done\n\n-\n\n## Doing\n\n-\n\n## Blocked\n\n-\n\n## Tomorrow\n\n-\n"
+    },
+    {
+      "id": "note:template:meeting-notes",
+      "title": "Meeting notes",
+      "category": "Productivity",
+      "meta": {
+        "title": "{{ 'now' | date: '%Y-%m-%d' }} - Meeting",
+        "description": "Agenda, decisions and actions from a meeting."
+      },
+      "body": "## People\n\n## Agenda\n\n1.\n\n## Notes\n\n## Decided\n\n-\n\n## Actions\n\n- [ ] Who, what, by when\n"
+    },
+    {
+      "id": "note:template:audience-analysis",
+      "title": "Audience analysis",
+      "category": "Publishing",
+      "meta": {
+        "title": "Audience review",
+        "description": "Review who reads or watches you and what they respond to."
+      },
+      "body": "## Period\n\n## Question to answer\n\n## Numbers\n\n| Measure | Previous | Now |\n| --- | --- | --- |\n| Visitors |  |  |\n| Returning |  |  |\n| Subscribers |  |  |\n\n## Where people come from\n\n| Source | Share | Comment |\n| --- | --- | --- |\n|  |  |  |\n\n## What worked\n\n| Piece | Why it may have worked |\n| --- | --- |\n|  |  |\n\n## What fell flat\n\n## Who they seem to be\n\n## Their questions and complaints\n\n## To try next period\n\n- [ ]\n"
+    },
+    {
+      "id": "note:template:blog-post",
+      "title": "Blog post",
+      "category": "Publishing",
+      "status": "active",
+      "meta": {
+        "title": "Blog post",
+        "description": "Draft an article from angle to publication."
+      },
+      "body": "## Reader\n\n## Promise\n\nAfter reading, they can …\n\n## Title ideas\n\n1.\n\n## Outline\n\n1. Opening:\n2.\n3. Closing:\n\n## Draft\n\n## Before publishing\n\n- [ ] Every claim checked\n- [ ] Examples run\n- [ ] Read aloud once\n"
+    },
+    {
+      "id": "note:template:video-plan",
+      "title": "Video plan",
+      "category": "Publishing",
+      "status": "active",
+      "meta": {
+        "title": "Video plan",
+        "description": "Plan a video from hook to upload."
+      },
+      "body": "## Viewer and takeaway\n\n## Opening seconds\n\n## Script\n\n| Scene | On screen | Said |\n| --- | --- | --- |\n|  |  |  |\n\n## Material to record\n\n- [ ]\n\n## Edit\n\n- [ ] Cut pauses\n- [ ] Captions\n- [ ] Sound level\n\n## Publish\n\nTitle, description and thumbnail:\n"
+    },
+    {
+      "id": "note:template:page-spec",
+      "title": "Page spec",
+      "category": "Web development",
+      "meta": {
+        "title": "Page: name",
+        "description": "Specify one page before building it."
+      },
+      "body": "## Job of the page\n\n## Address\n\n## Visitor arrives from\n\n## Sections\n\n1.\n\n## Main action\n\n## States\n\n- Loading:\n- Empty:\n- Error:\n\n## Small screens\n\n## Accessibility\n\n- [ ] Works with the keyboard\n- [ ] Images have text alternatives\n- [ ] Contrast checked\n"
+    },
+    {
+      "id": "note:template:website-design",
+      "title": "Website design",
+      "category": "Web development",
+      "meta": {
+        "title": "Website design",
+        "description": "Set the direction of a site before drawing screens."
+      },
+      "body": "## Site and purpose\n\n## Visitors\n\n## Feel\n\nThree words:\n\n## References\n\n| Site | What to borrow | What to avoid |\n| --- | --- | --- |\n|  |  |  |\n\n## Type\n\n## Color\n\n| Use | Light | Dark |\n| --- | --- | --- |\n| Background |  |  |\n| Text |  |  |\n| Accent |  |  |\n\n## Layout rules\n\n## Components\n\n-\n"
+    },
+    {
+      "id": "note:template:website-outline",
+      "title": "Website outline",
+      "category": "Web development",
+      "status": "active",
+      "meta": {
+        "title": "Website outline",
+        "description": "List the pages of a site and how they connect."
+      },
+      "body": "## Goal\n\n## Visitor tasks\n\n1.\n\n## Pages\n\n| Page | Answers | Links to |\n| --- | --- | --- |\n| Home |  |  |\n| About |  |  |\n| Contact |  |  |\n\n## Map\n\n```mermaid\ngraph TD\n  Home --> About\n  Home --> Contact\n```\n\n## Navigation\n\n## Content still missing\n\n- [ ]\n"
+    }
+  ],
+  "custom": [
+    {
+      "id": "tpl-custom-retro",
+      "title": "Retro",
+      "category": "Team",
+      "body": "# Retro\n\n## Went well\n\n## To improve\n\n> # !Instructions\n>\n> Fill in with the team.\n",
+      "meta": {
+        "title": "Retro {{ 'now' | date: '%Y-%m-%d' }}",
+        "tags": [
+          "meeting",
+          "retro"
+        ],
+        "notebook": "Journal",
+        "status": "Completed"
+      }
+    },
+    {
+      "id": "tpl-custom-plain",
+      "title": "Plain",
+      "body": "Just text\n"
+    },
+    {
+      "id": "tpl-custom-café",
+      "title": "Café ☕",
+      "body": "## Menú\n\n- [ ] Crème brûlée\n",
+      "meta": {
+        "notebook": "b0000000-0000-4000-8000-000000000007",
+        "tags": [
+          " food ",
+          "",
+          "café"
+        ]
+      }
+    }
+  ],
+  "apply": [
+    {
+      "templateId": "note:template:feasibility-spike",
+      "label": "no options",
+      "options": {
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Feasibility spike",
+        "body": "## Question\n\nWhat do we need to know, and what depends on the answer?\n\n## Time box\n\n- Spend at most:\n- Stop early if:\n\n## Experiments\n\n| Tried | Saw | Means |\n| --- | --- | --- |\n|  |  |  |\n\n## Answer\n\n**Yes / No / Only if…**\n\n## Next step\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:feasibility-spike",
+      "label": "fallback notebook",
+      "options": {
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Feasibility spike",
+        "body": "## Question\n\nWhat do we need to know, and what depends on the answer?\n\n## Time box\n\n- Spend at most:\n- Stop early if:\n\n## Experiments\n\n| Tried | Saw | Means |\n| --- | --- | --- |\n|  |  |  |\n\n## Answer\n\n**Yes / No / Only if…**\n\n## Next step\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:feasibility-spike",
+      "label": "tag option",
+      "options": {
+        "tag": "work",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Feasibility spike",
+        "body": "## Question\n\nWhat do we need to know, and what depends on the answer?\n\n## Time box\n\n- Spend at most:\n- Stop early if:\n\n## Experiments\n\n| Tried | Saw | Means |\n| --- | --- | --- |\n|  |  |  |\n\n## Answer\n\n**Yes / No / Only if…**\n\n## Next step\n",
+        "tags": [
+          "work"
+        ],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:feasibility-spike",
+      "label": "status option",
+      "options": {
+        "status": "On hold",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Feasibility spike",
+        "body": "## Question\n\nWhat do we need to know, and what depends on the answer?\n\n## Time box\n\n- Spend at most:\n- Stop early if:\n\n## Experiments\n\n| Tried | Saw | Means |\n| --- | --- | --- |\n|  |  |  |\n\n## Answer\n\n**Yes / No / Only if…**\n\n## Next step\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "On hold"
+      }
+    },
+    {
+      "templateId": "note:template:feasibility-spike",
+      "label": "notebooks for meta lookup",
+      "options": {
+        "notebooks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "name": "Projects",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "name": "Writing",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000003",
+            "name": "Drafts",
+            "parentId": "b0000000-0000-4000-8000-000000000002",
+            "color": "unknown-extra-field"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "name": "Engineering",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000005",
+            "name": "Journal",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000006",
+            "name": "Archive",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000007",
+            "name": "Café Ideas",
+            "parentId": null
+          }
+        ],
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "defaultNotebook": "b0000000-0000-4000-8000-000000000005",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Feasibility spike",
+        "body": "## Question\n\nWhat do we need to know, and what depends on the answer?\n\n## Time box\n\n- Spend at most:\n- Stop early if:\n\n## Experiments\n\n| Tried | Saw | Means |\n| --- | --- | --- |\n|  |  |  |\n\n## Answer\n\n**Yes / No / Only if…**\n\n## Next step\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:idea",
+      "label": "no options",
+      "options": {
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Idea",
+        "body": "## In one sentence\n\n## Who would notice\n\n## Why now\n\n## Smallest version worth trying\n\n## Reasons it might not work\n\n## Revisit on\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:idea",
+      "label": "fallback notebook",
+      "options": {
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Idea",
+        "body": "## In one sentence\n\n## Who would notice\n\n## Why now\n\n## Smallest version worth trying\n\n## Reasons it might not work\n\n## Revisit on\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:idea",
+      "label": "tag option",
+      "options": {
+        "tag": "work",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Idea",
+        "body": "## In one sentence\n\n## Who would notice\n\n## Why now\n\n## Smallest version worth trying\n\n## Reasons it might not work\n\n## Revisit on\n",
+        "tags": [
+          "work"
+        ],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:idea",
+      "label": "status option",
+      "options": {
+        "status": "On hold",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Idea",
+        "body": "## In one sentence\n\n## Who would notice\n\n## Why now\n\n## Smallest version worth trying\n\n## Reasons it might not work\n\n## Revisit on\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "On hold"
+      }
+    },
+    {
+      "templateId": "note:template:idea",
+      "label": "notebooks for meta lookup",
+      "options": {
+        "notebooks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "name": "Projects",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "name": "Writing",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000003",
+            "name": "Drafts",
+            "parentId": "b0000000-0000-4000-8000-000000000002",
+            "color": "unknown-extra-field"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "name": "Engineering",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000005",
+            "name": "Journal",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000006",
+            "name": "Archive",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000007",
+            "name": "Café Ideas",
+            "parentId": null
+          }
+        ],
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "defaultNotebook": "b0000000-0000-4000-8000-000000000005",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Idea",
+        "body": "## In one sentence\n\n## Who would notice\n\n## Why now\n\n## Smallest version worth trying\n\n## Reasons it might not work\n\n## Revisit on\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:options-comparison",
+      "label": "no options",
+      "options": {
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Options comparison",
+        "body": "## Decision to make\n\n## What matters most\n\n1.\n2.\n3.\n\n## Options\n\n| Criterion | Option A | Option B | Option C |\n| --- | --- | --- | --- |\n| Cost |  |  |  |\n| Effort |  |  |  |\n| Risk |  |  |  |\n\n## Choice\n\nWe pick … because …\n\n## What would change our mind\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:options-comparison",
+      "label": "fallback notebook",
+      "options": {
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Options comparison",
+        "body": "## Decision to make\n\n## What matters most\n\n1.\n2.\n3.\n\n## Options\n\n| Criterion | Option A | Option B | Option C |\n| --- | --- | --- | --- |\n| Cost |  |  |  |\n| Effort |  |  |  |\n| Risk |  |  |  |\n\n## Choice\n\nWe pick … because …\n\n## What would change our mind\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:options-comparison",
+      "label": "tag option",
+      "options": {
+        "tag": "work",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Options comparison",
+        "body": "## Decision to make\n\n## What matters most\n\n1.\n2.\n3.\n\n## Options\n\n| Criterion | Option A | Option B | Option C |\n| --- | --- | --- | --- |\n| Cost |  |  |  |\n| Effort |  |  |  |\n| Risk |  |  |  |\n\n## Choice\n\nWe pick … because …\n\n## What would change our mind\n",
+        "tags": [
+          "work"
+        ],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:options-comparison",
+      "label": "status option",
+      "options": {
+        "status": "On hold",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Options comparison",
+        "body": "## Decision to make\n\n## What matters most\n\n1.\n2.\n3.\n\n## Options\n\n| Criterion | Option A | Option B | Option C |\n| --- | --- | --- | --- |\n| Cost |  |  |  |\n| Effort |  |  |  |\n| Risk |  |  |  |\n\n## Choice\n\nWe pick … because …\n\n## What would change our mind\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "On hold"
+      }
+    },
+    {
+      "templateId": "note:template:options-comparison",
+      "label": "notebooks for meta lookup",
+      "options": {
+        "notebooks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "name": "Projects",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "name": "Writing",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000003",
+            "name": "Drafts",
+            "parentId": "b0000000-0000-4000-8000-000000000002",
+            "color": "unknown-extra-field"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "name": "Engineering",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000005",
+            "name": "Journal",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000006",
+            "name": "Archive",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000007",
+            "name": "Café Ideas",
+            "parentId": null
+          }
+        ],
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "defaultNotebook": "b0000000-0000-4000-8000-000000000005",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Options comparison",
+        "body": "## Decision to make\n\n## What matters most\n\n1.\n2.\n3.\n\n## Options\n\n| Criterion | Option A | Option B | Option C |\n| --- | --- | --- | --- |\n| Cost |  |  |  |\n| Effort |  |  |  |\n| Risk |  |  |  |\n\n## Choice\n\nWe pick … because …\n\n## What would change our mind\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:bug-fix",
+      "label": "no options",
+      "options": {
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Bug fix",
+        "body": "## Report\n\n- Expected:\n- Actual:\n- Where:\n\n## Reproduce\n\n1.\n\n## Cause\n\n## Fix\n\n## Proof\n\n- [ ] A test fails without the fix\n- [ ] The same test passes with it\n- [ ] Nearby behavior still works\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:bug-fix",
+      "label": "fallback notebook",
+      "options": {
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Bug fix",
+        "body": "## Report\n\n- Expected:\n- Actual:\n- Where:\n\n## Reproduce\n\n1.\n\n## Cause\n\n## Fix\n\n## Proof\n\n- [ ] A test fails without the fix\n- [ ] The same test passes with it\n- [ ] Nearby behavior still works\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:bug-fix",
+      "label": "tag option",
+      "options": {
+        "tag": "work",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Bug fix",
+        "body": "## Report\n\n- Expected:\n- Actual:\n- Where:\n\n## Reproduce\n\n1.\n\n## Cause\n\n## Fix\n\n## Proof\n\n- [ ] A test fails without the fix\n- [ ] The same test passes with it\n- [ ] Nearby behavior still works\n",
+        "tags": [
+          "work"
+        ],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:bug-fix",
+      "label": "status option",
+      "options": {
+        "status": "On hold",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Bug fix",
+        "body": "## Report\n\n- Expected:\n- Actual:\n- Where:\n\n## Reproduce\n\n1.\n\n## Cause\n\n## Fix\n\n## Proof\n\n- [ ] A test fails without the fix\n- [ ] The same test passes with it\n- [ ] Nearby behavior still works\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "On hold"
+      }
+    },
+    {
+      "templateId": "note:template:bug-fix",
+      "label": "notebooks for meta lookup",
+      "options": {
+        "notebooks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "name": "Projects",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "name": "Writing",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000003",
+            "name": "Drafts",
+            "parentId": "b0000000-0000-4000-8000-000000000002",
+            "color": "unknown-extra-field"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "name": "Engineering",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000005",
+            "name": "Journal",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000006",
+            "name": "Archive",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000007",
+            "name": "Café Ideas",
+            "parentId": null
+          }
+        ],
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "defaultNotebook": "b0000000-0000-4000-8000-000000000005",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Bug fix",
+        "body": "## Report\n\n- Expected:\n- Actual:\n- Where:\n\n## Reproduce\n\n1.\n\n## Cause\n\n## Fix\n\n## Proof\n\n- [ ] A test fails without the fix\n- [ ] The same test passes with it\n- [ ] Nearby behavior still works\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:crash-bug",
+      "label": "no options",
+      "options": {
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Crash bug",
+        "body": "## Crash\n\n- First seen:\n- Version and system:\n- How often:\n\n## Stack trace\n\n```text\n```\n\n## Last actions before it\n\n1.\n\n## Hypotheses\n\n- [ ]\n\n## Root cause\n\n## Fix and guard\n\n- [ ] Handle the failing case\n- [ ] Add a regression test\n- [ ] Check that no user data was left half written\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:crash-bug",
+      "label": "fallback notebook",
+      "options": {
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Crash bug",
+        "body": "## Crash\n\n- First seen:\n- Version and system:\n- How often:\n\n## Stack trace\n\n```text\n```\n\n## Last actions before it\n\n1.\n\n## Hypotheses\n\n- [ ]\n\n## Root cause\n\n## Fix and guard\n\n- [ ] Handle the failing case\n- [ ] Add a regression test\n- [ ] Check that no user data was left half written\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:crash-bug",
+      "label": "tag option",
+      "options": {
+        "tag": "work",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Crash bug",
+        "body": "## Crash\n\n- First seen:\n- Version and system:\n- How often:\n\n## Stack trace\n\n```text\n```\n\n## Last actions before it\n\n1.\n\n## Hypotheses\n\n- [ ]\n\n## Root cause\n\n## Fix and guard\n\n- [ ] Handle the failing case\n- [ ] Add a regression test\n- [ ] Check that no user data was left half written\n",
+        "tags": [
+          "work"
+        ],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:crash-bug",
+      "label": "status option",
+      "options": {
+        "status": "On hold",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Crash bug",
+        "body": "## Crash\n\n- First seen:\n- Version and system:\n- How often:\n\n## Stack trace\n\n```text\n```\n\n## Last actions before it\n\n1.\n\n## Hypotheses\n\n- [ ]\n\n## Root cause\n\n## Fix and guard\n\n- [ ] Handle the failing case\n- [ ] Add a regression test\n- [ ] Check that no user data was left half written\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "On hold"
+      }
+    },
+    {
+      "templateId": "note:template:crash-bug",
+      "label": "notebooks for meta lookup",
+      "options": {
+        "notebooks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "name": "Projects",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "name": "Writing",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000003",
+            "name": "Drafts",
+            "parentId": "b0000000-0000-4000-8000-000000000002",
+            "color": "unknown-extra-field"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "name": "Engineering",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000005",
+            "name": "Journal",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000006",
+            "name": "Archive",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000007",
+            "name": "Café Ideas",
+            "parentId": null
+          }
+        ],
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "defaultNotebook": "b0000000-0000-4000-8000-000000000005",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Crash bug",
+        "body": "## Crash\n\n- First seen:\n- Version and system:\n- How often:\n\n## Stack trace\n\n```text\n```\n\n## Last actions before it\n\n1.\n\n## Hypotheses\n\n- [ ]\n\n## Root cause\n\n## Fix and guard\n\n- [ ] Handle the failing case\n- [ ] Add a regression test\n- [ ] Check that no user data was left half written\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:data-integrity-bug",
+      "label": "no options",
+      "options": {
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Data integrity bug",
+        "body": "> [!WARNING]\n> Copy the affected data before touching it.\n\n## What is wrong\n\n## Scope\n\n- Records affected:\n- Since when:\n- Still happening: yes / no\n\n## Stop the damage\n\n- [ ]\n\n## How bad values got written\n\n## Repair\n\n- [ ] Write the repair script\n- [ ] Run it on a copy\n- [ ] Compare counts before and after\n- [ ] Run it for real\n\n## Prevent it\n\nWhich constraint, transaction or check would have refused the bad write?\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:data-integrity-bug",
+      "label": "fallback notebook",
+      "options": {
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Data integrity bug",
+        "body": "> [!WARNING]\n> Copy the affected data before touching it.\n\n## What is wrong\n\n## Scope\n\n- Records affected:\n- Since when:\n- Still happening: yes / no\n\n## Stop the damage\n\n- [ ]\n\n## How bad values got written\n\n## Repair\n\n- [ ] Write the repair script\n- [ ] Run it on a copy\n- [ ] Compare counts before and after\n- [ ] Run it for real\n\n## Prevent it\n\nWhich constraint, transaction or check would have refused the bad write?\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:data-integrity-bug",
+      "label": "tag option",
+      "options": {
+        "tag": "work",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Data integrity bug",
+        "body": "> [!WARNING]\n> Copy the affected data before touching it.\n\n## What is wrong\n\n## Scope\n\n- Records affected:\n- Since when:\n- Still happening: yes / no\n\n## Stop the damage\n\n- [ ]\n\n## How bad values got written\n\n## Repair\n\n- [ ] Write the repair script\n- [ ] Run it on a copy\n- [ ] Compare counts before and after\n- [ ] Run it for real\n\n## Prevent it\n\nWhich constraint, transaction or check would have refused the bad write?\n",
+        "tags": [
+          "work"
+        ],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:data-integrity-bug",
+      "label": "status option",
+      "options": {
+        "status": "On hold",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Data integrity bug",
+        "body": "> [!WARNING]\n> Copy the affected data before touching it.\n\n## What is wrong\n\n## Scope\n\n- Records affected:\n- Since when:\n- Still happening: yes / no\n\n## Stop the damage\n\n- [ ]\n\n## How bad values got written\n\n## Repair\n\n- [ ] Write the repair script\n- [ ] Run it on a copy\n- [ ] Compare counts before and after\n- [ ] Run it for real\n\n## Prevent it\n\nWhich constraint, transaction or check would have refused the bad write?\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "On hold"
+      }
+    },
+    {
+      "templateId": "note:template:data-integrity-bug",
+      "label": "notebooks for meta lookup",
+      "options": {
+        "notebooks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "name": "Projects",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "name": "Writing",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000003",
+            "name": "Drafts",
+            "parentId": "b0000000-0000-4000-8000-000000000002",
+            "color": "unknown-extra-field"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "name": "Engineering",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000005",
+            "name": "Journal",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000006",
+            "name": "Archive",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000007",
+            "name": "Café Ideas",
+            "parentId": null
+          }
+        ],
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "defaultNotebook": "b0000000-0000-4000-8000-000000000005",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Data integrity bug",
+        "body": "> [!WARNING]\n> Copy the affected data before touching it.\n\n## What is wrong\n\n## Scope\n\n- Records affected:\n- Since when:\n- Still happening: yes / no\n\n## Stop the damage\n\n- [ ]\n\n## How bad values got written\n\n## Repair\n\n- [ ] Write the repair script\n- [ ] Run it on a copy\n- [ ] Compare counts before and after\n- [ ] Run it for real\n\n## Prevent it\n\nWhich constraint, transaction or check would have refused the bad write?\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:dependency-bug",
+      "label": "no options",
+      "options": {
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Dependency bug",
+        "body": "## Dependency\n\n- Name:\n- Version that works:\n- Version that fails:\n\n## Symptom\n\n## Minimal example\n\n```text\n```\n\n## Upstream\n\n- Issue:\n- Their changelog says:\n\n## What we do meanwhile\n\n- [ ] Pin the version\n- [ ] Work around it\n- [ ] Note when to remove the workaround\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:dependency-bug",
+      "label": "fallback notebook",
+      "options": {
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Dependency bug",
+        "body": "## Dependency\n\n- Name:\n- Version that works:\n- Version that fails:\n\n## Symptom\n\n## Minimal example\n\n```text\n```\n\n## Upstream\n\n- Issue:\n- Their changelog says:\n\n## What we do meanwhile\n\n- [ ] Pin the version\n- [ ] Work around it\n- [ ] Note when to remove the workaround\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:dependency-bug",
+      "label": "tag option",
+      "options": {
+        "tag": "work",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Dependency bug",
+        "body": "## Dependency\n\n- Name:\n- Version that works:\n- Version that fails:\n\n## Symptom\n\n## Minimal example\n\n```text\n```\n\n## Upstream\n\n- Issue:\n- Their changelog says:\n\n## What we do meanwhile\n\n- [ ] Pin the version\n- [ ] Work around it\n- [ ] Note when to remove the workaround\n",
+        "tags": [
+          "work"
+        ],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:dependency-bug",
+      "label": "status option",
+      "options": {
+        "status": "On hold",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Dependency bug",
+        "body": "## Dependency\n\n- Name:\n- Version that works:\n- Version that fails:\n\n## Symptom\n\n## Minimal example\n\n```text\n```\n\n## Upstream\n\n- Issue:\n- Their changelog says:\n\n## What we do meanwhile\n\n- [ ] Pin the version\n- [ ] Work around it\n- [ ] Note when to remove the workaround\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "On hold"
+      }
+    },
+    {
+      "templateId": "note:template:dependency-bug",
+      "label": "notebooks for meta lookup",
+      "options": {
+        "notebooks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "name": "Projects",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "name": "Writing",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000003",
+            "name": "Drafts",
+            "parentId": "b0000000-0000-4000-8000-000000000002",
+            "color": "unknown-extra-field"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "name": "Engineering",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000005",
+            "name": "Journal",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000006",
+            "name": "Archive",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000007",
+            "name": "Café Ideas",
+            "parentId": null
+          }
+        ],
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "defaultNotebook": "b0000000-0000-4000-8000-000000000005",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Dependency bug",
+        "body": "## Dependency\n\n- Name:\n- Version that works:\n- Version that fails:\n\n## Symptom\n\n## Minimal example\n\n```text\n```\n\n## Upstream\n\n- Issue:\n- Their changelog says:\n\n## What we do meanwhile\n\n- [ ] Pin the version\n- [ ] Work around it\n- [ ] Note when to remove the workaround\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:hang-bug",
+      "label": "no options",
+      "options": {
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Hang bug",
+        "body": "## What stops responding\n\n## How to trigger it\n\n## Where it is stuck\n\nStack or thread dump taken during the hang:\n\n```text\n```\n\n## Waiting for\n\n- [ ] A lock\n- [ ] Network or disk\n- [ ] A loop that does not end\n- [ ] A reply that never comes\n\n## Fix\n\n## Limits added\n\nTimeouts or cancellation so it cannot hang silently again:\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:hang-bug",
+      "label": "fallback notebook",
+      "options": {
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Hang bug",
+        "body": "## What stops responding\n\n## How to trigger it\n\n## Where it is stuck\n\nStack or thread dump taken during the hang:\n\n```text\n```\n\n## Waiting for\n\n- [ ] A lock\n- [ ] Network or disk\n- [ ] A loop that does not end\n- [ ] A reply that never comes\n\n## Fix\n\n## Limits added\n\nTimeouts or cancellation so it cannot hang silently again:\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:hang-bug",
+      "label": "tag option",
+      "options": {
+        "tag": "work",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Hang bug",
+        "body": "## What stops responding\n\n## How to trigger it\n\n## Where it is stuck\n\nStack or thread dump taken during the hang:\n\n```text\n```\n\n## Waiting for\n\n- [ ] A lock\n- [ ] Network or disk\n- [ ] A loop that does not end\n- [ ] A reply that never comes\n\n## Fix\n\n## Limits added\n\nTimeouts or cancellation so it cannot hang silently again:\n",
+        "tags": [
+          "work"
+        ],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:hang-bug",
+      "label": "status option",
+      "options": {
+        "status": "On hold",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Hang bug",
+        "body": "## What stops responding\n\n## How to trigger it\n\n## Where it is stuck\n\nStack or thread dump taken during the hang:\n\n```text\n```\n\n## Waiting for\n\n- [ ] A lock\n- [ ] Network or disk\n- [ ] A loop that does not end\n- [ ] A reply that never comes\n\n## Fix\n\n## Limits added\n\nTimeouts or cancellation so it cannot hang silently again:\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "On hold"
+      }
+    },
+    {
+      "templateId": "note:template:hang-bug",
+      "label": "notebooks for meta lookup",
+      "options": {
+        "notebooks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "name": "Projects",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "name": "Writing",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000003",
+            "name": "Drafts",
+            "parentId": "b0000000-0000-4000-8000-000000000002",
+            "color": "unknown-extra-field"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "name": "Engineering",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000005",
+            "name": "Journal",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000006",
+            "name": "Archive",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000007",
+            "name": "Café Ideas",
+            "parentId": null
+          }
+        ],
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "defaultNotebook": "b0000000-0000-4000-8000-000000000005",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Hang bug",
+        "body": "## What stops responding\n\n## How to trigger it\n\n## Where it is stuck\n\nStack or thread dump taken during the hang:\n\n```text\n```\n\n## Waiting for\n\n- [ ] A lock\n- [ ] Network or disk\n- [ ] A loop that does not end\n- [ ] A reply that never comes\n\n## Fix\n\n## Limits added\n\nTimeouts or cancellation so it cannot hang silently again:\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:performance-improvement",
+      "label": "no options",
+      "options": {
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Performance improvement",
+        "body": "## Complaint\n\nWhat feels slow, and to whom?\n\n## Target\n\n- Today:\n- Good enough:\n\n## How we measure\n\n- Data set:\n- Machine:\n- Command:\n\n```sh\n```\n\n## Profile\n\nWhere the time goes:\n\n| Part | Time | Share |\n| --- | --- | --- |\n|  |  |  |\n\n## Changes tried\n\n| Change | Result | Kept |\n| --- | --- | --- |\n|  |  |  |\n\n## After\n\n## Cost\n\nWhat got more complex or uses more memory?\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:performance-improvement",
+      "label": "fallback notebook",
+      "options": {
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Performance improvement",
+        "body": "## Complaint\n\nWhat feels slow, and to whom?\n\n## Target\n\n- Today:\n- Good enough:\n\n## How we measure\n\n- Data set:\n- Machine:\n- Command:\n\n```sh\n```\n\n## Profile\n\nWhere the time goes:\n\n| Part | Time | Share |\n| --- | --- | --- |\n|  |  |  |\n\n## Changes tried\n\n| Change | Result | Kept |\n| --- | --- | --- |\n|  |  |  |\n\n## After\n\n## Cost\n\nWhat got more complex or uses more memory?\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:performance-improvement",
+      "label": "tag option",
+      "options": {
+        "tag": "work",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Performance improvement",
+        "body": "## Complaint\n\nWhat feels slow, and to whom?\n\n## Target\n\n- Today:\n- Good enough:\n\n## How we measure\n\n- Data set:\n- Machine:\n- Command:\n\n```sh\n```\n\n## Profile\n\nWhere the time goes:\n\n| Part | Time | Share |\n| --- | --- | --- |\n|  |  |  |\n\n## Changes tried\n\n| Change | Result | Kept |\n| --- | --- | --- |\n|  |  |  |\n\n## After\n\n## Cost\n\nWhat got more complex or uses more memory?\n",
+        "tags": [
+          "work"
+        ],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:performance-improvement",
+      "label": "status option",
+      "options": {
+        "status": "On hold",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Performance improvement",
+        "body": "## Complaint\n\nWhat feels slow, and to whom?\n\n## Target\n\n- Today:\n- Good enough:\n\n## How we measure\n\n- Data set:\n- Machine:\n- Command:\n\n```sh\n```\n\n## Profile\n\nWhere the time goes:\n\n| Part | Time | Share |\n| --- | --- | --- |\n|  |  |  |\n\n## Changes tried\n\n| Change | Result | Kept |\n| --- | --- | --- |\n|  |  |  |\n\n## After\n\n## Cost\n\nWhat got more complex or uses more memory?\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "On hold"
+      }
+    },
+    {
+      "templateId": "note:template:performance-improvement",
+      "label": "notebooks for meta lookup",
+      "options": {
+        "notebooks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "name": "Projects",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "name": "Writing",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000003",
+            "name": "Drafts",
+            "parentId": "b0000000-0000-4000-8000-000000000002",
+            "color": "unknown-extra-field"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "name": "Engineering",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000005",
+            "name": "Journal",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000006",
+            "name": "Archive",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000007",
+            "name": "Café Ideas",
+            "parentId": null
+          }
+        ],
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "defaultNotebook": "b0000000-0000-4000-8000-000000000005",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Performance improvement",
+        "body": "## Complaint\n\nWhat feels slow, and to whom?\n\n## Target\n\n- Today:\n- Good enough:\n\n## How we measure\n\n- Data set:\n- Machine:\n- Command:\n\n```sh\n```\n\n## Profile\n\nWhere the time goes:\n\n| Part | Time | Share |\n| --- | --- | --- |\n|  |  |  |\n\n## Changes tried\n\n| Change | Result | Kept |\n| --- | --- | --- |\n|  |  |  |\n\n## After\n\n## Cost\n\nWhat got more complex or uses more memory?\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:platform-bug",
+      "label": "no options",
+      "options": {
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Platform-specific bug",
+        "body": "## Where it happens\n\n| System | Version | Fails |\n| --- | --- | --- |\n|  |  |  |\n\n## Behavior there\n\n## Behavior elsewhere\n\n## What differs\n\nPaths, permissions, fonts, line endings, libraries, hardware…\n\n## Fix\n\n- [ ] Keep the difference in one place\n- [ ] Verify on the failing system\n- [ ] Verify that the others did not change\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:platform-bug",
+      "label": "fallback notebook",
+      "options": {
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Platform-specific bug",
+        "body": "## Where it happens\n\n| System | Version | Fails |\n| --- | --- | --- |\n|  |  |  |\n\n## Behavior there\n\n## Behavior elsewhere\n\n## What differs\n\nPaths, permissions, fonts, line endings, libraries, hardware…\n\n## Fix\n\n- [ ] Keep the difference in one place\n- [ ] Verify on the failing system\n- [ ] Verify that the others did not change\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:platform-bug",
+      "label": "tag option",
+      "options": {
+        "tag": "work",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Platform-specific bug",
+        "body": "## Where it happens\n\n| System | Version | Fails |\n| --- | --- | --- |\n|  |  |  |\n\n## Behavior there\n\n## Behavior elsewhere\n\n## What differs\n\nPaths, permissions, fonts, line endings, libraries, hardware…\n\n## Fix\n\n- [ ] Keep the difference in one place\n- [ ] Verify on the failing system\n- [ ] Verify that the others did not change\n",
+        "tags": [
+          "work"
+        ],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:platform-bug",
+      "label": "status option",
+      "options": {
+        "status": "On hold",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Platform-specific bug",
+        "body": "## Where it happens\n\n| System | Version | Fails |\n| --- | --- | --- |\n|  |  |  |\n\n## Behavior there\n\n## Behavior elsewhere\n\n## What differs\n\nPaths, permissions, fonts, line endings, libraries, hardware…\n\n## Fix\n\n- [ ] Keep the difference in one place\n- [ ] Verify on the failing system\n- [ ] Verify that the others did not change\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "On hold"
+      }
+    },
+    {
+      "templateId": "note:template:platform-bug",
+      "label": "notebooks for meta lookup",
+      "options": {
+        "notebooks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "name": "Projects",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "name": "Writing",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000003",
+            "name": "Drafts",
+            "parentId": "b0000000-0000-4000-8000-000000000002",
+            "color": "unknown-extra-field"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "name": "Engineering",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000005",
+            "name": "Journal",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000006",
+            "name": "Archive",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000007",
+            "name": "Café Ideas",
+            "parentId": null
+          }
+        ],
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "defaultNotebook": "b0000000-0000-4000-8000-000000000005",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Platform-specific bug",
+        "body": "## Where it happens\n\n| System | Version | Fails |\n| --- | --- | --- |\n|  |  |  |\n\n## Behavior there\n\n## Behavior elsewhere\n\n## What differs\n\nPaths, permissions, fonts, line endings, libraries, hardware…\n\n## Fix\n\n- [ ] Keep the difference in one place\n- [ ] Verify on the failing system\n- [ ] Verify that the others did not change\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:race-condition-bug",
+      "label": "no options",
+      "options": {
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Race condition bug",
+        "body": "## Symptom\n\nHow often, and under what load?\n\n## Shared state\n\n## Bad interleaving\n\n| Step | First actor | Second actor |\n| --- | --- | --- |\n| 1 |  |  |\n| 2 |  |  |\n\n## Make it happen on purpose\n\n## Fix\n\nWhich guarantee closes the window: lock, transaction, single owner, idempotency?\n\n## Test\n\n- [ ] Run it many times in a row without failures\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:race-condition-bug",
+      "label": "fallback notebook",
+      "options": {
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Race condition bug",
+        "body": "## Symptom\n\nHow often, and under what load?\n\n## Shared state\n\n## Bad interleaving\n\n| Step | First actor | Second actor |\n| --- | --- | --- |\n| 1 |  |  |\n| 2 |  |  |\n\n## Make it happen on purpose\n\n## Fix\n\nWhich guarantee closes the window: lock, transaction, single owner, idempotency?\n\n## Test\n\n- [ ] Run it many times in a row without failures\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:race-condition-bug",
+      "label": "tag option",
+      "options": {
+        "tag": "work",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Race condition bug",
+        "body": "## Symptom\n\nHow often, and under what load?\n\n## Shared state\n\n## Bad interleaving\n\n| Step | First actor | Second actor |\n| --- | --- | --- |\n| 1 |  |  |\n| 2 |  |  |\n\n## Make it happen on purpose\n\n## Fix\n\nWhich guarantee closes the window: lock, transaction, single owner, idempotency?\n\n## Test\n\n- [ ] Run it many times in a row without failures\n",
+        "tags": [
+          "work"
+        ],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:race-condition-bug",
+      "label": "status option",
+      "options": {
+        "status": "On hold",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Race condition bug",
+        "body": "## Symptom\n\nHow often, and under what load?\n\n## Shared state\n\n## Bad interleaving\n\n| Step | First actor | Second actor |\n| --- | --- | --- |\n| 1 |  |  |\n| 2 |  |  |\n\n## Make it happen on purpose\n\n## Fix\n\nWhich guarantee closes the window: lock, transaction, single owner, idempotency?\n\n## Test\n\n- [ ] Run it many times in a row without failures\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "On hold"
+      }
+    },
+    {
+      "templateId": "note:template:race-condition-bug",
+      "label": "notebooks for meta lookup",
+      "options": {
+        "notebooks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "name": "Projects",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "name": "Writing",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000003",
+            "name": "Drafts",
+            "parentId": "b0000000-0000-4000-8000-000000000002",
+            "color": "unknown-extra-field"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "name": "Engineering",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000005",
+            "name": "Journal",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000006",
+            "name": "Archive",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000007",
+            "name": "Café Ideas",
+            "parentId": null
+          }
+        ],
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "defaultNotebook": "b0000000-0000-4000-8000-000000000005",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Race condition bug",
+        "body": "## Symptom\n\nHow often, and under what load?\n\n## Shared state\n\n## Bad interleaving\n\n| Step | First actor | Second actor |\n| --- | --- | --- |\n| 1 |  |  |\n| 2 |  |  |\n\n## Make it happen on purpose\n\n## Fix\n\nWhich guarantee closes the window: lock, transaction, single owner, idempotency?\n\n## Test\n\n- [ ] Run it many times in a row without failures\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:security-bug",
+      "label": "no options",
+      "options": {
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Security bug",
+        "body": "> [!CAUTION]\n> Keep this note private until a fix is released. Do not paste real secrets.\n\n## Weakness\n\n## Who could exploit it\n\n## What they would get\n\n## Severity\n\nLow / Medium / High / Critical, because …\n\n## Plan\n\n- [ ] Contain\n- [ ] Rotate exposed credentials\n- [ ] Fix and test\n- [ ] Release\n- [ ] Tell the people affected\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:security-bug",
+      "label": "fallback notebook",
+      "options": {
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Security bug",
+        "body": "> [!CAUTION]\n> Keep this note private until a fix is released. Do not paste real secrets.\n\n## Weakness\n\n## Who could exploit it\n\n## What they would get\n\n## Severity\n\nLow / Medium / High / Critical, because …\n\n## Plan\n\n- [ ] Contain\n- [ ] Rotate exposed credentials\n- [ ] Fix and test\n- [ ] Release\n- [ ] Tell the people affected\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:security-bug",
+      "label": "tag option",
+      "options": {
+        "tag": "work",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Security bug",
+        "body": "> [!CAUTION]\n> Keep this note private until a fix is released. Do not paste real secrets.\n\n## Weakness\n\n## Who could exploit it\n\n## What they would get\n\n## Severity\n\nLow / Medium / High / Critical, because …\n\n## Plan\n\n- [ ] Contain\n- [ ] Rotate exposed credentials\n- [ ] Fix and test\n- [ ] Release\n- [ ] Tell the people affected\n",
+        "tags": [
+          "work"
+        ],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:security-bug",
+      "label": "status option",
+      "options": {
+        "status": "On hold",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Security bug",
+        "body": "> [!CAUTION]\n> Keep this note private until a fix is released. Do not paste real secrets.\n\n## Weakness\n\n## Who could exploit it\n\n## What they would get\n\n## Severity\n\nLow / Medium / High / Critical, because …\n\n## Plan\n\n- [ ] Contain\n- [ ] Rotate exposed credentials\n- [ ] Fix and test\n- [ ] Release\n- [ ] Tell the people affected\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "On hold"
+      }
+    },
+    {
+      "templateId": "note:template:security-bug",
+      "label": "notebooks for meta lookup",
+      "options": {
+        "notebooks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "name": "Projects",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "name": "Writing",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000003",
+            "name": "Drafts",
+            "parentId": "b0000000-0000-4000-8000-000000000002",
+            "color": "unknown-extra-field"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "name": "Engineering",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000005",
+            "name": "Journal",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000006",
+            "name": "Archive",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000007",
+            "name": "Café Ideas",
+            "parentId": null
+          }
+        ],
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "defaultNotebook": "b0000000-0000-4000-8000-000000000005",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Security bug",
+        "body": "> [!CAUTION]\n> Keep this note private until a fix is released. Do not paste real secrets.\n\n## Weakness\n\n## Who could exploit it\n\n## What they would get\n\n## Severity\n\nLow / Medium / High / Critical, because …\n\n## Plan\n\n- [ ] Contain\n- [ ] Rotate exposed credentials\n- [ ] Fix and test\n- [ ] Release\n- [ ] Tell the people affected\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:troubleshooting-log",
+      "label": "no options",
+      "options": {
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Troubleshooting log",
+        "body": "## Problem\n\n## Environment\n\n## Log\n\n| Time | Tried | Result |\n| --- | --- | --- |\n|  |  |  |\n\n## Ruled out\n\n-\n\n## What worked\n\n## For next time\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:troubleshooting-log",
+      "label": "fallback notebook",
+      "options": {
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Troubleshooting log",
+        "body": "## Problem\n\n## Environment\n\n## Log\n\n| Time | Tried | Result |\n| --- | --- | --- |\n|  |  |  |\n\n## Ruled out\n\n-\n\n## What worked\n\n## For next time\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:troubleshooting-log",
+      "label": "tag option",
+      "options": {
+        "tag": "work",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Troubleshooting log",
+        "body": "## Problem\n\n## Environment\n\n## Log\n\n| Time | Tried | Result |\n| --- | --- | --- |\n|  |  |  |\n\n## Ruled out\n\n-\n\n## What worked\n\n## For next time\n",
+        "tags": [
+          "work"
+        ],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:troubleshooting-log",
+      "label": "status option",
+      "options": {
+        "status": "On hold",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Troubleshooting log",
+        "body": "## Problem\n\n## Environment\n\n## Log\n\n| Time | Tried | Result |\n| --- | --- | --- |\n|  |  |  |\n\n## Ruled out\n\n-\n\n## What worked\n\n## For next time\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "On hold"
+      }
+    },
+    {
+      "templateId": "note:template:troubleshooting-log",
+      "label": "notebooks for meta lookup",
+      "options": {
+        "notebooks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "name": "Projects",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "name": "Writing",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000003",
+            "name": "Drafts",
+            "parentId": "b0000000-0000-4000-8000-000000000002",
+            "color": "unknown-extra-field"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "name": "Engineering",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000005",
+            "name": "Journal",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000006",
+            "name": "Archive",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000007",
+            "name": "Café Ideas",
+            "parentId": null
+          }
+        ],
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "defaultNotebook": "b0000000-0000-4000-8000-000000000005",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Troubleshooting log",
+        "body": "## Problem\n\n## Environment\n\n## Log\n\n| Time | Tried | Result |\n| --- | --- | --- |\n|  |  |  |\n\n## Ruled out\n\n-\n\n## What worked\n\n## For next time\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:adr",
+      "label": "no options",
+      "options": {
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "ADR: name the decision",
+        "body": "- Date: {{ 'now' | date: '%Y-%m-%d' }}\n- State: proposed\n\n## Situation\n\nWhat forces us to decide?\n\n## Decision\n\nWe will …\n\n## Alternatives we rejected\n\n-\n\n## Consequences\n\n- Easier:\n- Harder:\n\n## Review when\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:adr",
+      "label": "fallback notebook",
+      "options": {
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "ADR: name the decision",
+        "body": "- Date: {{ 'now' | date: '%Y-%m-%d' }}\n- State: proposed\n\n## Situation\n\nWhat forces us to decide?\n\n## Decision\n\nWe will …\n\n## Alternatives we rejected\n\n-\n\n## Consequences\n\n- Easier:\n- Harder:\n\n## Review when\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:adr",
+      "label": "tag option",
+      "options": {
+        "tag": "work",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "ADR: name the decision",
+        "body": "- Date: {{ 'now' | date: '%Y-%m-%d' }}\n- State: proposed\n\n## Situation\n\nWhat forces us to decide?\n\n## Decision\n\nWe will …\n\n## Alternatives we rejected\n\n-\n\n## Consequences\n\n- Easier:\n- Harder:\n\n## Review when\n",
+        "tags": [
+          "work"
+        ],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:adr",
+      "label": "status option",
+      "options": {
+        "status": "On hold",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "ADR: name the decision",
+        "body": "- Date: {{ 'now' | date: '%Y-%m-%d' }}\n- State: proposed\n\n## Situation\n\nWhat forces us to decide?\n\n## Decision\n\nWe will …\n\n## Alternatives we rejected\n\n-\n\n## Consequences\n\n- Easier:\n- Harder:\n\n## Review when\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "On hold"
+      }
+    },
+    {
+      "templateId": "note:template:adr",
+      "label": "notebooks for meta lookup",
+      "options": {
+        "notebooks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "name": "Projects",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "name": "Writing",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000003",
+            "name": "Drafts",
+            "parentId": "b0000000-0000-4000-8000-000000000002",
+            "color": "unknown-extra-field"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "name": "Engineering",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000005",
+            "name": "Journal",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000006",
+            "name": "Archive",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000007",
+            "name": "Café Ideas",
+            "parentId": null
+          }
+        ],
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "defaultNotebook": "b0000000-0000-4000-8000-000000000005",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "ADR: name the decision",
+        "body": "- Date: {{ 'now' | date: '%Y-%m-%d' }}\n- State: proposed\n\n## Situation\n\nWhat forces us to decide?\n\n## Decision\n\nWe will …\n\n## Alternatives we rejected\n\n-\n\n## Consequences\n\n- Easier:\n- Harder:\n\n## Review when\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:server-architecture",
+      "label": "no options",
+      "options": {
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Server architecture",
+        "body": "## Purpose\n\n## Picture\n\n```mermaid\ngraph LR\n  Client --> API --> Database\n```\n\n## Parts\n\n| Part | Responsibility | Owner |\n| --- | --- | --- |\n|  |  |  |\n\n## Data\n\nWhat is stored, where, and for how long?\n\n## Failure\n\n| If this fails | Users see | We do |\n| --- | --- | --- |\n|  |  |  |\n\n## Security\n\n## Running it\n\nDeploy, logs, backups and alerts.\n\n## Growth\n\nWhat breaks first with ten times the load?\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:server-architecture",
+      "label": "fallback notebook",
+      "options": {
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Server architecture",
+        "body": "## Purpose\n\n## Picture\n\n```mermaid\ngraph LR\n  Client --> API --> Database\n```\n\n## Parts\n\n| Part | Responsibility | Owner |\n| --- | --- | --- |\n|  |  |  |\n\n## Data\n\nWhat is stored, where, and for how long?\n\n## Failure\n\n| If this fails | Users see | We do |\n| --- | --- | --- |\n|  |  |  |\n\n## Security\n\n## Running it\n\nDeploy, logs, backups and alerts.\n\n## Growth\n\nWhat breaks first with ten times the load?\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:server-architecture",
+      "label": "tag option",
+      "options": {
+        "tag": "work",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Server architecture",
+        "body": "## Purpose\n\n## Picture\n\n```mermaid\ngraph LR\n  Client --> API --> Database\n```\n\n## Parts\n\n| Part | Responsibility | Owner |\n| --- | --- | --- |\n|  |  |  |\n\n## Data\n\nWhat is stored, where, and for how long?\n\n## Failure\n\n| If this fails | Users see | We do |\n| --- | --- | --- |\n|  |  |  |\n\n## Security\n\n## Running it\n\nDeploy, logs, backups and alerts.\n\n## Growth\n\nWhat breaks first with ten times the load?\n",
+        "tags": [
+          "work"
+        ],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:server-architecture",
+      "label": "status option",
+      "options": {
+        "status": "On hold",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Server architecture",
+        "body": "## Purpose\n\n## Picture\n\n```mermaid\ngraph LR\n  Client --> API --> Database\n```\n\n## Parts\n\n| Part | Responsibility | Owner |\n| --- | --- | --- |\n|  |  |  |\n\n## Data\n\nWhat is stored, where, and for how long?\n\n## Failure\n\n| If this fails | Users see | We do |\n| --- | --- | --- |\n|  |  |  |\n\n## Security\n\n## Running it\n\nDeploy, logs, backups and alerts.\n\n## Growth\n\nWhat breaks first with ten times the load?\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "On hold"
+      }
+    },
+    {
+      "templateId": "note:template:server-architecture",
+      "label": "notebooks for meta lookup",
+      "options": {
+        "notebooks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "name": "Projects",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "name": "Writing",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000003",
+            "name": "Drafts",
+            "parentId": "b0000000-0000-4000-8000-000000000002",
+            "color": "unknown-extra-field"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "name": "Engineering",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000005",
+            "name": "Journal",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000006",
+            "name": "Archive",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000007",
+            "name": "Café Ideas",
+            "parentId": null
+          }
+        ],
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "defaultNotebook": "b0000000-0000-4000-8000-000000000005",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Server architecture",
+        "body": "## Purpose\n\n## Picture\n\n```mermaid\ngraph LR\n  Client --> API --> Database\n```\n\n## Parts\n\n| Part | Responsibility | Owner |\n| --- | --- | --- |\n|  |  |  |\n\n## Data\n\nWhat is stored, where, and for how long?\n\n## Failure\n\n| If this fails | Users see | We do |\n| --- | --- | --- |\n|  |  |  |\n\n## Security\n\n## Running it\n\nDeploy, logs, backups and alerts.\n\n## Growth\n\nWhat breaks first with ten times the load?\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:codebase-exploration",
+      "label": "no options",
+      "options": {
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Codebase exploration",
+        "body": "## What I want to understand\n\n## How to run it\n\n```sh\n```\n\n## Entry points\n\n-\n\n## Map\n\n| Folder | What lives there |\n| --- | --- |\n|  |  |\n\n## One request, end to end\n\n1.\n\n## Conventions\n\n## Surprises\n\n## Open questions\n\n- [ ]\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:codebase-exploration",
+      "label": "fallback notebook",
+      "options": {
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Codebase exploration",
+        "body": "## What I want to understand\n\n## How to run it\n\n```sh\n```\n\n## Entry points\n\n-\n\n## Map\n\n| Folder | What lives there |\n| --- | --- |\n|  |  |\n\n## One request, end to end\n\n1.\n\n## Conventions\n\n## Surprises\n\n## Open questions\n\n- [ ]\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:codebase-exploration",
+      "label": "tag option",
+      "options": {
+        "tag": "work",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Codebase exploration",
+        "body": "## What I want to understand\n\n## How to run it\n\n```sh\n```\n\n## Entry points\n\n-\n\n## Map\n\n| Folder | What lives there |\n| --- | --- |\n|  |  |\n\n## One request, end to end\n\n1.\n\n## Conventions\n\n## Surprises\n\n## Open questions\n\n- [ ]\n",
+        "tags": [
+          "work"
+        ],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:codebase-exploration",
+      "label": "status option",
+      "options": {
+        "status": "On hold",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Codebase exploration",
+        "body": "## What I want to understand\n\n## How to run it\n\n```sh\n```\n\n## Entry points\n\n-\n\n## Map\n\n| Folder | What lives there |\n| --- | --- |\n|  |  |\n\n## One request, end to end\n\n1.\n\n## Conventions\n\n## Surprises\n\n## Open questions\n\n- [ ]\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "On hold"
+      }
+    },
+    {
+      "templateId": "note:template:codebase-exploration",
+      "label": "notebooks for meta lookup",
+      "options": {
+        "notebooks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "name": "Projects",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "name": "Writing",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000003",
+            "name": "Drafts",
+            "parentId": "b0000000-0000-4000-8000-000000000002",
+            "color": "unknown-extra-field"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "name": "Engineering",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000005",
+            "name": "Journal",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000006",
+            "name": "Archive",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000007",
+            "name": "Café Ideas",
+            "parentId": null
+          }
+        ],
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "defaultNotebook": "b0000000-0000-4000-8000-000000000005",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Codebase exploration",
+        "body": "## What I want to understand\n\n## How to run it\n\n```sh\n```\n\n## Entry points\n\n-\n\n## Map\n\n| Folder | What lives there |\n| --- | --- |\n|  |  |\n\n## One request, end to end\n\n1.\n\n## Conventions\n\n## Surprises\n\n## Open questions\n\n- [ ]\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:concept-deep-dive",
+      "label": "no options",
+      "options": {
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Concept deep dive",
+        "body": "## Concept\n\n## Plain explanation\n\nExplain it to someone new, without jargon.\n\n## How it works\n\n## Example\n\n```text\n```\n\n## When it helps, when it hurts\n\n## Often confused with\n\n## Sources\n\n-\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:concept-deep-dive",
+      "label": "fallback notebook",
+      "options": {
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Concept deep dive",
+        "body": "## Concept\n\n## Plain explanation\n\nExplain it to someone new, without jargon.\n\n## How it works\n\n## Example\n\n```text\n```\n\n## When it helps, when it hurts\n\n## Often confused with\n\n## Sources\n\n-\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:concept-deep-dive",
+      "label": "tag option",
+      "options": {
+        "tag": "work",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Concept deep dive",
+        "body": "## Concept\n\n## Plain explanation\n\nExplain it to someone new, without jargon.\n\n## How it works\n\n## Example\n\n```text\n```\n\n## When it helps, when it hurts\n\n## Often confused with\n\n## Sources\n\n-\n",
+        "tags": [
+          "work"
+        ],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:concept-deep-dive",
+      "label": "status option",
+      "options": {
+        "status": "On hold",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Concept deep dive",
+        "body": "## Concept\n\n## Plain explanation\n\nExplain it to someone new, without jargon.\n\n## How it works\n\n## Example\n\n```text\n```\n\n## When it helps, when it hurts\n\n## Often confused with\n\n## Sources\n\n-\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "On hold"
+      }
+    },
+    {
+      "templateId": "note:template:concept-deep-dive",
+      "label": "notebooks for meta lookup",
+      "options": {
+        "notebooks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "name": "Projects",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "name": "Writing",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000003",
+            "name": "Drafts",
+            "parentId": "b0000000-0000-4000-8000-000000000002",
+            "color": "unknown-extra-field"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "name": "Engineering",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000005",
+            "name": "Journal",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000006",
+            "name": "Archive",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000007",
+            "name": "Café Ideas",
+            "parentId": null
+          }
+        ],
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "defaultNotebook": "b0000000-0000-4000-8000-000000000005",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Concept deep dive",
+        "body": "## Concept\n\n## Plain explanation\n\nExplain it to someone new, without jargon.\n\n## How it works\n\n## Example\n\n```text\n```\n\n## When it helps, when it hurts\n\n## Often confused with\n\n## Sources\n\n-\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:reading-summary",
+      "label": "no options",
+      "options": {
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Reading summary",
+        "body": "## Source\n\n## Main argument\n\n## Three things to keep\n\n1.\n2.\n3.\n\n## Disagree or unsure\n\n## Use it for\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:reading-summary",
+      "label": "fallback notebook",
+      "options": {
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Reading summary",
+        "body": "## Source\n\n## Main argument\n\n## Three things to keep\n\n1.\n2.\n3.\n\n## Disagree or unsure\n\n## Use it for\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:reading-summary",
+      "label": "tag option",
+      "options": {
+        "tag": "work",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Reading summary",
+        "body": "## Source\n\n## Main argument\n\n## Three things to keep\n\n1.\n2.\n3.\n\n## Disagree or unsure\n\n## Use it for\n",
+        "tags": [
+          "work"
+        ],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:reading-summary",
+      "label": "status option",
+      "options": {
+        "status": "On hold",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Reading summary",
+        "body": "## Source\n\n## Main argument\n\n## Three things to keep\n\n1.\n2.\n3.\n\n## Disagree or unsure\n\n## Use it for\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "On hold"
+      }
+    },
+    {
+      "templateId": "note:template:reading-summary",
+      "label": "notebooks for meta lookup",
+      "options": {
+        "notebooks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "name": "Projects",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "name": "Writing",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000003",
+            "name": "Drafts",
+            "parentId": "b0000000-0000-4000-8000-000000000002",
+            "color": "unknown-extra-field"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "name": "Engineering",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000005",
+            "name": "Journal",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000006",
+            "name": "Archive",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000007",
+            "name": "Café Ideas",
+            "parentId": null
+          }
+        ],
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "defaultNotebook": "b0000000-0000-4000-8000-000000000005",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Reading summary",
+        "body": "## Source\n\n## Main argument\n\n## Three things to keep\n\n1.\n2.\n3.\n\n## Disagree or unsure\n\n## Use it for\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:tool-hands-on",
+      "label": "no options",
+      "options": {
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Tool hands-on",
+        "body": "## Tool\n\n## What I hoped it would do\n\n## Setup\n\n```sh\n```\n\n## First task\n\n## Good\n\n## Annoying\n\n## Keep it?\n\nYes / No / Later, because …\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:tool-hands-on",
+      "label": "fallback notebook",
+      "options": {
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Tool hands-on",
+        "body": "## Tool\n\n## What I hoped it would do\n\n## Setup\n\n```sh\n```\n\n## First task\n\n## Good\n\n## Annoying\n\n## Keep it?\n\nYes / No / Later, because …\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:tool-hands-on",
+      "label": "tag option",
+      "options": {
+        "tag": "work",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Tool hands-on",
+        "body": "## Tool\n\n## What I hoped it would do\n\n## Setup\n\n```sh\n```\n\n## First task\n\n## Good\n\n## Annoying\n\n## Keep it?\n\nYes / No / Later, because …\n",
+        "tags": [
+          "work"
+        ],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:tool-hands-on",
+      "label": "status option",
+      "options": {
+        "status": "On hold",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Tool hands-on",
+        "body": "## Tool\n\n## What I hoped it would do\n\n## Setup\n\n```sh\n```\n\n## First task\n\n## Good\n\n## Annoying\n\n## Keep it?\n\nYes / No / Later, because …\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "On hold"
+      }
+    },
+    {
+      "templateId": "note:template:tool-hands-on",
+      "label": "notebooks for meta lookup",
+      "options": {
+        "notebooks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "name": "Projects",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "name": "Writing",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000003",
+            "name": "Drafts",
+            "parentId": "b0000000-0000-4000-8000-000000000002",
+            "color": "unknown-extra-field"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "name": "Engineering",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000005",
+            "name": "Journal",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000006",
+            "name": "Archive",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000007",
+            "name": "Café Ideas",
+            "parentId": null
+          }
+        ],
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "defaultNotebook": "b0000000-0000-4000-8000-000000000005",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Tool hands-on",
+        "body": "## Tool\n\n## What I hoped it would do\n\n## Setup\n\n```sh\n```\n\n## First task\n\n## Good\n\n## Annoying\n\n## Keep it?\n\nYes / No / Later, because …\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:architectural-changes-plan",
+      "label": "no options",
+      "options": {
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Architectural changes plan",
+        "body": "## Today\n\n## Problem with today\n\n## Target shape\n\n```mermaid\ngraph LR\n  Before --> After\n```\n\n## Not changing\n\n## Stages\n\nEach stage can ship and be rolled back on its own.\n\n- [ ] Stage 1:\n- [ ] Stage 2:\n- [ ] Remove the old path\n\n## Data migration\n\n## Rollback\n\n## Risks\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:architectural-changes-plan",
+      "label": "fallback notebook",
+      "options": {
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Architectural changes plan",
+        "body": "## Today\n\n## Problem with today\n\n## Target shape\n\n```mermaid\ngraph LR\n  Before --> After\n```\n\n## Not changing\n\n## Stages\n\nEach stage can ship and be rolled back on its own.\n\n- [ ] Stage 1:\n- [ ] Stage 2:\n- [ ] Remove the old path\n\n## Data migration\n\n## Rollback\n\n## Risks\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:architectural-changes-plan",
+      "label": "tag option",
+      "options": {
+        "tag": "work",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Architectural changes plan",
+        "body": "## Today\n\n## Problem with today\n\n## Target shape\n\n```mermaid\ngraph LR\n  Before --> After\n```\n\n## Not changing\n\n## Stages\n\nEach stage can ship and be rolled back on its own.\n\n- [ ] Stage 1:\n- [ ] Stage 2:\n- [ ] Remove the old path\n\n## Data migration\n\n## Rollback\n\n## Risks\n",
+        "tags": [
+          "work"
+        ],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:architectural-changes-plan",
+      "label": "status option",
+      "options": {
+        "status": "On hold",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Architectural changes plan",
+        "body": "## Today\n\n## Problem with today\n\n## Target shape\n\n```mermaid\ngraph LR\n  Before --> After\n```\n\n## Not changing\n\n## Stages\n\nEach stage can ship and be rolled back on its own.\n\n- [ ] Stage 1:\n- [ ] Stage 2:\n- [ ] Remove the old path\n\n## Data migration\n\n## Rollback\n\n## Risks\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "On hold"
+      }
+    },
+    {
+      "templateId": "note:template:architectural-changes-plan",
+      "label": "notebooks for meta lookup",
+      "options": {
+        "notebooks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "name": "Projects",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "name": "Writing",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000003",
+            "name": "Drafts",
+            "parentId": "b0000000-0000-4000-8000-000000000002",
+            "color": "unknown-extra-field"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "name": "Engineering",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000005",
+            "name": "Journal",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000006",
+            "name": "Archive",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000007",
+            "name": "Café Ideas",
+            "parentId": null
+          }
+        ],
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "defaultNotebook": "b0000000-0000-4000-8000-000000000005",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Architectural changes plan",
+        "body": "## Today\n\n## Problem with today\n\n## Target shape\n\n```mermaid\ngraph LR\n  Before --> After\n```\n\n## Not changing\n\n## Stages\n\nEach stage can ship and be rolled back on its own.\n\n- [ ] Stage 1:\n- [ ] Stage 2:\n- [ ] Remove the old path\n\n## Data migration\n\n## Rollback\n\n## Risks\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:feature-plan",
+      "label": "no options",
+      "options": {
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Feature planning",
+        "body": "## User and need\n\n## What they can do afterwards\n\n## Out of scope\n\n## Flow\n\n1.\n\n## Edge cases\n\n- Empty:\n- Error:\n- Offline:\n\n## Done when\n\n- [ ]\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:feature-plan",
+      "label": "fallback notebook",
+      "options": {
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Feature planning",
+        "body": "## User and need\n\n## What they can do afterwards\n\n## Out of scope\n\n## Flow\n\n1.\n\n## Edge cases\n\n- Empty:\n- Error:\n- Offline:\n\n## Done when\n\n- [ ]\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:feature-plan",
+      "label": "tag option",
+      "options": {
+        "tag": "work",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Feature planning",
+        "body": "## User and need\n\n## What they can do afterwards\n\n## Out of scope\n\n## Flow\n\n1.\n\n## Edge cases\n\n- Empty:\n- Error:\n- Offline:\n\n## Done when\n\n- [ ]\n",
+        "tags": [
+          "work"
+        ],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:feature-plan",
+      "label": "status option",
+      "options": {
+        "status": "On hold",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Feature planning",
+        "body": "## User and need\n\n## What they can do afterwards\n\n## Out of scope\n\n## Flow\n\n1.\n\n## Edge cases\n\n- Empty:\n- Error:\n- Offline:\n\n## Done when\n\n- [ ]\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "On hold"
+      }
+    },
+    {
+      "templateId": "note:template:feature-plan",
+      "label": "notebooks for meta lookup",
+      "options": {
+        "notebooks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "name": "Projects",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "name": "Writing",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000003",
+            "name": "Drafts",
+            "parentId": "b0000000-0000-4000-8000-000000000002",
+            "color": "unknown-extra-field"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "name": "Engineering",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000005",
+            "name": "Journal",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000006",
+            "name": "Archive",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000007",
+            "name": "Café Ideas",
+            "parentId": null
+          }
+        ],
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "defaultNotebook": "b0000000-0000-4000-8000-000000000005",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Feature planning",
+        "body": "## User and need\n\n## What they can do afterwards\n\n## Out of scope\n\n## Flow\n\n1.\n\n## Edge cases\n\n- Empty:\n- Error:\n- Offline:\n\n## Done when\n\n- [ ]\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:implementation-plan",
+      "label": "no options",
+      "options": {
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Implementation plan",
+        "body": "## Goal\n\n## Background\n\nLinks to the decision or specification.\n\n## Approach\n\n## Files and interfaces\n\n| Place | Change |\n| --- | --- |\n|  |  |\n\n## Steps\n\n- [ ] 1.\n- [ ] 2.\n- [ ] 3.\n\n## Verification\n\n```sh\n```\n\n## Risks and unknowns\n\n## Progress notes\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:implementation-plan",
+      "label": "fallback notebook",
+      "options": {
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Implementation plan",
+        "body": "## Goal\n\n## Background\n\nLinks to the decision or specification.\n\n## Approach\n\n## Files and interfaces\n\n| Place | Change |\n| --- | --- |\n|  |  |\n\n## Steps\n\n- [ ] 1.\n- [ ] 2.\n- [ ] 3.\n\n## Verification\n\n```sh\n```\n\n## Risks and unknowns\n\n## Progress notes\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:implementation-plan",
+      "label": "tag option",
+      "options": {
+        "tag": "work",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Implementation plan",
+        "body": "## Goal\n\n## Background\n\nLinks to the decision or specification.\n\n## Approach\n\n## Files and interfaces\n\n| Place | Change |\n| --- | --- |\n|  |  |\n\n## Steps\n\n- [ ] 1.\n- [ ] 2.\n- [ ] 3.\n\n## Verification\n\n```sh\n```\n\n## Risks and unknowns\n\n## Progress notes\n",
+        "tags": [
+          "work"
+        ],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:implementation-plan",
+      "label": "status option",
+      "options": {
+        "status": "On hold",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Implementation plan",
+        "body": "## Goal\n\n## Background\n\nLinks to the decision or specification.\n\n## Approach\n\n## Files and interfaces\n\n| Place | Change |\n| --- | --- |\n|  |  |\n\n## Steps\n\n- [ ] 1.\n- [ ] 2.\n- [ ] 3.\n\n## Verification\n\n```sh\n```\n\n## Risks and unknowns\n\n## Progress notes\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "On hold"
+      }
+    },
+    {
+      "templateId": "note:template:implementation-plan",
+      "label": "notebooks for meta lookup",
+      "options": {
+        "notebooks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "name": "Projects",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "name": "Writing",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000003",
+            "name": "Drafts",
+            "parentId": "b0000000-0000-4000-8000-000000000002",
+            "color": "unknown-extra-field"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "name": "Engineering",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000005",
+            "name": "Journal",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000006",
+            "name": "Archive",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000007",
+            "name": "Café Ideas",
+            "parentId": null
+          }
+        ],
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "defaultNotebook": "b0000000-0000-4000-8000-000000000005",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Implementation plan",
+        "body": "## Goal\n\n## Background\n\nLinks to the decision or specification.\n\n## Approach\n\n## Files and interfaces\n\n| Place | Change |\n| --- | --- |\n|  |  |\n\n## Steps\n\n- [ ] 1.\n- [ ] 2.\n- [ ] 3.\n\n## Verification\n\n```sh\n```\n\n## Risks and unknowns\n\n## Progress notes\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:project-brief",
+      "label": "no options",
+      "options": {
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Project brief",
+        "body": "## Why\n\n## For whom\n\n## Outcome\n\nHow we will know it worked:\n\n## Scope\n\n- In:\n- Out:\n\n## Constraints\n\nTime, money, people, technology.\n\n## People\n\n| Role | Name |\n| --- | --- |\n| Decides |  |\n| Builds |  |\n\n## First milestone\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:project-brief",
+      "label": "fallback notebook",
+      "options": {
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Project brief",
+        "body": "## Why\n\n## For whom\n\n## Outcome\n\nHow we will know it worked:\n\n## Scope\n\n- In:\n- Out:\n\n## Constraints\n\nTime, money, people, technology.\n\n## People\n\n| Role | Name |\n| --- | --- |\n| Decides |  |\n| Builds |  |\n\n## First milestone\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:project-brief",
+      "label": "tag option",
+      "options": {
+        "tag": "work",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Project brief",
+        "body": "## Why\n\n## For whom\n\n## Outcome\n\nHow we will know it worked:\n\n## Scope\n\n- In:\n- Out:\n\n## Constraints\n\nTime, money, people, technology.\n\n## People\n\n| Role | Name |\n| --- | --- |\n| Decides |  |\n| Builds |  |\n\n## First milestone\n",
+        "tags": [
+          "work"
+        ],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:project-brief",
+      "label": "status option",
+      "options": {
+        "status": "On hold",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Project brief",
+        "body": "## Why\n\n## For whom\n\n## Outcome\n\nHow we will know it worked:\n\n## Scope\n\n- In:\n- Out:\n\n## Constraints\n\nTime, money, people, technology.\n\n## People\n\n| Role | Name |\n| --- | --- |\n| Decides |  |\n| Builds |  |\n\n## First milestone\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "On hold"
+      }
+    },
+    {
+      "templateId": "note:template:project-brief",
+      "label": "notebooks for meta lookup",
+      "options": {
+        "notebooks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "name": "Projects",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "name": "Writing",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000003",
+            "name": "Drafts",
+            "parentId": "b0000000-0000-4000-8000-000000000002",
+            "color": "unknown-extra-field"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "name": "Engineering",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000005",
+            "name": "Journal",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000006",
+            "name": "Archive",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000007",
+            "name": "Café Ideas",
+            "parentId": null
+          }
+        ],
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "defaultNotebook": "b0000000-0000-4000-8000-000000000005",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Project brief",
+        "body": "## Why\n\n## For whom\n\n## Outcome\n\nHow we will know it worked:\n\n## Scope\n\n- In:\n- Out:\n\n## Constraints\n\nTime, money, people, technology.\n\n## People\n\n| Role | Name |\n| --- | --- |\n| Decides |  |\n| Builds |  |\n\n## First milestone\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:refactoring-plan",
+      "label": "no options",
+      "options": {
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Refactoring plan",
+        "body": "## Pain\n\n## Behavior that must not change\n\n## Safety net\n\n- [ ] Tests cover the behavior above\n\n## Small steps\n\n- [ ]\n\n## Stop when\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:refactoring-plan",
+      "label": "fallback notebook",
+      "options": {
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Refactoring plan",
+        "body": "## Pain\n\n## Behavior that must not change\n\n## Safety net\n\n- [ ] Tests cover the behavior above\n\n## Small steps\n\n- [ ]\n\n## Stop when\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:refactoring-plan",
+      "label": "tag option",
+      "options": {
+        "tag": "work",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Refactoring plan",
+        "body": "## Pain\n\n## Behavior that must not change\n\n## Safety net\n\n- [ ] Tests cover the behavior above\n\n## Small steps\n\n- [ ]\n\n## Stop when\n",
+        "tags": [
+          "work"
+        ],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:refactoring-plan",
+      "label": "status option",
+      "options": {
+        "status": "On hold",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Refactoring plan",
+        "body": "## Pain\n\n## Behavior that must not change\n\n## Safety net\n\n- [ ] Tests cover the behavior above\n\n## Small steps\n\n- [ ]\n\n## Stop when\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "On hold"
+      }
+    },
+    {
+      "templateId": "note:template:refactoring-plan",
+      "label": "notebooks for meta lookup",
+      "options": {
+        "notebooks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "name": "Projects",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "name": "Writing",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000003",
+            "name": "Drafts",
+            "parentId": "b0000000-0000-4000-8000-000000000002",
+            "color": "unknown-extra-field"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "name": "Engineering",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000005",
+            "name": "Journal",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000006",
+            "name": "Archive",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000007",
+            "name": "Café Ideas",
+            "parentId": null
+          }
+        ],
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "defaultNotebook": "b0000000-0000-4000-8000-000000000005",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Refactoring plan",
+        "body": "## Pain\n\n## Behavior that must not change\n\n## Safety net\n\n- [ ] Tests cover the behavior above\n\n## Small steps\n\n- [ ]\n\n## Stop when\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:release-plan",
+      "label": "no options",
+      "options": {
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Release plan",
+        "body": "## Version\n\n## Includes\n\n## Before\n\n- [ ] Checks are green\n- [ ] Changelog written\n- [ ] Upgrade tried from the previous version\n\n## Release\n\n- [ ] Tag and publish\n- [ ] Install the published build\n\n## After\n\n- [ ] Watch for reports\n\n## If it goes wrong\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:release-plan",
+      "label": "fallback notebook",
+      "options": {
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Release plan",
+        "body": "## Version\n\n## Includes\n\n## Before\n\n- [ ] Checks are green\n- [ ] Changelog written\n- [ ] Upgrade tried from the previous version\n\n## Release\n\n- [ ] Tag and publish\n- [ ] Install the published build\n\n## After\n\n- [ ] Watch for reports\n\n## If it goes wrong\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:release-plan",
+      "label": "tag option",
+      "options": {
+        "tag": "work",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Release plan",
+        "body": "## Version\n\n## Includes\n\n## Before\n\n- [ ] Checks are green\n- [ ] Changelog written\n- [ ] Upgrade tried from the previous version\n\n## Release\n\n- [ ] Tag and publish\n- [ ] Install the published build\n\n## After\n\n- [ ] Watch for reports\n\n## If it goes wrong\n",
+        "tags": [
+          "work"
+        ],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:release-plan",
+      "label": "status option",
+      "options": {
+        "status": "On hold",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Release plan",
+        "body": "## Version\n\n## Includes\n\n## Before\n\n- [ ] Checks are green\n- [ ] Changelog written\n- [ ] Upgrade tried from the previous version\n\n## Release\n\n- [ ] Tag and publish\n- [ ] Install the published build\n\n## After\n\n- [ ] Watch for reports\n\n## If it goes wrong\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "On hold"
+      }
+    },
+    {
+      "templateId": "note:template:release-plan",
+      "label": "notebooks for meta lookup",
+      "options": {
+        "notebooks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "name": "Projects",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "name": "Writing",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000003",
+            "name": "Drafts",
+            "parentId": "b0000000-0000-4000-8000-000000000002",
+            "color": "unknown-extra-field"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "name": "Engineering",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000005",
+            "name": "Journal",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000006",
+            "name": "Archive",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000007",
+            "name": "Café Ideas",
+            "parentId": null
+          }
+        ],
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "defaultNotebook": "b0000000-0000-4000-8000-000000000005",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Release plan",
+        "body": "## Version\n\n## Includes\n\n## Before\n\n- [ ] Checks are green\n- [ ] Changelog written\n- [ ] Upgrade tried from the previous version\n\n## Release\n\n- [ ] Tag and publish\n- [ ] Install the published build\n\n## After\n\n- [ ] Watch for reports\n\n## If it goes wrong\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:test-plan",
+      "label": "no options",
+      "options": {
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Test plan",
+        "body": "## Under test\n\n## Risks worth testing\n\n## Cases\n\n| Case | Steps | Expected | Result |\n| --- | --- | --- | --- |\n|  |  |  |  |\n\n## Automated\n\n## By hand\n\n## Not covered\n\n## Ready to ship when\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:test-plan",
+      "label": "fallback notebook",
+      "options": {
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Test plan",
+        "body": "## Under test\n\n## Risks worth testing\n\n## Cases\n\n| Case | Steps | Expected | Result |\n| --- | --- | --- | --- |\n|  |  |  |  |\n\n## Automated\n\n## By hand\n\n## Not covered\n\n## Ready to ship when\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:test-plan",
+      "label": "tag option",
+      "options": {
+        "tag": "work",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Test plan",
+        "body": "## Under test\n\n## Risks worth testing\n\n## Cases\n\n| Case | Steps | Expected | Result |\n| --- | --- | --- | --- |\n|  |  |  |  |\n\n## Automated\n\n## By hand\n\n## Not covered\n\n## Ready to ship when\n",
+        "tags": [
+          "work"
+        ],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:test-plan",
+      "label": "status option",
+      "options": {
+        "status": "On hold",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Test plan",
+        "body": "## Under test\n\n## Risks worth testing\n\n## Cases\n\n| Case | Steps | Expected | Result |\n| --- | --- | --- | --- |\n|  |  |  |  |\n\n## Automated\n\n## By hand\n\n## Not covered\n\n## Ready to ship when\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "On hold"
+      }
+    },
+    {
+      "templateId": "note:template:test-plan",
+      "label": "notebooks for meta lookup",
+      "options": {
+        "notebooks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "name": "Projects",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "name": "Writing",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000003",
+            "name": "Drafts",
+            "parentId": "b0000000-0000-4000-8000-000000000002",
+            "color": "unknown-extra-field"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "name": "Engineering",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000005",
+            "name": "Journal",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000006",
+            "name": "Archive",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000007",
+            "name": "Café Ideas",
+            "parentId": null
+          }
+        ],
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "defaultNotebook": "b0000000-0000-4000-8000-000000000005",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Test plan",
+        "body": "## Under test\n\n## Risks worth testing\n\n## Cases\n\n| Case | Steps | Expected | Result |\n| --- | --- | --- | --- |\n|  |  |  |  |\n\n## Automated\n\n## By hand\n\n## Not covered\n\n## Ready to ship when\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:chore",
+      "label": "no options",
+      "options": {
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Chore",
+        "body": "## Task\n\n## Why\n\n## Steps\n\n- [ ]\n\n## Check\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:chore",
+      "label": "fallback notebook",
+      "options": {
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Chore",
+        "body": "## Task\n\n## Why\n\n## Steps\n\n- [ ]\n\n## Check\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:chore",
+      "label": "tag option",
+      "options": {
+        "tag": "work",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Chore",
+        "body": "## Task\n\n## Why\n\n## Steps\n\n- [ ]\n\n## Check\n",
+        "tags": [
+          "work"
+        ],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:chore",
+      "label": "status option",
+      "options": {
+        "status": "On hold",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Chore",
+        "body": "## Task\n\n## Why\n\n## Steps\n\n- [ ]\n\n## Check\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "On hold"
+      }
+    },
+    {
+      "templateId": "note:template:chore",
+      "label": "notebooks for meta lookup",
+      "options": {
+        "notebooks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "name": "Projects",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "name": "Writing",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000003",
+            "name": "Drafts",
+            "parentId": "b0000000-0000-4000-8000-000000000002",
+            "color": "unknown-extra-field"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "name": "Engineering",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000005",
+            "name": "Journal",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000006",
+            "name": "Archive",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000007",
+            "name": "Café Ideas",
+            "parentId": null
+          }
+        ],
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "defaultNotebook": "b0000000-0000-4000-8000-000000000005",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Chore",
+        "body": "## Task\n\n## Why\n\n## Steps\n\n- [ ]\n\n## Check\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:daily-report",
+      "label": "no options",
+      "options": {
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "2024-03-09 - Daily Report",
+        "body": "## Done\n\n-\n\n## Doing\n\n-\n\n## Blocked\n\n-\n\n## Tomorrow\n\n-\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:daily-report",
+      "label": "fallback notebook",
+      "options": {
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "2024-03-09 - Daily Report",
+        "body": "## Done\n\n-\n\n## Doing\n\n-\n\n## Blocked\n\n-\n\n## Tomorrow\n\n-\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:daily-report",
+      "label": "tag option",
+      "options": {
+        "tag": "work",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "2024-03-09 - Daily Report",
+        "body": "## Done\n\n-\n\n## Doing\n\n-\n\n## Blocked\n\n-\n\n## Tomorrow\n\n-\n",
+        "tags": [
+          "work"
+        ],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:daily-report",
+      "label": "status option",
+      "options": {
+        "status": "On hold",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "2024-03-09 - Daily Report",
+        "body": "## Done\n\n-\n\n## Doing\n\n-\n\n## Blocked\n\n-\n\n## Tomorrow\n\n-\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "On hold"
+      }
+    },
+    {
+      "templateId": "note:template:daily-report",
+      "label": "notebooks for meta lookup",
+      "options": {
+        "notebooks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "name": "Projects",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "name": "Writing",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000003",
+            "name": "Drafts",
+            "parentId": "b0000000-0000-4000-8000-000000000002",
+            "color": "unknown-extra-field"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "name": "Engineering",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000005",
+            "name": "Journal",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000006",
+            "name": "Archive",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000007",
+            "name": "Café Ideas",
+            "parentId": null
+          }
+        ],
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "defaultNotebook": "b0000000-0000-4000-8000-000000000005",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "2024-03-09 - Daily Report",
+        "body": "## Done\n\n-\n\n## Doing\n\n-\n\n## Blocked\n\n-\n\n## Tomorrow\n\n-\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:meeting-notes",
+      "label": "no options",
+      "options": {
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "2024-03-09 - Meeting",
+        "body": "## People\n\n## Agenda\n\n1.\n\n## Notes\n\n## Decided\n\n-\n\n## Actions\n\n- [ ] Who, what, by when\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:meeting-notes",
+      "label": "fallback notebook",
+      "options": {
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "2024-03-09 - Meeting",
+        "body": "## People\n\n## Agenda\n\n1.\n\n## Notes\n\n## Decided\n\n-\n\n## Actions\n\n- [ ] Who, what, by when\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:meeting-notes",
+      "label": "tag option",
+      "options": {
+        "tag": "work",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "2024-03-09 - Meeting",
+        "body": "## People\n\n## Agenda\n\n1.\n\n## Notes\n\n## Decided\n\n-\n\n## Actions\n\n- [ ] Who, what, by when\n",
+        "tags": [
+          "work"
+        ],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:meeting-notes",
+      "label": "status option",
+      "options": {
+        "status": "On hold",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "2024-03-09 - Meeting",
+        "body": "## People\n\n## Agenda\n\n1.\n\n## Notes\n\n## Decided\n\n-\n\n## Actions\n\n- [ ] Who, what, by when\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "On hold"
+      }
+    },
+    {
+      "templateId": "note:template:meeting-notes",
+      "label": "notebooks for meta lookup",
+      "options": {
+        "notebooks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "name": "Projects",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "name": "Writing",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000003",
+            "name": "Drafts",
+            "parentId": "b0000000-0000-4000-8000-000000000002",
+            "color": "unknown-extra-field"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "name": "Engineering",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000005",
+            "name": "Journal",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000006",
+            "name": "Archive",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000007",
+            "name": "Café Ideas",
+            "parentId": null
+          }
+        ],
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "defaultNotebook": "b0000000-0000-4000-8000-000000000005",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "2024-03-09 - Meeting",
+        "body": "## People\n\n## Agenda\n\n1.\n\n## Notes\n\n## Decided\n\n-\n\n## Actions\n\n- [ ] Who, what, by when\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:audience-analysis",
+      "label": "no options",
+      "options": {
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Audience review",
+        "body": "## Period\n\n## Question to answer\n\n## Numbers\n\n| Measure | Previous | Now |\n| --- | --- | --- |\n| Visitors |  |  |\n| Returning |  |  |\n| Subscribers |  |  |\n\n## Where people come from\n\n| Source | Share | Comment |\n| --- | --- | --- |\n|  |  |  |\n\n## What worked\n\n| Piece | Why it may have worked |\n| --- | --- |\n|  |  |\n\n## What fell flat\n\n## Who they seem to be\n\n## Their questions and complaints\n\n## To try next period\n\n- [ ]\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:audience-analysis",
+      "label": "fallback notebook",
+      "options": {
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Audience review",
+        "body": "## Period\n\n## Question to answer\n\n## Numbers\n\n| Measure | Previous | Now |\n| --- | --- | --- |\n| Visitors |  |  |\n| Returning |  |  |\n| Subscribers |  |  |\n\n## Where people come from\n\n| Source | Share | Comment |\n| --- | --- | --- |\n|  |  |  |\n\n## What worked\n\n| Piece | Why it may have worked |\n| --- | --- |\n|  |  |\n\n## What fell flat\n\n## Who they seem to be\n\n## Their questions and complaints\n\n## To try next period\n\n- [ ]\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:audience-analysis",
+      "label": "tag option",
+      "options": {
+        "tag": "work",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Audience review",
+        "body": "## Period\n\n## Question to answer\n\n## Numbers\n\n| Measure | Previous | Now |\n| --- | --- | --- |\n| Visitors |  |  |\n| Returning |  |  |\n| Subscribers |  |  |\n\n## Where people come from\n\n| Source | Share | Comment |\n| --- | --- | --- |\n|  |  |  |\n\n## What worked\n\n| Piece | Why it may have worked |\n| --- | --- |\n|  |  |\n\n## What fell flat\n\n## Who they seem to be\n\n## Their questions and complaints\n\n## To try next period\n\n- [ ]\n",
+        "tags": [
+          "work"
+        ],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:audience-analysis",
+      "label": "status option",
+      "options": {
+        "status": "On hold",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Audience review",
+        "body": "## Period\n\n## Question to answer\n\n## Numbers\n\n| Measure | Previous | Now |\n| --- | --- | --- |\n| Visitors |  |  |\n| Returning |  |  |\n| Subscribers |  |  |\n\n## Where people come from\n\n| Source | Share | Comment |\n| --- | --- | --- |\n|  |  |  |\n\n## What worked\n\n| Piece | Why it may have worked |\n| --- | --- |\n|  |  |\n\n## What fell flat\n\n## Who they seem to be\n\n## Their questions and complaints\n\n## To try next period\n\n- [ ]\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "On hold"
+      }
+    },
+    {
+      "templateId": "note:template:audience-analysis",
+      "label": "notebooks for meta lookup",
+      "options": {
+        "notebooks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "name": "Projects",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "name": "Writing",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000003",
+            "name": "Drafts",
+            "parentId": "b0000000-0000-4000-8000-000000000002",
+            "color": "unknown-extra-field"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "name": "Engineering",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000005",
+            "name": "Journal",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000006",
+            "name": "Archive",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000007",
+            "name": "Café Ideas",
+            "parentId": null
+          }
+        ],
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "defaultNotebook": "b0000000-0000-4000-8000-000000000005",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Audience review",
+        "body": "## Period\n\n## Question to answer\n\n## Numbers\n\n| Measure | Previous | Now |\n| --- | --- | --- |\n| Visitors |  |  |\n| Returning |  |  |\n| Subscribers |  |  |\n\n## Where people come from\n\n| Source | Share | Comment |\n| --- | --- | --- |\n|  |  |  |\n\n## What worked\n\n| Piece | Why it may have worked |\n| --- | --- |\n|  |  |\n\n## What fell flat\n\n## Who they seem to be\n\n## Their questions and complaints\n\n## To try next period\n\n- [ ]\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:blog-post",
+      "label": "no options",
+      "options": {
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Blog post",
+        "body": "## Reader\n\n## Promise\n\nAfter reading, they can …\n\n## Title ideas\n\n1.\n\n## Outline\n\n1. Opening:\n2.\n3. Closing:\n\n## Draft\n\n## Before publishing\n\n- [ ] Every claim checked\n- [ ] Examples run\n- [ ] Read aloud once\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:blog-post",
+      "label": "fallback notebook",
+      "options": {
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Blog post",
+        "body": "## Reader\n\n## Promise\n\nAfter reading, they can …\n\n## Title ideas\n\n1.\n\n## Outline\n\n1. Opening:\n2.\n3. Closing:\n\n## Draft\n\n## Before publishing\n\n- [ ] Every claim checked\n- [ ] Examples run\n- [ ] Read aloud once\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:blog-post",
+      "label": "tag option",
+      "options": {
+        "tag": "work",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Blog post",
+        "body": "## Reader\n\n## Promise\n\nAfter reading, they can …\n\n## Title ideas\n\n1.\n\n## Outline\n\n1. Opening:\n2.\n3. Closing:\n\n## Draft\n\n## Before publishing\n\n- [ ] Every claim checked\n- [ ] Examples run\n- [ ] Read aloud once\n",
+        "tags": [
+          "work"
+        ],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:blog-post",
+      "label": "status option",
+      "options": {
+        "status": "On hold",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Blog post",
+        "body": "## Reader\n\n## Promise\n\nAfter reading, they can …\n\n## Title ideas\n\n1.\n\n## Outline\n\n1. Opening:\n2.\n3. Closing:\n\n## Draft\n\n## Before publishing\n\n- [ ] Every claim checked\n- [ ] Examples run\n- [ ] Read aloud once\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "On hold"
+      }
+    },
+    {
+      "templateId": "note:template:blog-post",
+      "label": "notebooks for meta lookup",
+      "options": {
+        "notebooks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "name": "Projects",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "name": "Writing",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000003",
+            "name": "Drafts",
+            "parentId": "b0000000-0000-4000-8000-000000000002",
+            "color": "unknown-extra-field"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "name": "Engineering",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000005",
+            "name": "Journal",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000006",
+            "name": "Archive",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000007",
+            "name": "Café Ideas",
+            "parentId": null
+          }
+        ],
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "defaultNotebook": "b0000000-0000-4000-8000-000000000005",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Blog post",
+        "body": "## Reader\n\n## Promise\n\nAfter reading, they can …\n\n## Title ideas\n\n1.\n\n## Outline\n\n1. Opening:\n2.\n3. Closing:\n\n## Draft\n\n## Before publishing\n\n- [ ] Every claim checked\n- [ ] Examples run\n- [ ] Read aloud once\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:video-plan",
+      "label": "no options",
+      "options": {
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Video plan",
+        "body": "## Viewer and takeaway\n\n## Opening seconds\n\n## Script\n\n| Scene | On screen | Said |\n| --- | --- | --- |\n|  |  |  |\n\n## Material to record\n\n- [ ]\n\n## Edit\n\n- [ ] Cut pauses\n- [ ] Captions\n- [ ] Sound level\n\n## Publish\n\nTitle, description and thumbnail:\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:video-plan",
+      "label": "fallback notebook",
+      "options": {
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Video plan",
+        "body": "## Viewer and takeaway\n\n## Opening seconds\n\n## Script\n\n| Scene | On screen | Said |\n| --- | --- | --- |\n|  |  |  |\n\n## Material to record\n\n- [ ]\n\n## Edit\n\n- [ ] Cut pauses\n- [ ] Captions\n- [ ] Sound level\n\n## Publish\n\nTitle, description and thumbnail:\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:video-plan",
+      "label": "tag option",
+      "options": {
+        "tag": "work",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Video plan",
+        "body": "## Viewer and takeaway\n\n## Opening seconds\n\n## Script\n\n| Scene | On screen | Said |\n| --- | --- | --- |\n|  |  |  |\n\n## Material to record\n\n- [ ]\n\n## Edit\n\n- [ ] Cut pauses\n- [ ] Captions\n- [ ] Sound level\n\n## Publish\n\nTitle, description and thumbnail:\n",
+        "tags": [
+          "work"
+        ],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:video-plan",
+      "label": "status option",
+      "options": {
+        "status": "On hold",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Video plan",
+        "body": "## Viewer and takeaway\n\n## Opening seconds\n\n## Script\n\n| Scene | On screen | Said |\n| --- | --- | --- |\n|  |  |  |\n\n## Material to record\n\n- [ ]\n\n## Edit\n\n- [ ] Cut pauses\n- [ ] Captions\n- [ ] Sound level\n\n## Publish\n\nTitle, description and thumbnail:\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "On hold"
+      }
+    },
+    {
+      "templateId": "note:template:video-plan",
+      "label": "notebooks for meta lookup",
+      "options": {
+        "notebooks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "name": "Projects",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "name": "Writing",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000003",
+            "name": "Drafts",
+            "parentId": "b0000000-0000-4000-8000-000000000002",
+            "color": "unknown-extra-field"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "name": "Engineering",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000005",
+            "name": "Journal",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000006",
+            "name": "Archive",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000007",
+            "name": "Café Ideas",
+            "parentId": null
+          }
+        ],
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "defaultNotebook": "b0000000-0000-4000-8000-000000000005",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Video plan",
+        "body": "## Viewer and takeaway\n\n## Opening seconds\n\n## Script\n\n| Scene | On screen | Said |\n| --- | --- | --- |\n|  |  |  |\n\n## Material to record\n\n- [ ]\n\n## Edit\n\n- [ ] Cut pauses\n- [ ] Captions\n- [ ] Sound level\n\n## Publish\n\nTitle, description and thumbnail:\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:page-spec",
+      "label": "no options",
+      "options": {
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Page: name",
+        "body": "## Job of the page\n\n## Address\n\n## Visitor arrives from\n\n## Sections\n\n1.\n\n## Main action\n\n## States\n\n- Loading:\n- Empty:\n- Error:\n\n## Small screens\n\n## Accessibility\n\n- [ ] Works with the keyboard\n- [ ] Images have text alternatives\n- [ ] Contrast checked\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:page-spec",
+      "label": "fallback notebook",
+      "options": {
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Page: name",
+        "body": "## Job of the page\n\n## Address\n\n## Visitor arrives from\n\n## Sections\n\n1.\n\n## Main action\n\n## States\n\n- Loading:\n- Empty:\n- Error:\n\n## Small screens\n\n## Accessibility\n\n- [ ] Works with the keyboard\n- [ ] Images have text alternatives\n- [ ] Contrast checked\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:page-spec",
+      "label": "tag option",
+      "options": {
+        "tag": "work",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Page: name",
+        "body": "## Job of the page\n\n## Address\n\n## Visitor arrives from\n\n## Sections\n\n1.\n\n## Main action\n\n## States\n\n- Loading:\n- Empty:\n- Error:\n\n## Small screens\n\n## Accessibility\n\n- [ ] Works with the keyboard\n- [ ] Images have text alternatives\n- [ ] Contrast checked\n",
+        "tags": [
+          "work"
+        ],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:page-spec",
+      "label": "status option",
+      "options": {
+        "status": "On hold",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Page: name",
+        "body": "## Job of the page\n\n## Address\n\n## Visitor arrives from\n\n## Sections\n\n1.\n\n## Main action\n\n## States\n\n- Loading:\n- Empty:\n- Error:\n\n## Small screens\n\n## Accessibility\n\n- [ ] Works with the keyboard\n- [ ] Images have text alternatives\n- [ ] Contrast checked\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "On hold"
+      }
+    },
+    {
+      "templateId": "note:template:page-spec",
+      "label": "notebooks for meta lookup",
+      "options": {
+        "notebooks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "name": "Projects",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "name": "Writing",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000003",
+            "name": "Drafts",
+            "parentId": "b0000000-0000-4000-8000-000000000002",
+            "color": "unknown-extra-field"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "name": "Engineering",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000005",
+            "name": "Journal",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000006",
+            "name": "Archive",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000007",
+            "name": "Café Ideas",
+            "parentId": null
+          }
+        ],
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "defaultNotebook": "b0000000-0000-4000-8000-000000000005",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Page: name",
+        "body": "## Job of the page\n\n## Address\n\n## Visitor arrives from\n\n## Sections\n\n1.\n\n## Main action\n\n## States\n\n- Loading:\n- Empty:\n- Error:\n\n## Small screens\n\n## Accessibility\n\n- [ ] Works with the keyboard\n- [ ] Images have text alternatives\n- [ ] Contrast checked\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:website-design",
+      "label": "no options",
+      "options": {
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Website design",
+        "body": "## Site and purpose\n\n## Visitors\n\n## Feel\n\nThree words:\n\n## References\n\n| Site | What to borrow | What to avoid |\n| --- | --- | --- |\n|  |  |  |\n\n## Type\n\n## Color\n\n| Use | Light | Dark |\n| --- | --- | --- |\n| Background |  |  |\n| Text |  |  |\n| Accent |  |  |\n\n## Layout rules\n\n## Components\n\n-\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:website-design",
+      "label": "fallback notebook",
+      "options": {
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Website design",
+        "body": "## Site and purpose\n\n## Visitors\n\n## Feel\n\nThree words:\n\n## References\n\n| Site | What to borrow | What to avoid |\n| --- | --- | --- |\n|  |  |  |\n\n## Type\n\n## Color\n\n| Use | Light | Dark |\n| --- | --- | --- |\n| Background |  |  |\n| Text |  |  |\n| Accent |  |  |\n\n## Layout rules\n\n## Components\n\n-\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:website-design",
+      "label": "tag option",
+      "options": {
+        "tag": "work",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Website design",
+        "body": "## Site and purpose\n\n## Visitors\n\n## Feel\n\nThree words:\n\n## References\n\n| Site | What to borrow | What to avoid |\n| --- | --- | --- |\n|  |  |  |\n\n## Type\n\n## Color\n\n| Use | Light | Dark |\n| --- | --- | --- |\n| Background |  |  |\n| Text |  |  |\n| Accent |  |  |\n\n## Layout rules\n\n## Components\n\n-\n",
+        "tags": [
+          "work"
+        ],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:website-design",
+      "label": "status option",
+      "options": {
+        "status": "On hold",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Website design",
+        "body": "## Site and purpose\n\n## Visitors\n\n## Feel\n\nThree words:\n\n## References\n\n| Site | What to borrow | What to avoid |\n| --- | --- | --- |\n|  |  |  |\n\n## Type\n\n## Color\n\n| Use | Light | Dark |\n| --- | --- | --- |\n| Background |  |  |\n| Text |  |  |\n| Accent |  |  |\n\n## Layout rules\n\n## Components\n\n-\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "On hold"
+      }
+    },
+    {
+      "templateId": "note:template:website-design",
+      "label": "notebooks for meta lookup",
+      "options": {
+        "notebooks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "name": "Projects",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "name": "Writing",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000003",
+            "name": "Drafts",
+            "parentId": "b0000000-0000-4000-8000-000000000002",
+            "color": "unknown-extra-field"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "name": "Engineering",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000005",
+            "name": "Journal",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000006",
+            "name": "Archive",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000007",
+            "name": "Café Ideas",
+            "parentId": null
+          }
+        ],
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "defaultNotebook": "b0000000-0000-4000-8000-000000000005",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Website design",
+        "body": "## Site and purpose\n\n## Visitors\n\n## Feel\n\nThree words:\n\n## References\n\n| Site | What to borrow | What to avoid |\n| --- | --- | --- |\n|  |  |  |\n\n## Type\n\n## Color\n\n| Use | Light | Dark |\n| --- | --- | --- |\n| Background |  |  |\n| Text |  |  |\n| Accent |  |  |\n\n## Layout rules\n\n## Components\n\n-\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:website-outline",
+      "label": "no options",
+      "options": {
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Website outline",
+        "body": "## Goal\n\n## Visitor tasks\n\n1.\n\n## Pages\n\n| Page | Answers | Links to |\n| --- | --- | --- |\n| Home |  |  |\n| About |  |  |\n| Contact |  |  |\n\n## Map\n\n```mermaid\ngraph TD\n  Home --> About\n  Home --> Contact\n```\n\n## Navigation\n\n## Content still missing\n\n- [ ]\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:website-outline",
+      "label": "fallback notebook",
+      "options": {
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Website outline",
+        "body": "## Goal\n\n## Visitor tasks\n\n1.\n\n## Pages\n\n| Page | Answers | Links to |\n| --- | --- | --- |\n| Home |  |  |\n| About |  |  |\n| Contact |  |  |\n\n## Map\n\n```mermaid\ngraph TD\n  Home --> About\n  Home --> Contact\n```\n\n## Navigation\n\n## Content still missing\n\n- [ ]\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:website-outline",
+      "label": "tag option",
+      "options": {
+        "tag": "work",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Website outline",
+        "body": "## Goal\n\n## Visitor tasks\n\n1.\n\n## Pages\n\n| Page | Answers | Links to |\n| --- | --- | --- |\n| Home |  |  |\n| About |  |  |\n| Contact |  |  |\n\n## Map\n\n```mermaid\ngraph TD\n  Home --> About\n  Home --> Contact\n```\n\n## Navigation\n\n## Content still missing\n\n- [ ]\n",
+        "tags": [
+          "work"
+        ],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "note:template:website-outline",
+      "label": "status option",
+      "options": {
+        "status": "On hold",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Website outline",
+        "body": "## Goal\n\n## Visitor tasks\n\n1.\n\n## Pages\n\n| Page | Answers | Links to |\n| --- | --- | --- |\n| Home |  |  |\n| About |  |  |\n| Contact |  |  |\n\n## Map\n\n```mermaid\ngraph TD\n  Home --> About\n  Home --> Contact\n```\n\n## Navigation\n\n## Content still missing\n\n- [ ]\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "On hold"
+      }
+    },
+    {
+      "templateId": "note:template:website-outline",
+      "label": "notebooks for meta lookup",
+      "options": {
+        "notebooks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "name": "Projects",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "name": "Writing",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000003",
+            "name": "Drafts",
+            "parentId": "b0000000-0000-4000-8000-000000000002",
+            "color": "unknown-extra-field"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "name": "Engineering",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000005",
+            "name": "Journal",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000006",
+            "name": "Archive",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000007",
+            "name": "Café Ideas",
+            "parentId": null
+          }
+        ],
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "defaultNotebook": "b0000000-0000-4000-8000-000000000005",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Website outline",
+        "body": "## Goal\n\n## Visitor tasks\n\n1.\n\n## Pages\n\n| Page | Answers | Links to |\n| --- | --- | --- |\n| Home |  |  |\n| About |  |  |\n| Contact |  |  |\n\n## Map\n\n```mermaid\ngraph TD\n  Home --> About\n  Home --> Contact\n```\n\n## Navigation\n\n## Content still missing\n\n- [ ]\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "tpl-custom-retro",
+      "label": "no options",
+      "options": {
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Retro 2024-03-09",
+        "body": "# Retro\n\n## Went well\n\n## To improve\n\n",
+        "tags": [
+          "meeting",
+          "retro"
+        ],
+        "notebookId": null,
+        "status": "Completed"
+      }
+    },
+    {
+      "templateId": "tpl-custom-retro",
+      "label": "fallback notebook",
+      "options": {
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Retro 2024-03-09",
+        "body": "# Retro\n\n## Went well\n\n## To improve\n\n",
+        "tags": [
+          "meeting",
+          "retro"
+        ],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Completed"
+      }
+    },
+    {
+      "templateId": "tpl-custom-retro",
+      "label": "tag option",
+      "options": {
+        "tag": "work",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Retro 2024-03-09",
+        "body": "# Retro\n\n## Went well\n\n## To improve\n\n",
+        "tags": [
+          "meeting",
+          "retro"
+        ],
+        "notebookId": null,
+        "status": "Completed"
+      }
+    },
+    {
+      "templateId": "tpl-custom-retro",
+      "label": "status option",
+      "options": {
+        "status": "On hold",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Retro 2024-03-09",
+        "body": "# Retro\n\n## Went well\n\n## To improve\n\n",
+        "tags": [
+          "meeting",
+          "retro"
+        ],
+        "notebookId": null,
+        "status": "Completed"
+      }
+    },
+    {
+      "templateId": "tpl-custom-retro",
+      "label": "notebooks for meta lookup",
+      "options": {
+        "notebooks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "name": "Projects",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "name": "Writing",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000003",
+            "name": "Drafts",
+            "parentId": "b0000000-0000-4000-8000-000000000002",
+            "color": "unknown-extra-field"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "name": "Engineering",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000005",
+            "name": "Journal",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000006",
+            "name": "Archive",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000007",
+            "name": "Café Ideas",
+            "parentId": null
+          }
+        ],
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "defaultNotebook": "b0000000-0000-4000-8000-000000000005",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Retro 2024-03-09",
+        "body": "# Retro\n\n## Went well\n\n## To improve\n\n",
+        "tags": [
+          "meeting",
+          "retro"
+        ],
+        "notebookId": "b0000000-0000-4000-8000-000000000005",
+        "status": "Completed"
+      }
+    },
+    {
+      "templateId": "tpl-custom-plain",
+      "label": "no options",
+      "options": {
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Plain",
+        "body": "Just text\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "tpl-custom-plain",
+      "label": "fallback notebook",
+      "options": {
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Plain",
+        "body": "Just text\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "tpl-custom-plain",
+      "label": "tag option",
+      "options": {
+        "tag": "work",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Plain",
+        "body": "Just text\n",
+        "tags": [
+          "work"
+        ],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "tpl-custom-plain",
+      "label": "status option",
+      "options": {
+        "status": "On hold",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Plain",
+        "body": "Just text\n",
+        "tags": [],
+        "notebookId": null,
+        "status": "On hold"
+      }
+    },
+    {
+      "templateId": "tpl-custom-plain",
+      "label": "notebooks for meta lookup",
+      "options": {
+        "notebooks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "name": "Projects",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "name": "Writing",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000003",
+            "name": "Drafts",
+            "parentId": "b0000000-0000-4000-8000-000000000002",
+            "color": "unknown-extra-field"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "name": "Engineering",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000005",
+            "name": "Journal",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000006",
+            "name": "Archive",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000007",
+            "name": "Café Ideas",
+            "parentId": null
+          }
+        ],
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "defaultNotebook": "b0000000-0000-4000-8000-000000000005",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Plain",
+        "body": "Just text\n",
+        "tags": [],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "tpl-custom-café",
+      "label": "no options",
+      "options": {
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Café ☕",
+        "body": "## Menú\n\n- [ ] Crème brûlée\n",
+        "tags": [
+          "food",
+          "café"
+        ],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "tpl-custom-café",
+      "label": "fallback notebook",
+      "options": {
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Café ☕",
+        "body": "## Menú\n\n- [ ] Crème brûlée\n",
+        "tags": [
+          "food",
+          "café"
+        ],
+        "notebookId": "b0000000-0000-4000-8000-000000000001",
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "tpl-custom-café",
+      "label": "tag option",
+      "options": {
+        "tag": "work",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Café ☕",
+        "body": "## Menú\n\n- [ ] Crème brûlée\n",
+        "tags": [
+          "food",
+          "café"
+        ],
+        "notebookId": null,
+        "status": "Active"
+      }
+    },
+    {
+      "templateId": "tpl-custom-café",
+      "label": "status option",
+      "options": {
+        "status": "On hold",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Café ☕",
+        "body": "## Menú\n\n- [ ] Crème brûlée\n",
+        "tags": [
+          "food",
+          "café"
+        ],
+        "notebookId": null,
+        "status": "On hold"
+      }
+    },
+    {
+      "templateId": "tpl-custom-café",
+      "label": "notebooks for meta lookup",
+      "options": {
+        "notebooks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "name": "Projects",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "name": "Writing",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000003",
+            "name": "Drafts",
+            "parentId": "b0000000-0000-4000-8000-000000000002",
+            "color": "unknown-extra-field"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "name": "Engineering",
+            "parentId": "b0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000005",
+            "name": "Journal",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000006",
+            "name": "Archive",
+            "parentId": null
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000007",
+            "name": "Café Ideas",
+            "parentId": null
+          }
+        ],
+        "fallbackNotebook": "b0000000-0000-4000-8000-000000000001",
+        "defaultNotebook": "b0000000-0000-4000-8000-000000000005",
+        "now": "2024-03-09T14:05:07.000Z"
+      },
+      "result": {
+        "title": "Café ☕",
+        "body": "## Menú\n\n- [ ] Crème brûlée\n",
+        "tags": [
+          "food",
+          "café"
+        ],
+        "notebookId": "b0000000-0000-4000-8000-000000000007",
+        "status": "Active"
+      }
+    }
+  ],
+  "renderTitle": [
+    {
+      "pattern": "",
+      "now": "2024-03-09T14:05:07.000Z",
+      "result": ""
+    },
+    {
+      "pattern": "Plain",
+      "now": "2024-03-09T14:05:07.000Z",
+      "result": "Plain"
+    },
+    {
+      "pattern": "Daily {{ 'now' | date: '%Y-%m-%d' }}",
+      "now": "2024-03-09T14:05:07.000Z",
+      "result": "Daily 2024-03-09"
+    },
+    {
+      "pattern": "{{'now'|date:'%A, %B %d %Y %H:%M:%S'}}",
+      "now": "2024-03-09T14:05:07.000Z",
+      "result": "Saturday, March 09 2024 14:05:07"
+    },
+    {
+      "pattern": "{{ 'now' | date: '%a %b %y %%' }}",
+      "now": "2024-03-09T14:05:07.000Z",
+      "result": "Sun Jan 24 %%"
+    },
+    {
+      "pattern": "x {{ 'now' | date: '%Q' }}",
+      "now": "2024-03-09T14:05:07.000Z",
+      "result": "x %Q"
+    },
+    {
+      "pattern": "{{ 'now' | date: '%d' }} and {{ 'now' | date: '%m' }}",
+      "now": "2024-03-09T14:05:07.000Z",
+      "result": "09 and 03"
+    }
+  ],
+  "stripInstructions": [
+    {
+      "body": "",
+      "result": ""
+    },
+    {
+      "body": "no block",
+      "result": "no block"
+    },
+    {
+      "body": "> # !Instructions\n>\n> text\n\nafter",
+      "result": "\nafter"
+    },
+    {
+      "body": "before\n> # !One\n> a\nmiddle\n> #   !Two\n> b",
+      "result": "before\nmiddle"
+    },
+    {
+      "body": "> quote\n> # not an instruction",
+      "result": "> quote\n> # not an instruction"
+    },
+    {
+      "body": "a\r\n> # !X\r\n> y\r\nb",
+      "result": "a\nb"
+    }
+  ]
+}

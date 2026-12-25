@@ -1,0 +1,399 @@
+{
+  "futureField": {
+    "keepMe": [
+      1,
+      2,
+      3
+    ]
+  },
+  "notebooks": [
+    {
+      "id": "b0000000-0000-4000-8000-000000000001",
+      "name": "Projects",
+      "parentId": null
+    },
+    {
+      "id": "b0000000-0000-4000-8000-000000000002",
+      "name": "Writing",
+      "parentId": "b0000000-0000-4000-8000-000000000001"
+    },
+    {
+      "id": "b0000000-0000-4000-8000-000000000003",
+      "name": "Drafts",
+      "parentId": "b0000000-0000-4000-8000-000000000002",
+      "color": "unknown-extra-field"
+    },
+    {
+      "id": "b0000000-0000-4000-8000-000000000004",
+      "name": "Engineering",
+      "parentId": "b0000000-0000-4000-8000-000000000001"
+    },
+    {
+      "id": "b0000000-0000-4000-8000-000000000005",
+      "name": "Journal",
+      "parentId": null
+    },
+    {
+      "id": "b0000000-0000-4000-8000-000000000006",
+      "name": "Archive",
+      "parentId": null
+    },
+    {
+      "id": "b0000000-0000-4000-8000-000000000007",
+      "name": "Café Ideas",
+      "parentId": null
+    }
+  ],
+  "notes": [
+    {
+      "id": "a0000000-0000-4000-8000-000000000001",
+      "notebookId": "b0000000-0000-4000-8000-000000000002",
+      "title": "Welcome to Dotnote",
+      "body": "# Make room for ideas\n\nDotnote is a quiet place for notes. Write Markdown here.\n\n- Create a note with `Ctrl+N`\n\nSee [API](dotnote:a0000000-0000-4000-8000-000000000007#rest).",
+      "tags": [
+        "welcome",
+        "guide"
+      ],
+      "status": "Active",
+      "updatedAt": 1700000000000,
+      "pinned": true,
+      "createdAt": 1699222400000,
+      "revisions": [
+        {
+          "title": "Welcome",
+          "body": "Old body",
+          "updatedAt": 1699827200000,
+          "savedAt": 1699827260000
+        },
+        {
+          "title": "Hello",
+          "body": "Older body",
+          "updatedAt": 1699568000000,
+          "savedAt": 1699568000000
+        }
+      ]
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000002",
+      "notebookId": "b0000000-0000-4000-8000-000000000001",
+      "title": "Weekend project",
+      "body": "## A small plan\n\n1. Collect ideas\n2. Pick one\n3. Make a start\n\n> A little progress counts.",
+      "tags": [
+        "ideas"
+      ],
+      "status": "On hold",
+      "updatedAt": 1699996400000,
+      "createdAt": 1699740800000
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000003",
+      "notebookId": "b0000000-0000-4000-8000-000000000005",
+      "title": "Today",
+      "body": "## Notes for today\n\nA place to capture passing thoughts.",
+      "tags": [
+        "personal"
+      ],
+      "status": "Active",
+      "updatedAt": 1699913600000,
+      "createdAt": 1699913600000
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000004",
+      "notebookId": "b0000000-0000-4000-8000-000000000003",
+      "title": "Draft: chapter 1",
+      "body": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+      "tags": [
+        "writing",
+        "draft"
+      ],
+      "status": "Active",
+      "updatedAt": 1699992800000,
+      "createdAt": 1699481600000
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000005",
+      "notebookId": "b0000000-0000-4000-8000-000000000003",
+      "title": "Draft: chapter 10",
+      "body": "The hero leaves.",
+      "tags": [
+        "writing",
+        "draft"
+      ],
+      "status": "On hold",
+      "updatedAt": 1699989200000,
+      "createdAt": 1699568000000
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000006",
+      "notebookId": "b0000000-0000-4000-8000-000000000003",
+      "title": "Draft: chapter 2",
+      "body": "The hero travels.",
+      "tags": [
+        "writing"
+      ],
+      "status": "Completed",
+      "updatedAt": 1699985600000,
+      "createdAt": 1699654400000
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000007",
+      "notebookId": "b0000000-0000-4000-8000-000000000004",
+      "title": "API design",
+      "body": "## REST\n\nUse resources and verbs.\n\n![diagram](dotnote-asset:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png)\n\nAttachment: [spec](dotnote-asset:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.pdf)",
+      "tags": [
+        "engineering",
+        "api"
+      ],
+      "status": "Active",
+      "updatedAt": 1699982000000,
+      "pinned": true,
+      "createdAt": 1699395200000,
+      "sourceTemplateId": "note:template:feasibility-spike"
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000008",
+      "notebookId": "b0000000-0000-4000-8000-000000000004",
+      "title": "Bug: crash on start",
+      "body": "Stack trace shows null pointer.\n\n```js\nfoo.bar();\n```",
+      "tags": [
+        "bug",
+        "engineering"
+      ],
+      "status": "Dropped",
+      "updatedAt": 1699978400000,
+      "createdAt": 1699308800000,
+      "sourceTemplateId": "note:template:crash-bug",
+      "revisions": [
+        {
+          "title": "Bug v1",
+          "body": "Body v1",
+          "updatedAt": 1699967600000,
+          "savedAt": 1699967660000
+        },
+        {
+          "title": "Bug v2",
+          "body": "Body v2",
+          "updatedAt": 1699971200000,
+          "savedAt": 1699971260000
+        },
+        {
+          "title": "Bug v3",
+          "body": "Body v3",
+          "updatedAt": 1699974800000,
+          "savedAt": 1699974860000
+        }
+      ]
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000009",
+      "notebookId": "b0000000-0000-4000-8000-000000000007",
+      "title": "Café notes",
+      "body": "Crème brûlée and ÉCOLE are on the menu.\n\nAlso: hello world.",
+      "tags": [
+        "café",
+        "ideas"
+      ],
+      "status": "Active",
+      "updatedAt": 1699974800000,
+      "createdAt": 1699827200000
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000010",
+      "notebookId": "b0000000-0000-4000-8000-000000000007",
+      "title": "naïve résumé",
+      "body": "Écrire un résumé.",
+      "tags": [
+        "Résumé"
+      ],
+      "status": "Completed",
+      "updatedAt": 1699971200000,
+      "createdAt": 1699913600000
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000011",
+      "notebookId": null,
+      "title": "Unfiled thought",
+      "body": "No notebook here. world hello.",
+      "tags": [],
+      "status": "Active",
+      "updatedAt": 1699967600000
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000012",
+      "notebookId": "b0000000-0000-4000-8000-000000000005",
+      "title": "Retro meeting",
+      "body": "# Retro 2023-11-14\n\n## Went well\n\nShipping.",
+      "tags": [
+        "meeting",
+        "retro",
+        "personal"
+      ],
+      "status": "Completed",
+      "updatedAt": 1699964000000,
+      "pinned": true,
+      "createdAt": 1699964000000,
+      "sourceTemplateId": "tpl-custom-retro"
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000013",
+      "notebookId": "b0000000-0000-4000-8000-000000000005",
+      "title": "Same time A",
+      "body": "tie A",
+      "tags": [
+        "tie"
+      ],
+      "status": "Active",
+      "updatedAt": 1699960400000,
+      "createdAt": 1699960400000
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000014",
+      "notebookId": "b0000000-0000-4000-8000-000000000005",
+      "title": "Same time B",
+      "body": "tie B",
+      "tags": [
+        "tie"
+      ],
+      "status": "Active",
+      "updatedAt": 1699960400000,
+      "createdAt": 1699960400000
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000015",
+      "notebookId": "b0000000-0000-4000-8000-000000000001",
+      "title": "Deleted old plan",
+      "body": "An old plan that was removed.",
+      "tags": [
+        "ideas"
+      ],
+      "status": "Active",
+      "updatedAt": 1699956800000,
+      "createdAt": 1698963200000,
+      "deletedAt": 1699928000000
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000016",
+      "notebookId": null,
+      "title": "Orphan trash",
+      "body": "orphan plan",
+      "tags": [],
+      "status": "Dropped",
+      "updatedAt": 1699953200000,
+      "deletedAt": 1699931600000
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000017",
+      "notebookId": "b0000000-0000-4000-8000-000000000005",
+      "title": "Legacy note",
+      "body": "A note saved before creation dates existed.",
+      "tags": [
+        "legacy"
+      ],
+      "status": "Completed",
+      "updatedAt": 1697408000000
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000018",
+      "notebookId": "b0000000-0000-4000-8000-000000000001",
+      "title": "10 things",
+      "body": "ten",
+      "tags": [
+        "list"
+      ],
+      "status": "Active",
+      "updatedAt": 1699949600000,
+      "createdAt": 1699892000000
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000019",
+      "notebookId": "b0000000-0000-4000-8000-000000000001",
+      "title": "2 things",
+      "body": "two",
+      "tags": [
+        "list"
+      ],
+      "status": "Active",
+      "updatedAt": 1699946000000,
+      "createdAt": 1699888400000
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000020",
+      "notebookId": "b0000000-0000-4000-8000-000000000001",
+      "title": "alpha note",
+      "body": "lower case title",
+      "tags": [],
+      "status": "Active",
+      "updatedAt": 1699942400000,
+      "createdAt": 1699884800000
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000021",
+      "notebookId": "b0000000-0000-4000-8000-000000000001",
+      "title": "Beta note",
+      "body": "Upper case title with the phrase \"hello world\" inside.",
+      "tags": [],
+      "status": "Active",
+      "updatedAt": 1699938800000,
+      "createdAt": 1699881200000
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000022",
+      "notebookId": "b0000000-0000-4000-8000-000000000002",
+      "title": "Qualifier-like text",
+      "body": "Use http://example.com and unknown:field values. Mixed: Tag:inline.",
+      "tags": [
+        "syntax"
+      ],
+      "status": "Active",
+      "updatedAt": 1699935200000,
+      "createdAt": 1699877600000
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000023",
+      "notebookId": "b0000000-0000-4000-8000-000000000002",
+      "title": "Links",
+      "body": "See [Welcome](dotnote:a0000000-0000-4000-8000-000000000001) and [bad](dotnote:not-a-uuid).",
+      "tags": [
+        "links"
+      ],
+      "status": "On hold",
+      "updatedAt": 1699931600000,
+      "createdAt": 1699874000000
+    }
+  ],
+  "templates": [
+    {
+      "id": "tpl-custom-retro",
+      "title": "Retro",
+      "category": "Team",
+      "body": "# Retro\n\n## Went well\n\n## To improve\n\n> # !Instructions\n>\n> Fill in with the team.\n",
+      "meta": {
+        "title": "Retro {{ 'now' | date: '%Y-%m-%d' }}",
+        "tags": [
+          "meeting",
+          "retro"
+        ],
+        "notebook": "Journal",
+        "status": "Completed"
+      }
+    },
+    {
+      "id": "tpl-custom-plain",
+      "title": "Plain",
+      "body": "Just text\n"
+    },
+    {
+      "id": "tpl-custom-café",
+      "title": "Café ☕",
+      "body": "## Menú\n\n- [ ] Crème brûlée\n",
+      "meta": {
+        "notebook": "b0000000-0000-4000-8000-000000000007",
+        "tags": [
+          " food ",
+          "",
+          "café"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "notebooks": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "name": "Projects",
+      "parentId": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "name": "Writing",
+      "parentId": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000003",
+      "name": "Journal",
+      "parentId": null
+    }
+  ],
+  "notes": [
+    {
+      "id": "00000000-0000-4000-8000-000000000004",
+      "notebookId": "00000000-0000-4000-8000-000000000002",
+      "title": "Welcome to Dotnote",
+      "body": "# Make room for ideas\n\nDotnote is a quiet place for notes. Write Markdown here, then switch between **Edit**, **Preview**, and **Split** above.\n\n- Create a note with `Ctrl+N`\n- Focus search with `Ctrl+F`\n- Toggle split view with `Ctrl+P`\n- Export the open note as Markdown\n\nYour notes stay on this computer.",
+      "tags": [
+        "welcome",
+        "guide"
+      ],
+      "status": "Active",
+      "updatedAt": 1700000000000
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "notebookId": "00000000-0000-4000-8000-000000000001",
+      "title": "Weekend project",
+      "body": "## A small plan\n\n1. Collect ideas\n2. Pick one\n3. Make a start\n\n> A little progress counts.",
+      "tags": [
+        "ideas"
+      ],
+      "status": "On hold",
+      "updatedAt": 1699996400000
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000006",
+      "notebookId": "00000000-0000-4000-8000-000000000003",
+      "title": "Today",
+      "body": "## Notes for today\n\nA place to capture passing thoughts.",
+      "tags": [
+        "personal"
+      ],
+      "status": "Active",
+      "updatedAt": 1699913600000
+    }
+  ]
+}

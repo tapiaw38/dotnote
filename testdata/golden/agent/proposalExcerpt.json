@@ -1,0 +1,76 @@
+{
+  "cases": [
+    {
+      "before": "a\nb\nc",
+      "after": "a\nB\nc",
+      "result": {
+        "from": 1,
+        "before": "a\nb\nc",
+        "after": "a\nB\nc"
+      }
+    },
+    {
+      "before": "same",
+      "after": "same",
+      "result": {
+        "from": 1,
+        "before": "same",
+        "after": "same"
+      }
+    },
+    {
+      "before": "1\n2\n3\n4\n5\n6\n7\n8",
+      "after": "1\n2\n3\n4\n5\n6\n7\n8\n9",
+      "result": {
+        "from": 7,
+        "before": "7\n8",
+        "after": "7\n8\n9"
+      }
+    },
+    {
+      "before": "1\n2\n3\n4\n5\n6\n7\n8",
+      "after": "1\n2\n3\nX\n5\n6\n7\n8",
+      "result": {
+        "from": 2,
+        "before": "2\n3\n4\n5\n6",
+        "after": "2\n3\nX\n5\n6"
+      }
+    },
+    {
+      "before": "",
+      "after": "new",
+      "result": {
+        "from": 1,
+        "before": "",
+        "after": "new"
+      }
+    },
+    {
+      "before": "old",
+      "after": "",
+      "result": {
+        "from": 1,
+        "before": "old",
+        "after": ""
+      }
+    },
+    {
+      "before": "a\nb",
+      "after": "a\nb\nc\nd",
+      "result": {
+        "from": 1,
+        "before": "a\nb",
+        "after": "a\nb\nc\nd"
+      }
+    },
+    {
+      "before": "x\n1\n2\n3\n4\n5\n6",
+      "after": "y\n1\n2\n3\n4\n5\n6",
+      "result": {
+        "from": 1,
+        "before": "x\n1\n2",
+        "after": "y\n1\n2"
+      }
+    }
+  ]
+}

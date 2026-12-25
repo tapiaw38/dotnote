@@ -1,0 +1,18 @@
+# Changelog
+
+All notable changes to Dotnote are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-25
+
+First release, under the GNU Affero General Public License, version 3.
+
+### Added
+
+- Local-first Markdown notes for Linux and Windows 10 and 11, stored in SQLite on your computer.
+- Nested notebooks, tags, statuses, pins, revisions, Trash, templates and links between notes.
+- Editor with edit, split and preview views, Vim mode, tables, math, diagrams and suggestions.
+- Folder sync, import, export, backups and publishing as a GitHub Gist.
+- Agents over MCP with change approval, an optional local HTTP API and optional AI with your own key.
+- Prebuilt binaries with `SHA256SUMS`, and one-command install and update with `install.sh` and `install.ps1`.

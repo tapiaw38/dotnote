@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120" role="img" aria-labelledby="title">
+  <title id="title">Dotnote · Dot List</title>
+  <rect x="8" y="8" width="104" height="104" rx="25" fill="#202125"/>
+  <circle cx="36" cy="40" r="4.5" fill="#A78BFA"/>
+  <circle cx="36" cy="60" r="4.5" fill="#FFFFFF"/>
+  <circle cx="36" cy="80" r="4.5" fill="#FFFFFF"/>
+  <path d="M50 40H84 M50 60H84 M50 80H84" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+</svg>

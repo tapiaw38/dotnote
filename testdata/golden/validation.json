@@ -1,0 +1,196 @@
+{
+  "statuses": [
+    "Active",
+    "On hold",
+    "Completed",
+    "Dropped"
+  ],
+  "cases": [
+    {
+      "fixture": "library/empty.json",
+      "valid": true
+    },
+    {
+      "fixture": "library/sample.json",
+      "valid": true
+    },
+    {
+      "fixture": "library/full.json",
+      "valid": true
+    },
+    {
+      "fixture": "library/edge-limits.json",
+      "valid": true
+    },
+    {
+      "fixture": "library/invalid-null.json",
+      "valid": false,
+      "error": "Invalid notes file"
+    },
+    {
+      "fixture": "library/invalid-not-object.json",
+      "valid": false,
+      "error": "Invalid notes file"
+    },
+    {
+      "fixture": "library/invalid-missing-notes.json",
+      "valid": false,
+      "error": "Invalid notes file"
+    },
+    {
+      "fixture": "library/invalid-missing-notebooks.json",
+      "valid": false,
+      "error": "Invalid notes file"
+    },
+    {
+      "fixture": "library/invalid-notes-not-array.json",
+      "valid": false,
+      "error": "Invalid notes file"
+    },
+    {
+      "fixture": "library/invalid-notebook-name.json",
+      "valid": false,
+      "error": "Invalid notebook"
+    },
+    {
+      "fixture": "library/invalid-notebook-parent-type.json",
+      "valid": false,
+      "error": "Invalid notebook"
+    },
+    {
+      "fixture": "library/invalid-notebook-parent-undefined.json",
+      "valid": false,
+      "error": "Invalid notebook"
+    },
+    {
+      "fixture": "library/invalid-notebook-duplicate.json",
+      "valid": false,
+      "error": "Invalid notebook"
+    },
+    {
+      "fixture": "library/invalid-notebook-missing-parent.json",
+      "valid": false,
+      "error": "Notebook parent missing"
+    },
+    {
+      "fixture": "library/invalid-notebook-self-cycle.json",
+      "valid": false,
+      "error": "Notebook cycle"
+    },
+    {
+      "fixture": "library/invalid-notebook-cycle.json",
+      "valid": false,
+      "error": "Notebook cycle"
+    },
+    {
+      "fixture": "library/invalid-note-duplicate.json",
+      "valid": false,
+      "error": "Invalid note"
+    },
+    {
+      "fixture": "library/invalid-note-notebook.json",
+      "valid": false,
+      "error": "Invalid note"
+    },
+    {
+      "fixture": "library/invalid-note-notebook-undefined.json",
+      "valid": false,
+      "error": "Invalid note"
+    },
+    {
+      "fixture": "library/invalid-note-title.json",
+      "valid": false,
+      "error": "Invalid note"
+    },
+    {
+      "fixture": "library/invalid-note-body.json",
+      "valid": false,
+      "error": "Invalid note"
+    },
+    {
+      "fixture": "library/invalid-note-tags-type.json",
+      "valid": false,
+      "error": "Invalid note"
+    },
+    {
+      "fixture": "library/invalid-note-tag-item.json",
+      "valid": false,
+      "error": "Invalid note"
+    },
+    {
+      "fixture": "library/invalid-note-status.json",
+      "valid": false,
+      "error": "Invalid note"
+    },
+    {
+      "fixture": "library/invalid-note-updatedat-string.json",
+      "valid": false,
+      "error": "Invalid note"
+    },
+    {
+      "fixture": "library/invalid-note-updatedat-null.json",
+      "valid": false,
+      "error": "Invalid note"
+    },
+    {
+      "fixture": "library/invalid-note-pinned.json",
+      "valid": false,
+      "error": "Invalid note"
+    },
+    {
+      "fixture": "library/invalid-note-template-ref.json",
+      "valid": false,
+      "error": "Invalid template reference"
+    },
+    {
+      "fixture": "library/invalid-note-createdat.json",
+      "valid": false,
+      "error": "Invalid creation date"
+    },
+    {
+      "fixture": "library/invalid-note-deletedat.json",
+      "valid": false,
+      "error": "Invalid trash date"
+    },
+    {
+      "fixture": "library/invalid-revisions-not-array.json",
+      "valid": false,
+      "error": "Invalid note revision"
+    },
+    {
+      "fixture": "library/invalid-revisions-too-many.json",
+      "valid": false,
+      "error": "Invalid note revision"
+    },
+    {
+      "fixture": "library/invalid-revision-field.json",
+      "valid": false,
+      "error": "Invalid note revision"
+    },
+    {
+      "fixture": "library/invalid-templates-not-array.json",
+      "valid": false,
+      "error": "Invalid template"
+    },
+    {
+      "fixture": "library/invalid-template-empty-title.json",
+      "valid": false,
+      "error": "Invalid template"
+    },
+    {
+      "fixture": "library/invalid-template-body.json",
+      "valid": false,
+      "error": "Invalid template"
+    },
+    {
+      "fixture": "library/invalid-template-duplicate.json",
+      "valid": false,
+      "error": "Invalid template"
+    },
+    {
+      "fixture": "library/invalid-template-null.json",
+      "valid": false,
+      "error": "Invalid template"
+    }
+  ]
+}

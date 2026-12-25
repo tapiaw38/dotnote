@@ -1,0 +1,405 @@
+{
+  "maxBody": 100000,
+  "cases": [
+    {
+      "name": "single replacement",
+      "body": "one two three",
+      "edits": [
+        {
+          "oldText": "two",
+          "newText": "2"
+        }
+      ],
+      "result": "one 2 three"
+    },
+    {
+      "name": "multi-line replacement",
+      "body": "alpha\nbeta\ngamma\nbeta\n",
+      "edits": [
+        {
+          "oldText": "alpha\nbeta\ngamma",
+          "newText": "x"
+        }
+      ],
+      "result": "x\nbeta\n"
+    },
+    {
+      "name": "sequential edits see earlier output",
+      "body": "a b",
+      "edits": [
+        {
+          "oldText": "a",
+          "newText": "b b"
+        },
+        {
+          "oldText": "b b b",
+          "newText": "c"
+        }
+      ],
+      "result": "c"
+    },
+    {
+      "name": "edit that makes later edit ambiguous",
+      "body": "a b",
+      "edits": [
+        {
+          "oldText": "a",
+          "newText": "b"
+        },
+        {
+          "oldText": "b",
+          "newText": "c"
+        }
+      ],
+      "error": "Each oldText must match exactly once."
+    },
+    {
+      "name": "replacement containing old text",
+      "body": "x",
+      "edits": [
+        {
+          "oldText": "x",
+          "newText": "xx"
+        }
+      ],
+      "result": "xx"
+    },
+    {
+      "name": "delete text",
+      "body": "keep remove keep",
+      "edits": [
+        {
+          "oldText": " remove",
+          "newText": ""
+        }
+      ],
+      "result": "keep keep"
+    },
+    {
+      "name": "CRLF preserved",
+      "body": "a\r\nb\r\n",
+      "edits": [
+        {
+          "oldText": "b",
+          "newText": "c"
+        }
+      ],
+      "result": "a\r\nc\r\n"
+    },
+    {
+      "name": "unicode",
+      "body": "café ☕",
+      "edits": [
+        {
+          "oldText": "☕",
+          "newText": "🍵"
+        }
+      ],
+      "result": "café 🍵"
+    },
+    {
+      "name": "ambiguous match",
+      "body": "alpha\nbeta\ngamma\nbeta\n",
+      "edits": [
+        {
+          "oldText": "beta",
+          "newText": "x"
+        }
+      ],
+      "error": "Each oldText must match exactly once."
+    },
+    {
+      "name": "no match",
+      "body": "alpha\nbeta\ngamma\nbeta\n",
+      "edits": [
+        {
+          "oldText": "delta",
+          "newText": "x"
+        }
+      ],
+      "error": "Each oldText must match exactly once."
+    },
+    {
+      "name": "no-op",
+      "body": "same",
+      "edits": [
+        {
+          "oldText": "same",
+          "newText": "same"
+        }
+      ],
+      "error": "The proposal would not change the note."
+    },
+    {
+      "name": "empty oldText",
+      "body": "abc",
+      "edits": [
+        {
+          "oldText": "",
+          "newText": "x"
+        }
+      ],
+      "error": "Invalid replacement."
+    },
+    {
+      "name": "non-string newText",
+      "body": "abc",
+      "edits": [
+        {
+          "oldText": "a",
+          "newText": 1
+        }
+      ],
+      "error": "Invalid replacement."
+    },
+    {
+      "name": "null edit",
+      "body": "abc",
+      "edits": [
+        null
+      ],
+      "error": "Invalid replacement."
+    },
+    {
+      "name": "empty list",
+      "body": "abc",
+      "edits": [],
+      "error": "Provide 1–20 exact replacements."
+    },
+    {
+      "name": "not an array",
+      "body": "abc",
+      "edits": {
+        "oldText": "a",
+        "newText": "b"
+      },
+      "error": "Provide 1–20 exact replacements."
+    },
+    {
+      "name": "20 edits allowed",
+      "body": "abcdefghijklmnopqrst",
+      "edits": [
+        {
+          "oldText": "a",
+          "newText": "A"
+        },
+        {
+          "oldText": "b",
+          "newText": "B"
+        },
+        {
+          "oldText": "c",
+          "newText": "C"
+        },
+        {
+          "oldText": "d",
+          "newText": "D"
+        },
+        {
+          "oldText": "e",
+          "newText": "E"
+        },
+        {
+          "oldText": "f",
+          "newText": "F"
+        },
+        {
+          "oldText": "g",
+          "newText": "G"
+        },
+        {
+          "oldText": "h",
+          "newText": "H"
+        },
+        {
+          "oldText": "i",
+          "newText": "I"
+        },
+        {
+          "oldText": "j",
+          "newText": "J"
+        },
+        {
+          "oldText": "k",
+          "newText": "K"
+        },
+        {
+          "oldText": "l",
+          "newText": "L"
+        },
+        {
+          "oldText": "m",
+          "newText": "M"
+        },
+        {
+          "oldText": "n",
+          "newText": "N"
+        },
+        {
+          "oldText": "o",
+          "newText": "O"
+        },
+        {
+          "oldText": "p",
+          "newText": "P"
+        },
+        {
+          "oldText": "q",
+          "newText": "Q"
+        },
+        {
+          "oldText": "r",
+          "newText": "R"
+        },
+        {
+          "oldText": "s",
+          "newText": "S"
+        },
+        {
+          "oldText": "t",
+          "newText": "T"
+        }
+      ],
+      "result": "ABCDEFGHIJKLMNOPQRST"
+    },
+    {
+      "name": "21 edits rejected",
+      "body": "abcdefghijklmnopqrstu",
+      "edits": [
+        {
+          "oldText": "a",
+          "newText": "A"
+        },
+        {
+          "oldText": "b",
+          "newText": "B"
+        },
+        {
+          "oldText": "c",
+          "newText": "C"
+        },
+        {
+          "oldText": "d",
+          "newText": "D"
+        },
+        {
+          "oldText": "e",
+          "newText": "E"
+        },
+        {
+          "oldText": "f",
+          "newText": "F"
+        },
+        {
+          "oldText": "g",
+          "newText": "G"
+        },
+        {
+          "oldText": "h",
+          "newText": "H"
+        },
+        {
+          "oldText": "i",
+          "newText": "I"
+        },
+        {
+          "oldText": "j",
+          "newText": "J"
+        },
+        {
+          "oldText": "k",
+          "newText": "K"
+        },
+        {
+          "oldText": "l",
+          "newText": "L"
+        },
+        {
+          "oldText": "m",
+          "newText": "M"
+        },
+        {
+          "oldText": "n",
+          "newText": "N"
+        },
+        {
+          "oldText": "o",
+          "newText": "O"
+        },
+        {
+          "oldText": "p",
+          "newText": "P"
+        },
+        {
+          "oldText": "q",
+          "newText": "Q"
+        },
+        {
+          "oldText": "r",
+          "newText": "R"
+        },
+        {
+          "oldText": "s",
+          "newText": "S"
+        },
+        {
+          "oldText": "t",
+          "newText": "T"
+        },
+        {
+          "oldText": "u",
+          "newText": "U"
+        }
+      ],
+      "error": "Provide 1–20 exact replacements."
+    },
+    {
+      "name": "result exactly at limit",
+      "bodyRepeat": {
+        "length": 100000,
+        "head": "xxxxxxxxxxxxxxxxxxxx",
+        "tail": "xxa"
+      },
+      "edits": [
+        {
+          "oldText": "a",
+          "newText": "b"
+        }
+      ],
+      "result": {
+        "length": 100000,
+        "head": "xxxxxxxxxxxxxxxxxxxx",
+        "tail": "xxxb"
+      }
+    },
+    {
+      "name": "result over limit",
+      "bodyRepeat": {
+        "length": 100000,
+        "head": "xxxxxxxxxxxxxxxxxxxx",
+        "tail": "xxa"
+      },
+      "edits": [
+        {
+          "oldText": "a",
+          "newText": "bb"
+        }
+      ],
+      "error": "The proposed note exceeds the size limit."
+    },
+    {
+      "name": "oldText over limit",
+      "body": "abc",
+      "edits": [
+        {
+          "oldTextRepeat": {
+            "char": "a",
+            "length": 100001
+          },
+          "newText": "b"
+        }
+      ],
+      "error": "Invalid replacement."
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+package aiprovider
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"net/http"
+	"time"
+
+	"dotnote/internal/domain"
+)
+
+//go:generate mockgen -source=client.go -destination=mocks/client_mock.go -package=mocks
+
+type Purpose int
+
+const (
+	PurposeRewrite Purpose = iota
+	PurposeTest
+	PurposeSuggestion
+)
+
+var (
+	ErrUnreachable     = errors.New("provider unreachable")
+	ErrTimeout         = errors.New("provider timed out")
+	ErrAccessRejected  = errors.New("provider rejected access")
+	ErrRateLimited     = errors.New("provider rate limit reached")
+	ErrModelRejected   = errors.New("provider rejected the model")
+	ErrOversized       = errors.New("provider response too large")
+	ErrInvalidResponse = errors.New("provider response invalid")
+	ErrNoText          = errors.New("provider returned no text")
+	ErrTextTooLarge    = errors.New("generated text too large")
+)
+
+type (
+	StatusError struct{ Status int }
+
+	Request struct {
+		Provider domain.AIProvider
+		Key      string
+		System   string
+		Prompt   string
+		Purpose  Purpose
+	}
+
+	Client interface {
+		Complete(context.Context, Request) (string, error)
+	}
+
+	client struct{ http *http.Client }
+)
+
+func (e *StatusError) Error() string { return fmt.Sprintf("provider returned HTTP %d", e.Status) }
+
+func NewClient(base *http.Client) Client {
+	if base == nil {
+		base = &http.Client{Timeout: 30 * time.Second}
+	}
+	safe := *base
+	safe.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	return &client{http: &safe}
+}

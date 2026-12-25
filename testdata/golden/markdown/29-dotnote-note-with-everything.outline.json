@@ -1,0 +1,14 @@
+[
+  {
+    "id": "plan",
+    "text": "Plan",
+    "line": 1,
+    "level": 1
+  },
+  {
+    "id": "plan-2",
+    "text": "Plan",
+    "line": 12,
+    "level": 2
+  }
+]

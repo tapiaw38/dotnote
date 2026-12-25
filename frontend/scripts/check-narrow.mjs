@@ -1,0 +1,203 @@
+// Narrow windows: tiling compositors ignore the minimum window size.
+import { spawn } from 'node:child_process'
+import { existsSync, readdirSync } from 'node:fs'
+import { homedir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { chromium } from 'playwright-core'
+
+const viteBin = fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.meta.url))
+
+const port = process.env.PORT ?? '5200'
+const url = `http://localhost:${port}/`
+const shots = process.env.DOTNOTE_NARROW_SHOTS
+
+function chromePath() {
+  if (process.env.CHROME) return process.env.CHROME
+  const root = join(homedir(), '.cache/ms-playwright')
+  if (!existsSync(root)) return undefined
+  const found = readdirSync(root)
+    .filter((name) => /^chromium-\d+$/.test(name))
+    .sort()
+    .reverse()
+    .map((name) => join(root, name, 'chrome-linux64/chrome'))
+    .find(existsSync)
+  return found
+}
+
+const long = 'https://example.invalid/' + 'very-long-path-segment-'.repeat(8)
+const body = [
+  '# A heading that is long enough to wrap in a narrow window',
+  '',
+  `- [ ] Task with a link ${long} and \`${'inline_code_'.repeat(12)}\``,
+  `- [x] Done task ${'word '.repeat(30)}`,
+  '',
+  '| Column one | Column two | Column three | Column four | Column five |',
+  '|---|---|---|---|---|',
+  '| alpha beta | gamma delta | epsilon zeta | eta theta | iota kappa |',
+  '',
+  '```',
+  'code_block_line_'.repeat(20),
+  '```',
+  '',
+  'x'.repeat(300),
+].join('\n')
+
+// What the Go renderer gives for that body.
+const html = [
+  '<h1>A heading that is long enough to wrap in a narrow window</h1>',
+  `<ul><li><input type="checkbox" class="md-task-check"> Task with a link <a href="${long}">${long}</a> and <code>${'inline_code_'.repeat(12)}</code></li>`,
+  `<li><input type="checkbox" class="md-task-check" checked> <span class="md-task-done">Done task ${'word '.repeat(30)}</span></li></ul>`,
+  '<table><thead><tr><th>Column one</th><th>Column two</th><th>Column three</th><th>Column four</th><th>Column five</th></tr></thead>',
+  '<tbody><tr><td>alpha beta</td><td>gamma delta</td><td>epsilon zeta</td><td>eta theta</td><td>iota kappa</td></tr></tbody></table>',
+  `<pre><code>${'code_block_line_'.repeat(20)}\n</code></pre>`,
+  `<p>${'x'.repeat(300)}</p>`,
+].join('\n')
+
+const stub = `
+const db={notebooks:[{id:'b1',name:'Work'},{id:'b2',name:'Home'}],notes:[
+ {id:'n1',notebookId:'b1',title:'A rather long note title that does not fit',body:${JSON.stringify(body)},tags:['one','two','three'],status:'Active',updatedAt:2},
+ {id:'n2',notebookId:'b2',title:'Second',body:'short',tags:[],status:'Active',updatedAt:1}]};
+window.saved=[];
+const clone=(v)=>JSON.parse(JSON.stringify(v));
+window.go=new Proxy({},{get:()=>new Proxy({},{get:()=>new Proxy({},{get:(_,m)=>async(...a)=>{
+  if(m==='ListTemplates'||m==='ListNotebookTemplates') return {data:[]};
+  if(m==='IndexStatus') return {data:''};
+  if(m==='GetOnboarding') return {data:{hidden:false,completed:[]}};
+  if(m==='LoadLibrary') return {data:clone(db)};
+  if(m==='SearchNotes') return {data:clone(db.notes.filter(n=>!a[0].notebookId||n.notebookId===a[0].notebookId))};
+  if(m==='GetWorkspaceSettings') return {data:{order:'updated-desc',fontSize:14,previewFontSize:15,fontFamily:'mono',fontWeight:400,lineHeight:1.6,wrap:true,statusBars:true,shortcuts:{sidebar:'Ctrl+/',focus:'Ctrl+Shift+D',search:'Ctrl+Shift+F'}}};
+  if(m==='RenderNote') return {data:a[0].source.startsWith('#') ? ${JSON.stringify(html)} : '<p>short</p>'};
+  if(m==='UpdateUIState') window.saved.push(a[0].patch);
+  if(m==='GetUIState') return {data:{}};
+  if(m==='UpdateUIState'||m==='Get'||m==='Load'||m==='State') return {};
+  if(m==='GetUIState') return {data:{}};
+  if(m==='Status') return {data:[]};
+  return null}})})});
+window.runtime=new Proxy({},{get:()=>()=>()=>{}});
+`
+
+// What must hold at any width: nothing leaves the editor pane, and the pane
+// stays inside the window.
+const layout = () => {
+  const width = innerWidth
+  const pane = document.querySelector('.editor-pane').getBoundingClientRect()
+  const inside = (el) => {
+    const r = el.getBoundingClientRect()
+    return (
+      r.width > 0 && r.left >= pane.left - 0.5 && r.right <= pane.right + 0.5
+    )
+  }
+  const link = document.querySelector('#preview a')
+  return {
+    scroll: document.documentElement.scrollWidth,
+    pane: [pane.left, pane.width, pane.right],
+    hidden: ['#openNoteTools', '#windowMin', '#windowMax', '#windowClose']
+      .concat(pane.width > 260 ? ['.view-switch button:last-child'] : [])
+      .filter((s) => !inside(document.querySelector(s))),
+    cut: [...document.querySelectorAll('.editor-pane *')]
+      .filter((el) => !el.closest('pre, table, .toolbar-nav, .cm-editor, svg'))
+      .filter((el) => el.getBoundingClientRect().width > 0 && !inside(el))
+      .map((el) => el.id || el.getAttribute('class') || el.tagName)
+      .slice(0, 5),
+    scrolls: ['#preview', '.cm-scroller'].filter((s) => {
+      const el = document.querySelector(s)
+      return el?.offsetParent && el.scrollWidth > el.clientWidth
+    }),
+    urlLines: link?.offsetParent ? link.getClientRects().length : 0,
+  }
+}
+
+const results = []
+const check = (name, ok, detail) => {
+  results.push(Boolean(ok))
+  console.log(`${ok ? 'PASS' : 'FAIL'} ${name}`)
+  if (!ok) console.log('  ', JSON.stringify(detail))
+}
+const settle = (page) => page.waitForTimeout(450)
+
+async function run(page) {
+  await page.goto(url)
+  await page.waitForSelector('.cm-content')
+  await settle(page)
+  for (const focus of [false, true]) {
+    if (focus) {
+      await page.setViewportSize({ width: 1000, height: 700 })
+      await page.click('#toggleFocus')
+    }
+    for (const width of [1000, 720, 600, 550, 505, 420, 360]) {
+      // The sidebar and list leave no room at all for the editor here.
+      if (!focus && width < 420) continue
+      await page.setViewportSize({ width, height: 700 })
+      await settle(page)
+      for (const name of ['Edit', 'Split view', 'Preview']) {
+        // The switch is hidden in a very narrow pane; its shortcuts remain.
+        await page.evaluate(
+          (name) =>
+            document
+              .querySelector(`.view-switch button[aria-label="${name}"]`)
+              .click(),
+          name,
+        )
+        if (name !== 'Edit') await page.waitForSelector('#preview table')
+        await settle(page)
+        const got = await page.evaluate(layout)
+        const mode = focus ? 'focus' : 'normal'
+        check(
+          `${mode} ${width}px ${name}`,
+          got.scroll === width &&
+            got.pane[2] <= width &&
+            (!focus || got.pane[1] === width) &&
+            !got.hidden.length &&
+            // Under 150px nothing fits whole: it only has to stay in the pane.
+            (got.pane[1] <= 150 || !got.cut.length) &&
+            (got.pane[1] <= 150 || !got.scrolls.length) &&
+            (name === 'Edit' || got.urlLines > 1),
+          got,
+        )
+        if (shots)
+          await page.screenshot({
+            path: `${shots}/${mode}-${width}-${name[0]}.png`,
+          })
+      }
+    }
+  }
+  const own = await page.evaluate(() =>
+    ['pre', 'table'].map((tag) => {
+      const el = document.querySelector(`#preview ${tag}`)
+      return el.scrollWidth > el.clientWidth
+    }),
+  )
+  check('code block and table scroll by themselves', own.every(Boolean), own)
+}
+
+async function waitForServer() {
+  for (let i = 0; i < 80; i++) {
+    try {
+      if ((await fetch(url)).ok) return
+    } catch {}
+    await new Promise((r) => setTimeout(r, 250))
+  }
+  throw new Error('vite did not start')
+}
+
+const vite = spawn(process.execPath, [viteBin, '--port', port, '--strictPort'], {
+  stdio: 'ignore',
+})
+let failed = 1
+try {
+  await waitForServer()
+  const browser = await chromium.launch({ executablePath: chromePath() })
+  const page = await browser.newPage({ viewport: { width: 1000, height: 700 } })
+  page.setDefaultTimeout(5000)
+  await page.addInitScript(stub)
+  page.on('pageerror', (error) => check('no page errors', false, error.message))
+  await run(page)
+  failed = results.filter((ok) => !ok).length
+  await browser.close()
+} catch (error) {
+  console.error(error.message)
+} finally {
+  vite.kill()
+}
+process.exit(failed ? 1 : 0)

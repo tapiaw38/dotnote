@@ -1,0 +1,55 @@
+# Backend constraints
+
+## Layers
+
+- `platform/appcontext` holds the dependencies of one profile; `platform/bootstrap` builds them.
+- Use cases with state that outlives a call (folder sync, agent bridge, AI assistant, automatic backup) wrap an `engine` package. The engine holds the state; each public operation is its own use case.
+
+## Library writes
+
+- Every read-modify-write goes through `Repository.UpdateLibrary` or `UpdateNoteText`, which serialize writers.
+- Activity is recorded per note and day. The persisted day and note IDs stop a restart from counting an edit twice.
+- A note saved from the editor is merged field by field against the text the editor started from. A field changed on both sides leaves the note alone and keeps the edit in a conflicted copy, which never reaches a linked folder until the user moves it.
+
+## Backups
+
+- A snapshot is validated completely before recovery files or the active database are touched.
+- If the active database is corrupt, its raw bytes are preserved before restoring.
+- Attachments are content addressed, so installing them first cannot replace unrelated data.
+
+## Linked folders
+
+- A linked folder is compared against the last common version of each file. A differing file is only replaced when it still holds what Dotnote last wrote.
+- Without a shared baseline neither side replaces the other. Files that are missing wait: nothing is written and their path is not given to another note.
+- A folder can vanish for a moment during a checkout, so a link pauses only after it is missed twice.
+- A note stays with the file it is synchronized with, because its title cannot always reproduce that name.
+- Hidden files are skipped by the scanner, so the destination is read before writing.
+- Stored state is JSON, which cannot hold a split letter. Older releases cut names at exactly 100 bytes; files written that way keep their names.
+- Unlisted files are compared, never imported. Two titles can give the same path; a note never takes over another note's file.
+- Relinking keeps the common version of each file, follows a moved file only when its content identifies it, and is all or nothing. Its preview runs on a copy of the library.
+- Linking on behalf of an agent never replaces a link, refuses the filesystem root, the home folder, hidden, system and Dotnote folders, and is all or nothing. The commit that grants access runs under the sync lock and never inside a library transaction.
+- Suggestions for a moved folder search the Git repository that held it, never the home folder or the root, with bounded depth, and require matching content, because sibling projects share file names.
+
+## Linked images
+
+- Images of linked folders are read on every request, never copied, synchronized or cached. No part of the path may be a symbolic link.
+- When a note is bound to two files there is no telling which one a relative path refers to, so no image is shown.
+- Filesystem errors carry absolute paths and are never passed on.
+
+## Agent bridge
+
+- Folder links are proposals only the user applies, in any write mode, because note text could talk an agent into asking.
+- A linked notebook exports everything inside it, so linking must not reach notebooks the user did not share.
+- `sync_note` never accepts a filesystem path: the read version authorizes exactly the reviewed revision, and access is checked again before writing.
+- The bridge never holds its lock while calling the synchronizer, which calls back into it.
+- Agent limits are expressed in UTF-16 code units, matching the JavaScript clients. Section anchors follow the preview renderer.
+- A connection sounds only when the same client and project has been away for a while, and clients or proposals arriving together sound once.
+
+## AI assistant
+
+- A new suggestion supersedes the previous one, and a late cancellation must name the request it belongs to.
+- Imported Electron providers never carry their encrypted keys; they wait for the user to type one.
+
+## Notes order
+
+Notes the user never arranged come first, newest on top. Reordering only trades places among the moved notes, so hidden notes keep their position.

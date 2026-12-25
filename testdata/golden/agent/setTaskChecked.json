@@ -1,0 +1,333 @@
+{
+  "cases": [
+    {
+      "name": "basic line 1 -> true",
+      "body": "- [ ] one\n- [x] two\n- plain\n",
+      "line": 1,
+      "checked": true,
+      "result": "- [x] one\n- [x] two\n- plain\n"
+    },
+    {
+      "name": "basic line 1 -> false",
+      "body": "- [ ] one\n- [x] two\n- plain\n",
+      "line": 1,
+      "checked": false,
+      "error": "The task already has that checkbox state."
+    },
+    {
+      "name": "basic line 2 -> false",
+      "body": "- [ ] one\n- [x] two\n- plain\n",
+      "line": 2,
+      "checked": false,
+      "result": "- [ ] one\n- [ ] two\n- plain\n"
+    },
+    {
+      "name": "basic line 2 -> true",
+      "body": "- [ ] one\n- [x] two\n- plain\n",
+      "line": 2,
+      "checked": true,
+      "error": "The task already has that checkbox state."
+    },
+    {
+      "name": "basic line 3 -> true",
+      "body": "- [ ] one\n- [x] two\n- plain\n",
+      "line": 3,
+      "checked": true,
+      "result": "- [ ] one\n- [x] two\n- [x] plain\n"
+    },
+    {
+      "name": "basic line 3 -> false",
+      "body": "- [ ] one\n- [x] two\n- plain\n",
+      "line": 3,
+      "checked": false,
+      "result": "- [ ] one\n- [x] two\n- [ ] plain\n"
+    },
+    {
+      "name": "basic line 4 -> true",
+      "body": "- [ ] one\n- [x] two\n- plain\n",
+      "line": 4,
+      "checked": true,
+      "error": "The selected line must start a Markdown list item outside a code block."
+    },
+    {
+      "name": "basic line 0 -> true",
+      "body": "- [ ] one\n- [x] two\n- plain\n",
+      "line": 0,
+      "checked": true,
+      "error": "Provide a 1-based line number and a checked value."
+    },
+    {
+      "name": "basic line 1.5 -> true",
+      "body": "- [ ] one\n- [x] two\n- plain\n",
+      "line": 1.5,
+      "checked": true,
+      "error": "Provide a 1-based line number and a checked value."
+    },
+    {
+      "name": "basic line 1 -> yes",
+      "body": "- [ ] one\n- [x] two\n- plain\n",
+      "line": 1,
+      "checked": "yes",
+      "error": "Provide a 1-based line number and a checked value."
+    },
+    {
+      "name": "basic line 1 -> true",
+      "body": "- [ ] one\n- [x] two\n- plain\n",
+      "line": "1",
+      "checked": true,
+      "error": "Provide a 1-based line number and a checked value."
+    },
+    {
+      "name": "crlf line 1 -> true",
+      "body": "- [ ] one\r\n- [x] two\r\n\r\ntext\r\n",
+      "line": 1,
+      "checked": true,
+      "result": "- [x] one\r\n- [x] two\r\n\r\ntext\r\n"
+    },
+    {
+      "name": "crlf line 2 -> false",
+      "body": "- [ ] one\r\n- [x] two\r\n\r\ntext\r\n",
+      "line": 2,
+      "checked": false,
+      "result": "- [ ] one\r\n- [ ] two\r\n\r\ntext\r\n"
+    },
+    {
+      "name": "crlf line 3 -> true",
+      "body": "- [ ] one\r\n- [x] two\r\n\r\ntext\r\n",
+      "line": 3,
+      "checked": true,
+      "error": "The selected line must start a Markdown list item outside a code block."
+    },
+    {
+      "name": "crlf line 4 -> true",
+      "body": "- [ ] one\r\n- [x] two\r\n\r\ntext\r\n",
+      "line": 4,
+      "checked": true,
+      "error": "The selected line must start a Markdown list item outside a code block."
+    },
+    {
+      "name": "cr line 1 -> true",
+      "body": "- [ ] a\r- [x] b\r",
+      "line": 1,
+      "checked": true,
+      "result": "- [x] a\r- [x] b\r"
+    },
+    {
+      "name": "cr line 2 -> false",
+      "body": "- [ ] a\r- [x] b\r",
+      "line": 2,
+      "checked": false,
+      "result": "- [ ] a\r- [ ] b\r"
+    },
+    {
+      "name": "code line 2 -> true",
+      "body": "```md\n- [ ] in code\n```\n\n- [ ] real\n",
+      "line": 2,
+      "checked": true,
+      "error": "The selected line must start a Markdown list item outside a code block."
+    },
+    {
+      "name": "code line 5 -> true",
+      "body": "```md\n- [ ] in code\n```\n\n- [ ] real\n",
+      "line": 5,
+      "checked": true,
+      "result": "```md\n- [ ] in code\n```\n\n- [x] real\n"
+    },
+    {
+      "name": "code line 1 -> true",
+      "body": "```md\n- [ ] in code\n```\n\n- [ ] real\n",
+      "line": 1,
+      "checked": true,
+      "error": "The selected line must start a Markdown list item outside a code block."
+    },
+    {
+      "name": "indented line 1 -> true",
+      "body": "    - [ ] indented code\n\n- [ ] real\n",
+      "line": 1,
+      "checked": true,
+      "error": "The selected line must start a Markdown list item outside a code block."
+    },
+    {
+      "name": "indented line 3 -> true",
+      "body": "    - [ ] indented code\n\n- [ ] real\n",
+      "line": 3,
+      "checked": true,
+      "result": "    - [ ] indented code\n\n- [x] real\n"
+    },
+    {
+      "name": "nested line 1 -> true",
+      "body": "1. [ ] first\n   - [x] nested\n   - nested plain\n2) [x] paren\n* star\n+ [ ] plus\n",
+      "line": 1,
+      "checked": true,
+      "result": "1. [x] first\n   - [x] nested\n   - nested plain\n2) [x] paren\n* star\n+ [ ] plus\n"
+    },
+    {
+      "name": "nested line 2 -> false",
+      "body": "1. [ ] first\n   - [x] nested\n   - nested plain\n2) [x] paren\n* star\n+ [ ] plus\n",
+      "line": 2,
+      "checked": false,
+      "result": "1. [ ] first\n   - [ ] nested\n   - nested plain\n2) [x] paren\n* star\n+ [ ] plus\n"
+    },
+    {
+      "name": "nested line 3 -> true",
+      "body": "1. [ ] first\n   - [x] nested\n   - nested plain\n2) [x] paren\n* star\n+ [ ] plus\n",
+      "line": 3,
+      "checked": true,
+      "result": "1. [ ] first\n   - [x] nested\n   - [x] nested plain\n2) [x] paren\n* star\n+ [ ] plus\n"
+    },
+    {
+      "name": "nested line 4 -> false",
+      "body": "1. [ ] first\n   - [x] nested\n   - nested plain\n2) [x] paren\n* star\n+ [ ] plus\n",
+      "line": 4,
+      "checked": false,
+      "result": "1. [ ] first\n   - [x] nested\n   - nested plain\n2) [ ] paren\n* star\n+ [ ] plus\n"
+    },
+    {
+      "name": "nested line 5 -> true",
+      "body": "1. [ ] first\n   - [x] nested\n   - nested plain\n2) [x] paren\n* star\n+ [ ] plus\n",
+      "line": 5,
+      "checked": true,
+      "result": "1. [ ] first\n   - [x] nested\n   - nested plain\n2) [x] paren\n* [x] star\n+ [ ] plus\n"
+    },
+    {
+      "name": "nested line 6 -> true",
+      "body": "1. [ ] first\n   - [x] nested\n   - nested plain\n2) [x] paren\n* star\n+ [ ] plus\n",
+      "line": 6,
+      "checked": true,
+      "result": "1. [ ] first\n   - [x] nested\n   - nested plain\n2) [x] paren\n* star\n+ [x] plus\n"
+    },
+    {
+      "name": "empty line 1 -> true",
+      "body": "- [ ]\n- \n- [x]\n- text\n",
+      "line": 1,
+      "checked": true,
+      "error": "The selected line must start a Markdown list item outside a code block."
+    },
+    {
+      "name": "empty line 2 -> true",
+      "body": "- [ ]\n- \n- [x]\n- text\n",
+      "line": 2,
+      "checked": true,
+      "error": "The selected line must start a Markdown list item outside a code block."
+    },
+    {
+      "name": "empty line 3 -> false",
+      "body": "- [ ]\n- \n- [x]\n- text\n",
+      "line": 3,
+      "checked": false,
+      "error": "The selected line must start a Markdown list item outside a code block."
+    },
+    {
+      "name": "empty line 4 -> true",
+      "body": "- [ ]\n- \n- [x]\n- text\n",
+      "line": 4,
+      "checked": true,
+      "result": "- [ ]\n- \n- [x]\n- [x] text\n"
+    },
+    {
+      "name": "tabs line 1 -> true",
+      "body": "-\t[ ]\ttab\n\t- [x] nested tab\n",
+      "line": 1,
+      "checked": true,
+      "result": "-\t[x]\ttab\n\t- [x] nested tab\n"
+    },
+    {
+      "name": "tabs line 2 -> false",
+      "body": "-\t[ ]\ttab\n\t- [x] nested tab\n",
+      "line": 2,
+      "checked": false,
+      "result": "-\t[ ]\ttab\n\t- [ ] nested tab\n"
+    },
+    {
+      "name": "uppercase line 1 -> false",
+      "body": "- [X] big\n",
+      "line": 1,
+      "checked": false,
+      "result": "- [ ] big\n"
+    },
+    {
+      "name": "uppercase line 1 -> true",
+      "body": "- [X] big\n",
+      "line": 1,
+      "checked": true,
+      "error": "The task already has that checkbox state."
+    },
+    {
+      "name": "noSpace line 1 -> false",
+      "body": "- [x]text\n- [ ]text\n",
+      "line": 1,
+      "checked": false,
+      "result": "- [ ] [x]text\n- [ ]text\n"
+    },
+    {
+      "name": "noSpace line 2 -> true",
+      "body": "- [x]text\n- [ ]text\n",
+      "line": 2,
+      "checked": true,
+      "result": "- [x]text\n- [x] [ ]text\n"
+    },
+    {
+      "name": "quote line 1 -> true",
+      "body": "> - [ ] quoted\n\n- [ ] outside\n",
+      "line": 1,
+      "checked": true,
+      "error": "The selected line must start a Markdown list item outside a code block."
+    },
+    {
+      "name": "quote line 3 -> true",
+      "body": "> - [ ] quoted\n\n- [ ] outside\n",
+      "line": 3,
+      "checked": true,
+      "result": "> - [ ] quoted\n\n- [x] outside\n"
+    },
+    {
+      "name": "para line 1 -> true",
+      "body": "Just text\n- [ ] after text\n\ntext\n",
+      "line": 1,
+      "checked": true,
+      "error": "The selected line must start a Markdown list item outside a code block."
+    },
+    {
+      "name": "para line 2 -> true",
+      "body": "Just text\n- [ ] after text\n\ntext\n",
+      "line": 2,
+      "checked": true,
+      "result": "Just text\n- [x] after text\n\ntext\n"
+    },
+    {
+      "name": "heading line 1 -> true",
+      "body": "# Heading\n\n- [ ] item\n",
+      "line": 1,
+      "checked": true,
+      "error": "The selected line must start a Markdown list item outside a code block."
+    },
+    {
+      "name": "heading line 3 -> true",
+      "body": "# Heading\n\n- [ ] item\n",
+      "line": 3,
+      "checked": true,
+      "result": "# Heading\n\n- [x] item\n"
+    },
+    {
+      "name": "multiline line 1 -> true",
+      "body": "- [ ] first line\n  continued\n- [ ] second\n",
+      "line": 1,
+      "checked": true,
+      "result": "- [x] first line\n  continued\n- [ ] second\n"
+    },
+    {
+      "name": "multiline line 2 -> true",
+      "body": "- [ ] first line\n  continued\n- [ ] second\n",
+      "line": 2,
+      "checked": true,
+      "error": "The selected line must start a Markdown list item outside a code block."
+    },
+    {
+      "name": "multiline line 3 -> true",
+      "body": "- [ ] first line\n  continued\n- [ ] second\n",
+      "line": 3,
+      "checked": true,
+      "result": "- [ ] first line\n  continued\n- [x] second\n"
+    }
+  ]
+}

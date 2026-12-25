@@ -1,0 +1,2 @@
+* text=auto eol=lf
+testdata/golden/markdown/25-crlf.md -text

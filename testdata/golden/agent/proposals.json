@@ -1,0 +1,1864 @@
+{
+  "now": 1700000000000,
+  "snapshotMinutes": 10,
+  "fixture": "library/full.json",
+  "cases": [
+    {
+      "name": "patch ok",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "tool": "propose_patch_note",
+      "noteId": "a0000000-0000-4000-8000-000000000004",
+      "read": {
+        "result": {
+          "id": "a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "body": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "updatedAt": 1699992800000,
+          "status": "Active",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000004",
+          "version": "00000000-0000-4000-8000-000000000001",
+          "tags": [
+            "writing",
+            "draft"
+          ]
+        }
+      },
+      "proposeAfterMs": 0,
+      "input": {
+        "edits": [
+          {
+            "oldText": "The hero wakes up.",
+            "newText": "The hero sleeps."
+          }
+        ],
+        "noteId": "a0000000-0000-4000-8000-000000000004",
+        "version": "00000000-0000-4000-8000-000000000001"
+      },
+      "proposal": {
+        "result": {
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "noteId": "a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "expected": {
+            "id": "a0000000-0000-4000-8000-000000000004",
+            "title": "Draft: chapter 1",
+            "body": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+            "notebookId": "b0000000-0000-4000-8000-000000000003",
+            "updatedAt": 1699992800000,
+            "status": "Active"
+          },
+          "kind": "patch",
+          "before": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+          "after": "The hero sleeps.\n\n- [ ] outline\n- [x] first pass"
+        }
+      }
+    },
+    {
+      "name": "patch accepts dotnote uri as reference",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "tool": "propose_patch_note",
+      "noteId": "dotnote:a0000000-0000-4000-8000-000000000004",
+      "read": {
+        "result": {
+          "id": "a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "body": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "updatedAt": 1699992800000,
+          "status": "Active",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000004",
+          "version": "00000000-0000-4000-8000-000000000001",
+          "tags": [
+            "writing",
+            "draft"
+          ]
+        }
+      },
+      "proposeAfterMs": 0,
+      "input": {
+        "edits": [
+          {
+            "oldText": "outline",
+            "newText": "plan"
+          }
+        ],
+        "noteId": "dotnote:a0000000-0000-4000-8000-000000000004",
+        "version": "00000000-0000-4000-8000-000000000001"
+      },
+      "proposal": {
+        "result": {
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "noteId": "a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "expected": {
+            "id": "a0000000-0000-4000-8000-000000000004",
+            "title": "Draft: chapter 1",
+            "body": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+            "notebookId": "b0000000-0000-4000-8000-000000000003",
+            "updatedAt": 1699992800000,
+            "status": "Active"
+          },
+          "kind": "patch",
+          "before": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+          "after": "The hero wakes up.\n\n- [ ] plan\n- [x] first pass"
+        }
+      }
+    },
+    {
+      "name": "patch accepts markdown link as reference",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "tool": "propose_patch_note",
+      "noteId": "[Draft](dotnote:a0000000-0000-4000-8000-000000000004)",
+      "read": {
+        "result": {
+          "id": "a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "body": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "updatedAt": 1699992800000,
+          "status": "Active",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000004",
+          "version": "00000000-0000-4000-8000-000000000001",
+          "tags": [
+            "writing",
+            "draft"
+          ]
+        }
+      },
+      "proposeAfterMs": 0,
+      "input": {
+        "edits": [
+          {
+            "oldText": "outline",
+            "newText": "plan"
+          }
+        ],
+        "noteId": "[Draft](dotnote:a0000000-0000-4000-8000-000000000004)",
+        "version": "00000000-0000-4000-8000-000000000001"
+      },
+      "proposal": {
+        "result": {
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "noteId": "a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "expected": {
+            "id": "a0000000-0000-4000-8000-000000000004",
+            "title": "Draft: chapter 1",
+            "body": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+            "notebookId": "b0000000-0000-4000-8000-000000000003",
+            "updatedAt": 1699992800000,
+            "status": "Active"
+          },
+          "kind": "patch",
+          "before": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+          "after": "The hero wakes up.\n\n- [ ] plan\n- [x] first pass"
+        }
+      }
+    },
+    {
+      "name": "patch ambiguous",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "tool": "propose_patch_note",
+      "noteId": "a0000000-0000-4000-8000-000000000004",
+      "read": {
+        "result": {
+          "id": "a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "body": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "updatedAt": 1699992800000,
+          "status": "Active",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000004",
+          "version": "00000000-0000-4000-8000-000000000001",
+          "tags": [
+            "writing",
+            "draft"
+          ]
+        }
+      },
+      "proposeAfterMs": 0,
+      "input": {
+        "edits": [
+          {
+            "oldText": "e",
+            "newText": "E"
+          }
+        ],
+        "noteId": "a0000000-0000-4000-8000-000000000004",
+        "version": "00000000-0000-4000-8000-000000000001"
+      },
+      "proposal": {
+        "error": "Each oldText must match exactly once."
+      }
+    },
+    {
+      "name": "patch no change",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "tool": "propose_patch_note",
+      "noteId": "a0000000-0000-4000-8000-000000000004",
+      "read": {
+        "result": {
+          "id": "a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "body": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "updatedAt": 1699992800000,
+          "status": "Active",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000004",
+          "version": "00000000-0000-4000-8000-000000000001",
+          "tags": [
+            "writing",
+            "draft"
+          ]
+        }
+      },
+      "proposeAfterMs": 0,
+      "input": {
+        "edits": [
+          {
+            "oldText": "outline",
+            "newText": "outline"
+          }
+        ],
+        "noteId": "a0000000-0000-4000-8000-000000000004",
+        "version": "00000000-0000-4000-8000-000000000001"
+      },
+      "proposal": {
+        "error": "The proposal would not change the note."
+      }
+    },
+    {
+      "name": "task check ok",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "tool": "propose_set_task_checked",
+      "noteId": "a0000000-0000-4000-8000-000000000004",
+      "read": {
+        "result": {
+          "id": "a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "body": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "updatedAt": 1699992800000,
+          "status": "Active",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000004",
+          "version": "00000000-0000-4000-8000-000000000001",
+          "tags": [
+            "writing",
+            "draft"
+          ]
+        }
+      },
+      "proposeAfterMs": 0,
+      "input": {
+        "line": 3,
+        "checked": true,
+        "noteId": "a0000000-0000-4000-8000-000000000004",
+        "version": "00000000-0000-4000-8000-000000000001"
+      },
+      "proposal": {
+        "result": {
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "noteId": "a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "expected": {
+            "id": "a0000000-0000-4000-8000-000000000004",
+            "title": "Draft: chapter 1",
+            "body": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+            "notebookId": "b0000000-0000-4000-8000-000000000003",
+            "updatedAt": 1699992800000,
+            "status": "Active"
+          },
+          "kind": "patch",
+          "before": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+          "after": "The hero wakes up.\n\n- [x] outline\n- [x] first pass"
+        }
+      }
+    },
+    {
+      "name": "task already checked",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "tool": "propose_set_task_checked",
+      "noteId": "a0000000-0000-4000-8000-000000000004",
+      "read": {
+        "result": {
+          "id": "a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "body": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "updatedAt": 1699992800000,
+          "status": "Active",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000004",
+          "version": "00000000-0000-4000-8000-000000000001",
+          "tags": [
+            "writing",
+            "draft"
+          ]
+        }
+      },
+      "proposeAfterMs": 0,
+      "input": {
+        "line": 4,
+        "checked": true,
+        "noteId": "a0000000-0000-4000-8000-000000000004",
+        "version": "00000000-0000-4000-8000-000000000001"
+      },
+      "proposal": {
+        "error": "The task already has that checkbox state."
+      }
+    },
+    {
+      "name": "task uncheck",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "tool": "propose_set_task_checked",
+      "noteId": "a0000000-0000-4000-8000-000000000004",
+      "read": {
+        "result": {
+          "id": "a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "body": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "updatedAt": 1699992800000,
+          "status": "Active",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000004",
+          "version": "00000000-0000-4000-8000-000000000001",
+          "tags": [
+            "writing",
+            "draft"
+          ]
+        }
+      },
+      "proposeAfterMs": 0,
+      "input": {
+        "line": 4,
+        "checked": false,
+        "noteId": "a0000000-0000-4000-8000-000000000004",
+        "version": "00000000-0000-4000-8000-000000000001"
+      },
+      "proposal": {
+        "result": {
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "noteId": "a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "expected": {
+            "id": "a0000000-0000-4000-8000-000000000004",
+            "title": "Draft: chapter 1",
+            "body": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+            "notebookId": "b0000000-0000-4000-8000-000000000003",
+            "updatedAt": 1699992800000,
+            "status": "Active"
+          },
+          "kind": "patch",
+          "before": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+          "after": "The hero wakes up.\n\n- [ ] outline\n- [ ] first pass"
+        }
+      }
+    },
+    {
+      "name": "task on plain bullet adds checkbox",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "tool": "propose_set_task_checked",
+      "noteId": "a0000000-0000-4000-8000-000000000001",
+      "read": {
+        "result": {
+          "id": "a0000000-0000-4000-8000-000000000001",
+          "title": "Welcome to Dotnote",
+          "body": "# Make room for ideas\n\nDotnote is a quiet place for notes. Write Markdown here.\n\n- Create a note with `Ctrl+N`\n\nSee [API](dotnote:a0000000-0000-4000-8000-000000000007#rest).",
+          "notebookId": "b0000000-0000-4000-8000-000000000002",
+          "updatedAt": 1700000000000,
+          "status": "Active",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000001",
+          "version": "00000000-0000-4000-8000-000000000001",
+          "tags": [
+            "welcome",
+            "guide"
+          ]
+        }
+      },
+      "proposeAfterMs": 0,
+      "input": {
+        "line": 5,
+        "checked": true,
+        "noteId": "a0000000-0000-4000-8000-000000000001",
+        "version": "00000000-0000-4000-8000-000000000001"
+      },
+      "proposal": {
+        "result": {
+          "notebookId": "b0000000-0000-4000-8000-000000000002",
+          "noteId": "a0000000-0000-4000-8000-000000000001",
+          "title": "Welcome to Dotnote",
+          "expected": {
+            "id": "a0000000-0000-4000-8000-000000000001",
+            "title": "Welcome to Dotnote",
+            "body": "# Make room for ideas\n\nDotnote is a quiet place for notes. Write Markdown here.\n\n- Create a note with `Ctrl+N`\n\nSee [API](dotnote:a0000000-0000-4000-8000-000000000007#rest).",
+            "notebookId": "b0000000-0000-4000-8000-000000000002",
+            "updatedAt": 1700000000000,
+            "status": "Active"
+          },
+          "kind": "patch",
+          "before": "# Make room for ideas\n\nDotnote is a quiet place for notes. Write Markdown here.\n\n- Create a note with `Ctrl+N`\n\nSee [API](dotnote:a0000000-0000-4000-8000-000000000007#rest).",
+          "after": "# Make room for ideas\n\nDotnote is a quiet place for notes. Write Markdown here.\n\n- [x] Create a note with `Ctrl+N`\n\nSee [API](dotnote:a0000000-0000-4000-8000-000000000007#rest)."
+        }
+      }
+    },
+    {
+      "name": "task on code fence line",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "tool": "propose_set_task_checked",
+      "noteId": "a0000000-0000-4000-8000-000000000008",
+      "read": {
+        "result": {
+          "id": "a0000000-0000-4000-8000-000000000008",
+          "title": "Bug: crash on start",
+          "body": "Stack trace shows null pointer.\n\n```js\nfoo.bar();\n```",
+          "notebookId": "b0000000-0000-4000-8000-000000000004",
+          "updatedAt": 1699978400000,
+          "status": "Dropped",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000008",
+          "version": "00000000-0000-4000-8000-000000000001",
+          "tags": [
+            "bug",
+            "engineering"
+          ],
+          "sourceTemplate": {
+            "id": "note:template:crash-bug",
+            "title": "Crash bug",
+            "category": "Debugging",
+            "status": "active",
+            "meta": {
+              "title": "Crash bug",
+              "description": "Investigate a program that stops unexpectedly."
+            },
+            "body": {
+              "repeat": {
+                "head": "## Crash S",
+                "length": 886
+              }
+            }
+          }
+        }
+      },
+      "proposeAfterMs": 0,
+      "input": {
+        "line": 4,
+        "checked": true,
+        "noteId": "a0000000-0000-4000-8000-000000000008",
+        "version": "00000000-0000-4000-8000-000000000001"
+      },
+      "proposal": {
+        "error": "The selected line must start a Markdown list item outside a code block."
+      }
+    },
+    {
+      "name": "status change",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "tool": "propose_set_note_status",
+      "noteId": "a0000000-0000-4000-8000-000000000004",
+      "read": {
+        "result": {
+          "id": "a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "body": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "updatedAt": 1699992800000,
+          "status": "Active",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000004",
+          "version": "00000000-0000-4000-8000-000000000001",
+          "tags": [
+            "writing",
+            "draft"
+          ]
+        }
+      },
+      "proposeAfterMs": 0,
+      "input": {
+        "status": "Completed",
+        "noteId": "a0000000-0000-4000-8000-000000000004",
+        "version": "00000000-0000-4000-8000-000000000001"
+      },
+      "proposal": {
+        "result": {
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "noteId": "a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "expected": {
+            "id": "a0000000-0000-4000-8000-000000000004",
+            "title": "Draft: chapter 1",
+            "body": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+            "notebookId": "b0000000-0000-4000-8000-000000000003",
+            "updatedAt": 1699992800000,
+            "status": "Active"
+          },
+          "kind": "status",
+          "before": "Active",
+          "after": "Completed"
+        }
+      }
+    },
+    {
+      "name": "status same",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "tool": "propose_set_note_status",
+      "noteId": "a0000000-0000-4000-8000-000000000004",
+      "read": {
+        "result": {
+          "id": "a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "body": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "updatedAt": 1699992800000,
+          "status": "Active",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000004",
+          "version": "00000000-0000-4000-8000-000000000001",
+          "tags": [
+            "writing",
+            "draft"
+          ]
+        }
+      },
+      "proposeAfterMs": 0,
+      "input": {
+        "status": "Active",
+        "noteId": "a0000000-0000-4000-8000-000000000004",
+        "version": "00000000-0000-4000-8000-000000000001"
+      },
+      "proposal": {
+        "error": "The note already has that status."
+      }
+    },
+    {
+      "name": "status invalid",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "tool": "propose_set_note_status",
+      "noteId": "a0000000-0000-4000-8000-000000000004",
+      "read": {
+        "result": {
+          "id": "a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "body": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "updatedAt": 1699992800000,
+          "status": "Active",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000004",
+          "version": "00000000-0000-4000-8000-000000000001",
+          "tags": [
+            "writing",
+            "draft"
+          ]
+        }
+      },
+      "proposeAfterMs": 0,
+      "input": {
+        "status": "Done",
+        "noteId": "a0000000-0000-4000-8000-000000000004",
+        "version": "00000000-0000-4000-8000-000000000001"
+      },
+      "proposal": {
+        "error": "Invalid note status."
+      }
+    },
+    {
+      "name": "status lowercase invalid",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "tool": "propose_set_note_status",
+      "noteId": "a0000000-0000-4000-8000-000000000004",
+      "read": {
+        "result": {
+          "id": "a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "body": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "updatedAt": 1699992800000,
+          "status": "Active",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000004",
+          "version": "00000000-0000-4000-8000-000000000001",
+          "tags": [
+            "writing",
+            "draft"
+          ]
+        }
+      },
+      "proposeAfterMs": 0,
+      "input": {
+        "status": "active",
+        "noteId": "a0000000-0000-4000-8000-000000000004",
+        "version": "00000000-0000-4000-8000-000000000001"
+      },
+      "proposal": {
+        "error": "Invalid note status."
+      }
+    },
+    {
+      "name": "unknown tool",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "tool": "propose_delete_note",
+      "noteId": "a0000000-0000-4000-8000-000000000004",
+      "read": {
+        "result": {
+          "id": "a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "body": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "updatedAt": 1699992800000,
+          "status": "Active",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000004",
+          "version": "00000000-0000-4000-8000-000000000001",
+          "tags": [
+            "writing",
+            "draft"
+          ]
+        }
+      },
+      "proposeAfterMs": 0,
+      "input": {
+        "noteId": "a0000000-0000-4000-8000-000000000004",
+        "version": "00000000-0000-4000-8000-000000000001"
+      },
+      "proposal": {
+        "error": "Unknown proposal tool."
+      }
+    },
+    {
+      "name": "stale: wrong version",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "tool": "propose_patch_note",
+      "noteId": "a0000000-0000-4000-8000-000000000004",
+      "read": {
+        "result": {
+          "id": "a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "body": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "updatedAt": 1699992800000,
+          "status": "Active",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000004",
+          "version": "00000000-0000-4000-8000-000000000001",
+          "tags": [
+            "writing",
+            "draft"
+          ]
+        }
+      },
+      "proposeAfterMs": 0,
+      "input": {
+        "edits": [
+          {
+            "oldText": "outline",
+            "newText": "x"
+          }
+        ],
+        "noteId": "a0000000-0000-4000-8000-000000000004",
+        "version": "not-the-version"
+      },
+      "proposal": {
+        "error": "The note version is stale. Read the note again before proposing changes."
+      }
+    },
+    {
+      "name": "stale: note changed after read",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "tool": "propose_patch_note",
+      "noteId": "a0000000-0000-4000-8000-000000000004",
+      "read": {
+        "result": {
+          "id": "a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "body": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "updatedAt": 1699992800000,
+          "status": "Active",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000004",
+          "version": "00000000-0000-4000-8000-000000000001",
+          "tags": [
+            "writing",
+            "draft"
+          ]
+        }
+      },
+      "mutate": {
+        "set": {
+          "body": "Changed elsewhere."
+        }
+      },
+      "proposeAfterMs": 0,
+      "input": {
+        "edits": [
+          {
+            "oldText": "Changed",
+            "newText": "X"
+          }
+        ],
+        "noteId": "a0000000-0000-4000-8000-000000000004",
+        "version": "00000000-0000-4000-8000-000000000001"
+      },
+      "proposal": {
+        "error": "The note version is stale. Read the note again before proposing changes."
+      }
+    },
+    {
+      "name": "stale: updatedAt changed",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "tool": "propose_set_note_status",
+      "noteId": "a0000000-0000-4000-8000-000000000004",
+      "read": {
+        "result": {
+          "id": "a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "body": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "updatedAt": 1699992800000,
+          "status": "Active",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000004",
+          "version": "00000000-0000-4000-8000-000000000001",
+          "tags": [
+            "writing",
+            "draft"
+          ]
+        }
+      },
+      "mutate": {
+        "set": {
+          "updatedAt": 1700000000001
+        }
+      },
+      "proposeAfterMs": 0,
+      "input": {
+        "status": "Dropped",
+        "noteId": "a0000000-0000-4000-8000-000000000004",
+        "version": "00000000-0000-4000-8000-000000000001"
+      },
+      "proposal": {
+        "error": "The note version is stale. Read the note again before proposing changes."
+      }
+    },
+    {
+      "name": "stale: status changed",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "tool": "propose_set_note_status",
+      "noteId": "a0000000-0000-4000-8000-000000000004",
+      "read": {
+        "result": {
+          "id": "a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "body": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "updatedAt": 1699992800000,
+          "status": "Active",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000004",
+          "version": "00000000-0000-4000-8000-000000000001",
+          "tags": [
+            "writing",
+            "draft"
+          ]
+        }
+      },
+      "mutate": {
+        "set": {
+          "status": "Dropped"
+        }
+      },
+      "proposeAfterMs": 0,
+      "input": {
+        "status": "Completed",
+        "noteId": "a0000000-0000-4000-8000-000000000004",
+        "version": "00000000-0000-4000-8000-000000000001"
+      },
+      "proposal": {
+        "error": "The note version is stale. Read the note again before proposing changes."
+      }
+    },
+    {
+      "name": "stale: moved notebook",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "tool": "propose_patch_note",
+      "noteId": "a0000000-0000-4000-8000-000000000004",
+      "read": {
+        "result": {
+          "id": "a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "body": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "updatedAt": 1699992800000,
+          "status": "Active",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000004",
+          "version": "00000000-0000-4000-8000-000000000001",
+          "tags": [
+            "writing",
+            "draft"
+          ]
+        }
+      },
+      "mutate": {
+        "set": {
+          "notebookId": "b0000000-0000-4000-8000-000000000005"
+        }
+      },
+      "proposeAfterMs": 0,
+      "input": {
+        "edits": [
+          {
+            "oldText": "outline",
+            "newText": "x"
+          }
+        ],
+        "noteId": "a0000000-0000-4000-8000-000000000004",
+        "version": "00000000-0000-4000-8000-000000000001"
+      },
+      "proposal": {
+        "error": "The note version is stale. Read the note again before proposing changes."
+      }
+    },
+    {
+      "name": "stale: title changed",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "tool": "propose_patch_note",
+      "noteId": "a0000000-0000-4000-8000-000000000004",
+      "read": {
+        "result": {
+          "id": "a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "body": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "updatedAt": 1699992800000,
+          "status": "Active",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000004",
+          "version": "00000000-0000-4000-8000-000000000001",
+          "tags": [
+            "writing",
+            "draft"
+          ]
+        }
+      },
+      "mutate": {
+        "set": {
+          "title": "Renamed"
+        }
+      },
+      "proposeAfterMs": 0,
+      "input": {
+        "edits": [
+          {
+            "oldText": "outline",
+            "newText": "x"
+          }
+        ],
+        "noteId": "a0000000-0000-4000-8000-000000000004",
+        "version": "00000000-0000-4000-8000-000000000001"
+      },
+      "proposal": {
+        "error": "The note version is stale. Read the note again before proposing changes."
+      }
+    },
+    {
+      "name": "stale: tags change is not a conflict",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "tool": "propose_patch_note",
+      "noteId": "a0000000-0000-4000-8000-000000000004",
+      "read": {
+        "result": {
+          "id": "a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "body": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "updatedAt": 1699992800000,
+          "status": "Active",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000004",
+          "version": "00000000-0000-4000-8000-000000000001",
+          "tags": [
+            "writing",
+            "draft"
+          ]
+        }
+      },
+      "mutate": {
+        "set": {
+          "tags": [
+            "other"
+          ]
+        }
+      },
+      "proposeAfterMs": 0,
+      "input": {
+        "edits": [
+          {
+            "oldText": "outline",
+            "newText": "x"
+          }
+        ],
+        "noteId": "a0000000-0000-4000-8000-000000000004",
+        "version": "00000000-0000-4000-8000-000000000001"
+      },
+      "proposal": {
+        "result": {
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "noteId": "a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "expected": {
+            "id": "a0000000-0000-4000-8000-000000000004",
+            "title": "Draft: chapter 1",
+            "body": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+            "notebookId": "b0000000-0000-4000-8000-000000000003",
+            "updatedAt": 1699992800000,
+            "status": "Active"
+          },
+          "kind": "patch",
+          "before": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+          "after": "The hero wakes up.\n\n- [ ] x\n- [x] first pass"
+        }
+      }
+    },
+    {
+      "name": "stale: expired after 10 minutes",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "tool": "propose_patch_note",
+      "noteId": "a0000000-0000-4000-8000-000000000004",
+      "read": {
+        "result": {
+          "id": "a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "body": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "updatedAt": 1699992800000,
+          "status": "Active",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000004",
+          "version": "00000000-0000-4000-8000-000000000001",
+          "tags": [
+            "writing",
+            "draft"
+          ]
+        }
+      },
+      "proposeAfterMs": 600001,
+      "input": {
+        "edits": [
+          {
+            "oldText": "outline",
+            "newText": "x"
+          }
+        ],
+        "noteId": "a0000000-0000-4000-8000-000000000004",
+        "version": "00000000-0000-4000-8000-000000000001"
+      },
+      "proposal": {
+        "error": "The note version is stale. Read the note again before proposing changes."
+      }
+    },
+    {
+      "name": "fresh: exactly 10 minutes",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "tool": "propose_patch_note",
+      "noteId": "a0000000-0000-4000-8000-000000000004",
+      "read": {
+        "result": {
+          "id": "a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "body": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "updatedAt": 1699992800000,
+          "status": "Active",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000004",
+          "version": "00000000-0000-4000-8000-000000000001",
+          "tags": [
+            "writing",
+            "draft"
+          ]
+        }
+      },
+      "proposeAfterMs": 600000,
+      "input": {
+        "edits": [
+          {
+            "oldText": "outline",
+            "newText": "x"
+          }
+        ],
+        "noteId": "a0000000-0000-4000-8000-000000000004",
+        "version": "00000000-0000-4000-8000-000000000001"
+      },
+      "proposal": {
+        "result": {
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "noteId": "a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "expected": {
+            "id": "a0000000-0000-4000-8000-000000000004",
+            "title": "Draft: chapter 1",
+            "body": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+            "notebookId": "b0000000-0000-4000-8000-000000000003",
+            "updatedAt": 1699992800000,
+            "status": "Active"
+          },
+          "kind": "patch",
+          "before": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+          "after": "The hero wakes up.\n\n- [ ] x\n- [x] first pass"
+        }
+      }
+    },
+    {
+      "name": "stale: note trashed after read",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "tool": "propose_patch_note",
+      "noteId": "a0000000-0000-4000-8000-000000000004",
+      "read": {
+        "result": {
+          "id": "a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "body": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "updatedAt": 1699992800000,
+          "status": "Active",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000004",
+          "version": "00000000-0000-4000-8000-000000000001",
+          "tags": [
+            "writing",
+            "draft"
+          ]
+        }
+      },
+      "mutate": {
+        "set": {
+          "deletedAt": 1700000000000
+        }
+      },
+      "proposeAfterMs": 0,
+      "input": {
+        "edits": [
+          {
+            "oldText": "outline",
+            "newText": "x"
+          }
+        ],
+        "noteId": "a0000000-0000-4000-8000-000000000004",
+        "version": "00000000-0000-4000-8000-000000000001"
+      },
+      "proposal": {
+        "error": "Note not found in the permitted notebooks."
+      }
+    },
+    {
+      "name": "scope: note outside scope (read)",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000004"
+      ],
+      "tool": "propose_patch_note",
+      "noteId": "a0000000-0000-4000-8000-000000000004",
+      "read": {
+        "error": "Note not found in the permitted notebooks."
+      },
+      "input": {
+        "edits": [
+          {
+            "oldText": "outline",
+            "newText": "x"
+          }
+        ]
+      },
+      "proposal": {
+        "error": "Note not found in the permitted notebooks."
+      }
+    },
+    {
+      "name": "scope: parent does not grant child",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000002"
+      ],
+      "tool": "propose_patch_note",
+      "noteId": "a0000000-0000-4000-8000-000000000004",
+      "read": {
+        "error": "Note not found in the permitted notebooks."
+      },
+      "input": {
+        "edits": [
+          {
+            "oldText": "outline",
+            "newText": "x"
+          }
+        ]
+      },
+      "proposal": {
+        "error": "Note not found in the permitted notebooks."
+      }
+    },
+    {
+      "name": "scope: child note allowed",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003"
+      ],
+      "tool": "propose_set_note_status",
+      "noteId": "a0000000-0000-4000-8000-000000000004",
+      "read": {
+        "result": {
+          "id": "a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "body": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "updatedAt": 1699992800000,
+          "status": "Active",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000004",
+          "version": "00000000-0000-4000-8000-000000000001",
+          "tags": [
+            "writing",
+            "draft"
+          ]
+        }
+      },
+      "proposeAfterMs": 0,
+      "input": {
+        "status": "On hold",
+        "noteId": "a0000000-0000-4000-8000-000000000004",
+        "version": "00000000-0000-4000-8000-000000000001"
+      },
+      "proposal": {
+        "result": {
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "noteId": "a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "expected": {
+            "id": "a0000000-0000-4000-8000-000000000004",
+            "title": "Draft: chapter 1",
+            "body": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass",
+            "notebookId": "b0000000-0000-4000-8000-000000000003",
+            "updatedAt": 1699992800000,
+            "status": "Active"
+          },
+          "kind": "status",
+          "before": "Active",
+          "after": "On hold"
+        }
+      }
+    },
+    {
+      "name": "scope: trashed note not readable",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "tool": "propose_patch_note",
+      "noteId": "a0000000-0000-4000-8000-000000000015",
+      "read": {
+        "error": "Note not found in the permitted notebooks."
+      },
+      "input": {
+        "edits": [
+          {
+            "oldText": "old",
+            "newText": "new"
+          }
+        ]
+      },
+      "proposal": {
+        "error": "Note not found in the permitted notebooks."
+      }
+    },
+    {
+      "name": "scope: unfiled note not readable",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "tool": "propose_patch_note",
+      "noteId": "a0000000-0000-4000-8000-000000000011",
+      "read": {
+        "error": "Note not found in the permitted notebooks."
+      },
+      "input": {
+        "edits": [
+          {
+            "oldText": "No",
+            "newText": "Some"
+          }
+        ]
+      },
+      "proposal": {
+        "error": "Note not found in the permitted notebooks."
+      }
+    },
+    {
+      "name": "reference: unknown id",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "tool": "propose_patch_note",
+      "noteId": "a0000000-0000-4000-8000-000000000099",
+      "read": {
+        "error": "Note not found in the permitted notebooks."
+      },
+      "input": {
+        "edits": [
+          {
+            "oldText": "a",
+            "newText": "b"
+          }
+        ]
+      },
+      "proposal": {
+        "error": "Note not found in the permitted notebooks."
+      }
+    },
+    {
+      "name": "reference: not a string",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "tool": "propose_patch_note",
+      "noteId": 42,
+      "read": {
+        "error": "Provide a note ID or Dotnote Markdown link."
+      },
+      "input": {
+        "edits": [
+          {
+            "oldText": "a",
+            "newText": "b"
+          }
+        ]
+      },
+      "proposal": {
+        "error": "Provide a note ID or Dotnote Markdown link."
+      }
+    },
+    {
+      "name": "reference: too long",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "tool": "propose_patch_note",
+      "noteId": "x*8193",
+      "read": {
+        "error": "Provide a note ID or Dotnote Markdown link."
+      },
+      "input": {
+        "edits": [
+          {
+            "oldText": "a",
+            "newText": "b"
+          }
+        ]
+      },
+      "proposal": {
+        "error": "Provide a note ID or Dotnote Markdown link."
+      }
+    },
+    {
+      "name": "read: template source is attached",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "tool": "propose_set_note_status",
+      "noteId": "a0000000-0000-4000-8000-000000000007",
+      "read": {
+        "result": {
+          "id": "a0000000-0000-4000-8000-000000000007",
+          "title": "API design",
+          "body": {
+            "repeat": {
+              "head": "## REST\n\nU",
+              "length": 233
+            }
+          },
+          "notebookId": "b0000000-0000-4000-8000-000000000004",
+          "updatedAt": 1699982000000,
+          "status": "Active",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000007",
+          "version": "00000000-0000-4000-8000-000000000001",
+          "tags": [
+            "engineering",
+            "api"
+          ],
+          "sourceTemplate": {
+            "id": "note:template:feasibility-spike",
+            "title": "Feasibility spike",
+            "category": "Brainstorming",
+            "status": "active",
+            "meta": {
+              "title": "Feasibility spike",
+              "description": "Time-box a question and find out whether something can be done."
+            },
+            "body": {
+              "repeat": {
+                "head": "## Context",
+                "length": 1592
+              }
+            }
+          }
+        }
+      },
+      "proposeAfterMs": 0,
+      "input": {
+        "status": "Completed",
+        "noteId": "a0000000-0000-4000-8000-000000000007",
+        "version": "00000000-0000-4000-8000-000000000001"
+      },
+      "proposal": {
+        "result": {
+          "notebookId": "b0000000-0000-4000-8000-000000000004",
+          "noteId": "a0000000-0000-4000-8000-000000000007",
+          "title": "API design",
+          "expected": {
+            "id": "a0000000-0000-4000-8000-000000000007",
+            "title": "API design",
+            "body": {
+              "repeat": {
+                "head": "## REST\n\nU",
+                "length": 233
+              }
+            },
+            "notebookId": "b0000000-0000-4000-8000-000000000004",
+            "updatedAt": 1699982000000,
+            "status": "Active"
+          },
+          "kind": "status",
+          "before": "Active",
+          "after": "Completed"
+        }
+      }
+    },
+    {
+      "name": "read: unknown template ignored",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "tool": "propose_set_note_status",
+      "noteId": "a0000000-0000-4000-8000-000000000012",
+      "read": {
+        "result": {
+          "id": "a0000000-0000-4000-8000-000000000012",
+          "title": "Retro meeting",
+          "body": "# Retro 2023-11-14\n\n## Went well\n\nShipping.",
+          "notebookId": "b0000000-0000-4000-8000-000000000005",
+          "updatedAt": 1699964000000,
+          "status": "Completed",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000012",
+          "version": "00000000-0000-4000-8000-000000000001",
+          "tags": [
+            "meeting",
+            "retro",
+            "personal"
+          ]
+        }
+      },
+      "proposeAfterMs": 0,
+      "input": {
+        "status": "Active",
+        "noteId": "a0000000-0000-4000-8000-000000000012",
+        "version": "00000000-0000-4000-8000-000000000001"
+      },
+      "proposal": {
+        "result": {
+          "notebookId": "b0000000-0000-4000-8000-000000000005",
+          "noteId": "a0000000-0000-4000-8000-000000000012",
+          "title": "Retro meeting",
+          "expected": {
+            "id": "a0000000-0000-4000-8000-000000000012",
+            "title": "Retro meeting",
+            "body": "# Retro 2023-11-14\n\n## Went well\n\nShipping.",
+            "notebookId": "b0000000-0000-4000-8000-000000000005",
+            "updatedAt": 1699964000000,
+            "status": "Completed"
+          },
+          "kind": "status",
+          "before": "Completed",
+          "after": "Active"
+        }
+      }
+    },
+    {
+      "name": "create ok",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "tool": "propose_create_note",
+      "proposeAfterMs": 0,
+      "input": {
+        "notebookId": "b0000000-0000-4000-8000-000000000005",
+        "title": "  New idea  ",
+        "body": "# Hi\n"
+      },
+      "proposal": {
+        "result": {
+          "kind": "create",
+          "notebookId": "b0000000-0000-4000-8000-000000000005",
+          "title": "New idea",
+          "before": "",
+          "after": "# Hi\n"
+        }
+      }
+    },
+    {
+      "name": "create with builtin template",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "tool": "propose_create_note",
+      "proposeAfterMs": 0,
+      "input": {
+        "notebookId": "b0000000-0000-4000-8000-000000000005",
+        "title": "From template",
+        "body": "x",
+        "templateId": "note:template:idea"
+      },
+      "proposal": {
+        "result": {
+          "kind": "create",
+          "notebookId": "b0000000-0000-4000-8000-000000000005",
+          "title": "From template",
+          "before": "",
+          "after": "x",
+          "templateId": "note:template:idea"
+        }
+      }
+    },
+    {
+      "name": "create unknown template",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "tool": "propose_create_note",
+      "proposeAfterMs": 0,
+      "input": {
+        "notebookId": "b0000000-0000-4000-8000-000000000005",
+        "title": "T",
+        "body": "x",
+        "templateId": "note:template:nope"
+      },
+      "proposal": {
+        "error": "Unknown built-in template."
+      }
+    },
+    {
+      "name": "create custom template id rejected",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "tool": "propose_create_note",
+      "proposeAfterMs": 0,
+      "input": {
+        "notebookId": "b0000000-0000-4000-8000-000000000005",
+        "title": "T",
+        "body": "x",
+        "templateId": "tpl-custom-retro"
+      },
+      "proposal": {
+        "error": "Unknown built-in template."
+      }
+    },
+    {
+      "name": "create outside scope",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000004"
+      ],
+      "tool": "propose_create_note",
+      "proposeAfterMs": 0,
+      "input": {
+        "notebookId": "b0000000-0000-4000-8000-000000000005",
+        "title": "T",
+        "body": ""
+      },
+      "proposal": {
+        "error": "Notebook not found in the permitted scope."
+      }
+    },
+    {
+      "name": "create unknown notebook",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000099"
+      ],
+      "tool": "propose_create_note",
+      "proposeAfterMs": 0,
+      "input": {
+        "notebookId": "b0000000-0000-4000-8000-000000000099",
+        "title": "T",
+        "body": ""
+      },
+      "proposal": {
+        "error": "Notebook not found in the permitted scope."
+      }
+    },
+    {
+      "name": "create blank title",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "tool": "propose_create_note",
+      "proposeAfterMs": 0,
+      "input": {
+        "notebookId": "b0000000-0000-4000-8000-000000000005",
+        "title": "   ",
+        "body": ""
+      },
+      "proposal": {
+        "error": "Invalid note title or body."
+      }
+    },
+    {
+      "name": "create title 180 chars",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "tool": "propose_create_note",
+      "proposeAfterMs": 0,
+      "input": {
+        "notebookId": "b0000000-0000-4000-8000-000000000005",
+        "title": "tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+        "body": ""
+      },
+      "proposal": {
+        "result": {
+          "kind": "create",
+          "notebookId": "b0000000-0000-4000-8000-000000000005",
+          "title": "tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+          "before": "",
+          "after": ""
+        }
+      }
+    },
+    {
+      "name": "create title 181 chars",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "tool": "propose_create_note",
+      "proposeAfterMs": 0,
+      "input": {
+        "notebookId": "b0000000-0000-4000-8000-000000000005",
+        "title": "ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+        "body": ""
+      },
+      "proposal": {
+        "error": "Invalid note title or body."
+      }
+    },
+    {
+      "name": "create body not string",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "tool": "propose_create_note",
+      "proposeAfterMs": 0,
+      "input": {
+        "notebookId": "b0000000-0000-4000-8000-000000000005",
+        "title": "T",
+        "body": null
+      },
+      "proposal": {
+        "error": "Invalid note title or body."
+      }
+    },
+    {
+      "name": "create body over limit",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "tool": "propose_create_note",
+      "proposeAfterMs": 0,
+      "input": {
+        "notebookId": "b0000000-0000-4000-8000-000000000005",
+        "title": "T",
+        "body": {
+          "repeat": {
+            "head": "xxxxxxxxxx",
+            "length": 100001
+          }
+        }
+      },
+      "proposal": {
+        "error": "Invalid note title or body."
+      }
+    }
+  ]
+}

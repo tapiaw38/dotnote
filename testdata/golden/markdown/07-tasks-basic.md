@@ -1,0 +1,6 @@
+- [ ] todo
+- [x] done
+- [X] done upper
+- plain
+- [] not a task
+- [x]no space

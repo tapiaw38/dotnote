@@ -1,0 +1,34 @@
+# Platforms
+
+Linux and Windows are built from the same commit. Anything that differs lives in a `*_linux.go` / `*_windows.go` pair with the same signatures, inside the package that already owns the responsibility. `internal/domain` and `internal/usecases` stay free of operating system code: when they need it, they ask a port.
+
+`make check-windows` vets the Windows build from Linux. It does not replace running the tests on Windows.
+
+## Files
+
+- Windows refuses `fsync` on a directory, so only Linux syncs the parent after an atomic rename.
+- Windows has no `O_NOFOLLOW`. `fsutil.OpenNoFollow` checks the path before opening and compares it with the opened file.
+- An open SQLite database cannot be renamed or removed on Windows. Close the library before replacing it (`bootstrap.Context.Close`).
+- The `-shm` file of an open database holds byte-range locks on Windows, so the first-use snapshot leaves it out.
+
+## Folder sync
+
+- Relative paths are stored and compared with `/` and handled with the `path` package.
+- Windows ignores case in file names. `Files.PathKey` makes two spellings of a path the same file, so a case-only rename does not duplicate a note.
+- Device names such as `CON` or `NUL` get a `_` prefix on Windows.
+- Junctions are reported as irregular files, so they are refused like symlinks.
+- The protected system folders are listed per operating system.
+
+## Sockets
+
+The MCP bridge and quick capture use Unix sockets on both systems (Windows 10 1803 or later). Wine does not implement `AF_UNIX`, so their tests only mean something on Windows.
+
+A socket path must stay under 104 characters. `unixsocket.ProfilePath` keeps both sockets inside the profile when they fit and otherwise uses `<temp>/dotnote-<hash of the profile>/`, a private directory that must belong to the user. Every process has to resolve the path through that function, or it will not find the running app.
+
+Tests create symlinks through `fsutiltest.Symlink`. It skips the test only when Windows denies the privilege, and fails instead of skipping when `CI` is set.
+
+## Desktop
+
+- PDF export runs Microsoft Edge headless on Windows and WebKitGTK on Linux.
+- System-wide shortcuts use `RegisterHotKey` on Windows and the XDG portal on Linux. The Windows defaults are `<Ctrl><Alt>d` and `<Ctrl><Alt>n`, because Windows reserves most combinations with its own key.
+- The Windows build has no console. `dotnote --version` attaches to the terminal that launched it; PowerShell does not wait for it unless the output is piped or assigned.

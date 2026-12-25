@@ -1,0 +1,32 @@
+[
+  {
+    "id": "heading",
+    "text": "Untitled heading",
+    "line": 1,
+    "level": 1
+  },
+  {
+    "id": "heading-2",
+    "text": "!!!",
+    "line": 3,
+    "level": 2
+  },
+  {
+    "id": "heading-3",
+    "text": "🙂",
+    "line": 5,
+    "level": 2
+  },
+  {
+    "id": "heading-4",
+    "text": "—",
+    "line": 7,
+    "level": 2
+  },
+  {
+    "id": "padded",
+    "text": "padded",
+    "line": 9,
+    "level": 2
+  }
+]

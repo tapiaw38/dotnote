@@ -1,0 +1,2650 @@
+{
+  "defaults": {
+    "order": "updated-desc",
+    "fontSize": 13,
+    "previewFontSize": 15,
+    "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+    "fontWeight": "normal",
+    "lineHeight": 1.5,
+    "spellcheck": true,
+    "wrap": true,
+    "highlightActiveLine": false,
+    "statusBars": false,
+    "defaultNotebook": null,
+    "shortcuts": {
+      "newNote": "Ctrl+N",
+      "templates": "Ctrl+T",
+      "quick": "Ctrl+K",
+      "settings": "Ctrl+,",
+      "preview": "Ctrl+E",
+      "split": "Ctrl+P",
+      "sidebar": "Ctrl+/",
+      "focus": "Ctrl+Shift+D",
+      "search": "Ctrl+F"
+    }
+  },
+  "orderOptions": [
+    [
+      "title-asc",
+      "Title: A → Z"
+    ],
+    [
+      "title-desc",
+      "Title: Z → A"
+    ],
+    [
+      "created-desc",
+      "Date Created: New → Old"
+    ],
+    [
+      "created-asc",
+      "Date Created: Old → New"
+    ],
+    [
+      "updated-desc",
+      "Date Updated: New → Old"
+    ],
+    [
+      "updated-asc",
+      "Date Updated: Old → New"
+    ]
+  ],
+  "shortcutOptions": [
+    [
+      "newNote",
+      "New note",
+      "Ctrl+N"
+    ],
+    [
+      "templates",
+      "New from template",
+      "Ctrl+T"
+    ],
+    [
+      "quick",
+      "Quick Open",
+      "Ctrl+K"
+    ],
+    [
+      "settings",
+      "Preferences",
+      "Ctrl+,"
+    ],
+    [
+      "preview",
+      "Toggle preview",
+      "Ctrl+E"
+    ],
+    [
+      "split",
+      "Toggle split view",
+      "Ctrl+P"
+    ],
+    [
+      "sidebar",
+      "Toggle sidebar",
+      "Ctrl+/"
+    ],
+    [
+      "focus",
+      "Focus mode",
+      "Ctrl+Shift+D"
+    ],
+    [
+      "search",
+      "Search notes",
+      "Ctrl+F"
+    ]
+  ],
+  "normalize": [
+    {
+      "name": "undefined",
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "null",
+      "input": null,
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "empty object",
+      "input": {},
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "string",
+      "input": "x",
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "array",
+      "input": [],
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "valid order",
+      "input": {
+        "order": "title-asc"
+      },
+      "result": {
+        "order": "title-asc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "invalid order",
+      "input": {
+        "order": "name"
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "fontSize low",
+      "input": {
+        "fontSize": 10
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "fontSize min",
+      "input": {
+        "fontSize": 11
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 11,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "fontSize max",
+      "input": {
+        "fontSize": 24
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 24,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "fontSize high",
+      "input": {
+        "fontSize": 25
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "fontSize float",
+      "input": {
+        "fontSize": 13.5
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "fontSize string",
+      "input": {
+        "fontSize": "14"
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "previewFontSize ok",
+      "input": {
+        "previewFontSize": 18
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 18,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "previewFontSize bad",
+      "input": {
+        "previewFontSize": 40
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "fontFamily plain",
+      "input": {
+        "fontFamily": "  Fira Code  "
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "Fira Code",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "fontFamily list",
+      "input": {
+        "fontFamily": "Fira Code, \"JetBrains Mono\", monospace"
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "Fira Code, \"JetBrains Mono\", monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "fontFamily empty",
+      "input": {
+        "fontFamily": "   "
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "fontFamily control char",
+      "input": {
+        "fontFamily": "Bad\u0007Font"
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "fontFamily trailing comma",
+      "input": {
+        "fontFamily": "A,"
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "fontFamily too long",
+      "input": {
+        "fontFamily": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "fontFamily non-string",
+      "input": {
+        "fontFamily": 7
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "legacy editorFontFamily mono",
+      "input": {
+        "editorFontFamily": "mono"
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "legacy editorFontFamily sans",
+      "input": {
+        "editorFontFamily": "sans"
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "Arial, Liberation Sans, sans-serif",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "legacy editorFontFamily serif",
+      "input": {
+        "editorFontFamily": "serif"
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "Georgia, Times New Roman, serif",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "legacy editorFontFamily unknown",
+      "input": {
+        "editorFontFamily": "comic"
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "legacy proto key",
+      "input": {
+        "editorFontFamily": "toString"
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "fontFamily wins over legacy",
+      "input": {
+        "fontFamily": "Fira Code",
+        "editorFontFamily": "serif"
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "Fira Code",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "invalid fontFamily falls to legacy",
+      "input": {
+        "fontFamily": ";;\"",
+        "editorFontFamily": "sans"
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": ";;\"",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "fontWeight bold",
+      "input": {
+        "fontWeight": "bold"
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "bold",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "fontWeight 600",
+      "input": {
+        "fontWeight": "600"
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "600",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "fontWeight 1000",
+      "input": {
+        "fontWeight": "1000"
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "1000",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "fontWeight 1001",
+      "input": {
+        "fontWeight": "1001"
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "fontWeight 0",
+      "input": {
+        "fontWeight": "0"
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "fontWeight number",
+      "input": {
+        "fontWeight": 600
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "lineHeight low",
+      "input": {
+        "lineHeight": 0.7
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "lineHeight min",
+      "input": {
+        "lineHeight": 0.8
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 0.8,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "lineHeight max",
+      "input": {
+        "lineHeight": 3
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 3,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "lineHeight high",
+      "input": {
+        "lineHeight": 3.1
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "lineHeight string",
+      "input": {
+        "lineHeight": "1.5"
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "spellcheck false",
+      "input": {
+        "spellcheck": false
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": false,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "spellcheck 0 (truthy default)",
+      "input": {
+        "spellcheck": 0
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "wrap false",
+      "input": {
+        "wrap": false
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": false,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "highlightActiveLine true",
+      "input": {
+        "highlightActiveLine": true
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": true,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "highlightActiveLine truthy",
+      "input": {
+        "highlightActiveLine": 1
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "statusBars true",
+      "input": {
+        "statusBars": true
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": true,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "defaultNotebook ok",
+      "input": {
+        "defaultNotebook": "b0000000-0000-4000-8000-000000000001"
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": "b0000000-0000-4000-8000-000000000001",
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "defaultNotebook too long",
+      "input": {
+        "defaultNotebook": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "defaultNotebook number",
+      "input": {
+        "defaultNotebook": 3
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "defaultNotebook empty string",
+      "input": {
+        "defaultNotebook": ""
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": "",
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "shortcuts custom",
+      "input": {
+        "shortcuts": {
+          "newNote": "ctrl+shift+n",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl + G"
+        }
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+Shift+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+G"
+        }
+      }
+    },
+    {
+      "name": "shortcut lowercase/spaces",
+      "input": {
+        "shortcuts": {
+          "newNote": " ctrl + n "
+        }
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "shortcut reserved Ctrl+C",
+      "input": {
+        "shortcuts": {
+          "newNote": "Ctrl+C"
+        }
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "shortcut reserved Ctrl+Shift+Z",
+      "input": {
+        "shortcuts": {
+          "newNote": "Ctrl+Shift+Z"
+        }
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "shortcut without Ctrl",
+      "input": {
+        "shortcuts": {
+          "newNote": "Alt+N"
+        }
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "shortcut shift+comma invalid",
+      "input": {
+        "shortcuts": {
+          "newNote": "Ctrl+Shift+,"
+        }
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "shortcut shift+slash invalid",
+      "input": {
+        "shortcuts": {
+          "newNote": "Ctrl+Shift+/"
+        }
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "shortcut comma ok",
+      "input": {
+        "shortcuts": {
+          "newNote": "Ctrl+,",
+          "settings": "Ctrl+."
+        }
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "shortcut digit invalid",
+      "input": {
+        "shortcuts": {
+          "newNote": "Ctrl+1"
+        }
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "shortcut non-string",
+      "input": {
+        "shortcuts": {
+          "newNote": 5
+        }
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "duplicate shortcuts reset all",
+      "input": {
+        "shortcuts": {
+          "newNote": "Ctrl+K",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "shortcuts not object",
+      "input": {
+        "shortcuts": "x"
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "shortcuts null",
+      "input": {
+        "shortcuts": null
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "unknown keys ignored",
+      "input": {
+        "foo": 1,
+        "order": "created-asc"
+      },
+      "result": {
+        "order": "created-asc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "full valid",
+      "input": {
+        "order": "created-desc",
+        "fontSize": 16,
+        "previewFontSize": 17,
+        "fontFamily": "Iosevka",
+        "fontWeight": "500",
+        "lineHeight": 1.6,
+        "spellcheck": false,
+        "wrap": false,
+        "highlightActiveLine": true,
+        "statusBars": true,
+        "inlineImageWidgets": true,
+        "defaultNotebook": "b0000000-0000-4000-8000-000000000005",
+        "shortcuts": {
+          "newNote": "ctrl+shift+n",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl + G"
+        }
+      },
+      "result": {
+        "order": "created-desc",
+        "fontSize": 16,
+        "previewFontSize": 17,
+        "fontFamily": "Iosevka",
+        "fontWeight": "500",
+        "lineHeight": 1.6,
+        "spellcheck": false,
+        "wrap": false,
+        "highlightActiveLine": true,
+        "statusBars": true,
+        "inlineImageWidgets": true,
+        "defaultNotebook": "b0000000-0000-4000-8000-000000000005",
+        "shortcuts": {
+          "newNote": "Ctrl+Shift+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+G"
+        }
+      }
+    }
+  ],
+  "update": [
+    {
+      "name": "patch order",
+      "patch": {
+        "order": "title-desc"
+      },
+      "result": {
+        "order": "title-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "patch fontSize",
+      "previous": {
+        "fontSize": 20
+      },
+      "patch": {
+        "order": "title-asc"
+      },
+      "result": {
+        "order": "title-asc",
+        "fontSize": 20,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "patch invalid fontSize is normalized away",
+      "previous": {
+        "fontSize": 20
+      },
+      "patch": {
+        "fontSize": 99
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "patch fontFamily valid",
+      "patch": {
+        "fontFamily": "Fira Code, monospace"
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "Fira Code, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "patch fontFamily empty",
+      "patch": {
+        "fontFamily": ""
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "patch fontFamily invalid",
+      "patch": {
+        "fontFamily": "A,"
+      },
+      "error": "Enter font names separated by commas."
+    },
+    {
+      "name": "patch fontFamily non-string",
+      "patch": {
+        "fontFamily": 12
+      },
+      "error": "Enter font names separated by commas."
+    },
+    {
+      "name": "patch shortcuts valid",
+      "patch": {
+        "shortcuts": {
+          "newNote": "ctrl+shift+n",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl + G"
+        }
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+Shift+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+G"
+        }
+      }
+    },
+    {
+      "name": "patch shortcuts incomplete",
+      "patch": {
+        "shortcuts": {
+          "newNote": "Ctrl+G"
+        }
+      },
+      "error": "Use unique Ctrl shortcuts. Standard editing shortcuts are reserved."
+    },
+    {
+      "name": "patch shortcuts duplicate",
+      "patch": {
+        "shortcuts": {
+          "newNote": "Ctrl+K",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      },
+      "error": "Use unique Ctrl shortcuts. Standard editing shortcuts are reserved."
+    },
+    {
+      "name": "patch shortcuts reserved",
+      "patch": {
+        "shortcuts": {
+          "newNote": "Ctrl+C",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      },
+      "error": "Use unique Ctrl shortcuts. Standard editing shortcuts are reserved."
+    },
+    {
+      "name": "patch shortcuts null",
+      "patch": {
+        "shortcuts": null
+      },
+      "error": "Use unique Ctrl shortcuts. Standard editing shortcuts are reserved."
+    },
+    {
+      "name": "patch not object",
+      "patch": "x",
+      "error": "Invalid preferences"
+    },
+    {
+      "name": "patch null",
+      "patch": null,
+      "error": "Invalid preferences"
+    },
+    {
+      "name": "patch array",
+      "patch": [],
+      "error": "Invalid preferences"
+    },
+    {
+      "name": "previous legacy migrates",
+      "previous": {
+        "editorFontFamily": "serif"
+      },
+      "patch": {
+        "wrap": false
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "Georgia, Times New Roman, serif",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": true,
+        "wrap": false,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+F"
+        }
+      }
+    },
+    {
+      "name": "previous with custom shortcuts kept",
+      "previous": {
+        "shortcuts": {
+          "newNote": "ctrl+shift+n",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl + G"
+        }
+      },
+      "patch": {
+        "spellcheck": false
+      },
+      "result": {
+        "order": "updated-desc",
+        "fontSize": 13,
+        "previewFontSize": 15,
+        "fontFamily": "SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace",
+        "fontWeight": "normal",
+        "lineHeight": 1.5,
+        "spellcheck": false,
+        "wrap": true,
+        "highlightActiveLine": false,
+        "statusBars": false,
+        "inlineImageWidgets": true,
+        "defaultNotebook": null,
+        "shortcuts": {
+          "newNote": "Ctrl+Shift+N",
+          "templates": "Ctrl+T",
+          "quick": "Ctrl+K",
+          "settings": "Ctrl+,",
+          "preview": "Ctrl+E",
+          "split": "Ctrl+P",
+          "sidebar": "Ctrl+/",
+          "focus": "Ctrl+Shift+D",
+          "search": "Ctrl+G"
+        }
+      }
+    }
+  ],
+  "fontFamilyCss": [
+    {
+      "input": "",
+      "result": ""
+    },
+    {
+      "input": "monospace",
+      "result": "monospace"
+    },
+    {
+      "input": "Fira Code, monospace",
+      "result": "\"Fira Code\", monospace"
+    },
+    {
+      "input": "\"Fira Code\", 'JetBrains Mono', Serif",
+      "result": "\"Fira Code\", \"JetBrains Mono\", serif"
+    },
+    {
+      "input": "A,",
+      "result": ""
+    },
+    {
+      "input": "Bad\u0007",
+      "result": ""
+    },
+    {
+      "input": "Quote\"Inside",
+      "result": "\"Quote\\\"Inside\""
+    },
+    {
+      "input": "Comic Sans MS",
+      "result": "\"Comic Sans MS\""
+    },
+    {
+      "input": "SANS-SERIF, ui-monospace",
+      "result": "sans-serif, ui-monospace"
+    },
+    {
+      "input": 7,
+      "result": ""
+    },
+    {
+      "input": null,
+      "result": ""
+    },
+    {
+      "input": "url(x), serif",
+      "result": "\"url(x)\", serif"
+    }
+  ],
+  "normalizeShortcut": [
+    {
+      "input": "Ctrl+N",
+      "result": "Ctrl+N"
+    },
+    {
+      "input": "ctrl+n",
+      "result": "Ctrl+N"
+    },
+    {
+      "input": " CTRL + shift + d ",
+      "result": "Ctrl+Shift+D"
+    },
+    {
+      "input": "Ctrl+,",
+      "result": "Ctrl+,"
+    },
+    {
+      "input": "Ctrl+/",
+      "result": "Ctrl+/"
+    },
+    {
+      "input": "Ctrl+Shift+,",
+      "result": ""
+    },
+    {
+      "input": "Ctrl+Shift+Z",
+      "result": ""
+    },
+    {
+      "input": "Ctrl+Z",
+      "result": ""
+    },
+    {
+      "input": "Ctrl+Q",
+      "result": ""
+    },
+    {
+      "input": "Ctrl+1",
+      "result": ""
+    },
+    {
+      "input": "Ctrl+Alt+N",
+      "result": ""
+    },
+    {
+      "input": "Ctrl+",
+      "result": ""
+    },
+    {
+      "input": "N",
+      "result": ""
+    },
+    {
+      "input": "",
+      "result": ""
+    },
+    {
+      "input": null,
+      "result": ""
+    },
+    {
+      "input": 5,
+      "result": ""
+    },
+    {
+      "input": "Ctrl+Nn",
+      "result": ""
+    }
+  ]
+}

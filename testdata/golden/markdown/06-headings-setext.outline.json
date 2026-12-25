@@ -1,0 +1,14 @@
+[
+  {
+    "id": "title",
+    "text": "Title",
+    "line": 1,
+    "level": 1
+  },
+  {
+    "id": "subtitle",
+    "text": "Subtitle",
+    "line": 4,
+    "level": 2
+  }
+]

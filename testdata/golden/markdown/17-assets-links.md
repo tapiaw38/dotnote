@@ -1,0 +1,11 @@
+[pdf](dotnote-asset:2222222222222222222222222222222222222222222222222222222222222222.pdf)
+
+[txt](dotnote-asset:3333333333333333333333333333333333333333333333333333333333333333.txt)
+
+[short id](dotnote-asset:abc.png)
+
+[upper](dotnote-asset:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.png)
+
+[no ext](dotnote-asset:4444444444444444444444444444444444444444444444444444444444444444)
+
+[traversal](dotnote-asset:../cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.png)

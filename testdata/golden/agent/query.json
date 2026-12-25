@@ -1,0 +1,1471 @@
+{
+  "fixture": "library/full.json",
+  "cases": [
+    {
+      "name": "all in scope",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "input": {},
+      "result": [
+        {
+          "id": "a0000000-0000-4000-8000-000000000001",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000001",
+          "title": "Welcome to Dotnote",
+          "notebookId": "b0000000-0000-4000-8000-000000000002",
+          "status": "Active",
+          "tags": [
+            "welcome",
+            "guide"
+          ],
+          "updatedAt": 1700000000000,
+          "excerpt": "# Make room for ideas\n\nDotnote is a quiet place for notes. Write Markdown here.\n\n- Create a note with `Ctrl+N`\n\nSee [API](dotnote:a0000000-0000-4000-8000-000000000007#rest)."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000007",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000007",
+          "title": "API design",
+          "notebookId": "b0000000-0000-4000-8000-000000000004",
+          "status": "Active",
+          "tags": [
+            "engineering",
+            "api"
+          ],
+          "updatedAt": 1699982000000,
+          "excerpt": "## REST\n\nUse resources and verbs.\n\n![diagram](dotnote-asset:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png)\n\nAttachment: [spec](dotnote-asset:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000012",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000012",
+          "title": "Retro meeting",
+          "notebookId": "b0000000-0000-4000-8000-000000000005",
+          "status": "Completed",
+          "tags": [
+            "meeting",
+            "retro",
+            "personal"
+          ],
+          "updatedAt": 1699964000000,
+          "excerpt": "# Retro 2023-11-14\n\n## Went well\n\nShipping."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000002",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000002",
+          "title": "Weekend project",
+          "notebookId": "b0000000-0000-4000-8000-000000000001",
+          "status": "On hold",
+          "tags": [
+            "ideas"
+          ],
+          "updatedAt": 1699996400000,
+          "excerpt": "## A small plan\n\n1. Collect ideas\n2. Pick one\n3. Make a start\n\n> A little progress counts."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000004",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "status": "Active",
+          "tags": [
+            "writing",
+            "draft"
+          ],
+          "updatedAt": 1699992800000,
+          "excerpt": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass"
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000005",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000005",
+          "title": "Draft: chapter 10",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "status": "On hold",
+          "tags": [
+            "writing",
+            "draft"
+          ],
+          "updatedAt": 1699989200000,
+          "excerpt": "The hero leaves."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000006",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000006",
+          "title": "Draft: chapter 2",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "status": "Completed",
+          "tags": [
+            "writing"
+          ],
+          "updatedAt": 1699985600000,
+          "excerpt": "The hero travels."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000008",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000008",
+          "title": "Bug: crash on start",
+          "notebookId": "b0000000-0000-4000-8000-000000000004",
+          "status": "Dropped",
+          "tags": [
+            "bug",
+            "engineering"
+          ],
+          "updatedAt": 1699978400000,
+          "excerpt": "Stack trace shows null pointer.\n\n```js\nfoo.bar();\n```"
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000009",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000009",
+          "title": "Café notes",
+          "notebookId": "b0000000-0000-4000-8000-000000000007",
+          "status": "Active",
+          "tags": [
+            "café",
+            "ideas"
+          ],
+          "updatedAt": 1699974800000,
+          "excerpt": "Crème brûlée and ÉCOLE are on the menu.\n\nAlso: hello world."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000010",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000010",
+          "title": "naïve résumé",
+          "notebookId": "b0000000-0000-4000-8000-000000000007",
+          "status": "Completed",
+          "tags": [
+            "Résumé"
+          ],
+          "updatedAt": 1699971200000,
+          "excerpt": "Écrire un résumé."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000013",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000013",
+          "title": "Same time A",
+          "notebookId": "b0000000-0000-4000-8000-000000000005",
+          "status": "Active",
+          "tags": [
+            "tie"
+          ],
+          "updatedAt": 1699960400000,
+          "excerpt": "tie A"
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000014",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000014",
+          "title": "Same time B",
+          "notebookId": "b0000000-0000-4000-8000-000000000005",
+          "status": "Active",
+          "tags": [
+            "tie"
+          ],
+          "updatedAt": 1699960400000,
+          "excerpt": "tie B"
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000018",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000018",
+          "title": "10 things",
+          "notebookId": "b0000000-0000-4000-8000-000000000001",
+          "status": "Active",
+          "tags": [
+            "list"
+          ],
+          "updatedAt": 1699949600000,
+          "excerpt": "ten"
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000019",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000019",
+          "title": "2 things",
+          "notebookId": "b0000000-0000-4000-8000-000000000001",
+          "status": "Active",
+          "tags": [
+            "list"
+          ],
+          "updatedAt": 1699946000000,
+          "excerpt": "two"
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000020",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000020",
+          "title": "alpha note",
+          "notebookId": "b0000000-0000-4000-8000-000000000001",
+          "status": "Active",
+          "tags": [],
+          "updatedAt": 1699942400000,
+          "excerpt": "lower case title"
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000021",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000021",
+          "title": "Beta note",
+          "notebookId": "b0000000-0000-4000-8000-000000000001",
+          "status": "Active",
+          "tags": [],
+          "updatedAt": 1699938800000,
+          "excerpt": "Upper case title with the phrase \"hello world\" inside."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000022",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000022",
+          "title": "Qualifier-like text",
+          "notebookId": "b0000000-0000-4000-8000-000000000002",
+          "status": "Active",
+          "tags": [
+            "syntax"
+          ],
+          "updatedAt": 1699935200000,
+          "excerpt": "Use http://example.com and unknown:field values. Mixed: Tag:inline."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000023",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000023",
+          "title": "Links",
+          "notebookId": "b0000000-0000-4000-8000-000000000002",
+          "status": "On hold",
+          "tags": [
+            "links"
+          ],
+          "updatedAt": 1699931600000,
+          "excerpt": "See [Welcome](dotnote:a0000000-0000-4000-8000-000000000001) and [bad](dotnote:not-a-uuid)."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000003",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000003",
+          "title": "Today",
+          "notebookId": "b0000000-0000-4000-8000-000000000005",
+          "status": "Active",
+          "tags": [
+            "personal"
+          ],
+          "updatedAt": 1699913600000,
+          "excerpt": "## Notes for today\n\nA place to capture passing thoughts."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000017",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000017",
+          "title": "Legacy note",
+          "notebookId": "b0000000-0000-4000-8000-000000000005",
+          "status": "Completed",
+          "tags": [
+            "legacy"
+          ],
+          "updatedAt": 1697408000000,
+          "excerpt": "A note saved before creation dates existed."
+        }
+      ]
+    },
+    {
+      "name": "query word",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "input": {
+        "query": "hero"
+      },
+      "result": [
+        {
+          "id": "a0000000-0000-4000-8000-000000000004",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "status": "Active",
+          "tags": [
+            "writing",
+            "draft"
+          ],
+          "updatedAt": 1699992800000,
+          "excerpt": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass"
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000005",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000005",
+          "title": "Draft: chapter 10",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "status": "On hold",
+          "tags": [
+            "writing",
+            "draft"
+          ],
+          "updatedAt": 1699989200000,
+          "excerpt": "The hero leaves."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000006",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000006",
+          "title": "Draft: chapter 2",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "status": "Completed",
+          "tags": [
+            "writing"
+          ],
+          "updatedAt": 1699985600000,
+          "excerpt": "The hero travels."
+        }
+      ]
+    },
+    {
+      "name": "query qualifier",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "input": {
+        "query": "tag:engineering"
+      },
+      "result": [
+        {
+          "id": "a0000000-0000-4000-8000-000000000007",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000007",
+          "title": "API design",
+          "notebookId": "b0000000-0000-4000-8000-000000000004",
+          "status": "Active",
+          "tags": [
+            "engineering",
+            "api"
+          ],
+          "updatedAt": 1699982000000,
+          "excerpt": "## REST\n\nUse resources and verbs.\n\n![diagram](dotnote-asset:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png)\n\nAttachment: [spec](dotnote-asset:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000008",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000008",
+          "title": "Bug: crash on start",
+          "notebookId": "b0000000-0000-4000-8000-000000000004",
+          "status": "Dropped",
+          "tags": [
+            "bug",
+            "engineering"
+          ],
+          "updatedAt": 1699978400000,
+          "excerpt": "Stack trace shows null pointer.\n\n```js\nfoo.bar();\n```"
+        }
+      ]
+    },
+    {
+      "name": "limit 2",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "input": {
+        "limit": 2
+      },
+      "result": [
+        {
+          "id": "a0000000-0000-4000-8000-000000000001",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000001",
+          "title": "Welcome to Dotnote",
+          "notebookId": "b0000000-0000-4000-8000-000000000002",
+          "status": "Active",
+          "tags": [
+            "welcome",
+            "guide"
+          ],
+          "updatedAt": 1700000000000,
+          "excerpt": "# Make room for ideas\n\nDotnote is a quiet place for notes. Write Markdown here.\n\n- Create a note with `Ctrl+N`\n\nSee [API](dotnote:a0000000-0000-4000-8000-000000000007#rest)."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000007",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000007",
+          "title": "API design",
+          "notebookId": "b0000000-0000-4000-8000-000000000004",
+          "status": "Active",
+          "tags": [
+            "engineering",
+            "api"
+          ],
+          "updatedAt": 1699982000000,
+          "excerpt": "## REST\n\nUse resources and verbs.\n\n![diagram](dotnote-asset:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png)\n\nAttachment: [spec](dotnote-asset:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      ]
+    },
+    {
+      "name": "limit 40",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "input": {
+        "limit": 40
+      },
+      "result": [
+        {
+          "id": "a0000000-0000-4000-8000-000000000001",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000001",
+          "title": "Welcome to Dotnote",
+          "notebookId": "b0000000-0000-4000-8000-000000000002",
+          "status": "Active",
+          "tags": [
+            "welcome",
+            "guide"
+          ],
+          "updatedAt": 1700000000000,
+          "excerpt": "# Make room for ideas\n\nDotnote is a quiet place for notes. Write Markdown here.\n\n- Create a note with `Ctrl+N`\n\nSee [API](dotnote:a0000000-0000-4000-8000-000000000007#rest)."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000007",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000007",
+          "title": "API design",
+          "notebookId": "b0000000-0000-4000-8000-000000000004",
+          "status": "Active",
+          "tags": [
+            "engineering",
+            "api"
+          ],
+          "updatedAt": 1699982000000,
+          "excerpt": "## REST\n\nUse resources and verbs.\n\n![diagram](dotnote-asset:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png)\n\nAttachment: [spec](dotnote-asset:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000012",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000012",
+          "title": "Retro meeting",
+          "notebookId": "b0000000-0000-4000-8000-000000000005",
+          "status": "Completed",
+          "tags": [
+            "meeting",
+            "retro",
+            "personal"
+          ],
+          "updatedAt": 1699964000000,
+          "excerpt": "# Retro 2023-11-14\n\n## Went well\n\nShipping."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000002",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000002",
+          "title": "Weekend project",
+          "notebookId": "b0000000-0000-4000-8000-000000000001",
+          "status": "On hold",
+          "tags": [
+            "ideas"
+          ],
+          "updatedAt": 1699996400000,
+          "excerpt": "## A small plan\n\n1. Collect ideas\n2. Pick one\n3. Make a start\n\n> A little progress counts."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000004",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "status": "Active",
+          "tags": [
+            "writing",
+            "draft"
+          ],
+          "updatedAt": 1699992800000,
+          "excerpt": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass"
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000005",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000005",
+          "title": "Draft: chapter 10",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "status": "On hold",
+          "tags": [
+            "writing",
+            "draft"
+          ],
+          "updatedAt": 1699989200000,
+          "excerpt": "The hero leaves."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000006",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000006",
+          "title": "Draft: chapter 2",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "status": "Completed",
+          "tags": [
+            "writing"
+          ],
+          "updatedAt": 1699985600000,
+          "excerpt": "The hero travels."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000008",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000008",
+          "title": "Bug: crash on start",
+          "notebookId": "b0000000-0000-4000-8000-000000000004",
+          "status": "Dropped",
+          "tags": [
+            "bug",
+            "engineering"
+          ],
+          "updatedAt": 1699978400000,
+          "excerpt": "Stack trace shows null pointer.\n\n```js\nfoo.bar();\n```"
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000009",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000009",
+          "title": "Café notes",
+          "notebookId": "b0000000-0000-4000-8000-000000000007",
+          "status": "Active",
+          "tags": [
+            "café",
+            "ideas"
+          ],
+          "updatedAt": 1699974800000,
+          "excerpt": "Crème brûlée and ÉCOLE are on the menu.\n\nAlso: hello world."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000010",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000010",
+          "title": "naïve résumé",
+          "notebookId": "b0000000-0000-4000-8000-000000000007",
+          "status": "Completed",
+          "tags": [
+            "Résumé"
+          ],
+          "updatedAt": 1699971200000,
+          "excerpt": "Écrire un résumé."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000013",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000013",
+          "title": "Same time A",
+          "notebookId": "b0000000-0000-4000-8000-000000000005",
+          "status": "Active",
+          "tags": [
+            "tie"
+          ],
+          "updatedAt": 1699960400000,
+          "excerpt": "tie A"
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000014",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000014",
+          "title": "Same time B",
+          "notebookId": "b0000000-0000-4000-8000-000000000005",
+          "status": "Active",
+          "tags": [
+            "tie"
+          ],
+          "updatedAt": 1699960400000,
+          "excerpt": "tie B"
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000018",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000018",
+          "title": "10 things",
+          "notebookId": "b0000000-0000-4000-8000-000000000001",
+          "status": "Active",
+          "tags": [
+            "list"
+          ],
+          "updatedAt": 1699949600000,
+          "excerpt": "ten"
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000019",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000019",
+          "title": "2 things",
+          "notebookId": "b0000000-0000-4000-8000-000000000001",
+          "status": "Active",
+          "tags": [
+            "list"
+          ],
+          "updatedAt": 1699946000000,
+          "excerpt": "two"
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000020",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000020",
+          "title": "alpha note",
+          "notebookId": "b0000000-0000-4000-8000-000000000001",
+          "status": "Active",
+          "tags": [],
+          "updatedAt": 1699942400000,
+          "excerpt": "lower case title"
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000021",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000021",
+          "title": "Beta note",
+          "notebookId": "b0000000-0000-4000-8000-000000000001",
+          "status": "Active",
+          "tags": [],
+          "updatedAt": 1699938800000,
+          "excerpt": "Upper case title with the phrase \"hello world\" inside."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000022",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000022",
+          "title": "Qualifier-like text",
+          "notebookId": "b0000000-0000-4000-8000-000000000002",
+          "status": "Active",
+          "tags": [
+            "syntax"
+          ],
+          "updatedAt": 1699935200000,
+          "excerpt": "Use http://example.com and unknown:field values. Mixed: Tag:inline."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000023",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000023",
+          "title": "Links",
+          "notebookId": "b0000000-0000-4000-8000-000000000002",
+          "status": "On hold",
+          "tags": [
+            "links"
+          ],
+          "updatedAt": 1699931600000,
+          "excerpt": "See [Welcome](dotnote:a0000000-0000-4000-8000-000000000001) and [bad](dotnote:not-a-uuid)."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000003",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000003",
+          "title": "Today",
+          "notebookId": "b0000000-0000-4000-8000-000000000005",
+          "status": "Active",
+          "tags": [
+            "personal"
+          ],
+          "updatedAt": 1699913600000,
+          "excerpt": "## Notes for today\n\nA place to capture passing thoughts."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000017",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000017",
+          "title": "Legacy note",
+          "notebookId": "b0000000-0000-4000-8000-000000000005",
+          "status": "Completed",
+          "tags": [
+            "legacy"
+          ],
+          "updatedAt": 1697408000000,
+          "excerpt": "A note saved before creation dates existed."
+        }
+      ]
+    },
+    {
+      "name": "limit 0",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "input": {
+        "limit": 0
+      },
+      "error": "Search limit must be from 1 to 40."
+    },
+    {
+      "name": "limit 41",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "input": {
+        "limit": 41
+      },
+      "error": "Search limit must be from 1 to 40."
+    },
+    {
+      "name": "limit float",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "input": {
+        "limit": 1.5
+      },
+      "error": "Search limit must be from 1 to 40."
+    },
+    {
+      "name": "query too long",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "input": {
+        "query": {
+          "repeat": {
+            "head": "xxxxxxxxxx",
+            "length": 513
+          }
+        }
+      },
+      "error": "Search query is too long."
+    },
+    {
+      "name": "query non-string",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "input": {
+        "query": 3
+      },
+      "error": "Search query is too long."
+    },
+    {
+      "name": "query 512 chars",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "input": {
+        "query": {
+          "repeat": {
+            "head": "xxxxxxxxxx",
+            "length": 512
+          }
+        }
+      },
+      "result": []
+    },
+    {
+      "name": "scope engineering only",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000004"
+      ],
+      "input": {},
+      "result": [
+        {
+          "id": "a0000000-0000-4000-8000-000000000007",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000007",
+          "title": "API design",
+          "notebookId": "b0000000-0000-4000-8000-000000000004",
+          "status": "Active",
+          "tags": [
+            "engineering",
+            "api"
+          ],
+          "updatedAt": 1699982000000,
+          "excerpt": "## REST\n\nUse resources and verbs.\n\n![diagram](dotnote-asset:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png)\n\nAttachment: [spec](dotnote-asset:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000008",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000008",
+          "title": "Bug: crash on start",
+          "notebookId": "b0000000-0000-4000-8000-000000000004",
+          "status": "Dropped",
+          "tags": [
+            "bug",
+            "engineering"
+          ],
+          "updatedAt": 1699978400000,
+          "excerpt": "Stack trace shows null pointer.\n\n```js\nfoo.bar();\n```"
+        }
+      ]
+    },
+    {
+      "name": "scope writing+drafts",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003"
+      ],
+      "input": {},
+      "result": [
+        {
+          "id": "a0000000-0000-4000-8000-000000000001",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000001",
+          "title": "Welcome to Dotnote",
+          "notebookId": "b0000000-0000-4000-8000-000000000002",
+          "status": "Active",
+          "tags": [
+            "welcome",
+            "guide"
+          ],
+          "updatedAt": 1700000000000,
+          "excerpt": "# Make room for ideas\n\nDotnote is a quiet place for notes. Write Markdown here.\n\n- Create a note with `Ctrl+N`\n\nSee [API](dotnote:a0000000-0000-4000-8000-000000000007#rest)."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000004",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "status": "Active",
+          "tags": [
+            "writing",
+            "draft"
+          ],
+          "updatedAt": 1699992800000,
+          "excerpt": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass"
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000005",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000005",
+          "title": "Draft: chapter 10",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "status": "On hold",
+          "tags": [
+            "writing",
+            "draft"
+          ],
+          "updatedAt": 1699989200000,
+          "excerpt": "The hero leaves."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000006",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000006",
+          "title": "Draft: chapter 2",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "status": "Completed",
+          "tags": [
+            "writing"
+          ],
+          "updatedAt": 1699985600000,
+          "excerpt": "The hero travels."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000022",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000022",
+          "title": "Qualifier-like text",
+          "notebookId": "b0000000-0000-4000-8000-000000000002",
+          "status": "Active",
+          "tags": [
+            "syntax"
+          ],
+          "updatedAt": 1699935200000,
+          "excerpt": "Use http://example.com and unknown:field values. Mixed: Tag:inline."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000023",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000023",
+          "title": "Links",
+          "notebookId": "b0000000-0000-4000-8000-000000000002",
+          "status": "On hold",
+          "tags": [
+            "links"
+          ],
+          "updatedAt": 1699931600000,
+          "excerpt": "See [Welcome](dotnote:a0000000-0000-4000-8000-000000000001) and [bad](dotnote:not-a-uuid)."
+        }
+      ]
+    },
+    {
+      "name": "scope parent only no children",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001"
+      ],
+      "input": {},
+      "result": [
+        {
+          "id": "a0000000-0000-4000-8000-000000000002",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000002",
+          "title": "Weekend project",
+          "notebookId": "b0000000-0000-4000-8000-000000000001",
+          "status": "On hold",
+          "tags": [
+            "ideas"
+          ],
+          "updatedAt": 1699996400000,
+          "excerpt": "## A small plan\n\n1. Collect ideas\n2. Pick one\n3. Make a start\n\n> A little progress counts."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000018",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000018",
+          "title": "10 things",
+          "notebookId": "b0000000-0000-4000-8000-000000000001",
+          "status": "Active",
+          "tags": [
+            "list"
+          ],
+          "updatedAt": 1699949600000,
+          "excerpt": "ten"
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000019",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000019",
+          "title": "2 things",
+          "notebookId": "b0000000-0000-4000-8000-000000000001",
+          "status": "Active",
+          "tags": [
+            "list"
+          ],
+          "updatedAt": 1699946000000,
+          "excerpt": "two"
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000020",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000020",
+          "title": "alpha note",
+          "notebookId": "b0000000-0000-4000-8000-000000000001",
+          "status": "Active",
+          "tags": [],
+          "updatedAt": 1699942400000,
+          "excerpt": "lower case title"
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000021",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000021",
+          "title": "Beta note",
+          "notebookId": "b0000000-0000-4000-8000-000000000001",
+          "status": "Active",
+          "tags": [],
+          "updatedAt": 1699938800000,
+          "excerpt": "Upper case title with the phrase \"hello world\" inside."
+        }
+      ]
+    },
+    {
+      "name": "notebookId filter exact (no descendants)",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "input": {
+        "notebookId": "b0000000-0000-4000-8000-000000000002"
+      },
+      "result": [
+        {
+          "id": "a0000000-0000-4000-8000-000000000001",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000001",
+          "title": "Welcome to Dotnote",
+          "notebookId": "b0000000-0000-4000-8000-000000000002",
+          "status": "Active",
+          "tags": [
+            "welcome",
+            "guide"
+          ],
+          "updatedAt": 1700000000000,
+          "excerpt": "# Make room for ideas\n\nDotnote is a quiet place for notes. Write Markdown here.\n\n- Create a note with `Ctrl+N`\n\nSee [API](dotnote:a0000000-0000-4000-8000-000000000007#rest)."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000022",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000022",
+          "title": "Qualifier-like text",
+          "notebookId": "b0000000-0000-4000-8000-000000000002",
+          "status": "Active",
+          "tags": [
+            "syntax"
+          ],
+          "updatedAt": 1699935200000,
+          "excerpt": "Use http://example.com and unknown:field values. Mixed: Tag:inline."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000023",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000023",
+          "title": "Links",
+          "notebookId": "b0000000-0000-4000-8000-000000000002",
+          "status": "On hold",
+          "tags": [
+            "links"
+          ],
+          "updatedAt": 1699931600000,
+          "excerpt": "See [Welcome](dotnote:a0000000-0000-4000-8000-000000000001) and [bad](dotnote:not-a-uuid)."
+        }
+      ]
+    },
+    {
+      "name": "notebookId filter drafts",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "input": {
+        "notebookId": "b0000000-0000-4000-8000-000000000003"
+      },
+      "result": [
+        {
+          "id": "a0000000-0000-4000-8000-000000000004",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "status": "Active",
+          "tags": [
+            "writing",
+            "draft"
+          ],
+          "updatedAt": 1699992800000,
+          "excerpt": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass"
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000005",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000005",
+          "title": "Draft: chapter 10",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "status": "On hold",
+          "tags": [
+            "writing",
+            "draft"
+          ],
+          "updatedAt": 1699989200000,
+          "excerpt": "The hero leaves."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000006",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000006",
+          "title": "Draft: chapter 2",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "status": "Completed",
+          "tags": [
+            "writing"
+          ],
+          "updatedAt": 1699985600000,
+          "excerpt": "The hero travels."
+        }
+      ]
+    },
+    {
+      "name": "notebookId outside scope",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000004"
+      ],
+      "input": {
+        "notebookId": "b0000000-0000-4000-8000-000000000005"
+      },
+      "error": "Notebook not found in the permitted scope."
+    },
+    {
+      "name": "notebookId null means all",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "input": {
+        "notebookId": null
+      },
+      "result": [
+        {
+          "id": "a0000000-0000-4000-8000-000000000001",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000001",
+          "title": "Welcome to Dotnote",
+          "notebookId": "b0000000-0000-4000-8000-000000000002",
+          "status": "Active",
+          "tags": [
+            "welcome",
+            "guide"
+          ],
+          "updatedAt": 1700000000000,
+          "excerpt": "# Make room for ideas\n\nDotnote is a quiet place for notes. Write Markdown here.\n\n- Create a note with `Ctrl+N`\n\nSee [API](dotnote:a0000000-0000-4000-8000-000000000007#rest)."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000007",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000007",
+          "title": "API design",
+          "notebookId": "b0000000-0000-4000-8000-000000000004",
+          "status": "Active",
+          "tags": [
+            "engineering",
+            "api"
+          ],
+          "updatedAt": 1699982000000,
+          "excerpt": "## REST\n\nUse resources and verbs.\n\n![diagram](dotnote-asset:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png)\n\nAttachment: [spec](dotnote-asset:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000012",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000012",
+          "title": "Retro meeting",
+          "notebookId": "b0000000-0000-4000-8000-000000000005",
+          "status": "Completed",
+          "tags": [
+            "meeting",
+            "retro",
+            "personal"
+          ],
+          "updatedAt": 1699964000000,
+          "excerpt": "# Retro 2023-11-14\n\n## Went well\n\nShipping."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000002",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000002",
+          "title": "Weekend project",
+          "notebookId": "b0000000-0000-4000-8000-000000000001",
+          "status": "On hold",
+          "tags": [
+            "ideas"
+          ],
+          "updatedAt": 1699996400000,
+          "excerpt": "## A small plan\n\n1. Collect ideas\n2. Pick one\n3. Make a start\n\n> A little progress counts."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000004",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000004",
+          "title": "Draft: chapter 1",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "status": "Active",
+          "tags": [
+            "writing",
+            "draft"
+          ],
+          "updatedAt": 1699992800000,
+          "excerpt": "The hero wakes up.\n\n- [ ] outline\n- [x] first pass"
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000005",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000005",
+          "title": "Draft: chapter 10",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "status": "On hold",
+          "tags": [
+            "writing",
+            "draft"
+          ],
+          "updatedAt": 1699989200000,
+          "excerpt": "The hero leaves."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000006",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000006",
+          "title": "Draft: chapter 2",
+          "notebookId": "b0000000-0000-4000-8000-000000000003",
+          "status": "Completed",
+          "tags": [
+            "writing"
+          ],
+          "updatedAt": 1699985600000,
+          "excerpt": "The hero travels."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000008",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000008",
+          "title": "Bug: crash on start",
+          "notebookId": "b0000000-0000-4000-8000-000000000004",
+          "status": "Dropped",
+          "tags": [
+            "bug",
+            "engineering"
+          ],
+          "updatedAt": 1699978400000,
+          "excerpt": "Stack trace shows null pointer.\n\n```js\nfoo.bar();\n```"
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000009",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000009",
+          "title": "Café notes",
+          "notebookId": "b0000000-0000-4000-8000-000000000007",
+          "status": "Active",
+          "tags": [
+            "café",
+            "ideas"
+          ],
+          "updatedAt": 1699974800000,
+          "excerpt": "Crème brûlée and ÉCOLE are on the menu.\n\nAlso: hello world."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000010",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000010",
+          "title": "naïve résumé",
+          "notebookId": "b0000000-0000-4000-8000-000000000007",
+          "status": "Completed",
+          "tags": [
+            "Résumé"
+          ],
+          "updatedAt": 1699971200000,
+          "excerpt": "Écrire un résumé."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000013",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000013",
+          "title": "Same time A",
+          "notebookId": "b0000000-0000-4000-8000-000000000005",
+          "status": "Active",
+          "tags": [
+            "tie"
+          ],
+          "updatedAt": 1699960400000,
+          "excerpt": "tie A"
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000014",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000014",
+          "title": "Same time B",
+          "notebookId": "b0000000-0000-4000-8000-000000000005",
+          "status": "Active",
+          "tags": [
+            "tie"
+          ],
+          "updatedAt": 1699960400000,
+          "excerpt": "tie B"
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000018",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000018",
+          "title": "10 things",
+          "notebookId": "b0000000-0000-4000-8000-000000000001",
+          "status": "Active",
+          "tags": [
+            "list"
+          ],
+          "updatedAt": 1699949600000,
+          "excerpt": "ten"
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000019",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000019",
+          "title": "2 things",
+          "notebookId": "b0000000-0000-4000-8000-000000000001",
+          "status": "Active",
+          "tags": [
+            "list"
+          ],
+          "updatedAt": 1699946000000,
+          "excerpt": "two"
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000020",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000020",
+          "title": "alpha note",
+          "notebookId": "b0000000-0000-4000-8000-000000000001",
+          "status": "Active",
+          "tags": [],
+          "updatedAt": 1699942400000,
+          "excerpt": "lower case title"
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000021",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000021",
+          "title": "Beta note",
+          "notebookId": "b0000000-0000-4000-8000-000000000001",
+          "status": "Active",
+          "tags": [],
+          "updatedAt": 1699938800000,
+          "excerpt": "Upper case title with the phrase \"hello world\" inside."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000022",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000022",
+          "title": "Qualifier-like text",
+          "notebookId": "b0000000-0000-4000-8000-000000000002",
+          "status": "Active",
+          "tags": [
+            "syntax"
+          ],
+          "updatedAt": 1699935200000,
+          "excerpt": "Use http://example.com and unknown:field values. Mixed: Tag:inline."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000023",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000023",
+          "title": "Links",
+          "notebookId": "b0000000-0000-4000-8000-000000000002",
+          "status": "On hold",
+          "tags": [
+            "links"
+          ],
+          "updatedAt": 1699931600000,
+          "excerpt": "See [Welcome](dotnote:a0000000-0000-4000-8000-000000000001) and [bad](dotnote:not-a-uuid)."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000003",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000003",
+          "title": "Today",
+          "notebookId": "b0000000-0000-4000-8000-000000000005",
+          "status": "Active",
+          "tags": [
+            "personal"
+          ],
+          "updatedAt": 1699913600000,
+          "excerpt": "## Notes for today\n\nA place to capture passing thoughts."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000017",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000017",
+          "title": "Legacy note",
+          "notebookId": "b0000000-0000-4000-8000-000000000005",
+          "status": "Completed",
+          "tags": [
+            "legacy"
+          ],
+          "updatedAt": 1697408000000,
+          "excerpt": "A note saved before creation dates existed."
+        }
+      ]
+    },
+    {
+      "name": "book: qualifier limited to scope",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000004"
+      ],
+      "input": {
+        "query": "book:journal"
+      },
+      "result": []
+    },
+    {
+      "name": "pinned qualifier",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "input": {
+        "query": "is:pinned"
+      },
+      "result": [
+        {
+          "id": "a0000000-0000-4000-8000-000000000001",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000001",
+          "title": "Welcome to Dotnote",
+          "notebookId": "b0000000-0000-4000-8000-000000000002",
+          "status": "Active",
+          "tags": [
+            "welcome",
+            "guide"
+          ],
+          "updatedAt": 1700000000000,
+          "excerpt": "# Make room for ideas\n\nDotnote is a quiet place for notes. Write Markdown here.\n\n- Create a note with `Ctrl+N`\n\nSee [API](dotnote:a0000000-0000-4000-8000-000000000007#rest)."
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000007",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000007",
+          "title": "API design",
+          "notebookId": "b0000000-0000-4000-8000-000000000004",
+          "status": "Active",
+          "tags": [
+            "engineering",
+            "api"
+          ],
+          "updatedAt": 1699982000000,
+          "excerpt": "## REST\n\nUse resources and verbs.\n\n![diagram](dotnote-asset:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png)\n\nAttachment: [spec](dotnote-asset:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        {
+          "id": "a0000000-0000-4000-8000-000000000012",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000012",
+          "title": "Retro meeting",
+          "notebookId": "b0000000-0000-4000-8000-000000000005",
+          "status": "Completed",
+          "tags": [
+            "meeting",
+            "retro",
+            "personal"
+          ],
+          "updatedAt": 1699964000000,
+          "excerpt": "# Retro 2023-11-14\n\n## Went well\n\nShipping."
+        }
+      ]
+    },
+    {
+      "name": "excerpt truncation",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "input": {
+        "query": "tag:links"
+      },
+      "result": [
+        {
+          "id": "a0000000-0000-4000-8000-000000000023",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000023",
+          "title": "Links",
+          "notebookId": "b0000000-0000-4000-8000-000000000002",
+          "status": "On hold",
+          "tags": [
+            "links"
+          ],
+          "updatedAt": 1699931600000,
+          "excerpt": "See [Welcome](dotnote:a0000000-0000-4000-8000-000000000001) and [bad](dotnote:not-a-uuid)."
+        }
+      ]
+    },
+    {
+      "name": "empty scope",
+      "scope": [],
+      "input": {},
+      "result": []
+    },
+    {
+      "name": "excerpt cuts at 200 UTF-16 units",
+      "fixtureModification": "note 23 body = \"é\"*150 + \"😀\"*60",
+      "scope": [
+        "b0000000-0000-4000-8000-000000000001",
+        "b0000000-0000-4000-8000-000000000002",
+        "b0000000-0000-4000-8000-000000000003",
+        "b0000000-0000-4000-8000-000000000004",
+        "b0000000-0000-4000-8000-000000000005",
+        "b0000000-0000-4000-8000-000000000006",
+        "b0000000-0000-4000-8000-000000000007"
+      ],
+      "input": {
+        "query": "tag:links"
+      },
+      "result": [
+        {
+          "id": "a0000000-0000-4000-8000-000000000023",
+          "uri": "dotnote:a0000000-0000-4000-8000-000000000023",
+          "title": "Links",
+          "notebookId": "b0000000-0000-4000-8000-000000000002",
+          "status": "On hold",
+          "tags": [
+            "links"
+          ],
+          "updatedAt": 1699931600000,
+          "excerpt": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+          "excerptUnits": 200,
+          "excerptCodePoints": 175
+        }
+      ]
+    }
+  ]
+}

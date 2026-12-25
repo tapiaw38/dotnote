@@ -1,0 +1,38 @@
+[
+  {
+    "id": "café",
+    "text": "Café",
+    "line": 1,
+    "level": 1
+  },
+  {
+    "id": "école-élève",
+    "text": "ÉCOLE élève",
+    "line": 3,
+    "level": 2
+  },
+  {
+    "id": "año-nuevo-qué",
+    "text": "Año nuevo ¿qué?",
+    "line": 5,
+    "level": 2
+  },
+  {
+    "id": "straße-größe",
+    "text": "Straße & Größe",
+    "line": 7,
+    "level": 2
+  },
+  {
+    "id": "日本語-の-見出し",
+    "text": "日本語 の 見出し",
+    "line": 9,
+    "level": 2
+  },
+  {
+    "id": "café-2",
+    "text": "Café",
+    "line": 11,
+    "level": 2
+  }
+]

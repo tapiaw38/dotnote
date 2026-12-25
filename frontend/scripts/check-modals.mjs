@@ -1,0 +1,793 @@
+import { spawn } from 'node:child_process'
+import { existsSync, mkdirSync, readdirSync } from 'node:fs'
+import { homedir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { chromium } from 'playwright-core'
+
+const viteBin = fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.meta.url))
+
+const port = process.env.PORT ?? '5198'
+const url = `http://localhost:${port}/`
+const shots = process.env.DOTNOTE_MODAL_SHOTS ?? '/tmp/dotnote-ui-shell/modals'
+const lowViewport = { width: 900, height: 500 }
+const normalViewport = { width: 1200, height: 800 }
+
+function chromePath() {
+  if (process.env.CHROME) return process.env.CHROME
+  const root = join(homedir(), '.cache/ms-playwright')
+  if (!existsSync(root)) return undefined
+  const found = readdirSync(root)
+    .filter((name) => /^chromium-\d+$/.test(name))
+    .sort()
+    .reverse()
+    .map((name) => join(root, name, 'chrome-linux64/chrome'))
+    .find(existsSync)
+  return found
+}
+
+const stub = `
+const ai={active:'',suggestions:false,pending:'custom-1',providers:[
+ {id:'anthropic',name:'Anthropic (Claude)',model:'a',fastModel:'a',configured:false},
+ {id:'openai',name:'OpenAI (ChatGPT)',model:'o',fastModel:'o',configured:false},
+ {id:'custom-1',name:'Azure OpenAI',model:'m',fastModel:'m',url:'https://x.invalid/v1',auth:'api-key',custom:true,configured:false}]};
+const now=Date.now();
+const body=Array.from({length:40},(_,i)=>'## Section '+(i+1)+'\\n\\nText '+i+'\\n').join('\\n');
+const lib={
+ notebooks:[{id:'b1',name:'Work'},{id:'b2',name:'Home'},{id:'b3',name:'Projects',parentId:'b1'}],
+ notes:[
+  {id:'n1',notebookId:'b1',title:'Weekly plan',body,tags:['plan','work'],status:'Active',updatedAt:now,
+   revisions:Array.from({length:12},(_,i)=>({title:'Weekly plan',body:'rev '+i,updatedAt:now-i*1e6,savedAt:now-i*1e6}))},
+  {id:'n2',notebookId:'b2',title:'Groceries',body:'milk',tags:['home'],status:'Active',updatedAt:now-5e5},
+  ...Array.from({length:30},(_,i)=>({id:'x'+i,notebookId:'b1',title:'Note number '+i,body:'text',tags:[],status:'Active',updatedAt:now-i*1e4}))],
+ templates:Array.from({length:8},(_,i)=>({id:'t'+i,title:'Custom template '+i,body:'# T'+i+'\\n\\nbody'}))};
+const catalog=Array.from({length:24},(_,i)=>({id:'c'+i,title:'Built-in '+i,body:'# Heading\\n\\ntext',category:'Cat '+(i%3)}));
+window.go=new Proxy({},{get:(_,ns)=>new Proxy({},{get:(_,api)=>new Proxy({},{get:(_,m)=>async()=>{
+  if(api==='AIAPI'&&m==='Get') return {data:ai};
+  if(m==='GetWorkspaceSettings') return {data:{order:'updated-desc',fontSize:14,previewFontSize:14,fontFamily:'mono',fontWeight:400,lineHeight:1.6,spellcheck:false,wrap:true,highlightActiveLine:true,statusBars:true,shortcuts:{}}};
+  if(m==='LoadLibrary') return {data:lib};
+  if(m==='SearchNotes') return {data:lib.notes};
+  if(m==='ListTemplates') return {data:catalog};
+  if(m==='ListNotebookTemplates') return {data:[]};
+  if(m==='IndexStatus') return {data:''};
+  if(m==='GetOnboarding') return {data:{hidden:false,completed:[]}};
+  if(m==='Get'||m==='Load'||m==='State') return {};
+  if(m==='GetUIState') return {data:{}};
+  if(m==='Status') return {data:[]};
+  return null}})})});
+window.runtime=new Proxy({},{get:()=>()=>{}});
+`
+
+const seed = `
+async (theme) => {
+  const lib = await import('/src/composables/useLibrary.ts')
+  const list = await import('/src/composables/useNoteList.ts')
+  const agent = await import('/src/composables/useAgent.ts')
+  const ui = await import('/src/stores/uiStore.ts')
+  await lib.useLibrary().load()
+  list.useNoteList().noteId.value = 'n1'
+  agent.useAgent().agent.value.pending = Array.from({ length: 8 }, (_, i) => ({
+    id: 'p' + i, notebookId: 'b1', noteId: 'n1', title: 'Proposal ' + i, kind: 'patch', before: 'a', after: 'b',
+    templateId: '', expected: null, name: 'Claude', sessionId: 's', createdAt: Date.now(), busy: false }))
+  if (theme) ui.useUiStore().theme = theme
+}
+`
+
+const cases = [
+  ['templatePicker', { kind: 'templatePicker' }, { special: true }],
+  ['saveTemplate', { kind: 'saveTemplate', noteId: 'n1' }],
+  ['editTemplate', { kind: 'editTemplate', templateId: 't1' }],
+  [
+    'removeTemplate',
+    { kind: 'removeTemplate', templateId: 't1' },
+    { confirm: true },
+  ],
+  ['deleteNote', { kind: 'deleteNote', noteId: 'n1' }, { confirm: true }],
+  [
+    'deleteNotebook',
+    { kind: 'deleteNotebook', notebookId: 'b1' },
+    { confirm: true },
+  ],
+  ['outline', { kind: 'outline', noteId: 'n1' }],
+  ['linkPicker', { kind: 'linkPicker', noteId: 'n1' }],
+  ['revisions', { kind: 'revisions', noteId: 'n1' }],
+  ['revisionPreview', { kind: 'revisionPreview', noteId: 'n1', index: 0 }],
+  [
+    'notebookName',
+    { kind: 'notebookName', parentId: null },
+    { selectsInput: true },
+  ],
+  [
+    'notebookRename',
+    { kind: 'notebookName', parentId: null, renameId: 'b1' },
+    { selectsInput: true },
+  ],
+  ['notebookContext', { kind: 'notebookContext', notebookId: 'b1' }],
+  ['noteContext', { kind: 'noteContext', noteId: 'n1' }],
+  [
+    'moveNote',
+    { kind: 'moveTarget', target: 'note', id: 'n1' },
+    { select: true },
+  ],
+  ['guide', { kind: 'guide' }],
+  ['agentProposals', { kind: 'agentProposals' }],
+  ['agentReview', { kind: 'agentReview', proposalId: 'p0' }],
+  ['ai', { kind: 'ai' }],
+  ['library', { kind: 'library' }],
+  [
+    'pathImportFolder',
+    { kind: 'path', purpose: 'importFolder' },
+    { select: true },
+  ],
+  ['pathExportNote', { kind: 'path', purpose: 'exportNote', noteId: 'n1' }],
+  [
+    'preferences',
+    { kind: 'preferences', tab: 'integrations' },
+    { special: true, select: true },
+  ],
+  ['quickOpen', { quick: true }, { special: true }],
+]
+
+const results = []
+function report(ok, label, detail = '') {
+  results.push(ok)
+  console.log(`${ok ? 'PASS' : 'FAIL'} ${label}${detail ? ` — ${detail}` : ''}`)
+}
+
+async function checkNotices(page, theme) {
+  const painted = await page.evaluate(async () => {
+    const { useUiStore } = await import('/src/stores/uiStore.ts')
+    const ui = useUiStore()
+    const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+    const light = (color) => {
+      canvas.fillStyle = color
+      canvas.fillRect(0, 0, 1, 1)
+      return [...canvas.getImageData(0, 0, 1, 1).data].slice(0, 3).reduce((sum, v, i) => {
+        const c = v / 255
+        return sum + [0.2126, 0.7152, 0.0722][i] * (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+      }, 0)
+    }
+    const paint = (element) => {
+      const { color, backgroundColor } = getComputedStyle(element)
+      const [a, b] = [light(color), light(backgroundColor)]
+      return { background: backgroundColor, ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) }
+    }
+    const next = () => new Promise((done) => requestAnimationFrame(() => done()))
+    const probe = document.createElement('p')
+    probe.className = 'error'
+    document.body.append(probe)
+    const result = { error: paint(probe) }
+    probe.remove()
+    ui.warn('Check warning')
+    ui.warn('Check warning')
+    for (const level of ['success', 'info']) {
+      ui.notify('Check ' + level, level)
+      await next()
+      result[level] = paint(document.querySelector('.notice-toast'))
+    }
+    result.warning = paint(document.querySelector('.notice-warning'))
+    result.warnings = document.querySelectorAll('.notice-warning').length
+    return result
+  })
+  const levels = ['error', 'success', 'info', 'warning'].map((name) => painted[name])
+  report(
+    new Set(levels.map((level) => level.background)).size === 4 && levels.every((level) => level.ratio >= 4.5),
+    `[${theme}] each notice level has its own readable color`,
+    JSON.stringify(painted),
+  )
+  await page.screenshot({ path: `${shots}/notices-${theme}.png` })
+  await page.waitForTimeout(4200)
+  const toasts = await page.locator('.notice-toast').count()
+  const warnings = await page.locator('.notice-warning').count()
+  report(
+    painted.warnings === 1 && toasts === 0 && warnings === 1,
+    `[${theme}] success and info expire, a repeated warning stays once`,
+    `${painted.warnings}/${toasts}/${warnings}`,
+  )
+  await page.getByRole('button', { name: 'Dismiss warning' }).click()
+  report((await page.locator('.notice-stack').count()) === 0, `[${theme}] a warning closes on request`)
+}
+
+const noticeParts = ['.notice-warning', '.notice-warning button', '.notice-toast']
+
+function noticeState(page) {
+  return page.evaluate((selectors) => {
+    const dialog = document.querySelector('dialog[open]')
+    const parts = selectors.map((selector) => {
+      const element = document.querySelector(selector)
+      if (!element) return null
+      const rect = element.getBoundingClientRect()
+      const style = getComputedStyle(element)
+      const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)
+      return {
+        onTop: element.contains(hit),
+        look: [
+          rect.x, rect.y, rect.width, rect.height,
+          style.font, style.lineHeight, style.letterSpacing, style.textAlign,
+          style.color, style.backgroundColor, style.padding, style.border,
+        ].join('|'),
+      }
+    })
+    const box = dialog?.getBoundingClientRect()
+    return {
+      parts,
+      dialog: dialog?.id ?? '',
+      box: box ? [box.x, box.y, box.width, box.height, dialog.scrollHeight].join() : '',
+      stacks: document.querySelectorAll('.notice-stack').length,
+      warnings: document.querySelectorAll('.notice-warning').length,
+      inside: Boolean(document.querySelector('dialog[open] .notice-stack')),
+    }
+  }, noticeParts)
+}
+
+async function showNotices(page, action) {
+  await page.evaluate(async (action) => {
+    const { useUiStore } = await import('/src/stores/uiStore.ts')
+    const { useModalStore } = await import('/src/stores/modalStore.ts')
+    const ui = useUiStore()
+    const modal = useModalStore()
+    if (action.close) {
+      modal.close()
+      modal.closeQuick()
+    }
+    if (action.quick) modal.openQuick()
+    if (action.open) modal.open(action.open)
+    if (action.warn) ui.warn(action.warn)
+    if ('notify' in action) ui.notify(action.notify)
+  }, action)
+  await page.waitForTimeout(200)
+}
+
+async function tabToDismiss(page) {
+  for (let i = 0; i < 80; i++) {
+    const found = await page.evaluate(
+      () => document.activeElement?.getAttribute('aria-label') === 'Dismiss warning',
+    )
+    if (found) return true
+    await page.keyboard.press('Tab')
+  }
+  return false
+}
+
+async function checkDialogNotices(page, theme) {
+  const dialogs = [
+    ['workspaceDialog', { open: { kind: 'guide' } }],
+    ['settingsDialog', { open: { kind: 'preferences', tab: 'integrations' } }],
+    ['quickDialog', { quick: true }],
+  ]
+  await showNotices(page, { warn: 'Check warning', notify: 'Check success' })
+  const outside = await noticeState(page)
+  for (const [id, action] of dialogs) {
+    await showNotices(page, { close: true })
+    await showNotices(page, action)
+    const bare = (await noticeState(page)).box
+    await showNotices(page, { notify: '' })
+    await showNotices(page, { notify: 'Check success' })
+    const state = await noticeState(page)
+    report(
+      state.dialog === id && state.parts.every((part) => part?.onTop),
+      `[${theme}] ${id} keeps notices above it and reachable`,
+      JSON.stringify(state.parts.map((part) => part?.onTop ?? null)),
+    )
+    report(
+      state.stacks === 1 && state.warnings === 1 &&
+        state.parts.every((part, i) => part?.look === outside.parts[i]?.look) &&
+        state.box === bare,
+      `[${theme}] ${id} leaves the notices and itself unchanged`,
+      `${state.stacks}/${state.warnings}`,
+    )
+    await page.screenshot({ path: `${shots}/notices-${id}-${theme}.png` })
+
+    const button = await page.locator('.notice-warning button').boundingBox()
+    await page.mouse.click(button.x + button.width / 2, button.y + button.height / 2)
+    await page.waitForTimeout(100)
+    const clicked = await noticeState(page)
+    report(
+      clicked.warnings === 0 && clicked.dialog === id,
+      `[${theme}] ${id} dismisses a warning by mouse and stays open`,
+      `${clicked.warnings} ${clicked.dialog}`,
+    )
+    await showNotices(page, { warn: 'Check warning' })
+    const reached = await tabToDismiss(page)
+    if (reached) await page.keyboard.press('Enter')
+    await page.waitForTimeout(100)
+    const pressed = await noticeState(page)
+    report(
+      reached && pressed.warnings === 0 && pressed.dialog === id,
+      `[${theme}] ${id} dismisses a warning by keyboard and stays open`,
+      `${reached} ${pressed.warnings} ${pressed.dialog}`,
+    )
+    await showNotices(page, { warn: 'Check warning' })
+  }
+  await showNotices(page, { open: { kind: 'guide' } })
+  await showNotices(page, { notify: '' })
+  await showNotices(page, { notify: 'Check expiry' })
+  await page.waitForTimeout(4200)
+  const expired = await noticeState(page)
+  report(
+    expired.parts[2] === null && expired.warnings === 1 && expired.inside,
+    `[${theme}] a toast expires over a dialog and the warning stays`,
+    `${expired.warnings} ${expired.inside}`,
+  )
+  await showNotices(page, { close: true })
+  const closed = await noticeState(page)
+  report(
+    !closed.dialog && closed.stacks === 1 && closed.warnings === 1 &&
+      (await page.locator('.app > .notice-stack').count()) === 1,
+    `[${theme}] the warning returns to the app when the dialog closes`,
+    `${closed.stacks}/${closed.warnings}`,
+  )
+  await page.getByRole('button', { name: 'Dismiss warning' }).click()
+}
+
+async function waitForServer() {
+  for (let i = 0; i < 80; i++) {
+    try {
+      if ((await fetch(url)).ok) return
+    } catch {}
+    await new Promise((r) => setTimeout(r, 250))
+  }
+  throw new Error('vite did not start')
+}
+
+async function open(page, c) {
+  await page.evaluate(
+    async ([state]) => {
+      const modal = await import('/src/stores/modalStore.ts')
+      const store = modal.useModalStore()
+      if (state.quick) store.openQuick()
+      else store.open(state)
+    },
+    [c[1]],
+  )
+  await page.waitForSelector('dialog[open]', { timeout: 5000 })
+  await page.waitForTimeout(150)
+}
+
+async function openCount(page) {
+  return page.locator('dialog[open]').count()
+}
+
+async function inspect(page) {
+  return page.evaluate(() => {
+    const dialog = [...document.querySelectorAll('dialog[open]')].pop()
+    const rect = dialog.getBoundingClientRect()
+    const active = document.activeElement
+    const footer = dialog.querySelector('.modal-footer')
+    const buttons = footer
+      ? [
+          ...footer.querySelectorAll(
+            ':scope > button, .modal-footer-actions > button',
+          ),
+        ]
+      : []
+    const scrollers = [...dialog.querySelectorAll('*'), dialog].filter((el) => {
+      const s = getComputedStyle(el)
+      return (
+        /(auto|scroll)/.test(s.overflowY) &&
+        el.scrollHeight > el.clientHeight + 1
+      )
+    })
+    const footerRect = footer?.getBoundingClientRect()
+    return {
+      id: dialog.id,
+      title: dialog.querySelector('h2')?.textContent?.trim() ?? '',
+      icon: Boolean(dialog.querySelector('.ui-icon, #workspaceIcon')),
+      close: Boolean(
+        dialog.querySelector(
+          '#closeWorkspace, .icon-button, [aria-label="Close"]',
+        ),
+      ),
+      focusInside: Boolean(
+        active && dialog.contains(active) && active !== dialog,
+      ),
+      focusTag: active
+        ? `${active.tagName.toLowerCase()}${active.id ? '#' + active.id : ''}`
+        : '',
+      selection:
+        active instanceof HTMLInputElement
+          ? active.selectionEnd - active.selectionStart
+          : 0,
+      rect: {
+        top: rect.top,
+        bottom: rect.bottom,
+        left: rect.left,
+        right: rect.right,
+      },
+      fits:
+        rect.top >= -1 &&
+        rect.bottom <= innerHeight + 1 &&
+        rect.left >= -1 &&
+        rect.right <= innerWidth + 1,
+      footerVisible: footerRect
+        ? footerRect.bottom <= innerHeight + 1 && footerRect.top >= 0
+        : null,
+      footer: buttons.map((b) => ({
+        text: b.textContent.trim(),
+        cls: b.className,
+      })),
+      cancelFirst: buttons.length
+        ? /^cancel$/i.test(buttons[0].textContent.trim())
+        : null,
+      scrollers: scrollers.map((el) => el.id || el.className || el.tagName),
+      overflowing: dialog.scrollHeight > dialog.clientHeight + 1,
+    }
+  })
+}
+
+async function main() {
+  const vite = spawn(process.execPath, [viteBin, '--port', port, '--strictPort'], {
+    stdio: 'ignore',
+  })
+  const stop = () => vite.kill()
+  process.on('exit', stop)
+  try {
+    await waitForServer()
+    mkdirSync(shots, { recursive: true })
+    const browser = await chromium.launch({ executablePath: chromePath() })
+    for (const theme of ['light', 'dark']) {
+      const context = await browser.newContext({
+        viewport: normalViewport,
+        colorScheme: theme,
+      })
+      await context.addInitScript(stub)
+      const page = await context.newPage()
+      const errors = []
+      page.on('pageerror', (e) => errors.push(e.message))
+      await page.goto(url)
+      await page.waitForSelector('#app', { timeout: 10000 })
+      await page.waitForTimeout(600)
+      await page.evaluate(`(${seed})('${theme}')`)
+      await page.waitForTimeout(300)
+      const banner = await page.evaluate(
+        () =>
+          document
+            .querySelector('.notice, .error, [role="alert"]')
+            ?.textContent?.trim() ?? '',
+      )
+      const cards = await page.locator('.note-item').count()
+      report(
+        !banner && cards > 0,
+        `[${theme}] mock data renders`,
+        `${cards} notes ${banner}`,
+      )
+      await page.evaluate((t) => {
+        document.documentElement.dataset.theme = t
+      }, theme)
+
+      await checkNotices(page, theme)
+      await checkDialogNotices(page, theme)
+
+      for (const [selector, internal, expected, suffix] of [
+        ['.note-item', 'application/x-dotnote-note', /^\[.+\]\(dotnote:[\w-]+\)$/, (id) => `](dotnote:${id})`],
+        ['.book-row', 'application/x-dotnote-notebook', /^.+ \([\w-]+\)$/, (id) => ` (${id})`],
+      ]) {
+        const payload = await page.locator(selector).first().evaluate((element, mime) => {
+          const data = new DataTransfer()
+          element.dispatchEvent(new DragEvent('dragstart', { dataTransfer: data, bubbles: true }))
+          return { plain: data.getData('text/plain'), uri: data.types.includes('text/uri-list'), id: data.getData(mime) }
+        }, internal)
+        report(expected.test(payload.plain) && !payload.uri && Boolean(payload.id) && payload.plain.endsWith(suffix(payload.id)),
+          `[${theme}] ${selector} drag offers plain text and preserves internal MIME`, JSON.stringify(payload))
+      }
+
+      const cards2 = page.locator('.note-item')
+      const highlighted = () =>
+        page.evaluate(() => {
+          const probe = document.createElement('i')
+          probe.style.background = 'var(--selected)'
+          document.body.append(probe)
+          const color = getComputedStyle(probe).backgroundColor
+          probe.remove()
+          return [...document.querySelectorAll('.note-item')]
+            .map((card, i) => (getComputedStyle(card).backgroundColor === color ? i : -1))
+            .filter((i) => i >= 0)
+            .join()
+        })
+      const expectCards = async (want, label) => {
+        const got = await highlighted()
+        report(got === want, `[${theme}] ${label}`, got)
+      }
+      await cards2.nth(1).click()
+      await expectCards('1', 'click highlights only the open note')
+      await cards2.nth(3).click({ modifiers: ['Shift'] })
+      await expectCards('1,2,3', 'Shift+click selects the range from the open note')
+      await cards2.nth(3).click({ modifiers: ['Control'] })
+      await expectCards('1,2', 'Ctrl+click removes the highlight')
+      await cards2.nth(0).click()
+      await expectCards('0', 'plain click clears the multiple selection')
+      for (const selector of ['.book-row', '.all-nav']) {
+        const row = page.locator(selector).first()
+        await (selector === '.book-row' ? row.locator('.book-select') : row).click()
+        await row.hover()
+        const same = await row.evaluate((element) => {
+          const probe = document.createElement('i')
+          probe.style.background = 'var(--nav-selected)'
+          element.closest('.sidebar').append(probe)
+          const color = getComputedStyle(probe).backgroundColor
+          probe.remove()
+          const inner = element.querySelector('.book-select')
+          return (
+            getComputedStyle(element).backgroundColor === color &&
+            (!inner || getComputedStyle(inner).backgroundColor === 'rgba(0, 0, 0, 0)')
+          )
+        })
+        report(same, `[${theme}] ${selector} stays selected while hovered`)
+      }
+
+      const appMenu = page.getByRole('button', { name: 'Application menu' })
+      const view = page.getByRole('menuitem', { name: 'View', exact: true })
+      for (const [toggle, replacement, option] of [
+        ['#toggleSidebar', 'openAppMenuFromList', 'Toggle Sidebar'],
+        ['#toggleFocus', 'openAppMenuFromEditor', 'Toggle Focus Mode'],
+      ]) {
+        await page.locator(toggle).click()
+        await page.locator(`#${replacement}`).waitFor()
+        report(
+          (await appMenu.count()) === 1 &&
+            (await appMenu.getAttribute('id')) === replacement,
+          `[${theme}] application menu moves to ${replacement}`,
+        )
+        await appMenu.click()
+        await view.hover()
+        await page.getByRole('menuitem', { name: option, exact: true }).click()
+        await page.locator('#openAppMenu').waitFor()
+        report(
+          (await appMenu.getAttribute('aria-expanded')) === 'false',
+          `[${theme}] ${option} restores the sidebar menu`,
+        )
+      }
+
+      for (const c of cases) {
+        const [name, , opts = {}] = c
+        const label = `[${theme}] ${name}`
+        await page.setViewportSize(normalViewport)
+        await open(page, c)
+        const info = await inspect(page)
+        await page.screenshot({ path: `${shots}/${name}-${theme}.png` })
+        report(info.title.length > 0, `${label} title`, info.title)
+        if (!opts.special || name === 'preferences')
+          report(info.icon, `${label} header icon`)
+        report(info.close || name === 'quickOpen', `${label} × button`)
+        report(info.focusInside, `${label} initial focus`, info.focusTag)
+        if (opts.selectsInput)
+          report(
+            info.selection > 0 || name === 'notebookName',
+            `${label} input selected`,
+          )
+        if (info.cancelFirst !== null && !opts.special)
+          report(
+            info.cancelFirst || info.footer.length === 1,
+            `${label} footer Cancel left`,
+            info.footer.map((b) => b.text).join(' | '),
+          )
+        if (opts.confirm) {
+          const last = info.footer[info.footer.length - 1]
+          report(
+            Boolean(last && /danger/.test(last.cls)),
+            `${label} destructive primary right`,
+          )
+        }
+
+        await page.mouse.click(5, 5)
+        await page.waitForTimeout(120)
+        report(
+          (await openCount(page)) === 1,
+          `${label} outside click keeps open`,
+        )
+        if ((await openCount(page)) === 0) await open(page, c)
+
+        await page.keyboard.press('Escape')
+        await page.waitForTimeout(150)
+        report((await openCount(page)) === 0, `${label} Escape closes`)
+
+        if (name !== 'quickOpen') {
+          await open(page, c)
+          const close = page
+            .locator('dialog[open]')
+            .last()
+            .locator('#closeWorkspace, [aria-label="Close"], .icon-button')
+            .first()
+          if (await close.count()) {
+            await close.click()
+            await page.waitForTimeout(150)
+            report((await openCount(page)) === 0, `${label} × closes`)
+          } else report(false, `${label} × closes`, 'no button')
+        }
+
+        await page.setViewportSize(lowViewport)
+        await open(page, c)
+        await page.waitForTimeout(100)
+        const low = await inspect(page)
+        await page.screenshot({ path: `${shots}/${name}-${theme}-low.png` })
+        report(
+          low.fits,
+          `${label} fits ${lowViewport.width}x${lowViewport.height}`,
+          JSON.stringify(low.rect),
+        )
+        if (low.footerVisible !== null)
+          report(low.footerVisible, `${label} footer visible when short`)
+        report(!low.overflowing, `${label} no dialog-level scroll`)
+        await page.keyboard.press('Escape')
+        await page.waitForTimeout(100)
+        if (await openCount(page))
+          await page.evaluate(async () =>
+            (await import('/src/stores/modalStore.ts')).useModalStore().close(),
+          )
+      }
+
+      await page.setViewportSize(normalViewport)
+      for (const c of cases.filter((x) => x[2]?.select)) {
+        const label = `[${theme}] ${c[0]} select`
+        await open(page, c)
+        const dialog = page.locator('dialog[open]').last()
+        const box = dialog.getByRole('combobox').first()
+        try {
+          await box.click({ timeout: 3000 })
+          const options = page.locator('.dn-select-option')
+          await options.nth(1).waitFor({ timeout: 2000 })
+          const inside = await page.evaluate(() => {
+            const panel = document.querySelector('.dn-select-panel')
+            return Boolean(panel?.closest('dialog'))
+          })
+          const before = await box.innerText()
+          const texts = await options.allInnerTexts()
+          const pick = options.nth(
+            Math.max(
+              0,
+              texts.findIndex((t) => t.trim() !== before.trim()),
+            ),
+          )
+          const want = await pick.innerText()
+          await pick.click({ timeout: 3000 })
+          await page.waitForTimeout(150)
+          const after = await box.innerText()
+          report(
+            inside && after === want && after !== before,
+            label,
+            `${before} -> ${after}`,
+          )
+        } catch (error) {
+          report(false, label, String(error.message).split('\n')[0])
+        }
+        await page.screenshot({ path: `${shots}/${c[0]}-select-${theme}.png` })
+        await page.evaluate(async () =>
+          (await import('/src/stores/modalStore.ts')).useModalStore().close(),
+        )
+        await page.waitForTimeout(100)
+      }
+
+      await page.evaluate(async () => {
+        const { createApp, h, ref } =
+          await import('/node_modules/.vite/deps/vue.js')
+        const ModalForm = (await import('/src/components/modals/ModalForm.vue'))
+          .default
+        const TagInput = (await import('/src/components/editor/TagInput.vue'))
+          .default
+        const DnActionMenu = (
+          await import('/src/components/common/DnActionMenu.vue')
+        ).default
+        const el = document.createElement('div')
+        el.id = 'probe'
+        document.body.append(el)
+        const open = ref(false)
+        const tags = ref(['plan'])
+        const anchor = ref(null)
+        createApp({
+          render: () =>
+            h(
+              ModalForm,
+              { title: 'Probe', icon: 'tag', onClose: () => el.remove() },
+              {
+                default: () => [
+                  h(TagInput, {
+                    tags: tags.value,
+                    known: [
+                      ['alpha', 3],
+                      ['alps', 1],
+                      ['beta', 2],
+                    ],
+                    onChange: (t) => (tags.value = t),
+                  }),
+                  h(
+                    'button',
+                    {
+                      id: 'probeMenu',
+                      type: 'button',
+                      ref: (n) => (anchor.value = n),
+                      onClick: () => (open.value = !open.value),
+                    },
+                    'Menu',
+                  ),
+                  open.value && anchor.value
+                    ? h(DnActionMenu, {
+                        anchor: anchor.value,
+                        items: [
+                          { label: 'One', action: () => (open.value = false) },
+                          { label: 'Two', action: () => (open.value = false) },
+                        ],
+                        onClose: () => (open.value = false),
+                      })
+                    : null,
+                ],
+              },
+            ),
+        }).mount(el)
+      })
+      const probe = page.locator('dialog[open]', { hasText: 'Probe' })
+      await probe.waitFor()
+      const tagLabel = `[${theme}] TagInput in modal`
+      const tagInput = probe.locator('input').first()
+      await tagInput.evaluate((el) => el.focus())
+      await page.keyboard.type('al')
+      await page.waitForTimeout(150)
+      const tagState = await page.evaluate(() => {
+        const panel = document.querySelector('#tagSuggestions')
+        if (!panel) return { found: false }
+        const r = panel.getBoundingClientRect()
+        const top = document.elementFromPoint(
+          r.left + r.width / 2,
+          r.top + r.height / 2,
+        )
+        return {
+          found: true,
+          inside: Boolean(panel.closest('dialog')),
+          hit: panel.contains(top),
+        }
+      })
+      await page.screenshot({ path: `${shots}/tag-input-${theme}.png` })
+      report(
+        tagState.found && tagState.inside && tagState.hit,
+        tagLabel,
+        JSON.stringify(tagState),
+      )
+      await page.keyboard.press('Enter')
+      await page.waitForTimeout(100)
+      const chips = await probe.locator('.note-tag').count()
+      report(chips >= 2, `[${theme}] TagInput add`, `${chips} chips`)
+      await page.keyboard.press('Escape')
+      await page.waitForTimeout(100)
+      const menuLabel = `[${theme}] DnActionMenu in modal`
+      if (await page.locator('#probeMenu').count()) {
+        await page.locator('#probeMenu').click()
+        await page.waitForTimeout(150)
+        const menuState = await page.evaluate(() => {
+          const root = document.querySelector('.dn-action-root')
+          if (!root) return { found: false }
+          const r = root.getBoundingClientRect()
+          const top = document.elementFromPoint(r.left + 5, r.top + 5)
+          return {
+            found: true,
+            inside: Boolean(root.closest('dialog')),
+            hit: root.contains(top),
+          }
+        })
+        await page.screenshot({ path: `${shots}/action-menu-${theme}.png` })
+        report(
+          menuState.found && menuState.inside && menuState.hit,
+          menuLabel,
+          JSON.stringify(menuState),
+        )
+      } else report(false, menuLabel, 'probe closed')
+      report(
+        errors.length === 0,
+        `[${theme}] no page errors`,
+        errors.slice(0, 2).join('; '),
+      )
+      await context.close()
+    }
+    await browser.close()
+  } finally {
+    stop()
+  }
+  const failed = results.filter((ok) => !ok).length
+  console.log(
+    `\n${results.length - failed}/${results.length} checks passed; screenshots in ${shots}`,
+  )
+  process.exit(failed ? 1 : 0)
+}
+
+main().catch((error) => {
+  console.error(error)
+  process.exit(1)
+})

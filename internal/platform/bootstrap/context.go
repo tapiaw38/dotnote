@@ -1,0 +1,127 @@
+package bootstrap
+
+import (
+	"context"
+	"os"
+	"path/filepath"
+	"time"
+
+	"dotnote/internal/adapters/agentunix"
+	"dotnote/internal/adapters/datasources/agentsettings"
+	"dotnote/internal/adapters/datasources/aisettings"
+	attachmentsRepo "dotnote/internal/adapters/datasources/attachments"
+	"dotnote/internal/adapters/datasources/backupfiles"
+	"dotnote/internal/adapters/datasources/documentfiles"
+	foldersyncstore "dotnote/internal/adapters/datasources/foldersync"
+	"dotnote/internal/adapters/datasources/localapisettings"
+	"dotnote/internal/adapters/datasources/markdownio"
+	"dotnote/internal/adapters/datasources/profilefiles"
+	"dotnote/internal/adapters/datasources/repositories"
+	libraryrepo "dotnote/internal/adapters/datasources/repositories/library"
+	"dotnote/internal/adapters/datasources/templates"
+	"dotnote/internal/adapters/globalshortcuts"
+	"dotnote/internal/adapters/httpapi"
+	"dotnote/internal/adapters/integrations"
+	"dotnote/internal/adapters/integrations/aiprovider"
+	"dotnote/internal/adapters/integrations/github"
+	"dotnote/internal/adapters/integrations/indexstatus"
+	keyringstore "dotnote/internal/adapters/integrations/keyring"
+	"dotnote/internal/adapters/integrations/pdf"
+	"dotnote/internal/adapters/markdown"
+	"dotnote/internal/platform/appcontext"
+	"dotnote/internal/platform/config"
+	"dotnote/internal/usecases"
+	"dotnote/internal/usecases/agent/bridge"
+	"dotnote/internal/usecases/agent/core"
+	aiengine "dotnote/internal/usecases/aiassistant/engine"
+	backups "dotnote/internal/usecases/backups/engine"
+	engine "dotnote/internal/usecases/foldersync/engine"
+)
+
+type Context struct {
+	Usecases        usecases.Usecases
+	Shortcuts       *globalshortcuts.Service
+	Repositories    *repositories.Repositories
+	Integrations    *integrations.Integrations
+	AutomaticBackup *backups.Automatic
+	FolderSync      *engine.Service
+	Agents          *bridge.Service
+	AgentSocket     *agentunix.Server
+	LocalAPI        *httpapi.Server
+}
+
+func New(profile config.Profile) *Context {
+	library := openLibrary(context.Background(), profile.Dir, filepath.Join(profile.Dir, "notes.json"))
+	stores := &repositories.Repositories{
+		Library:     library,
+		Attachments: attachmentsRepo.New(profile.Dir),
+		Profile:     profilefiles.New(profile.Dir),
+		Documents:   documentfiles.New(),
+		Scanner:     markdownio.NewScanner(),
+		Exporter:    markdownio.NewExporter(attachmentsRepo.New(profile.Dir)),
+		LocalAPI:    localapisettings.New(profile.Dir),
+		Templates:   templates.NewRepository(),
+	}
+	localAPI := httpapi.NewServer()
+	shortcutsService := globalshortcuts.New(profile.Dir)
+	clients := &integrations.Integrations{
+		IndexStatus:     indexstatus.NewMonitor(),
+		LocalAPI:        localAPI,
+		LocalAPISecrets: keyringstore.NewNamed("dotnote-http", profile.Dir),
+		GitHub:          github.NewClient(nil, github.DefaultBaseURL),
+		GitHubSecrets:   keyringstore.NewNamed("dotnote-github", profile.Dir),
+		PDF:             pdf.NewPrinter(),
+		Renderer:        markdown.New(),
+		Shortcuts:       shortcutsService,
+	}
+	folderSyncService := engine.New(library, markdownio.NewScanner(), foldersyncstore.New(profile.Dir))
+	agentBridge := bridge.New(bridge.NewLibrary(library), agentsettings.New(profile.Dir), agentunix.SocketPath(profile.Dir))
+	agentSocket := agentunix.New(profile.Dir)
+	clients.AgentSocket = agentSocket
+	backupService := backups.New(library, backupfiles.New(), stores.Attachments)
+	automaticBackup := backups.NewAutomatic(profile.Dir, backupService, backupfiles.New(), 650*time.Millisecond)
+	factory := appcontext.NewFactory(stores, clients, appcontext.Config{ProfileDir: profile.Dir}, appcontext.WithFolderSync(folderSyncService), appcontext.WithAgent(agentBridge), appcontext.WithBackups(backups.Backups{Service: backupService, Automatic: automaticBackup}), appcontext.WithAI(aiengine.New(aisettings.New(profile.Dir), keyringstore.New(profile.Dir), aiprovider.NewClient(nil))))
+	operations := usecases.NewUsecases(factory)
+	localAPI.SetHandler(httpapi.NewRouter(localAPI, operations.Library))
+	agentSocket.SetUsecases(operations.Agent)
+	agentBridge.SetNoteSynchronizer(folderSyncService)
+	agentBridge.SetFolderLinker(folderSyncService)
+	home, _ := os.UserHomeDir()
+	folderSyncService.Protect(home, profile.Dir, os.Getenv("XDG_CONFIG_HOME"), os.Getenv("XDG_DATA_HOME"))
+	outliner := markdown.New()
+	agentBridge.SetOutliner(func(body string) []core.Section {
+		headings := outliner.Outline(body)
+		sections := make([]core.Section, len(headings))
+		for i, h := range headings {
+			sections[i] = core.Section{ID: h.ID, Line: h.Line, Level: h.Level}
+		}
+		return sections
+	})
+	return &Context{
+		Usecases:        operations,
+		Shortcuts:       shortcutsService,
+		LocalAPI:        localAPI,
+		Repositories:    stores,
+		Integrations:    clients,
+		AutomaticBackup: automaticBackup,
+		FolderSync:      folderSyncService,
+		Agents:          agentBridge,
+		AgentSocket:     agentSocket,
+	}
+}
+
+func (c *Context) Close() error {
+	return c.Repositories.Library.Close()
+}
+
+func openLibrary(ctx context.Context, profileDir, notesPath string) libraryrepo.Repository {
+	repository, err := libraryrepo.OpenRepository(ctx, profileDir, notesPath)
+	if err != nil {
+		return libraryrepo.BlockedAt(profileDir, notesPath, err)
+	}
+	if err := repository.Initialize(ctx, templates.StarterLibrary()); err != nil {
+		_ = repository.Close()
+		return libraryrepo.BlockedAt(profileDir, notesPath, err)
+	}
+	return repository
+}

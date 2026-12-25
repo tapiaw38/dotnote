@@ -1,0 +1,26 @@
+[
+  {
+    "id": "code-heading",
+    "text": "code heading",
+    "line": 1,
+    "level": 1
+  },
+  {
+    "id": "emph-and-strong-link-text",
+    "text": "emph and strong link text",
+    "line": 3,
+    "level": 2
+  },
+  {
+    "id": "alt-text-image",
+    "text": "alt text image",
+    "line": 5,
+    "level": 3
+  },
+  {
+    "id": "a-b",
+    "text": "a b",
+    "line": 7,
+    "level": 2
+  }
+]
