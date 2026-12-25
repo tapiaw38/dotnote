@@ -243,6 +243,12 @@ The full rules and the order for building a feature are in [`AGENTS.md`](AGENTS.
 | `skills/dotnote` | guide for agents |
 | `design` | design and migration notes |
 
+## Support Dotnote
+
+Dotnote is free and open source. Donations help pay for the domain, development and the sync service we plan to build.
+
+**[☕ Buy me a coffee](https://cafecito.app/dotnote)** (on Cafecito, in Argentine pesos)
+
 ## License
 
 Copyright (C) 2026 Walter Tapia.
