@@ -48,6 +48,8 @@
   --md-selection-focused: hsl(255deg 92% 76% / 30%);
   --error-bg: #44282e;
   --error-ink: #ffb7c8;
+  --agent-added-bg: #1b4632;
+  --agent-removed-bg: #4d232c;
   --success-bg: #1f3a2b;
   --success-ink: #a9e6c3;
   --info-bg: #22344a;
@@ -117,6 +119,8 @@
   --md-selection-focused: hsl(262deg 83% 58% / 30%);
   --error-bg: #ffe5e9;
   --error-ink: #8c1f36;
+  --agent-added-bg: #d3f0dd;
+  --agent-removed-bg: #fbdcde;
   --success-bg: #e2f5e9;
   --success-ink: #17603a;
   --info-bg: #e3eefb;

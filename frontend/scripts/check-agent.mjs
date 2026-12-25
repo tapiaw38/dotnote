@@ -41,7 +41,12 @@ const stub = () => {
     window.calls.push({ name: `${api}.${method}`, args })
     return { data: answers[`${api}.${method}`] ?? {} }
   } }) }) })
-  window.runtime = new Proxy({}, { get: () => () => () => {} })
+  window.listeners = {}
+  window.answers = answers
+  window.runtime = new Proxy({}, { get: (_, name) => (event, callback) => {
+    if (name === 'EventsOnMultiple' || name === 'EventsOn') (window.listeners[event] ??= []).push(callback)
+    return () => {}
+  } })
 }
 
 const server = await createServer({ server: { host: '127.0.0.1', port: 0 }, logLevel: 'error' })
@@ -99,6 +104,48 @@ try {
   assert.equal(saveDialog.args[0].defaultName, 'beta.pdf')
   assert.deepEqual(saveDialog.args[0].filters.map(({ name, pattern }) => ({ name, pattern })), [{ name: 'PDF', pattern: '*.pdf' }])
   console.log('PASS agent link approval and PDF file name')
+
+  const change = (body, extra) =>
+    page.evaluate(
+      ({ body, extra }) => {
+        const [note] = window.answers['LibraryAPI.LoadLibrary'].notes
+        window.answers['LibraryAPI.LoadLibrary'] = {
+          notebooks: [{ id: 'b', name: 'Book' }],
+          notes: [{ ...note, ...extra, body }],
+        }
+        for (const listener of window.listeners['library:changed']) listener()
+      },
+      { body, extra },
+    )
+  await page.locator('.note-item').first().click()
+  await page.locator('.cm-content', { hasText: 'text' }).waitFor()
+  await change('edited by folder sync', { updatedAt: 2 })
+  await page.locator('.cm-content', { hasText: 'edited by folder sync' }).waitFor()
+  assert.equal(await page.locator('.cm-agent-added, .cm-agent-removed').count(), 0, 'folder sync changes are not marked')
+  await change('edited by an agent', { updatedAt: 3, agentUnread: true })
+  await page.locator('.cm-agent-added', { hasText: 'edited by an agent' }).waitFor()
+  assert.deepEqual(await page.locator('.cm-agent-removed-line').allInnerTexts(), ['edited by folder sync'])
+  console.log('PASS agent changes are marked in the editor')
+
+  const lines = Array.from({ length: 90 }, (_, i) => `line ${i}`)
+  await page.evaluate((body) => {
+    const [note] = window.answers['LibraryAPI.LoadLibrary'].notes
+    const other = { ...note, id: 'long', title: 'long note', body, updatedAt: 4 }
+    window.answers['LibraryAPI.LoadLibrary'] = { notebooks: [{ id: 'b', name: 'Book' }], notes: [note, other] }
+    window.answers['LibraryAPI.SearchNotes'] = [note, other]
+    for (const listener of window.listeners['library:changed']) listener()
+  }, lines.join('\n'))
+  await page.locator('.note-item', { hasText: 'long note' }).waitFor()
+  await page.evaluate((body) => {
+    const answer = window.answers['LibraryAPI.LoadLibrary']
+    answer.notes = [answer.notes[0], { ...answer.notes[1], body, updatedAt: 5, agentUnread: true }]
+    window.answers['LibraryAPI.SearchNotes'] = answer.notes
+    for (const listener of window.listeners['library:changed']) listener()
+  }, lines.map((line, i) => (i === 60 ? 'changed while closed' : line)).join('\n'))
+  await page.locator('.note-item', { hasText: 'long note' }).click()
+  await page.locator('.cm-line.cm-agent-added', { hasText: 'changed while closed' }).waitFor()
+  await page.waitForFunction(() => document.querySelector('.cm-scroller').scrollTop > 200, undefined, { timeout: 3000 })
+  console.log('PASS opening a changed note jumps to the change')
 } finally {
   await browser?.close()
   await server.close()

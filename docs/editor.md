@@ -27,3 +27,11 @@
 - Linked-folder image URLs include a version token from file mtime and size; refreshing after a folder link pauses, resumes, or relinks forces failed image widgets to recreate cleanly.
 - Image dimensions written as `w:`/`h:` rely on CSS (`max-width: 100%; height: auto` and `aspect-ratio` when both pixel dimensions are given) rather than DOM measurement so resizing the pane reflows without layout thrashing. Percentage heights have no reference container height and are ignored.
 - CodeMirror ships light-mode defaults for tooltips, search/ex panels, and completion menus; `styles/app.css` overrides them with theme CSS variables at matching selector specificity.
+
+## Agent change marks
+
+- Lines an agent added or removed are CodeMirror decorations, so they never enter the document, the undo history or what is saved. Removed lines are block widgets, which only a `StateField` may provide.
+- Each changed block has a phase that sets a class on its decorations, instead of keyframes per line: CodeMirror recreates line elements while scrolling and typing, which would restart a keyframe animation.
+- A block starts fading only once it has been visible in the editor. Until then a button offers to jump to it; the view moves on its own only when a note with pending changes is opened. Leaving the note keeps the earlier text so the marks come back.
+- The text before the change is kept in memory until the note is shown in the editor. A note that stays in preview keeps it, and restarting the app drops it.
+- A change counts as an agent's when it arrives on a note marked unread by an agent, or from an accepted proposal. Folder sync changes are not marked.

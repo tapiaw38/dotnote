@@ -38,6 +38,15 @@ export function useMarkdownEditor(host: Ref<HTMLElement | null>) {
   const editor = shallowRef<MarkdownEditor | null>(null)
   const zoom = ref<{ src: string; alt: string } | null>(null)
 
+  function revealAgentChanges(jump = false) {
+    const id = library.noteId
+    if (!id || !editor.value || ui.view === 'preview') return
+    const previous = ui.agentChanges[id]
+    if (previous === undefined) return
+    editor.value.showChanges(previous, jump)
+    ui.forgetAgentChange(id)
+  }
+
   onMounted(() => {
     if (!host.value) return
     const created = createMarkdownEditor(host.value, {
@@ -141,6 +150,7 @@ export function useMarkdownEditor(host: Ref<HTMLElement | null>) {
     if (settings.settings.vimMode)
       void created.setVim(true, settings.settings.vimRelativeLineNumbers)
     created.setNote(library.noteId, library.selectedNote?.body)
+    revealAgentChanges(true)
   })
 
   onBeforeUnmount(() => {
@@ -150,7 +160,13 @@ export function useMarkdownEditor(host: Ref<HTMLElement | null>) {
 
   watch(
     () => library.noteId,
-    (id) => editor.value?.setNote(id, library.selectedNote?.body),
+    (id) => {
+      const pending = editor.value?.pendingChanges()
+      if (pending && pending.id !== id)
+        ui.rememberAgentChange(pending.id, pending.previous)
+      editor.value?.setNote(id, library.selectedNote?.body)
+      revealAgentChanges(true)
+    },
   )
   watch(
     () => sync.linkKey,
@@ -171,7 +187,12 @@ export function useMarkdownEditor(host: Ref<HTMLElement | null>) {
       if (!note) return
       if (!editor.value?.applyRemote(note.id, note.body))
         editor.value?.setNote(note.id, note.body, true)
+      revealAgentChanges()
     },
+  )
+  watch(
+    () => ui.view,
+    () => void nextTick(() => revealAgentChanges()),
   )
   watch(
     () => settings.settings,

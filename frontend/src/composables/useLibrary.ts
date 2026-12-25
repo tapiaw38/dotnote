@@ -33,9 +33,18 @@ export function useLibrary() {
   const ui = useUiStore()
   const refs = storeToRefs(library)
 
+  function rememberAgentChanges(next: Library) {
+    for (const note of next.notes) {
+      const previous = note.agentUnread ? library.findNote(note.id) : undefined
+      if (previous && previous.body !== note.body)
+        ui.rememberAgentChange(note.id, previous.body)
+    }
+  }
+
   function replaceLibrary(next: Library) {
     const before = library.findNote(list.noteId)
     const beforeBody = before?.body
+    rememberAgentChanges(next)
     library.replace(next)
     const after = library.findNote(list.noteId)
     if (
@@ -222,6 +231,9 @@ export function useLibrary() {
       await notes.refreshVisible()
       return created.id
     }
+    const previous = library.findNote(proposal.noteId)?.body
+    if (proposal.kind !== 'status' && previous !== undefined)
+      ui.rememberAgentChange(proposal.noteId, previous)
     const saved =
       proposal.kind === 'status'
         ? await library.setStatus(proposal.noteId, proposal.after)

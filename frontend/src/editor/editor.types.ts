@@ -51,7 +51,40 @@ export type CapturedRange = {
   text?: string
 }
 
+export type RemovedBlock = {
+  at: number
+  lines: string[]
+}
+
+export type LineChanges = {
+  added: number[]
+  removed: RemovedBlock[]
+}
+
+export type ChangeHunk = {
+  at: number
+  added: number[]
+  removed: RemovedBlock[]
+}
+
+export type MarkPhase = 'unseen' | 'seen' | 'fading' | 'faded' | 'gone'
+
+export type TrackedHunk = {
+  id: number
+  phase: MarkPhase
+  position: number
+  added: number[]
+  removed: { position: number; side: -1 | 1; lines: string[] }[]
+}
+
+export type PendingChanges = {
+  id: string
+  previous: string
+}
+
 export type MarkdownEditor = {
+  showChanges: (previous: string, jump?: boolean) => void
+  pendingChanges: () => PendingChanges | null
   setNote: (id: string | null, body?: string, reload?: boolean) => void
   applyRemote: (id: string, body: string) => boolean
   setLineNumbers: (enabled: boolean) => void

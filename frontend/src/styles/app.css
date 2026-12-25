@@ -860,3 +860,49 @@ dialog .dn-select-field { margin-top: 4px; }
 .editor-host .cm-editor .cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected] { background: var(--selected); color: var(--ink); }
 .editor-host .cm-editor .cm-tooltip-autocomplete .cm-completionDetail { color: var(--muted); }
 .editor-host .cm-editor .cm-tooltip-autocomplete li[aria-selected] .cm-completionDetail { color: var(--ink); }
+.cm-editor .cm-line.cm-agent-added {
+  background-color: var(--agent-added-bg);
+  background-image: none;
+}
+.cm-editor .cm-agent-removed-line {
+  padding: 0 var(--editor-padding);
+  background-color: var(--agent-removed-bg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: none;
+}
+.cm-editor .cm-line.cm-agent-added.cm-agent-fading {
+  background-color: transparent;
+  transition: background-color 6s ease-out;
+}
+.cm-editor .cm-agent-removed.cm-agent-fading {
+  opacity: 0;
+  transition: opacity 1s ease-in;
+}
+.cm-editor .cm-agent-jump {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  translate: -50%;
+  z-index: 5;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: var(--surface);
+  color: var(--muted);
+  box-shadow: 0 4px 16px #0003;
+  font: 12px/1.45 var(--ui-font);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.cm-editor .cm-agent-jump:hover {
+  background: var(--hover);
+}
+.cm-editor .cm-agent-jump[hidden] {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cm-editor .cm-agent-fading {
+    transition: none !important;
+  }
+}

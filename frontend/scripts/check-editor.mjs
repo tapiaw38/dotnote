@@ -387,6 +387,60 @@ try {
   await page.evaluate(() => window.editor.undo())
   assert.equal(await body(), 'first paragraph\n\nlast paragraph', 'undo keeps user history')
 
+  const diffs = await page.evaluate(async () => {
+    const { diffLines } = await import('/src/editor/lineDiff.ts')
+    return [
+      diffLines('a\nb\nc', 'a\nB\nc\nd'),
+      diffLines('a\nb\nc\nd\ne', 'b\nc\nnew\nd'),
+      diffLines('same\ntext', 'same\ntext'),
+    ]
+  })
+  assert.deepEqual(diffs[0], { added: [1, 3], removed: [{ at: 1, lines: ['b'] }] })
+  assert.deepEqual(diffs[1], {
+    added: [2],
+    removed: [{ at: 0, lines: ['a'] }, { at: 4, lines: ['e'] }],
+  })
+  assert.deepEqual(diffs[2], { added: [], removed: [] })
+
+  await load('keep\nnew line\nend')
+  await page.evaluate(() => window.editor.showChanges('keep\nold line\nend\ngone'))
+  assert.deepEqual(await page.locator('.cm-agent-added').allInnerTexts(), ['new line'])
+  assert.deepEqual(await page.locator('.cm-agent-removed-line').allInnerTexts(), ['old line', 'gone'])
+  assert.equal(await body(), 'keep\nnew line\nend', 'marks never enter the document')
+  await page.locator('.cm-agent-removed').first().waitFor({ state: 'detached', timeout: 6000 })
+  assert.equal(await page.locator('.cm-agent-removed').count(), 0)
+  await page.locator('.cm-agent-added').waitFor({ state: 'detached', timeout: 8000 })
+  assert.equal(await body(), 'keep\nnew line\nend')
+
+  await load('one')
+  await page.evaluate(() => window.editor.showChanges(Array.from({ length: 30 }, (_, i) => `l${i}`).join('\n')))
+  assert.deepEqual(await page.locator('.cm-agent-removed-line').allInnerTexts(), ['30 lines removed'])
+  await load('other note')
+  assert.equal(await page.locator('.cm-agent-removed, .cm-agent-added').count(), 0, 'switching notes clears the marks')
+
+  const long = Array.from({ length: 80 }, (_, i) => `line ${i}`)
+  const edited = long.map((line, i) => (i === 40 || i === 70 ? `${line} edited` : line))
+  await load(edited.join('\n'))
+  await page.evaluate((previous) => window.editor.showChanges(previous), long.join('\n'))
+  const jump = page.locator('.cm-agent-jump')
+  await jump.waitFor()
+  assert.equal(await jump.innerText(), '↓ 2 agent changes')
+  await page.waitForTimeout(5000)
+  assert.ok((await page.evaluate(() => window.editor.pendingChanges())) !== null, 'unseen changes wait')
+  await jump.click()
+  await page.locator('.cm-line.cm-agent-added', { hasText: 'line 40 edited' }).waitFor()
+  await page.waitForFunction(() => document.querySelector('.cm-agent-jump').textContent === '↓ 1 agent change')
+  await jump.click()
+  await page.locator('.cm-line.cm-agent-added', { hasText: 'line 70 edited' }).waitFor()
+  await jump.waitFor({ state: 'hidden' })
+  assert.equal(await page.evaluate(() => window.editor.pendingChanges()), null)
+  await page.locator('.cm-agent-added').first().waitFor({ state: 'detached', timeout: 12000 })
+
+  await load(edited.join('\n'))
+  await page.evaluate((previous) => window.editor.showChanges(previous, true), long.join('\n'))
+  await page.locator('.cm-line.cm-agent-added', { hasText: 'line 40 edited' }).waitFor()
+  await page.waitForFunction(() => document.querySelector('.cm-scroller').scrollTop > 0, undefined, { timeout: 2000 })
+
   // Note link fragments: lines and ranges.
   const parsed = await page.evaluate(async () => {
     const { parseNoteLink } = await import('/src/utils/noteLinks.ts')

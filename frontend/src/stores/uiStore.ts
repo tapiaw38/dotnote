@@ -21,6 +21,7 @@ export const useUiStore = defineStore('ui', {
     editorFocus: 0,
     focusSearch: 0,
     editorReload: 0,
+    agentChanges: {} as Record<string, string>,
     distractionFree: false,
     recentCommands: [] as string[],
     recentNotes: [] as string[],
@@ -65,6 +66,12 @@ export const useUiStore = defineStore('ui', {
     },
     requestEditorFocus() {
       this.editorFocus++
+    },
+    rememberAgentChange(id: string, previous: string) {
+      this.agentChanges[id] ??= previous
+    },
+    forgetAgentChange(id: string) {
+      delete this.agentChanges[id]
     },
     requestEditorReload() {
       this.editorReload++

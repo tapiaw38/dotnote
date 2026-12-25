@@ -39,6 +39,7 @@ import type {
   FormatKind,
   MarkdownEditor,
 } from './editor.types'
+import { agentChanges, showAgentChanges, unseenBaseline } from './agentChanges'
 import { copyMenu, copyText } from './copyLink'
 import { format } from './format'
 import { fencedLanguages, palette } from './highlight'
@@ -252,6 +253,7 @@ export function createMarkdownEditor(
         palette,
         mdPresentation,
         mdAlerts,
+        agentChanges,
         autoExtension,
         tableBar.of(hideTableBar ? [] : tableToolbar()),
         imageToolbar(),
@@ -406,6 +408,15 @@ export function createMarkdownEditor(
         applyingRemote = false
       }
       return true
+    },
+    showChanges(previous, jump = false) {
+      showAgentChanges(view, previous, jump)
+    },
+    pendingChanges() {
+      const previous = unseenBaseline(view)
+      return previous === null || activeId === null
+        ? null
+        : { id: activeId, previous }
     },
     setLineNumbers(enabled) {
       if (lines === enabled) return

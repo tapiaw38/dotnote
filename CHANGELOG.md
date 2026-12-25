@@ -4,6 +4,13 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-25
+
+### Added
+
+- The editor highlights the lines an agent added in green and shows the removed ones in red for a moment.
+- Agent changes outside the view wait to be seen, with a button to jump to them.
+
 ## [0.1.0] - 2026-12-25
 
 First release, under the GNU Affero General Public License, version 3.
