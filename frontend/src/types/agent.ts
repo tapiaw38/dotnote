@@ -29,15 +29,6 @@ export type AgentFolderLink = {
   relink: RelinkPreview | null
 }
 
-export type AgentSnapshot = {
-  id: string
-  title: string
-  body: string
-  notebookId: string | null
-  updatedAt: number
-  status: string
-}
-
 export type AgentProposalSummary = {
   id: string
   notebookId: string
@@ -53,8 +44,6 @@ export type AgentProposalSummary = {
 export type AgentProposal = AgentProposalSummary & {
   before: string
   after: string
-  templateId: string
-  expected: AgentSnapshot | null
   link: AgentFolderLink | null
 }
 
@@ -79,8 +68,6 @@ export type AgentConfigureInput = {
   directWrite?: boolean
   restoreOnLaunch: boolean
 }
-
-export type AgentOutcome = 'accepted' | 'rejected' | 'retry'
 
 export type AgentPanelLayout = {
   expanded: boolean

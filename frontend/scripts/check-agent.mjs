@@ -39,7 +39,8 @@ const stub = () => {
   window.calls = []
   window.go = new Proxy({}, { get: () => new Proxy({}, { get: (_, api) => new Proxy({}, { get: (_, method) => async (...args) => {
     window.calls.push({ name: `${api}.${method}`, args })
-    return { data: answers[`${api}.${method}`] ?? {} }
+    const answer = answers[`${api}.${method}`] ?? {}
+    return { data: typeof answer === 'function' ? await answer(...args) : answer }
   } }) }) })
   window.listeners = {}
   window.answers = answers
@@ -126,6 +127,55 @@ try {
   await page.locator('.cm-agent-added', { hasText: 'edited by an agent' }).waitFor()
   assert.deepEqual(await page.locator('.cm-agent-removed-line').allInnerTexts(), ['edited by folder sync'])
   console.log('PASS agent changes are marked in the editor')
+
+  await page.locator('.cm-content').click()
+  await page.keyboard.press('Control+End')
+  await page.keyboard.type(' and typed')
+  await page.evaluate(async () => {
+    const [note] = window.answers['LibraryAPI.LoadLibrary'].notes
+    window.answers['LibraryAPI.SaveNoteEdit'] = ({ edit }) => {
+      Object.assign(note, edit, { updatedAt: 4 })
+      return { note }
+    }
+    window.answers['AgentAPI.Review'] = { id: 'p2', notebookId: 'b', noteId: 'n', title: 'beta', kind: 'patch', name: 'Claude', sessionId: 's', createdAt: 1, before: 'edited by an agent', after: 'accepted text' }
+    window.answers['AgentAPI.Accept'] = () => {
+      throw JSON.stringify({ code: 'agent:proposal-outdated:conflict', message: 'The note changed since the agent read it.' })
+    }
+    window.calls = []
+    ;(await import('/src/stores/modalStore.ts')).useModalStore().open({ kind: 'agentReview', proposalId: 'p2' })
+  })
+  await page.getByRole('button', { name: 'Accept change' }).click()
+  await dialog.getByRole('status').getByText('The note changed since the agent read it.').waitFor()
+  const order = await page.evaluate(() => window.calls.map((call) => call.name).filter((name) => /SaveNoteEdit|Accept/.test(name)))
+  assert.deepEqual(order, ['LibraryAPI.SaveNoteEdit', 'AgentAPI.Accept'], 'pending text is saved before accepting')
+  assert.match(await page.locator('.cm-content').innerText(), /edited by an agent and typed/, 'a conflict keeps the note')
+  assert.equal(await page.getByRole('button', { name: 'Reject' }).isEnabled(), true, 'a conflict keeps the proposal')
+  await page.evaluate(() => {
+    const [note] = window.answers['LibraryAPI.LoadLibrary'].notes
+    window.answers['AgentAPI.Accept'] = () => {
+      Object.assign(note, { body: 'accepted text', updatedAt: 5, agentUnread: true })
+      return { ...note }
+    }
+  })
+  await page.getByRole('button', { name: 'Accept change' }).click()
+  await dialog.waitFor({ state: 'detached' })
+  await page.locator('.cm-agent-added', { hasText: 'accepted text' }).waitFor()
+  assert.equal(await page.locator('.cm-content .cm-line').innerText(), 'accepted text', 'the editor shows the accepted text')
+  await page.evaluate(async () => {
+    window.answers['AgentAPI.Review'] = { id: 'p3', notebookId: 'b', title: 'fresh', kind: 'create', name: 'Claude', sessionId: 's', createdAt: 1, after: 'brand new' }
+    window.answers['AgentAPI.Accept'] = () => {
+      const note = { id: 'fresh', notebookId: 'b', title: 'fresh', body: 'brand new', tags: [], status: 'Active', updatedAt: 6, createdAt: 6, agentUnread: true }
+      window.answers['LibraryAPI.SearchNotes'] = [note, ...window.answers['LibraryAPI.LoadLibrary'].notes]
+      return note
+    }
+    ;(await import('/src/stores/modalStore.ts')).useModalStore().open({ kind: 'agentReview', proposalId: 'p3' })
+  })
+  await page.getByRole('button', { name: 'Accept change' }).click()
+  await dialog.waitFor({ state: 'detached' })
+  await page.locator('.note-item', { hasText: 'fresh' }).waitFor()
+  await page.locator('.cm-content', { hasText: 'brand new' }).waitFor()
+  await page.locator('.note-item', { hasText: 'beta' }).click()
+  console.log('PASS accepting a proposal saves, marks and shows the change')
 
   const lines = Array.from({ length: 90 }, (_, i) => `line ${i}`)
   await page.evaluate((body) => {

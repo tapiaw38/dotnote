@@ -6,15 +6,6 @@ import (
 )
 
 type (
-	NoteSnapshotOutputData struct {
-		ID         string  `json:"id"`
-		Title      string  `json:"title"`
-		Body       string  `json:"body"`
-		NotebookID *string `json:"notebookId"`
-		UpdatedAt  float64 `json:"updatedAt"`
-		Status     string  `json:"status"`
-	}
-
 	FolderLinkOutputData struct {
 		Folder     string                              `json:"folder"`
 		Files      int                                 `json:"files"`
@@ -25,20 +16,19 @@ type (
 	}
 
 	ProposalOutputData struct {
-		ID         string                  `json:"id"`
-		NotebookID string                  `json:"notebookId"`
-		NoteID     string                  `json:"noteId,omitempty"`
-		Title      string                  `json:"title"`
-		Kind       string                  `json:"kind"`
-		Before     string                  `json:"before"`
-		After      string                  `json:"after"`
-		TemplateID string                  `json:"templateId,omitempty"`
-		Expected   *NoteSnapshotOutputData `json:"expected,omitempty"`
-		Name       string                  `json:"name"`
-		SessionID  string                  `json:"sessionId"`
-		CreatedAt  int64                   `json:"createdAt"`
-		Busy       bool                    `json:"busy"`
-		Link       *FolderLinkOutputData   `json:"link,omitempty"`
+		ID         string                `json:"id"`
+		NotebookID string                `json:"notebookId"`
+		NoteID     string                `json:"noteId,omitempty"`
+		Title      string                `json:"title"`
+		Kind       string                `json:"kind"`
+		Before     string                `json:"before"`
+		After      string                `json:"after"`
+		TemplateID string                `json:"templateId,omitempty"`
+		Name       string                `json:"name"`
+		SessionID  string                `json:"sessionId"`
+		CreatedAt  int64                 `json:"createdAt"`
+		Busy       bool                  `json:"busy"`
+		Link       *FolderLinkOutputData `json:"link,omitempty"`
 	}
 
 	ProposalSummaryOutputData struct {
@@ -96,11 +86,6 @@ func toFolderLinkOutputData(link *bridge.FolderLink) *FolderLinkOutputData {
 }
 
 func toProposalOutputData(proposal bridge.Proposal) ProposalOutputData {
-	var expected *NoteSnapshotOutputData
-	if proposal.Expected != nil {
-		snapshot := NoteSnapshotOutputData(*proposal.Expected)
-		expected = &snapshot
-	}
 	return ProposalOutputData{
 		ID:         proposal.ID,
 		NotebookID: proposal.NotebookID,
@@ -110,7 +95,6 @@ func toProposalOutputData(proposal bridge.Proposal) ProposalOutputData {
 		Before:     proposal.Before,
 		After:      proposal.After,
 		TemplateID: proposal.TemplateID,
-		Expected:   expected,
 		Name:       proposal.Name,
 		SessionID:  proposal.SessionID,
 		CreatedAt:  proposal.CreatedAt,

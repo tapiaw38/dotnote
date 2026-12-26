@@ -44,6 +44,7 @@
 - The bridge never holds its lock while calling the synchronizer, which calls back into it.
 - The MCP process drops its connection after any failed exchange, because a late answer would be read as the answer to the next request. The next call reconnects and says hello again. A request that was sent is never repeated, since it may have been applied.
 - When the socket cannot start, the bridge is suspended in memory only. The saved access stays on disk, and Preferences offers it again.
+- Accepting a proposal compares the note, saves it and closes the proposal inside one library update. The webview saves the text being edited first and only shows the result. On a conflict the proposal stays pending, so the user can still read or reject it.
 - Agent limits are expressed in UTF-16 code units, matching the JavaScript clients. Section anchors follow the preview renderer.
 - A connection sounds only when the same client and project has been away for a while, and clients or proposals arriving together sound once.
 

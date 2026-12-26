@@ -10,6 +10,7 @@
 package mocks
 
 import (
+	domain "dotnote/internal/domain"
 	bridge "dotnote/internal/usecases/agent/bridge"
 	engine "dotnote/internal/usecases/foldersync/engine"
 	reflect "reflect"
@@ -41,6 +42,21 @@ func (m *MockEngine) EXPECT() *MockEngineMockRecorder {
 	return m.recorder
 }
 
+// Accept mocks base method.
+func (m *MockEngine) Accept(id string) (domain.Note, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Accept", id)
+	ret0, _ := ret[0].(domain.Note)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// Accept indicates an expected call of Accept.
+func (mr *MockEngineMockRecorder) Accept(id any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Accept", reflect.TypeOf((*MockEngine)(nil).Accept), id)
+}
+
 // Approve mocks base method.
 func (m *MockEngine) Approve(id string) (engine.LinkResult, error) {
 	m.ctrl.T.Helper()
@@ -54,21 +70,6 @@ func (m *MockEngine) Approve(id string) (engine.LinkResult, error) {
 func (mr *MockEngineMockRecorder) Approve(id any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Approve", reflect.TypeOf((*MockEngine)(nil).Approve), id)
-}
-
-// Claim mocks base method.
-func (m *MockEngine) Claim(id string) (bridge.Proposal, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Claim", id)
-	ret0, _ := ret[0].(bridge.Proposal)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// Claim indicates an expected call of Claim.
-func (mr *MockEngineMockRecorder) Claim(id any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Claim", reflect.TypeOf((*MockEngine)(nil).Claim), id)
 }
 
 // Configure mocks base method.
@@ -128,20 +129,6 @@ func (m *MockEngine) Emit() {
 func (mr *MockEngineMockRecorder) Emit() *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Emit", reflect.TypeOf((*MockEngine)(nil).Emit))
-}
-
-// Finish mocks base method.
-func (m *MockEngine) Finish(id, outcome, noteID string) error {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Finish", id, outcome, noteID)
-	ret0, _ := ret[0].(error)
-	return ret0
-}
-
-// Finish indicates an expected call of Finish.
-func (mr *MockEngineMockRecorder) Finish(id, outcome, noteID any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Finish", reflect.TypeOf((*MockEngine)(nil).Finish), id, outcome, noteID)
 }
 
 // Get mocks base method.
@@ -212,6 +199,20 @@ func (m *MockEngine) PreviewSound(proposal bool) {
 func (mr *MockEngineMockRecorder) PreviewSound(proposal any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "PreviewSound", reflect.TypeOf((*MockEngine)(nil).PreviewSound), proposal)
+}
+
+// Reject mocks base method.
+func (m *MockEngine) Reject(id string) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Reject", id)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// Reject indicates an expected call of Reject.
+func (mr *MockEngineMockRecorder) Reject(id any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Reject", reflect.TypeOf((*MockEngine)(nil).Reject), id)
 }
 
 // RestoreSaved mocks base method.

@@ -225,8 +225,6 @@ export const useLibraryStore = (service: LibraryService) =>
       setPinned: (id: string, pinned: boolean) => service.setPinned(id, pinned),
       markUnread: (id: string, unread: boolean) =>
         service.markUnread(id, unread),
-      updateBody: (id: string, body: string) =>
-        service.updateNoteBody(id, body),
       trash: (id: string) => service.trashNote(id),
       restore: (id: string) => service.restoreNote(id),
       restoreRevision: (id: string, index: number) =>

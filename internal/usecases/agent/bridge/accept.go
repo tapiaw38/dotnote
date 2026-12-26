@@ -6,7 +6,60 @@ import (
 	"dotnote/internal/domain"
 	apperrors "dotnote/internal/platform/errors"
 	"dotnote/internal/platform/errors/mappings"
+	"dotnote/internal/platform/utils"
+
+	"github.com/google/uuid"
 )
+
+func (s *Service) Accept(id string) (domain.Note, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	p := s.pending[id]
+	if p == nil || !s.writes || !s.scope[p.NotebookID] {
+		return domain.Note{}, apperrors.NewApplicationError(mappings.AgentProposalNotFoundError, nil)
+	}
+	if p.Link != nil {
+		return domain.Note{}, apperrors.NewApplicationError(mappings.AgentLinkReviewInvalidError, nil)
+	}
+	var saved domain.Note
+	err := s.library.Update(func(current *domain.Library) error {
+		next, noteID, err := PrepareEdit(current, *p, s.now().UnixMilli(), uuid.NewString)
+		if err != nil {
+			return err
+		}
+		note := next.NoteByID(noteID)
+		note.AgentUnread = utils.Pointer(true)
+		saved = note.Clone()
+		*current = *next
+		return nil
+	})
+	if err != nil {
+		return domain.Note{}, err
+	}
+	s.closeLocked(p, outcome{status: "approved", noteID: saved.ID}, "accepted")
+	return saved, nil
+}
+
+func (s *Service) Reject(id string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	p := s.pending[id]
+	if p == nil {
+		return nil
+	}
+	if p.Busy {
+		return apperrors.NewApplicationError(mappings.AgentProposalConflictError, nil)
+	}
+	s.closeLocked(p, outcome{status: "rejected", noteID: p.NoteID}, "rejected")
+	return nil
+}
+
+func (s *Service) closeLocked(p *Proposal, done outcome, activity string) {
+	delete(s.pending, p.ID)
+	done.sessionID = p.SessionID
+	s.rememberLocked(p.ID, done)
+	s.recordLocked(p.Name, activity, done.noteID, p.SessionID)
+}
 
 func PrepareEdit(library *domain.Library, proposal Proposal, now int64, makeID func() string) (*domain.Library, string, error) {
 	next := library.Clone()

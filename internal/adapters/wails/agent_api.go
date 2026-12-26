@@ -31,7 +31,7 @@ type (
 		ID string `json:"id"`
 	}
 
-	ClaimProposalRequest struct {
+	AcceptProposalRequest struct {
 		ID string `json:"id"`
 	}
 
@@ -47,10 +47,8 @@ type (
 		Enabled bool `json:"enabled"`
 	}
 
-	FinishProposalRequest struct {
-		ID      string `json:"id"`
-		Outcome string `json:"outcome"`
-		NoteID  string `json:"noteId"`
+	RejectProposalRequest struct {
+		ID string `json:"id"`
 	}
 )
 
@@ -80,9 +78,9 @@ func (a *AgentAPI) Review(request ReviewProposalRequest) (*agent.ReviewOutput, e
 	})
 }
 
-func (a *AgentAPI) Claim(request ClaimProposalRequest) (*agent.ClaimOutput, error) {
-	return respond(a.access, func(ctx context.Context) (*agent.ClaimOutput, apperrors.ApplicationError) {
-		return a.usecases.Claim.Execute(ctx, agent.ClaimInput{ProposalID: request.ID})
+func (a *AgentAPI) Accept(request AcceptProposalRequest) (*agent.AcceptOutput, error) {
+	return respond(a.access, func(ctx context.Context) (*agent.AcceptOutput, apperrors.ApplicationError) {
+		return a.usecases.Accept.Execute(ctx, agent.AcceptInput{ProposalID: request.ID})
 	})
 }
 
@@ -104,9 +102,9 @@ func (a *AgentAPI) SetProposalSound(request SetProposalSoundRequest) (*agent.Set
 	})
 }
 
-func (a *AgentAPI) Finish(request FinishProposalRequest) error {
-	_, err := respond(a.access, func(ctx context.Context) (*agent.FinishOutput, apperrors.ApplicationError) {
-		return a.usecases.Finish.Execute(ctx, agent.FinishInput{ProposalID: request.ID, Outcome: request.Outcome, NoteID: request.NoteID})
+func (a *AgentAPI) Reject(request RejectProposalRequest) error {
+	_, err := respond(a.access, func(ctx context.Context) (*agent.RejectOutput, apperrors.ApplicationError) {
+		return a.usecases.Reject.Execute(ctx, agent.RejectInput{ProposalID: request.ID})
 	})
 	return err
 }

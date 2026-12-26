@@ -185,17 +185,11 @@ func TestAgentSavesSpecThenConfirmsSync(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(folder, "Proposed.md")); err == nil {
 		t.Fatal("pending proposal reached the folder")
 	}
-	proposal, err := svc.Claim(queued["proposalId"].(string))
+	note, err := svc.Accept(queued["proposalId"].(string))
 	if err != nil {
 		t.Fatal(err)
 	}
-	accepted := "a0000000-0000-4000-8000-000000000012"
-	if err := testLibrary(ctx).CreateNote(domain.Note{ID: accepted, NotebookID: &book, Title: proposal.Title, Body: proposal.After, Tags: []string{}, Status: "Active"}); err != nil {
-		t.Fatal(err)
-	}
-	if err := svc.Finish(proposal.ID, "accepted", accepted); err != nil {
-		t.Fatal(err)
-	}
+	accepted := note.ID
 
 	configure(true)
 	session = svc.NewSession()

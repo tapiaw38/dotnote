@@ -246,11 +246,8 @@ func TestAgentLinkNeedsApprovalAndAppliesOnce(t *testing.T) {
 	if err != nil || review.Link.Folder != f.project || review.Link.Files != 2 || strings.Join(review.Link.Subfolders, ",") != "specs,specs/one" || review.Link.Exports != 0 {
 		t.Fatalf("review %+v %v", review.Link, err)
 	}
-	if _, err := f.svc.Claim(id); err == nil {
-		t.Fatal("a link was claimed as a note change")
-	}
-	if err := f.svc.Finish(id, "accepted", ""); err == nil {
-		t.Fatal("a link was accepted without applying it")
+	if _, err := f.svc.Accept(id); err == nil {
+		t.Fatal("a link was accepted as a note change")
 	}
 	owner := f.session
 	f.connect()
@@ -377,7 +374,7 @@ func TestAgentLinkRevalidatesOnApproval(t *testing.T) {
 func TestAgentLinkOutcomes(t *testing.T) {
 	f := newLinkFixture(t)
 	rejected := f.propose(f.project)
-	if err := f.svc.Finish(rejected, "rejected", ""); err != nil {
+	if err := f.svc.Reject(rejected); err != nil {
 		t.Fatal(err)
 	}
 	if f.status(rejected) != "rejected" {
@@ -518,7 +515,7 @@ func TestAgentLinkStaysPendingUntilTheUserApprovesIt(t *testing.T) {
 			t.Fatalf("%s applied the link", name)
 		}
 	}
-	if err := f.svc.Finish(id, "rejected", ""); err != nil {
+	if err := f.svc.Reject(id); err != nil {
 		t.Fatal(err)
 	}
 	if f.status(id) != "rejected" || f.snapshot() != before {

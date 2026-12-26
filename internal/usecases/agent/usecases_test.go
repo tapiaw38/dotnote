@@ -7,6 +7,7 @@ import (
 
 	"dotnote/internal/adapters/integrations"
 	socketMocks "dotnote/internal/adapters/integrations/agentsocket/mocks"
+	"dotnote/internal/domain"
 	"dotnote/internal/platform/appcontext"
 	apperrors "dotnote/internal/platform/errors"
 	"dotnote/internal/platform/unixsocket"
@@ -73,12 +74,13 @@ func TestUsecases_Errors(t *testing.T) {
 			},
 			code: "agent:request:internal",
 		},
-		"claim": {
+		"accept": {
 			prepare: func(e *mocks.MockEngine, _ *socketMocks.MockSocket) {
-				e.EXPECT().Claim("p").Return(bridge.Proposal{}, failure)
+				e.EXPECT().Accept("p").Return(domain.Note{}, failure)
+				e.EXPECT().Emit()
 			},
 			execute: func(u agent.Usecases) apperrors.ApplicationError {
-				_, err := u.Claim.Execute(ctx, agent.ClaimInput{ProposalID: "p"})
+				_, err := u.Accept.Execute(ctx, agent.AcceptInput{ProposalID: "p"})
 				return err
 			},
 			code: "agent:request:internal",
@@ -116,13 +118,13 @@ func TestUsecases_Errors(t *testing.T) {
 			},
 			code: "agent:request:internal",
 		},
-		"finish": {
+		"reject": {
 			prepare: func(e *mocks.MockEngine, _ *socketMocks.MockSocket) {
-				e.EXPECT().Finish("p", "accepted", "n").Return(failure)
+				e.EXPECT().Reject("p").Return(failure)
 				e.EXPECT().Emit()
 			},
 			execute: func(u agent.Usecases) apperrors.ApplicationError {
-				_, err := u.Finish.Execute(ctx, agent.FinishInput{ProposalID: "p", Outcome: "accepted", NoteID: "n"})
+				_, err := u.Reject.Execute(ctx, agent.RejectInput{ProposalID: "p"})
 				return err
 			},
 			code: "agent:request:internal",

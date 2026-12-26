@@ -1,9 +1,9 @@
 import {
+  Accept,
   Approve,
-  Claim,
   Configure,
-  Finish,
   Get,
+  Reject,
   Review,
   PlayConnectionSound,
   PlayProposalSound,
@@ -14,12 +14,12 @@ import { wailsadapter } from '../../../wailsjs/go/models'
 import { EventsOn } from '../../../wailsjs/runtime/runtime'
 import type {
   AgentConfigureInput,
-  AgentOutcome,
   AgentProposal,
   AgentProposalKind,
   AgentProposalSummary,
   AgentState,
 } from '../../types/agent'
+import { toNote } from '../library/toNote'
 
 const stateEvent = 'agent:state'
 
@@ -46,17 +46,6 @@ function toProposal(raw: RawProposal): AgentProposal {
     ...toSummary(raw),
     before: raw.before ?? '',
     after: raw.after ?? '',
-    templateId: raw.templateId ?? '',
-    expected: raw.expected
-      ? {
-          id: raw.expected.id,
-          title: raw.expected.title,
-          body: raw.expected.body,
-          notebookId: raw.expected.notebookId ?? null,
-          updatedAt: raw.expected.updatedAt,
-          status: raw.expected.status,
-        }
-      : null,
     link: raw.link
       ? {
           folder: raw.link.folder,
@@ -106,9 +95,10 @@ export const agentService = {
   async review(id: string) {
     return toProposal((await Review({ id })).data)
   },
-  async claim(id: string) {
-    return toProposal((await Claim({ id })).data)
+  async accept(id: string) {
+    return toNote((await Accept({ id })).data)
   },
+  reject: (id: string) => Reject({ id }),
   approve: async (id: string) => (await Approve({ id })).data,
   async setConnectionSound(enabled: boolean) {
     return toState((await SetConnectionSound({ enabled })).data)
@@ -118,8 +108,6 @@ export const agentService = {
     return toState((await SetProposalSound({ enabled })).data)
   },
   playProposalSound: () => PlayProposalSound(),
-  finish: (id: string, outcome: AgentOutcome, noteId = '') =>
-    Finish({ id, outcome, noteId }),
   onState: (callback: (state: AgentState) => void) =>
     EventsOn(stateEvent, (raw: RawState) => callback(toState(raw))),
 }
