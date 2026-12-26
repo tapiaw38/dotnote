@@ -38,20 +38,23 @@ export type AgentSnapshot = {
   status: string
 }
 
-export type AgentProposal = {
+export type AgentProposalSummary = {
   id: string
   notebookId: string
   noteId: string
   title: string
   kind: AgentProposalKind
-  before: string
-  after: string
-  templateId: string
-  expected: AgentSnapshot | null
   name: string
   sessionId: string
   createdAt: number
   busy: boolean
+}
+
+export type AgentProposal = AgentProposalSummary & {
+  before: string
+  after: string
+  templateId: string
+  expected: AgentSnapshot | null
   link: AgentFolderLink | null
 }
 
@@ -65,7 +68,7 @@ export type AgentState = {
   connectionSound: boolean
   proposalSound: boolean
   clients: AgentClient[]
-  pending: AgentProposal[]
+  pending: AgentProposalSummary[]
   activity: AgentActivity[]
 }
 

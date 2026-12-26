@@ -216,6 +216,34 @@ export namespace agent {
 	        this.connectedAt = source["connectedAt"];
 	    }
 	}
+	export class ProposalSummaryOutputData {
+	    id: string;
+	    notebookId: string;
+	    noteId?: string;
+	    title: string;
+	    kind: string;
+	    name: string;
+	    sessionId: string;
+	    createdAt: number;
+	    busy: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new ProposalSummaryOutputData(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.notebookId = source["notebookId"];
+	        this.noteId = source["noteId"];
+	        this.title = source["title"];
+	        this.kind = source["kind"];
+	        this.name = source["name"];
+	        this.sessionId = source["sessionId"];
+	        this.createdAt = source["createdAt"];
+	        this.busy = source["busy"];
+	    }
+	}
 	export class StateOutputData {
 	    enabled: boolean;
 	    socketPath: string;
@@ -224,7 +252,7 @@ export namespace agent {
 	    directWrite: boolean;
 	    restoreOnLaunch: boolean;
 	    clients: ClientOutputData[];
-	    pending: ProposalOutputData[];
+	    pending: ProposalSummaryOutputData[];
 	    activity: ActivityOutputData[];
 	    connectionSound: boolean;
 	    proposalSound: boolean;
@@ -242,7 +270,7 @@ export namespace agent {
 	        this.directWrite = source["directWrite"];
 	        this.restoreOnLaunch = source["restoreOnLaunch"];
 	        this.clients = this.convertValues(source["clients"], ClientOutputData);
-	        this.pending = this.convertValues(source["pending"], ProposalOutputData);
+	        this.pending = this.convertValues(source["pending"], ProposalSummaryOutputData);
 	        this.activity = this.convertValues(source["activity"], ActivityOutputData);
 	        this.connectionSound = source["connectionSound"];
 	        this.proposalSound = source["proposalSound"];
@@ -327,6 +355,7 @@ export namespace agent {
 		    return a;
 		}
 	}
+	
 	
 	
 	export class ReviewOutput {

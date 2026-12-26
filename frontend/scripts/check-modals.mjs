@@ -67,8 +67,7 @@ async (theme) => {
   await lib.useLibrary().load()
   list.useNoteList().noteId.value = 'n1'
   agent.useAgent().agent.value.pending = Array.from({ length: 8 }, (_, i) => ({
-    id: 'p' + i, notebookId: 'b1', noteId: 'n1', title: 'Proposal ' + i, kind: 'patch', before: 'a', after: 'b',
-    templateId: '', expected: null, name: 'Claude', sessionId: 's', createdAt: Date.now(), busy: false }))
+    id: 'p' + i, notebookId: 'b1', noteId: 'n1', title: 'Proposal ' + i, kind: 'patch', name: 'Claude', sessionId: 's', createdAt: Date.now(), busy: false }))
   if (theme) ui.useUiStore().theme = theme
 }
 `

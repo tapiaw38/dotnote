@@ -17,21 +17,33 @@ import type {
   AgentOutcome,
   AgentProposal,
   AgentProposalKind,
+  AgentProposalSummary,
   AgentState,
 } from '../../types/agent'
 
 const stateEvent = 'agent:state'
 
 type RawState = Awaited<ReturnType<typeof Get>>['data']
+type RawSummary = RawState['pending'][number]
 type RawProposal = Awaited<ReturnType<typeof Review>>['data']
 
-function toProposal(raw: RawProposal): AgentProposal {
+function toSummary(raw: RawSummary): AgentProposalSummary {
   return {
     id: raw.id,
     notebookId: raw.notebookId,
     noteId: raw.noteId ?? '',
     title: raw.title ?? '',
     kind: raw.kind as AgentProposalKind,
+    name: raw.name,
+    sessionId: raw.sessionId,
+    createdAt: raw.createdAt,
+    busy: raw.busy === true,
+  }
+}
+
+function toProposal(raw: RawProposal): AgentProposal {
+  return {
+    ...toSummary(raw),
     before: raw.before ?? '',
     after: raw.after ?? '',
     templateId: raw.templateId ?? '',
@@ -45,10 +57,6 @@ function toProposal(raw: RawProposal): AgentProposal {
           status: raw.expected.status,
         }
       : null,
-    name: raw.name,
-    sessionId: raw.sessionId,
-    createdAt: raw.createdAt,
-    busy: raw.busy === true,
     link: raw.link
       ? {
           folder: raw.link.folder,
@@ -74,7 +82,7 @@ function toState(value: RawState | null | undefined): AgentState {
     connectionSound: raw.connectionSound !== false,
     proposalSound: raw.proposalSound !== false,
     clients: (raw.clients ?? []).map((client) => ({ ...client })),
-    pending: (raw.pending ?? []).map(toProposal),
+    pending: (raw.pending ?? []).map(toSummary),
     activity: (raw.activity ?? []).map((entry) => ({
       name: entry.name,
       type: entry.type,
