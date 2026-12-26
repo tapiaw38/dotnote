@@ -103,8 +103,14 @@ export type AgentSession = {
 
 export type AgentSetup = 'codex' | 'claude' | 'stdio'
 
-export type ProposalExcerpt = {
-  from: number
-  before: string
-  after: string
+export type ProposalDiffKind = 'added' | 'removed' | 'same'
+
+export type ProposalDiffBlock = {
+  kind: ProposalDiffKind
+  text: string
+}
+
+export type ProposalDiffSection = {
+  line: number
+  blocks: ProposalDiffBlock[]
 }
