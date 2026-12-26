@@ -10,6 +10,7 @@ import (
 
 	apperrors "dotnote/internal/platform/errors"
 	"dotnote/internal/platform/errors/mappings"
+	"dotnote/internal/platform/unixsocket"
 	"dotnote/internal/usecases/agent"
 	"dotnote/internal/usecases/agent/mocks"
 
@@ -82,4 +83,21 @@ func TestServerExplainsARequestThatIsTooLarge(t *testing.T) {
 			assert.Equal(t, "t", exchange(2, "")["result"], "the connection survives")
 		})
 	}
+}
+
+func TestStopOnlyRemovesItsOwnSocket(t *testing.T) {
+	profile := shortProfile(t)
+	first := startServer(t, profile, func(*mocks.MockCallToolUsecase) {})
+
+	second := New(profile)
+	require.ErrorIs(t, second.Start(), unixsocket.ErrListening)
+	second.Stop()
+
+	conn, err := net.Dial("unix", first.Path())
+	require.NoError(t, err, "another instance closing keeps the bridge reachable")
+	require.NoError(t, conn.Close())
+
+	first.Stop()
+	assert.NoFileExists(t, first.Path())
+	require.NoError(t, first.Start())
 }

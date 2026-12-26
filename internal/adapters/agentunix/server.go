@@ -189,7 +189,6 @@ func (s *Server) Stop() {
 	for _, c := range clients {
 		_ = c.Close()
 	}
-	_ = os.Remove(s.path)
 }
 func (s *Server) Run(ctx context.Context) error {
 	if err := s.Start(); err != nil {

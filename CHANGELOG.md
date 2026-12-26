@@ -8,6 +8,7 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 
 - Agents connected over MCP recover when Dotnote answers late, restarts or turns the bridge off and on, without restarting their MCP server. A change without a confirmed result is reported as unknown instead of asking the agent to try again.
 - An agent request over 512 KB gets a clear error instead of losing its connection.
+- Closing a second Dotnote window that could not open the profile no longer disconnects the agents of the first one.
 
 ## [0.4.0] - 2026-12-25
 
