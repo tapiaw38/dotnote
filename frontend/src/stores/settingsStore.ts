@@ -26,6 +26,7 @@ const defaults: EditorSettings = {
   statusBars: false,
   inlineImageWidgets: true,
   hideTableToolbar: false,
+  hideAgentChanges: false,
 }
 
 export const useSettingsStore = (service: SettingsService) =>

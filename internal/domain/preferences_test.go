@@ -10,7 +10,7 @@ import (
 
 func TestWorkspaceSettingsApplyPatchAndNormalize(t *testing.T) {
 	settings := domain.NewWorkspaceSettings()
-	if !settings.VimSystemClipboard || !settings.InlineImageWidgets || settings.HideTableToolbar {
+	if !settings.VimSystemClipboard || !settings.InlineImageWidgets || settings.HideTableToolbar || settings.HideAgentChanges {
 		t.Fatalf("unexpected defaults: %+v", settings)
 	}
 	badFont := "bad,"

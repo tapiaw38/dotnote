@@ -4,6 +4,12 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-25
+
+### Added
+
+- A setting in Preferences → Integrations → Agent bridge to turn off the highlighting of agent changes.
+
 ## [0.2.0] - 2026-12-25
 
 ### Added

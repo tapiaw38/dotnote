@@ -73,6 +73,9 @@ export const useUiStore = defineStore('ui', {
     forgetAgentChange(id: string) {
       delete this.agentChanges[id]
     },
+    forgetAgentChanges() {
+      this.agentChanges = {}
+    },
     requestEditorReload() {
       this.editorReload++
     },

@@ -34,6 +34,7 @@ export function useLibrary() {
   const refs = storeToRefs(library)
 
   function rememberAgentChanges(next: Library) {
+    if (useSettingsStore(settingsService)().settings.hideAgentChanges) return
     for (const note of next.notes) {
       const previous = note.agentUnread ? library.findNote(note.id) : undefined
       if (previous && previous.body !== note.body)
@@ -232,7 +233,11 @@ export function useLibrary() {
       return created.id
     }
     const previous = library.findNote(proposal.noteId)?.body
-    if (proposal.kind !== 'status' && previous !== undefined)
+    if (
+      proposal.kind !== 'status' &&
+      previous !== undefined &&
+      !useSettingsStore(settingsService)().settings.hideAgentChanges
+    )
       ui.rememberAgentChange(proposal.noteId, previous)
     const saved =
       proposal.kind === 'status'

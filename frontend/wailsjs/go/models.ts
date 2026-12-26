@@ -2710,6 +2710,7 @@ export namespace profiledata {
 	    pdfPageSize?: string;
 	    inlineImageWidgets: boolean;
 	    hideTableToolbar?: boolean;
+	    hideAgentChanges?: boolean;
 	
 	    static createFrom(source: any = {}) {
 	        return new WorkspaceSettingsOutputData(source);
@@ -2739,6 +2740,7 @@ export namespace profiledata {
 	        this.pdfPageSize = source["pdfPageSize"];
 	        this.inlineImageWidgets = source["inlineImageWidgets"];
 	        this.hideTableToolbar = source["hideTableToolbar"];
+	        this.hideAgentChanges = source["hideAgentChanges"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {

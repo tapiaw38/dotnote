@@ -63,6 +63,7 @@ function toSettings(value: RawSettings | null | undefined): WorkspaceSettings {
     statusBars: raw.statusBars,
     inlineImageWidgets: raw.inlineImageWidgets !== false,
     hideTableToolbar: raw.hideTableToolbar === true,
+    hideAgentChanges: raw.hideAgentChanges === true,
     defaultNotebook: raw.defaultNotebook ?? null,
     shortcuts,
   }

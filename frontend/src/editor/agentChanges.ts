@@ -275,6 +275,11 @@ export function showAgentChanges(
   })
 }
 
+export function clearAgentChanges(view: EditorView) {
+  view.plugin(tracker)?.reset()
+  view.dispatch({ effects: show.of([]) })
+}
+
 export function unseenBaseline(view: EditorView) {
   const plugin = view.plugin(tracker)
   return plugin && unseen(view.state).length ? plugin.baseline : null

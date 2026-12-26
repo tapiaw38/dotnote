@@ -32,6 +32,7 @@ type workspaceSettingsJSON struct {
 	PDFPageSize            string                     `json:"pdfPageSize,omitempty"`
 	InlineImageWidgets     bool                       `json:"inlineImageWidgets"`
 	HideTableToolbar       bool                       `json:"hideTableToolbar,omitempty"`
+	HideAgentChanges       bool                       `json:"hideAgentChanges,omitempty"`
 }
 
 type shortcutBindingJSON struct {
@@ -77,6 +78,7 @@ func MarshalWorkspaceSettings(settings domain.WorkspaceSettings) ([]byte, error)
 		PDFPageSize:            string(settings.PDFPageSize),
 		InlineImageWidgets:     settings.InlineImageWidgets,
 		HideTableToolbar:       settings.HideTableToolbar,
+		HideAgentChanges:       settings.HideAgentChanges,
 	})
 }
 
@@ -117,6 +119,7 @@ func UnmarshalWorkspaceSettings(data []byte, target *domain.WorkspaceSettings) e
 		PDFPageSize:            domain.PDFPageSize(aux.PDFPageSize),
 		InlineImageWidgets:     aux.InlineImageWidgets,
 		HideTableToolbar:       aux.HideTableToolbar,
+		HideAgentChanges:       aux.HideAgentChanges,
 	}
 	if v, ok := decodeBool(raw["vimSystemClipboard"]); ok {
 		parsed.VimSystemClipboard = v
@@ -209,6 +212,9 @@ func DecodeWorkspaceSettings(raw []byte) domain.WorkspaceSettings {
 	}
 	if v, ok := decodeBool(input["hideTableToolbar"]); ok {
 		candidate.HideTableToolbar = v
+	}
+	if v, ok := decodeBool(input["hideAgentChanges"]); ok {
+		candidate.HideAgentChanges = v
 	}
 	if v, ok := decodeString(input["pdfPageSize"]); ok {
 		candidate.PDFPageSize = domain.PDFPageSize(v)

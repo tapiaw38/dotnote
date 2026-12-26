@@ -82,6 +82,7 @@ type (
 		PDFPageSize            PDFPageSize
 		InlineImageWidgets     bool
 		HideTableToolbar       bool
+		HideAgentChanges       bool
 	}
 
 	WorkspaceSettingsPatch struct {
@@ -107,6 +108,7 @@ type (
 		PDFPageSize            Optional[PDFPageSize]
 		InlineImageWidgets     Optional[bool]
 		HideTableToolbar       Optional[bool]
+		HideAgentChanges       Optional[bool]
 	}
 )
 
@@ -342,6 +344,9 @@ func (s *WorkspaceSettings) ApplyPatch(patch WorkspaceSettingsPatch) error {
 	}
 	if patch.HideTableToolbar.Set && patch.HideTableToolbar.Value != nil {
 		s.HideTableToolbar = *patch.HideTableToolbar.Value
+	}
+	if patch.HideAgentChanges.Set && patch.HideAgentChanges.Value != nil {
+		s.HideAgentChanges = *patch.HideAgentChanges.Value
 	}
 	s.Normalize()
 	return nil

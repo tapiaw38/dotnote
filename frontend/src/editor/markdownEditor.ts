@@ -39,7 +39,12 @@ import type {
   FormatKind,
   MarkdownEditor,
 } from './editor.types'
-import { agentChanges, showAgentChanges, unseenBaseline } from './agentChanges'
+import {
+  agentChanges,
+  clearAgentChanges,
+  showAgentChanges,
+  unseenBaseline,
+} from './agentChanges'
 import { copyMenu, copyText } from './copyLink'
 import { format } from './format'
 import { fencedLanguages, palette } from './highlight'
@@ -411,6 +416,9 @@ export function createMarkdownEditor(
     },
     showChanges(previous, jump = false) {
       showAgentChanges(view, previous, jump)
+    },
+    clearChanges() {
+      clearAgentChanges(view)
     },
     pendingChanges() {
       const previous = unseenBaseline(view)

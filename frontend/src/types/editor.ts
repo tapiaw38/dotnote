@@ -27,4 +27,5 @@ export type EditorSettings = {
   statusBars: boolean
   inlineImageWidgets: boolean
   hideTableToolbar: boolean
+  hideAgentChanges: boolean
 }

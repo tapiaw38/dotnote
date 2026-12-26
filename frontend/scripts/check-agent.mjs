@@ -146,6 +146,26 @@ try {
   await page.locator('.cm-line.cm-agent-added', { hasText: 'changed while closed' }).waitFor()
   await page.waitForFunction(() => document.querySelector('.cm-scroller').scrollTop > 200, undefined, { timeout: 3000 })
   console.log('PASS opening a changed note jumps to the change')
+
+  await page.evaluate(async () => (await import('/src/stores/modalStore.ts')).useModalStore().open({ kind: 'preferences' }))
+  await dialog.waitFor()
+  await dialog.getByRole('button', { name: 'Integrations' }).first().click()
+  const toggle = page.locator('#agentHighlights')
+  assert.equal(await toggle.isChecked(), true, 'highlighting is on by default')
+  await page.evaluate(() => (window.answers['SettingsAPI.UpdateWorkspaceSettings'] = { hideAgentChanges: true }))
+  await toggle.click()
+  await page.waitForFunction(() => window.calls.some((call) => call.name === 'SettingsAPI.UpdateWorkspaceSettings' && call.args[0].patch.hideAgentChanges === true))
+  await page.locator('#closeSettings').click()
+  await dialog.waitFor({ state: 'detached' })
+  await page.evaluate(() => {
+    const answer = window.answers['LibraryAPI.LoadLibrary']
+    answer.notes = [answer.notes[0], { ...answer.notes[1], body: 'rewritten while hidden', updatedAt: 9, agentUnread: true }]
+    window.answers['LibraryAPI.SearchNotes'] = answer.notes
+    for (const listener of window.listeners['library:changed']) listener()
+  })
+  await page.locator('.cm-content', { hasText: 'rewritten while hidden' }).waitFor()
+  assert.equal(await page.locator('.cm-agent-added, .cm-agent-removed').count(), 0, 'turned off, nothing is highlighted')
+  console.log('PASS agent highlighting can be turned off')
 } finally {
   await browser?.close()
   await server.close()

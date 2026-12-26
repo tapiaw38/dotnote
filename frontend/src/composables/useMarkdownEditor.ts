@@ -43,6 +43,7 @@ export function useMarkdownEditor(host: Ref<HTMLElement | null>) {
     if (!id || !editor.value || ui.view === 'preview') return
     const previous = ui.agentChanges[id]
     if (previous === undefined) return
+    if (settings.settings.hideAgentChanges) return ui.forgetAgentChange(id)
     editor.value.showChanges(previous, jump)
     ui.forgetAgentChange(id)
   }
@@ -175,6 +176,14 @@ export function useMarkdownEditor(host: Ref<HTMLElement | null>) {
   watch(
     () => ai.suggestionsOn,
     (enabled) => editor.value?.setSuggestions(enabled),
+  )
+  watch(
+    () => settings.settings.hideAgentChanges,
+    (hidden) => {
+      if (!hidden) return
+      ui.forgetAgentChanges()
+      editor.value?.clearChanges()
+    },
   )
   watch(
     () => ui.editorFocus,

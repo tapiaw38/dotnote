@@ -39,6 +39,7 @@ type (
 		PDFPageSize            string                               `json:"pdfPageSize,omitempty"`
 		InlineImageWidgets     bool                                 `json:"inlineImageWidgets"`
 		HideTableToolbar       bool                                 `json:"hideTableToolbar,omitempty"`
+		HideAgentChanges       bool                                 `json:"hideAgentChanges,omitempty"`
 	}
 )
 
@@ -73,5 +74,6 @@ func toWorkspaceSettingsOutputData(settings domain.WorkspaceSettings) WorkspaceS
 		PDFPageSize:            string(settings.PDFPageSize),
 		InlineImageWidgets:     settings.InlineImageWidgets,
 		HideTableToolbar:       settings.HideTableToolbar,
+		HideAgentChanges:       settings.HideAgentChanges,
 	}
 }

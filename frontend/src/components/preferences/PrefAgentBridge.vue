@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import { reactive } from 'vue'
 import {
   agentSetups,
   useAgentSettings,
 } from '../../composables/useAgentSettings'
+import { useEditorSettings } from '../../composables/useEditorSettings'
 import type { AgentSetup } from '../../types/agent'
 import DnDropdown from '../common/DnDropdown.vue'
 
@@ -19,6 +21,7 @@ const {
   copy,
   review,
 } = useAgentSettings()
+const editor = reactive(useEditorSettings())
 </script>
 
 <template>
@@ -75,6 +78,24 @@ const {
           >Off by default. Choose Update access or Enable bridge to save this
           setting. Restores the same notebook access and proposal permission
           after restart, but not connections or pending proposals.</small
+        ></span
+      >
+    </label>
+    <label class="preference-check">
+      <input
+        id="agentHighlights"
+        type="checkbox"
+        :checked="!editor.settings.hideAgentChanges"
+        @change="
+          editor.updateSettings({
+            hideAgentChanges: !($event.target as HTMLInputElement).checked,
+          })
+        "
+      />
+      <span
+        >Highlight agent changes<small
+          >On by default. Shows added lines in green and removed ones in red,
+          with a button to reach the ones outside the view.</small
         ></span
       >
     </label>

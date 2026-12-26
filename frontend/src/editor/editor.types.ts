@@ -85,6 +85,7 @@ export type PendingChanges = {
 export type MarkdownEditor = {
   showChanges: (previous: string, jump?: boolean) => void
   pendingChanges: () => PendingChanges | null
+  clearChanges: () => void
   setNote: (id: string | null, body?: string, reload?: boolean) => void
   applyRemote: (id: string, body: string) => boolean
   setLineNumbers: (enabled: boolean) => void
