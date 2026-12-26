@@ -142,7 +142,7 @@ type Service struct {
 
 func New(library Library, settings SettingsStore, socketPath string) *Service {
 	stored, _ := settings.Load()
-	return &Service{library: library, settings: settings, socketPath: socketPath, settingsValue: stored, scope: map[string]bool{}, sessions: map[string]*session{}, pending: map[string]*Proposal{}, outcomes: map[string]outcome{}, seen: map[presence]time.Time{}, onState: func(State) {}, now: time.Now}
+	return &Service{library: library, settings: settings, socketPath: socketPath, settingsValue: stored, directWrite: stored.DirectWrite, scope: map[string]bool{}, sessions: map[string]*session{}, pending: map[string]*Proposal{}, outcomes: map[string]outcome{}, seen: map[presence]time.Time{}, onState: func(State) {}, now: time.Now}
 }
 func (s *Service) WithClock(now func() time.Time) { s.mu.Lock(); defer s.mu.Unlock(); s.now = now }
 func (s *Service) SetListener(fn func(State)) {

@@ -203,3 +203,13 @@ func TestDirectWriteNeedsProposalsAllowed(t *testing.T) {
 		})
 	}
 }
+
+func TestSavedDirectWriteIsShownBeforeEnablingAgain(t *testing.T) {
+	f := newAgentFixture(t)
+	f.settings.value = Settings{DirectWrite: true}
+
+	state := New(f.lib, f.settings, "").Get()
+
+	assert.True(t, state.DirectWrite, "otherwise the next save from Preferences would lose it")
+	assert.False(t, state.Enabled)
+}
