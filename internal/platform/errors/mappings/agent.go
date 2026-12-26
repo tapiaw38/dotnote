@@ -34,7 +34,7 @@ var (
 	AgentBooksInvalidError             = define("agent:books", KindInvalid, "Select 1–100 existing notebooks.")
 	AgentStartupInternalError          = define("agent:startup", KindInternal, "Could not save the bridge startup setting.")
 	AgentSessionConflictError          = define("agent:session", KindConflict, "Agent session is already initialized.")
-	AgentDirectWriteForbiddenError     = define("agent:direct-write", KindForbidden, "Direct write is disabled in Dotnote.")
+	AgentDirectWriteForbiddenError     = define("agent:direct-write", KindForbidden, "Direct write is disabled in Dotnote. The user has to allow both proposals and direct write.")
 	AgentToolInvalidError              = define("agent:tool", KindInvalid, "Unknown Dotnote agent tool.")
 	AgentQueryInvalidError             = define("agent:query", KindInvalid, "Search query is too long.")
 	AgentLimitInvalidError             = define("agent:limit", KindInvalid, "Search limit must be from 1 to 40.")

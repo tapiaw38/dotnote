@@ -354,7 +354,7 @@ func (s *Service) Dispatch(sessionID, tool string, input map[string]any) (any, e
 		client.Client.ConnectedAt = s.now().UnixMilli()
 		s.recordLocked(client.Client.Name, "connected", "", sessionID)
 		s.connectedLocked(sessionID, client.Client)
-		return map[string]any{"ready": true, "directWrite": s.directWrite}, nil
+		return map[string]any{"ready": true, "directWrite": s.directWriteLocked()}, nil
 	}
 	if client.Client.Name == "" {
 		return nil, apperrors.NewApplicationError(mappings.AgentSessionInvalidError, nil)
@@ -411,7 +411,7 @@ func (s *Service) Dispatch(sessionID, tool string, input map[string]any) (any, e
 		s.recordLocked(client.Client.Name, "read", result["id"].(string), sessionID)
 		return result, nil
 	case "create_note", "update_note", "move_note", "trash_note", "set_note_tags", "set_note_status":
-		if !s.directWrite {
+		if !s.directWriteLocked() {
 			return nil, apperrors.NewApplicationError(mappings.AgentDirectWriteForbiddenError, nil)
 		}
 		result, err := s.directWriteTool(lib, client, tool, input)
@@ -445,6 +445,9 @@ func (s *Service) Dispatch(sessionID, tool string, input map[string]any) (any, e
 	}
 }
 func (s *Service) enabledLocked() bool { return len(s.scope) > 0 }
+func (s *Service) directWriteLocked() bool {
+	return Settings{Enabled: s.enabledLocked(), Writes: s.writes, DirectWrite: s.directWrite}.AllowsDirectWrite()
+}
 func (s *Service) search(lib *domain.Library, input map[string]any) ([]map[string]any, error) {
 	query, queryOK := input["query"].(string)
 	if _, exists := input["query"]; exists && !queryOK {

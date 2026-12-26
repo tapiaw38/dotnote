@@ -7,6 +7,7 @@ import (
 
 	"dotnote/internal/domain"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
@@ -130,4 +131,75 @@ func TestListTemplatesIncludesAgentInstructions(t *testing.T) {
 	require.NoError(t, err)
 	templates := res.(map[string]any)["templates"].([]TemplateOutputData)
 	require.NotEmpty(t, templates)
+}
+
+type agentFixture struct {
+	t        *testing.T
+	lib      *testLibrary
+	settings *testSettings
+	svc      *Service
+	session  string
+}
+
+func newAgentFixture(t *testing.T, notes ...domain.Note) *agentFixture {
+	t.Helper()
+	book := "shared"
+	for i := range notes {
+		notes[i].NotebookID = &book
+	}
+	f := &agentFixture{t: t, settings: &testSettings{}, lib: &testLibrary{data: domain.Library{
+		Notebooks: []domain.Notebook{{ID: book, Name: "Shared"}, {ID: "second", Name: "Second"}},
+		Notes:     notes,
+	}}}
+	f.svc = New(f.lib, f.settings, "")
+	f.configure(true, false)
+	return f
+}
+
+func (f *agentFixture) configure(proposals, direct bool) {
+	f.t.Helper()
+	restore := true
+	_, err := f.svc.Configure(true, []string{"shared", "second"}, proposals, &restore, direct)
+	require.NoError(f.t, err)
+}
+
+func (f *agentFixture) connect() map[string]any {
+	f.t.Helper()
+	f.session = f.svc.NewSession()
+	return f.call("hello", map[string]any{"name": "agent"})
+}
+
+func (f *agentFixture) call(tool string, input map[string]any) map[string]any {
+	f.t.Helper()
+	out, err := f.svc.Dispatch(f.session, tool, input)
+	require.NoError(f.t, err)
+	return out.(map[string]any)
+}
+
+func TestDirectWriteNeedsProposalsAllowed(t *testing.T) {
+	create := map[string]any{"notebookId": "shared", "title": "New", "body": "x"}
+	tests := map[string]struct {
+		proposals, direct, allowed bool
+	}{
+		"when only direct write is on": {direct: true},
+		"when only proposals are on":   {proposals: true},
+		"when both are on":             {proposals: true, direct: true, allowed: true},
+	}
+	for name, tc := range tests {
+		t.Run(name, func(t *testing.T) {
+			f := newAgentFixture(t)
+			f.configure(tc.proposals, tc.direct)
+
+			assert.Equal(t, tc.allowed, f.connect()["directWrite"])
+			_, err := f.svc.Dispatch(f.session, "create_note", create)
+
+			if tc.allowed {
+				require.NoError(t, err)
+			} else {
+				require.ErrorContains(t, err, "Direct write is disabled")
+			}
+			assert.Equal(t, tc.direct, f.svc.Get().DirectWrite, "the preference is kept")
+			assert.Equal(t, tc.direct, f.settings.value.DirectWrite, "the preference is saved")
+		})
+	}
 }

@@ -1,7 +1,5 @@
 package domain
 
-import "slices"
-
 type AgentSettings struct {
 	RestoreOnLaunch     bool
 	Enabled             bool
@@ -14,8 +12,4 @@ type AgentSettings struct {
 
 func (s AgentSettings) AllowsDirectWrite() bool {
 	return s.Enabled && s.Writes && s.DirectWrite
-}
-
-func (s AgentSettings) SharesNotebook(id string) bool {
-	return s.Enabled && slices.Contains(s.Books, id)
 }
