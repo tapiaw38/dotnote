@@ -126,6 +126,17 @@ try {
   await change('edited by an agent', { updatedAt: 3, agentUnread: true })
   await page.locator('.cm-agent-added', { hasText: 'edited by an agent' }).waitFor()
   assert.deepEqual(await page.locator('.cm-agent-removed-line').allInnerTexts(), ['edited by folder sync'])
+  for (const [colorScheme, color] of [['dark', 'rgb(27, 70, 50)'], ['light', 'rgb(211, 240, 221)']]) {
+    await page.emulateMedia({ colorScheme })
+    const background = await page.evaluate(() => {
+      const probe = document.body.appendChild(document.createElement('div'))
+      probe.style.background = 'var(--agent-added-bg)'
+      const { backgroundColor } = getComputedStyle(probe)
+      probe.remove()
+      return backgroundColor
+    })
+    assert.equal(background, color, `changes have a color when the theme follows a ${colorScheme} system`)
+  }
   console.log('PASS agent changes are marked in the editor')
 
   await page.locator('.cm-content').click()

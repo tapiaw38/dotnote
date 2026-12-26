@@ -21,6 +21,7 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 - Notes that an agent changes with Direct write appear in the agent activity and are marked in the note list. Notes it moved to Trash open the Trash.
 - `read_note` describes the template of a note with the same fields as `list_templates`.
 - A conflicted copy that an agent moves to another notebook is synchronized again, as when you move it yourself.
+- Agent changes are visible in the editor when the theme follows the system. Their colors only existed in the Light and Dark themes.
 
 ## [0.4.0] - 2026-12-25
 
