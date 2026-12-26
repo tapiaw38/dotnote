@@ -18,6 +18,7 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 - Agent proposals and connected agents keep their order, oldest first, instead of moving with every agent action.
 - Agent activity stays fast with many pending proposals of long notes, because their text is only loaded when you review them.
 - Accepting an agent proposal can no longer overwrite a change made at the same moment by a linked folder, the HTTP API or another agent. On a conflict, both the note and the proposal stay.
+- Notes that an agent changes with Direct write appear in the agent activity and are marked in the note list. Notes it moved to Trash open the Trash.
 
 ## [0.4.0] - 2026-12-25
 

@@ -13,6 +13,7 @@ import {
 import { wailsadapter } from '../../../wailsjs/go/models'
 import { EventsOn } from '../../../wailsjs/runtime/runtime'
 import type {
+  AgentActivityType,
   AgentConfigureInput,
   AgentProposal,
   AgentProposalKind,
@@ -74,7 +75,7 @@ function toState(value: RawState | null | undefined): AgentState {
     pending: (raw.pending ?? []).map(toSummary),
     activity: (raw.activity ?? []).map((entry) => ({
       name: entry.name,
-      type: entry.type,
+      type: entry.type as AgentActivityType,
       noteId: entry.noteId ?? null,
       sessionId: entry.sessionId,
       at: entry.at,

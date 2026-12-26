@@ -7,11 +7,21 @@ export type AgentClient = {
   connectedAt: number
 }
 
-export type AgentActivityType = 'read' | 'proposed' | 'accepted' | 'rejected'
+export type AgentActivityType =
+  | 'connected'
+  | 'disconnected'
+  | 'searched'
+  | 'read'
+  | 'write'
+  | 'proposed'
+  | 'accepted'
+  | 'rejected'
+  | 'failed'
+  | 'synchronized'
 
 export type AgentActivity = {
   name: string
-  type: string
+  type: AgentActivityType
   noteId: string | null
   sessionId: string
   at: number

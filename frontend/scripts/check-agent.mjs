@@ -177,6 +177,23 @@ try {
   await page.locator('.note-item', { hasText: 'beta' }).click()
   console.log('PASS accepting a proposal saves, marks and shows the change')
 
+  await page.evaluate(() => {
+    const answer = window.answers['LibraryAPI.LoadLibrary']
+    answer.notes = [...answer.notes, { ...answer.notes[0], id: 'gone', title: 'trashed note', deletedAt: 7 }]
+    for (const listener of window.listeners['library:changed']) listener()
+    const entry = (noteId) => ({ name: 'claude-code', type: 'write', noteId, sessionId: 's', at: Date.now() })
+    for (const listener of window.listeners['agent:state']) listener({ ...window.answers['AgentAPI.Get'], activity: [entry('n'), entry('gone')] })
+  })
+  await page.locator('#agentToggle').click()
+  await page.locator('.agent-event.agent-write', { hasText: 'beta' }).waitFor()
+  await page.locator('.note-item.agent-write', { hasText: 'beta' }).waitFor()
+  await page.locator('.agent-event.agent-write', { hasText: 'trashed note' }).click()
+  await page.locator('#openTrash.active').waitFor()
+  await page.locator('.agent-event.agent-write', { hasText: 'beta' }).click()
+  await page.locator('#openTrash:not(.active)').waitFor()
+  await page.locator('#agentToggle').click()
+  console.log('PASS direct writes are listed in the agent activity')
+
   const lines = Array.from({ length: 90 }, (_, i) => `line ${i}`)
   await page.evaluate((body) => {
     const [note] = window.answers['LibraryAPI.LoadLibrary'].notes

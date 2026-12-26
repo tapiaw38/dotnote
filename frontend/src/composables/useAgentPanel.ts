@@ -2,13 +2,15 @@ import { onBeforeUnmount, reactive } from 'vue'
 import { useModalStore } from '../stores/modalStore'
 
 import { useAgent } from './useAgent'
+import { useLibrary } from './useLibrary'
 import { useNoteList } from './useNoteList'
 
 const keyStep = 16
 
 export function useAgentPanel() {
   const agent = reactive(useAgent())
-  const { openNote: openListNote } = useNoteList()
+  const { openNote: openListNote, showCollection } = useNoteList()
+  const { trashedNotes } = useLibrary()
   const modal = useModalStore()
   let drag: { id: number; y: number; height: number } | undefined
 
@@ -42,7 +44,9 @@ export function useAgentPanel() {
   }
 
   function openNote(id: string) {
-    void openListNote(id)
+    if (trashedNotes.value.some((note) => note.id === id))
+      void showCollection('trash')
+    else void openListNote(id)
   }
 
   function review() {
