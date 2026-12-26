@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"context"
 	"encoding/json"
+	"errors"
 	"net"
 	"os"
 	"path/filepath"
@@ -17,7 +18,10 @@ import (
 
 const (
 	maxRequest = 512 << 10
+	readBuffer = 4096
 )
+
+var errRequestTooLarge = errors.New("request too large")
 
 type Server struct {
 	path     string
@@ -109,16 +113,25 @@ func (s *Server) handle(conn *net.UnixConn) {
 			err.Log(ctx)
 		}
 	}()
-	scanner := bufio.NewScanner(conn)
-	scanner.Buffer(make([]byte, 4096), maxRequest)
+	reader := bufio.NewReaderSize(conn, readBuffer)
 	encoder := json.NewEncoder(conn)
-	for scanner.Scan() {
+	for {
+		line, readErr := readRequest(reader)
+		if errors.Is(readErr, errRequestTooLarge) {
+			if encoder.Encode(map[string]any{"id": nil, "error": mappings.AgentRequestSizeInvalidError.Message}) != nil {
+				return
+			}
+			continue
+		}
+		if readErr != nil {
+			return
+		}
 		var req struct {
 			ID    any            `json:"id"`
 			Tool  string         `json:"tool"`
 			Input map[string]any `json:"input"`
 		}
-		if err := json.Unmarshal(scanner.Bytes(), &req); err != nil {
+		if err := json.Unmarshal(line, &req); err != nil {
 			_ = encoder.Encode(map[string]any{"id": nil, "error": mappings.AgentRequestShapeInvalidError.Message})
 			continue
 		}
@@ -138,6 +151,29 @@ func (s *Server) handle(conn *net.UnixConn) {
 		}
 	}
 }
+
+func readRequest(reader *bufio.Reader) ([]byte, error) {
+	var line []byte
+	tooLarge := false
+	for {
+		part, err := reader.ReadSlice('\n')
+		if tooLarge = tooLarge || len(line)+len(part) > maxRequest; tooLarge {
+			line = nil
+		} else {
+			line = append(line, part...)
+		}
+		switch {
+		case errors.Is(err, bufio.ErrBufferFull):
+			continue
+		case err != nil:
+			return nil, err
+		case tooLarge:
+			return nil, errRequestTooLarge
+		}
+		return line, nil
+	}
+}
+
 func (s *Server) Stop() {
 	s.mu.Lock()
 	l := s.listener

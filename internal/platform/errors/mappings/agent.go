@@ -67,4 +67,5 @@ var (
 	AgentSocketOccupiedConflictError   = define("agent:socket-occupied", KindConflict, "The agent socket path is already occupied.")
 	AgentSocketInternalError           = define("agent:socket", KindInternal, "Could not start the agent bridge.")
 	AgentRequestShapeInvalidError      = define("agent:request-shape", KindInvalid, "Invalid request.")
+	AgentRequestSizeInvalidError       = define("agent:request-size", KindInvalid, "This request is larger than 512 KB, so nothing was changed. Send a smaller one, for example with fewer or shorter edits.")
 )
