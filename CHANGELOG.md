@@ -4,6 +4,8 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-26
+
 ### Changed
 
 - Direct write for agents only works while proposals are allowed, so turning proposals off leaves the bridge read-only. The Direct write preference is kept.
