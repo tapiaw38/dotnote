@@ -47,6 +47,7 @@ func New() *Adapter {
 		goldmark.WithExtensions(
 			extension.Table,
 			extension.Strikethrough,
+			extension.NewFootnote(extension.WithFootnoteIDPrefix([]byte("dn-"))),
 			extension.NewTypographer(extension.WithTypographicSubstitutions(extension.TypographicSubstitutions{
 				extension.LeftDoubleQuote:  []byte("“"),
 				extension.RightDoubleQuote: []byte("”"),
@@ -67,6 +68,7 @@ func New() *Adapter {
 		)),
 		goldmark.WithParserOptions(
 			parser.WithASTTransformers(
+				util.Prioritized(alertTransformer{}, 40),
 				util.Prioritized(mergeTextTransformer{}, 50),
 				util.Prioritized(headingTransformer{}, 100),
 				util.Prioritized(linkTransformer{}, 200),
@@ -678,6 +680,8 @@ type nodeRenderer struct{}
 
 func (nodeRenderer) RegisterFuncs(reg renderer.NodeRendererFuncRegisterer) {
 	reg.Register(ast.KindHeading, renderHeading)
+	reg.Register(ast.KindBlockquote, renderBlockquote)
+	reg.Register(ast.KindFencedCodeBlock, renderFencedCode)
 	reg.Register(ast.KindText, renderText)
 	reg.Register(ast.KindString, renderString)
 	reg.Register(ast.KindRawHTML, renderRawHTML)

@@ -63,6 +63,79 @@ try {
     const includeHasSwatch = Boolean([...root.querySelectorAll('code')]
       .find((el) => el.textContent === '#include')
       ?.nextElementSibling?.classList.contains('color-swatch'))
+    const { codeService } = await import('/src/preview/codeService.ts')
+    const technical = document.createElement('div')
+    technical.className = 'markdown'
+    technical.innerHTML = `
+      <pre data-filename="src/&lt;b&gt;.ts" data-line="70" data-title="sums"><code class="language-ts">const total = 1 // one\n\nreturn "a &lt; b"\n</code></pre>
+      <pre><code class="language-go">func main() {}\n</code></pre>
+      <pre><code class="language-nothing">plain text\n</code></pre>
+      <pre><code>no language\n</code></pre>
+      <pre><code class="language-mermaid">graph LR\n</code></pre>`
+    document.body.append(technical)
+    let copiedCode = ''
+    let copyWorks = false
+    await codeService.render(technical, async (text) => { copiedCode = text; return copyWorks })
+    const boxes = [...technical.querySelectorAll('.md-code')]
+    const copy = boxes[0].querySelector('.md-code-copy')
+    copy.click()
+    await new Promise((resolve) => setTimeout(resolve))
+    const failedCopy = copy.title
+    copyWorks = true
+    copy.click()
+    await new Promise((resolve) => setTimeout(resolve))
+    const findUnicode = (highlights) => {
+      const saved = window.Highlight
+      if (!highlights) window.Highlight = undefined
+      const text = document.createElement('p')
+      text.textContent = 'İabc ABC a.c (x) ΟΔΟΣ'
+      document.body.append(text)
+      const finder = createPreviewFind(text)
+      const found = ['abc', 'İ', 'a.c', '(', '[', 'οδος'].map((query) =>
+        finder.search(query),
+      )
+      finder.search('İ')
+      const marked = highlights
+        ? [...CSS.highlights.get('dn-find')].join()
+        : text.querySelector('mark').textContent
+      finder.clear()
+      window.Highlight = saved
+      const intact = text.textContent === 'İabc ABC a.c (x) ΟΔΟΣ'
+      text.remove()
+      return { found, marked, intact }
+    }
+    const findAcross = (highlights) => {
+      const saved = window.Highlight
+      if (!highlights) window.Highlight = undefined
+      const before = technical.textContent
+      const finder = createPreviewFind(technical)
+      const across = finder.search('const total = 1')
+      const found = [across, finder.search('one\nreturn'), finder.search('70')]
+      finder.clear()
+      window.Highlight = saved
+      return { found, native: finder.usesHighlight(), intact: technical.textContent === before }
+    }
+    const code = {
+      heads: boxes.map((box) => [...(box.querySelector('.md-code-head')?.children ?? [])].map((part) => part.textContent).join(' ')),
+      text: boxes[0].querySelector('code').textContent,
+      keywords: boxes.map((box) => box.querySelectorAll('.tok-keyword').length),
+      firstLine: boxes[0].querySelector('pre').style.getPropertyValue('--md-first-line'),
+      rows: boxes[0].querySelectorAll('.md-code-row').length,
+      numbered: boxes.map((box) => box.querySelector('pre').classList.contains('md-code-numbered')),
+      mermaidUntouched: Boolean(technical.querySelector(':scope > pre > code.language-mermaid')),
+      copiedCode,
+      failedCopy,
+      copied: copy.title,
+      unicode: [findUnicode(true), findUnicode(false)],
+      native: findAcross(true),
+      fallback: findAcross(false),
+    }
+    const exported = document.createElement('div')
+    exported.innerHTML = '<pre><code class="language-go">func main() {}</code></pre>'
+    await codeService.render(exported)
+    code.exportButtons = exported.querySelectorAll('button').length
+    code.exportKeywords = exported.querySelectorAll('.tok-keyword').length
+    technical.remove()
     const finder = createPreviewFind(root)
     const count = finder.search('retryCount')
     const first = finder.current()
@@ -135,6 +208,7 @@ try {
     const headingLink = noteLinkText({ id: '00000000-0000-4000-8000-000000000001', title: 'Plan' }, { id: 'deploy', text: 'Deploy' })
     const parsedHeading = parseNoteLink(headingLink.slice(headingLink.indexOf('](') + 2, -1))
     return {
+      code,
       notices,
       pausedMarks,
       menus,
@@ -158,6 +232,21 @@ try {
       highlight: finder.usesHighlight(),
     }
   })
+  const { code } = result
+  assert.deepEqual(code.heads, ['src/<b>.ts sums TypeScript', 'Go', 'nothing', ''])
+  assert.equal(code.text, 'const total = 1 // one\n\nreturn "a < b"')
+  assert.ok(code.keywords[0] >= 2 && code.keywords[1] === 1, `keywords ${code.keywords}`)
+  assert.deepEqual(code.keywords.slice(2), [0, 0])
+  assert.deepEqual([code.firstLine, code.rows], ['69', 3])
+  assert.deepEqual(code.numbered, [true, true, true, false])
+  assert.ok(code.mermaidUntouched)
+  assert.equal(code.copiedCode, code.text)
+  assert.deepEqual([code.failedCopy, code.copied], ['Copy code', 'Copied'])
+  for (const unicode of code.unicode)
+    assert.deepEqual(unicode, { found: [2, 1, 1, 1, 0, 1], marked: 'İ', intact: true })
+  assert.deepEqual(code.native, { found: [1, 0, 0], native: true, intact: true })
+  assert.deepEqual(code.fallback, { found: [1, 0, 0], native: false, intact: true })
+  assert.deepEqual([code.exportButtons, code.exportKeywords], [0, 1])
   assert.ok(result.katexCount >= 2, `katex rendered ${result.katexCount}`)
   assert.equal(result.mathError, true)
   assert.equal(result.codeText, 'const cost = 1; // $PATH')
@@ -221,6 +310,21 @@ try {
   assert.deepEqual(sized.wide, wide)
   assert.deepEqual(sized.narrow, [[300, 225], [300, 225], [300, 60], [160, 120], [150, 113], [300, 225]])
   assert.deepEqual(sized.again, wide)
+  const app = await browser.newPage({ viewport: { width: 1000, height: 420 } })
+  await app.addInitScript(() => {
+    const note = { id: 'n', notebookId: 'b', title: 'Notes', body: 'x', tags: [], status: 'Active', updatedAt: 1, createdAt: 1 }
+    const html = `<p>Claim<sup id="dn-fnref:1"><a href="#dn-fn:1" class="footnote-ref" role="doc-noteref">1</a></sup></p>${'<p>text</p>'.repeat(40)}<div class="footnotes" role="doc-endnotes"><hr><ol><li id="dn-fn:1"><p>Reason <a href="#dn-fnref:1" class="footnote-backref" role="doc-backlink">back</a></p></li></ol></div>`
+    const answers = { LoadLibrary: { notebooks: [{ id: 'b', name: 'B' }], notes: [note] }, SearchNotes: [note], ListTemplates: [], ListNotebookTemplates: [], IndexStatus: '', Status: [], GetUIState: { view: 'preview', noteId: 'n' }, RenderNote: html }
+    window.go = new Proxy({}, { get: () => new Proxy({}, { get: () => new Proxy({}, { get: (_, method) => async () => ({ data: answers[method] ?? {} }) }) }) })
+    window.runtime = new Proxy({}, { get: () => () => () => {} })
+  })
+  await app.goto(server.resolvedUrls.local[0])
+  const scroll = () => app.locator('#preview').evaluate((node) => node.scrollTop)
+  await app.locator('.footnote-ref').click()
+  assert.ok(await scroll() > 200, 'a footnote reference scrolls to its definition')
+  await app.locator('.footnote-backref').click()
+  assert.equal(await scroll(), 0, 'the back link returns to the reference')
+  assert.equal(await app.getByText('Heading not found').count(), 0)
   console.log('Preview math, swatch and find checks passed')
 } finally {
   await browser?.close()

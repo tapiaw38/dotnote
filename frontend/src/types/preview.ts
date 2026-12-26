@@ -5,3 +5,5 @@ export type PreviewFind = {
   clear: () => void
   usesHighlight: () => boolean
 }
+
+export type CopyCode = (text: string) => Promise<boolean>

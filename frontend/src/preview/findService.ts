@@ -4,6 +4,49 @@ type HighlightRegistry = {
   delete: (name: string) => void
 }
 
+type TextRun = { value: string; nodes: { node: Text; start: number }[] }
+
+function collectRuns(root: HTMLElement) {
+  const runs: TextRun[] = []
+  let line: Element | null = null
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (!(node instanceof Text) || !node.nodeValue) continue
+    if (node.parentElement?.closest('script, style, .preview-find-bar'))
+      continue
+    const row = node.parentElement?.closest('.md-code-row') ?? null
+    const previous = runs[runs.length - 1]
+    if (row && row === line && previous) {
+      previous.nodes.push({ node, start: previous.value.length })
+      previous.value += node.nodeValue
+    } else if (row || node.nodeValue.trim()) {
+      runs.push({ value: node.nodeValue, nodes: [{ node, start: 0 }] })
+    }
+    line = row
+  }
+  return runs
+}
+
+function rangeIn({ nodes }: TextRun, from: number, to: number) {
+  const range = document.createRange()
+  const first = [...nodes].reverse().find(({ start }) => start <= from)
+  const last = [...nodes].reverse().find(({ start }) => start < to)
+  if (first) range.setStart(first.node, from - first.start)
+  if (last) range.setEnd(last.node, to - last.start)
+  return range
+}
+
+function literalPattern(query: string) {
+  return new RegExp(query.replace(/[\\^$.*+?()[\]{}|/]/g, '\\$&'), 'giu')
+}
+
+function matchesIn(value: string, pattern: RegExp) {
+  return [...value.matchAll(pattern)].map(({ index, 0: text }) => ({
+    from: index,
+    to: index + text.length,
+  }))
+}
+
 export function createPreviewFind(root: HTMLElement): PreviewFind {
   let ranges: Range[] = []
   let marks: HTMLElement[] = []
@@ -25,8 +68,7 @@ export function createPreviewFind(root: HTMLElement): PreviewFind {
     for (const mark of marks) {
       const parent = mark.parentNode
       if (!parent) continue
-      const text = mark.textContent ?? ''
-      mark.replaceWith(document.createTextNode(text))
+      mark.replaceWith(...mark.childNodes)
       parent.normalize()
     }
     marks = []
@@ -64,61 +106,25 @@ export function createPreviewFind(root: HTMLElement): PreviewFind {
 
   function search(query: string) {
     clear()
-    const needle = query.toLocaleLowerCase()
-    if (!needle) return 0
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
-    const textNodes: Text[] = []
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      if (!(node instanceof Text)) continue
-      if (!node.nodeValue?.trim()) continue
-      if (node.parentElement?.closest('script, style, .preview-find-bar'))
+    if (!query) return 0
+    const pattern = literalPattern(query)
+    for (const run of collectRuns(root)) {
+      const found = matchesIn(run.value, pattern)
+      if (registry) {
+        ranges.push(...found.map(({ from, to }) => rangeIn(run, from, to)))
         continue
-      textNodes.push(node)
-    }
-    if (registry) {
-      for (const textNode of textNodes) {
-        const value = textNode.nodeValue ?? ''
-        const lower = value.toLocaleLowerCase()
-        let from = 0
-        for (;;) {
-          const at = lower.indexOf(needle, from)
-          if (at < 0) break
-          const range = document.createRange()
-          range.setStart(textNode, at)
-          range.setEnd(textNode, at + needle.length)
-          ranges.push(range)
-          from = at + needle.length
-        }
       }
-    } else {
-      for (const textNode of textNodes) {
-        const value = textNode.nodeValue ?? ''
-        const lower = value.toLocaleLowerCase()
-        const positions: number[] = []
-        let from = 0
-        for (;;) {
-          const at = lower.indexOf(needle, from)
-          if (at < 0) break
-          positions.push(at)
-          from = at + needle.length
-        }
-        if (!positions.length) continue
-        const added: HTMLElement[] = new Array(positions.length)
-        for (let i = positions.length - 1; i >= 0; i--) {
-          const at = positions[i]
-          const range = document.createRange()
-          range.setStart(textNode, at)
-          range.setEnd(textNode, at + needle.length)
-          const mark = document.createElement('mark')
-          mark.className = 'dn-find-mark'
-          mark.appendChild(range.extractContents())
-          range.insertNode(mark)
-          added[i] = mark
-        }
-        marks.push(...added)
-      }
-      ranges = marks.map(() => document.createRange())
+      const added = found.reverse().map(({ from, to }) => {
+        const range = rangeIn(run, from, to)
+        const mark = document.createElement('mark')
+        mark.className = 'dn-find-mark'
+        mark.appendChild(range.extractContents())
+        range.insertNode(mark)
+        return mark
+      })
+      marks.push(...added.reverse())
     }
+    if (!registry) ranges = marks.map(() => document.createRange())
     if (ranges.length) select(0)
     return ranges.length
   }

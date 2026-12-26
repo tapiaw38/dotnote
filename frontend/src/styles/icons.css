@@ -18,6 +18,7 @@
   background-color: currentColor;
   mask: var(--glyph) center / contain no-repeat;
 }
+.ui-icon[data-icon='copy'] { --glyph: url('../assets/icons/lucide/copy.svg'); }
 .ui-icon[data-icon='check'] { --glyph: url('../assets/icons/lucide/check.svg'); }
 .ui-icon[data-icon='chevron-left'] { --glyph: url('../assets/icons/lucide/chevron-left.svg'); }
 .ui-icon[data-icon='chevron-right'] { --glyph: url('../assets/icons/lucide/chevron-right.svg'); }
