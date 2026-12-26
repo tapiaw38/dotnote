@@ -386,16 +386,7 @@ func (s *Service) Dispatch(sessionID, tool string, input map[string]any) (any, e
 		catalog := builtinTemplates()
 		out := make([]TemplateOutputData, len(catalog))
 		for i, t := range catalog {
-			body, instructions := t.SplitAgentInstructions()
-			out[i] = TemplateOutputData{
-				ID:                t.ID,
-				Title:             t.Title,
-				Body:              body,
-				Category:          t.Category,
-				Status:            t.Status,
-				Meta:              t.Meta,
-				AgentInstructions: instructions,
-			}
+			out[i] = toTemplateOutputData(t)
 		}
 		return map[string]any{"templates": out}, nil
 	}
@@ -566,7 +557,7 @@ func (s *Service) read(lib *domain.Library, c *session, input map[string]any) (m
 	if note.SourceTemplateID != nil {
 		for _, template := range builtinTemplates() {
 			if template.ID == *note.SourceTemplateID {
-				result["sourceTemplate"] = template
+				result["sourceTemplate"] = toTemplateOutputData(template)
 				break
 			}
 		}
@@ -753,6 +744,18 @@ func jsSlice(v string, n int) string {
 		}
 	}
 	return v
+}
+func toTemplateOutputData(t domain.Template) TemplateOutputData {
+	body, instructions := t.SplitAgentInstructions()
+	return TemplateOutputData{
+		ID:                t.ID,
+		Title:             t.Title,
+		Body:              body,
+		Category:          t.Category,
+		Status:            t.Status,
+		Meta:              t.Meta,
+		AgentInstructions: instructions,
+	}
 }
 func builtinTemplates() []domain.Template { return templates.BuiltinTemplates() }
 func isBuiltin(id string) bool {

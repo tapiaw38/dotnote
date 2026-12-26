@@ -262,3 +262,14 @@ func TestStateKeepsItsOrder(t *testing.T) {
 	assert.Equal(t, projects, gotProjects, "oldest connection first")
 	assert.Equal(t, []string{"second", "shared"}, state.Books)
 }
+
+func TestReadNoteDescribesItsTemplateLikeListTemplates(t *testing.T) {
+	source := builtinTemplates()[0].ID
+	f := newAgentFixture(t, domain.Note{ID: "n", Title: "N", Body: "x", Status: "Active", SourceTemplateID: &source})
+	f.connect()
+
+	listed := f.call("list_templates", nil)["templates"].([]TemplateOutputData)
+	read := f.call("read_note", map[string]any{"noteId": "n"})["sourceTemplate"]
+
+	assert.JSONEq(t, string(mustJSON(t, listed[0])), string(mustJSON(t, read)))
+}
