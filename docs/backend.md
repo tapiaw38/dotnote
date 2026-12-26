@@ -9,7 +9,7 @@
 
 - Every read-modify-write goes through `Repository.UpdateLibrary` or `UpdateNoteText`, which serialize writers.
 - Activity is recorded per note and day. The persisted day and note IDs stop a restart from counting an edit twice.
-- A note saved from the editor is merged field by field against the text the editor started from. A field changed on both sides leaves the note alone and keeps the edit in a conflicted copy, which never reaches a linked folder until the user moves it.
+- A note saved from the editor is merged field by field against the text the editor started from. A field changed on both sides leaves the note alone and keeps the edit in a conflicted copy, which never reaches a linked folder until it is moved to another notebook, by the user or by an agent with Direct write.
 
 ## Backups
 

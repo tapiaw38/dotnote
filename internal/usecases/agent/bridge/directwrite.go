@@ -153,7 +153,7 @@ func (s *Service) directWriteTool(lib *domain.Library, c *session, tool string, 
 			target.Title = nextTitle
 			target.Body = nextBody
 		case "move_note":
-			target.NotebookID = nextNotebook
+			target.MoveTo(nextNotebook)
 		case "trash_note":
 			deleted := float64(now)
 			target.DeletedAt = &deleted

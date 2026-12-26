@@ -273,3 +273,26 @@ func TestReadNoteDescribesItsTemplateLikeListTemplates(t *testing.T) {
 
 	assert.JSONEq(t, string(mustJSON(t, listed[0])), string(mustJSON(t, read)))
 }
+
+func TestDirectMoveReleasesAConflictedCopy(t *testing.T) {
+	tests := map[string]struct {
+		target string
+		copy   bool
+	}{
+		"when it goes to another notebook": {target: "second"},
+		"when it stays in its notebook":    {target: "shared", copy: true},
+	}
+	for name, tc := range tests {
+		t.Run(name, func(t *testing.T) {
+			f := newAgentFixture(t, domain.Note{ID: "n", Title: "N", Body: "x", Status: "Active", ConflictCopy: true})
+			f.configure(true, true)
+			f.connect()
+			version := f.call("read_note", map[string]any{"noteId": "n"})["version"]
+
+			f.call("move_note", map[string]any{"noteId": "n", "version": version, "notebookId": tc.target})
+
+			assert.Equal(t, tc.target, *f.lib.data.Notes[0].NotebookID)
+			assert.Equal(t, tc.copy, f.lib.data.Notes[0].ConflictCopy)
+		})
+	}
+}

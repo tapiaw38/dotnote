@@ -20,6 +20,7 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 - Accepting an agent proposal can no longer overwrite a change made at the same moment by a linked folder, the HTTP API or another agent. On a conflict, both the note and the proposal stay.
 - Notes that an agent changes with Direct write appear in the agent activity and are marked in the note list. Notes it moved to Trash open the Trash.
 - `read_note` describes the template of a note with the same fields as `list_templates`.
+- A conflicted copy that an agent moves to another notebook is synchronized again, as when you move it yourself.
 
 ## [0.4.0] - 2026-12-25
 
