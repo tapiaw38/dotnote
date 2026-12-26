@@ -4,6 +4,8 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-25
+
 ### Added
 
 - Code blocks in the preview and in HTML and PDF exports have colors and line numbers, and can show a file name, a starting line and a title.
