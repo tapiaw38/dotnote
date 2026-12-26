@@ -2,6 +2,7 @@ package bridge
 
 import (
 	"errors"
+	"strings"
 	"testing"
 	"time"
 
@@ -295,4 +296,17 @@ func TestDirectMoveReleasesAConflictedCopy(t *testing.T) {
 			assert.Equal(t, tc.copy, f.lib.data.Notes[0].ConflictCopy)
 		})
 	}
+}
+
+func TestRememberTextKeepsOneRevisionPerText(t *testing.T) {
+	note := domain.Note{Title: "N", Body: "0"}
+	for i := range domain.RevisionLimit + 5 {
+		note.Body = strings.Repeat("x", i)
+		rememberText(&note, int64(i))
+		rememberText(&note, int64(i))
+	}
+
+	require.Len(t, note.Revisions, domain.RevisionLimit)
+	assert.Equal(t, note.Body, note.Revisions[0].Body)
+	assert.Len(t, note.Revisions[1].Body, len(note.Body)-1)
 }

@@ -508,23 +508,11 @@ func (s *Service) search(lib *domain.Library, input map[string]any) ([]map[strin
 	return out, nil
 }
 func (s *Service) read(lib *domain.Library, c *session, input map[string]any) (map[string]any, error) {
-	ref, ok := input["noteId"].(string)
-	if !ok || core.Len(ref) > 8192 {
-		return nil, apperrors.NewApplicationError(mappings.AgentNoteReferenceInvalidError, nil)
+	link, err := noteReference(input)
+	if err != nil {
+		return nil, err
 	}
-	link, parsed := core.ParseNoteReference(ref)
-	id := strings.TrimSpace(ref)
-	if parsed {
-		id = link.ID
-	}
-	var note *domain.Note
-	for i := range lib.Notes {
-		n := &lib.Notes[i]
-		if n.ID == id && n.DeletedAt == nil && n.NotebookID != nil && s.scope[*n.NotebookID] {
-			note = n
-			break
-		}
-	}
+	note := s.sharedNoteLocked(lib, link.ID)
 	if note == nil {
 		return nil, apperrors.NewApplicationError(mappings.AgentNoteNotFoundError, nil)
 	}
@@ -543,7 +531,7 @@ func (s *Service) read(lib *domain.Library, c *session, input map[string]any) (m
 		delete(c.Versions, oldest)
 	}
 	result := map[string]any{"id": note.ID, "title": note.Title, "body": note.Body, "notebookId": note.NotebookID, "updatedAt": note.UpdatedAt, "status": note.Status, "uri": "dotnote:" + note.ID, "version": token, "tags": note.Tags}
-	if parsed && link.Anchor != "" {
+	if link.Anchor != "" {
 		var headings []core.Section
 		if s.outline != nil {
 			headings = s.outline(note.Body)
@@ -566,47 +554,17 @@ func (s *Service) read(lib *domain.Library, c *session, input map[string]any) (m
 }
 func (s *Service) propose(lib *domain.Library, c *session, tool string, input map[string]any) (*Proposal, error) {
 	if tool == "propose_create_note" {
-		notebook, _ := input["notebookId"].(string)
-		title, _ := input["title"].(string)
-		body, bodyOK := input["body"].(string)
-		template, _ := input["templateId"].(string)
-		if !s.scope[notebook] || !hasBook(lib, notebook) {
-			return nil, apperrors.NewApplicationError(mappings.AgentScopeNotFoundError, nil)
+		note, err := s.newNoteLocked(lib, input)
+		if err != nil {
+			return nil, err
 		}
-		if strings.TrimSpace(title) == "" || core.Len(title) > 180 || !bodyOK || core.Len(body) > core.MaxBody {
-			return nil, apperrors.NewApplicationError(mappings.AgentNoteTextInvalidError, nil)
-		}
-		if template != "" && !isBuiltin(template) {
-			return nil, apperrors.NewApplicationError(mappings.AgentTemplateNotFoundError, nil)
-		}
-		return &Proposal{NotebookID: notebook, Title: strings.TrimSpace(title), Kind: "create", After: body, TemplateID: template}, nil
+		return &Proposal{NotebookID: note.notebookID, Title: note.title, Kind: "create", After: note.body, TemplateID: note.templateID}, nil
 	}
-	ref, isString := input["noteId"].(string)
-	if !isString || core.Len(ref) > 8192 {
-		return nil, apperrors.NewApplicationError(mappings.AgentNoteReferenceInvalidError, nil)
+	note, read, err := s.noteToChangeLocked(lib, c, input, mappings.AgentProposalVersionConflictError)
+	if err != nil {
+		return nil, err
 	}
-	link, ok := core.ParseNoteReference(ref)
-	id := strings.TrimSpace(ref)
-	if ok {
-		id = link.ID
-	}
-	var note *domain.Note
-	for i := range lib.Notes {
-		n := &lib.Notes[i]
-		if n.ID == id && n.DeletedAt == nil && n.NotebookID != nil && s.scope[*n.NotebookID] {
-			note = n
-			break
-		}
-	}
-	if note == nil {
-		return nil, apperrors.NewApplicationError(mappings.AgentNoteNotFoundError, nil)
-	}
-	versionID, _ := input["version"].(string)
-	entry, exists := c.Versions[id]
-	if !exists || entry.ID != versionID || s.now().After(entry.Expires) || !sameSnapshot(entry.Snapshot, note) {
-		return nil, apperrors.NewApplicationError(mappings.AgentProposalVersionConflictError, nil)
-	}
-	base := &Proposal{NotebookID: *note.NotebookID, NoteID: id, Title: note.Title, Expected: &entry.Snapshot}
+	base := &Proposal{NotebookID: *note.NotebookID, NoteID: note.ID, Title: note.Title, Expected: &read}
 	switch tool {
 	case "propose_patch_note":
 		raw, _ := input["edits"].([]any)
@@ -697,14 +655,6 @@ func snapshot(n *domain.Note) NoteSnapshot {
 }
 func sameSnapshot(a NoteSnapshot, n *domain.Note) bool {
 	return n != nil && n.DeletedAt == nil && n.ID == a.ID && n.Title == a.Title && n.Body == a.Body && utils.SameValue(n.NotebookID, a.NotebookID) && n.UpdatedAt == a.UpdatedAt && string(n.Status) == a.Status
-}
-func hasBook(l *domain.Library, id string) bool {
-	for _, b := range l.Notebooks {
-		if b.ID == id {
-			return true
-		}
-	}
-	return false
 }
 func clean(v any) string {
 	s, _ := v.(string)

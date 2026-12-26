@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 
-	"dotnote/internal/domain"
 	"dotnote/internal/usecases/foldersync/engine"
 )
 
@@ -30,28 +29,21 @@ func (s *Service) syncNote(sessionID string, input map[string]any) (any, error) 
 		s.mu.Unlock()
 		return nil, err
 	}
-	ref, _ := input["noteId"].(string)
-	id := resolveNoteID(ref)
-	versionID, _ := input["version"].(string)
-	entry, ok := client.Versions[id]
-	if !ok || entry.ID != versionID || s.now().After(entry.Expires) {
+	link, _ := noteReference(input)
+	id := link.ID
+	read, ok := s.readVersionLocked(client, id, input)
+	if !ok {
 		s.mu.Unlock()
 		return nil, apperrors.NewApplicationError(mappings.AgentSyncVersionConflictError, nil)
 	}
-	var note *domain.Note
-	for i := range lib.Notes {
-		if lib.Notes[i].ID == id && lib.Notes[i].DeletedAt == nil && lib.Notes[i].NotebookID != nil && s.scope[*lib.Notes[i].NotebookID] {
-			note = &lib.Notes[i]
-			break
-		}
-	}
-	if note == nil || !sameSnapshot(entry.Snapshot, note) {
+	note := s.sharedNoteLocked(lib, id)
+	if note == nil || !sameSnapshot(read, note) {
 		s.mu.Unlock()
 		return nil, apperrors.NewApplicationError(mappings.AgentSyncVersionConflictError, nil)
 	}
 	synchronizer := s.synchronizer
 	name := client.Client.Name
-	updatedAt := entry.Snapshot.UpdatedAt
+	updatedAt := read.UpdatedAt
 	authorize := func() bool {
 		s.mu.Lock()
 		defer s.mu.Unlock()
@@ -59,13 +51,7 @@ func (s *Service) syncNote(sessionID string, input map[string]any) (any, error) 
 		if err != nil || !s.enabledLocked() || s.sessions[sessionID] == nil {
 			return false
 		}
-		for i := range current.Notes {
-			candidate := &current.Notes[i]
-			if candidate.ID == id && candidate.DeletedAt == nil && candidate.NotebookID != nil && s.scope[*candidate.NotebookID] {
-				return sameSnapshot(entry.Snapshot, candidate)
-			}
-		}
-		return false
+		return sameSnapshot(read, s.sharedNoteLocked(current, id))
 	}
 	s.mu.Unlock()
 	path, err := synchronizer.SyncNote(id, updatedAt, authorize)

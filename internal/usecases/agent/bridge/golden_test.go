@@ -288,28 +288,3 @@ func TestPrepareEditGolden(t *testing.T) {
 		})
 	}
 }
-func TestRevisionsGolden(t *testing.T) {
-	var g struct {
-		Interval int64 `json:"revisionInterval"`
-		Limit    int   `json:"revisionLimit"`
-		Remember []struct {
-			Name    string                 `json:"name"`
-			Now     int64                  `json:"now"`
-			Force   bool                   `json:"force"`
-			Note    libraryformat.NoteJSON `json:"note"`
-			Changed bool                   `json:"changed"`
-			Result  libraryformat.NoteJSON `json:"result"`
-		} `json:"remember"`
-	}
-	readGolden(t, "revisions.json", &g)
-	require.Equal(t, int64(120000), g.Interval)
-	require.Equal(t, domain.RevisionLimit, g.Limit)
-	for _, tc := range g.Remember {
-		t.Run(tc.Name, func(t *testing.T) {
-			note := libraryformat.FromNoteJSON(tc.Note)
-			changed := RememberRevision(&note, tc.Now, tc.Force)
-			require.Equal(t, tc.Changed, changed)
-			jsonEq(t, tc.Result, libraryformat.ToNoteJSON(note))
-		})
-	}
-}
