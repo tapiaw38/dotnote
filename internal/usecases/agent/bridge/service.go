@@ -1,6 +1,7 @@
 package bridge
 
 import (
+	"cmp"
 	"context"
 	libraryRepo "dotnote/internal/adapters/datasources/repositories/library"
 	"dotnote/internal/adapters/datasources/templates"
@@ -142,7 +143,7 @@ type Service struct {
 
 func New(library Library, settings SettingsStore, socketPath string) *Service {
 	stored, _ := settings.Load()
-	return &Service{library: library, settings: settings, socketPath: socketPath, settingsValue: stored, scope: map[string]bool{}, sessions: map[string]*session{}, pending: map[string]*Proposal{}, outcomes: map[string]outcome{}, seen: map[presence]time.Time{}, onState: func(State) {}, now: time.Now}
+	return &Service{library: library, settings: settings, socketPath: socketPath, settingsValue: stored, directWrite: stored.DirectWrite, scope: map[string]bool{}, sessions: map[string]*session{}, pending: map[string]*Proposal{}, outcomes: map[string]outcome{}, seen: map[presence]time.Time{}, onState: func(State) {}, now: time.Now}
 }
 func (s *Service) WithClock(now func() time.Time) { s.mu.Lock(); defer s.mu.Unlock(); s.now = now }
 func (s *Service) SetListener(fn func(State)) {
@@ -175,11 +176,22 @@ func (s *Service) stateLocked() State {
 	for _, p := range s.pending {
 		pending = append(pending, *p)
 	}
+	slices.Sort(books)
+	slices.SortFunc(clients, func(a, b Client) int {
+		return cmp.Or(cmp.Compare(a.ConnectedAt, b.ConnectedAt), cmp.Compare(a.ID, b.ID))
+	})
+	slices.SortFunc(pending, func(a, b Proposal) int {
+		return cmp.Or(cmp.Compare(a.CreatedAt, b.CreatedAt), cmp.Compare(a.ID, b.ID))
+	})
 	activity := append([]Activity(nil), s.activity...)
 	if len(activity) > 200 {
 		activity = activity[:200]
 	}
-	return State{Enabled: len(s.scope) > 0, SocketPath: s.socketPath, Books: books, Writes: s.writes, DirectWrite: s.directWrite, RestoreOnLaunch: s.settingsValue.RestoreOnLaunch, Clients: clients, Pending: pending, Activity: activity, ConnectionSound: !s.settingsValue.MuteConnectionSound, ProposalSound: !s.settingsValue.MuteProposalSound}
+	writes := s.writes
+	if !s.enabledLocked() && s.settingsValue.Enabled {
+		books, writes = slices.Clone(s.settingsValue.Books), s.settingsValue.Writes
+	}
+	return State{Enabled: s.enabledLocked(), SocketPath: s.socketPath, Books: books, Writes: writes, DirectWrite: s.directWrite, RestoreOnLaunch: s.settingsValue.RestoreOnLaunch, Clients: clients, Pending: pending, Activity: activity, ConnectionSound: !s.settingsValue.MuteConnectionSound, ProposalSound: !s.settingsValue.MuteProposalSound}
 }
 func (s *Service) Configure(enabled bool, books []string, writes bool, restore *bool, direct ...bool) (State, error) {
 	s.mu.Lock()
@@ -231,17 +243,15 @@ func (s *Service) Configure(enabled bool, books []string, writes bool, restore *
 	}
 	s.settingsValue = stored
 	s.directWrite = nextDirect
-	s.scope = map[string]bool{}
-	if enabled {
-		for _, id := range books {
-			s.scope[id] = true
-		}
-		s.writes = writes
-	} else {
-		s.writes = false
-		s.sessions = map[string]*session{}
-		s.pending = map[string]*Proposal{}
+	if !enabled {
+		s.revokeLocked()
+		return s.stateLocked(), nil
 	}
+	s.scope = map[string]bool{}
+	for _, id := range books {
+		s.scope[id] = true
+	}
+	s.writes = writes
 	return s.stateLocked(), nil
 }
 func (s *Service) RestoreSaved() (State, error) {
@@ -282,9 +292,22 @@ func (s *Service) RestoreSaved() (State, error) {
 }
 func (s *Service) Close() {
 	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.disconnectLocked()
+}
+func (s *Service) Suspend() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.revokeLocked()
+}
+func (s *Service) revokeLocked() {
+	s.scope = map[string]bool{}
+	s.writes = false
+	s.disconnectLocked()
+}
+func (s *Service) disconnectLocked() {
 	s.sessions = map[string]*session{}
 	s.pending = map[string]*Proposal{}
-	s.mu.Unlock()
 }
 func (s *Service) NewSession() string {
 	s.mu.Lock()
@@ -354,7 +377,7 @@ func (s *Service) Dispatch(sessionID, tool string, input map[string]any) (any, e
 		client.Client.ConnectedAt = s.now().UnixMilli()
 		s.recordLocked(client.Client.Name, "connected", "", sessionID)
 		s.connectedLocked(sessionID, client.Client)
-		return map[string]any{"ready": true, "directWrite": s.directWrite}, nil
+		return map[string]any{"ready": true, "directWrite": s.directWriteLocked()}, nil
 	}
 	if client.Client.Name == "" {
 		return nil, apperrors.NewApplicationError(mappings.AgentSessionInvalidError, nil)
@@ -363,16 +386,7 @@ func (s *Service) Dispatch(sessionID, tool string, input map[string]any) (any, e
 		catalog := builtinTemplates()
 		out := make([]TemplateOutputData, len(catalog))
 		for i, t := range catalog {
-			body, instructions := t.SplitAgentInstructions()
-			out[i] = TemplateOutputData{
-				ID:                t.ID,
-				Title:             t.Title,
-				Body:              body,
-				Category:          t.Category,
-				Status:            t.Status,
-				Meta:              t.Meta,
-				AgentInstructions: instructions,
-			}
+			out[i] = toTemplateOutputData(t)
 		}
 		return map[string]any{"templates": out}, nil
 	}
@@ -411,7 +425,7 @@ func (s *Service) Dispatch(sessionID, tool string, input map[string]any) (any, e
 		s.recordLocked(client.Client.Name, "read", result["id"].(string), sessionID)
 		return result, nil
 	case "create_note", "update_note", "move_note", "trash_note", "set_note_tags", "set_note_status":
-		if !s.directWrite {
+		if !s.directWriteLocked() {
 			return nil, apperrors.NewApplicationError(mappings.AgentDirectWriteForbiddenError, nil)
 		}
 		result, err := s.directWriteTool(lib, client, tool, input)
@@ -445,6 +459,9 @@ func (s *Service) Dispatch(sessionID, tool string, input map[string]any) (any, e
 	}
 }
 func (s *Service) enabledLocked() bool { return len(s.scope) > 0 }
+func (s *Service) directWriteLocked() bool {
+	return Settings{Enabled: s.enabledLocked(), Writes: s.writes, DirectWrite: s.directWrite}.AllowsDirectWrite()
+}
 func (s *Service) search(lib *domain.Library, input map[string]any) ([]map[string]any, error) {
 	query, queryOK := input["query"].(string)
 	if _, exists := input["query"]; exists && !queryOK {
@@ -491,23 +508,11 @@ func (s *Service) search(lib *domain.Library, input map[string]any) ([]map[strin
 	return out, nil
 }
 func (s *Service) read(lib *domain.Library, c *session, input map[string]any) (map[string]any, error) {
-	ref, ok := input["noteId"].(string)
-	if !ok || core.Len(ref) > 8192 {
-		return nil, apperrors.NewApplicationError(mappings.AgentNoteReferenceInvalidError, nil)
+	link, err := noteReference(input)
+	if err != nil {
+		return nil, err
 	}
-	link, parsed := core.ParseNoteReference(ref)
-	id := strings.TrimSpace(ref)
-	if parsed {
-		id = link.ID
-	}
-	var note *domain.Note
-	for i := range lib.Notes {
-		n := &lib.Notes[i]
-		if n.ID == id && n.DeletedAt == nil && n.NotebookID != nil && s.scope[*n.NotebookID] {
-			note = n
-			break
-		}
-	}
+	note := s.sharedNoteLocked(lib, link.ID)
 	if note == nil {
 		return nil, apperrors.NewApplicationError(mappings.AgentNoteNotFoundError, nil)
 	}
@@ -526,7 +531,7 @@ func (s *Service) read(lib *domain.Library, c *session, input map[string]any) (m
 		delete(c.Versions, oldest)
 	}
 	result := map[string]any{"id": note.ID, "title": note.Title, "body": note.Body, "notebookId": note.NotebookID, "updatedAt": note.UpdatedAt, "status": note.Status, "uri": "dotnote:" + note.ID, "version": token, "tags": note.Tags}
-	if parsed && link.Anchor != "" {
+	if link.Anchor != "" {
 		var headings []core.Section
 		if s.outline != nil {
 			headings = s.outline(note.Body)
@@ -540,7 +545,7 @@ func (s *Service) read(lib *domain.Library, c *session, input map[string]any) (m
 	if note.SourceTemplateID != nil {
 		for _, template := range builtinTemplates() {
 			if template.ID == *note.SourceTemplateID {
-				result["sourceTemplate"] = template
+				result["sourceTemplate"] = toTemplateOutputData(template)
 				break
 			}
 		}
@@ -549,47 +554,17 @@ func (s *Service) read(lib *domain.Library, c *session, input map[string]any) (m
 }
 func (s *Service) propose(lib *domain.Library, c *session, tool string, input map[string]any) (*Proposal, error) {
 	if tool == "propose_create_note" {
-		notebook, _ := input["notebookId"].(string)
-		title, _ := input["title"].(string)
-		body, bodyOK := input["body"].(string)
-		template, _ := input["templateId"].(string)
-		if !s.scope[notebook] || !hasBook(lib, notebook) {
-			return nil, apperrors.NewApplicationError(mappings.AgentScopeNotFoundError, nil)
+		note, err := s.newNoteLocked(lib, input)
+		if err != nil {
+			return nil, err
 		}
-		if strings.TrimSpace(title) == "" || core.Len(title) > 180 || !bodyOK || core.Len(body) > core.MaxBody {
-			return nil, apperrors.NewApplicationError(mappings.AgentNoteTextInvalidError, nil)
-		}
-		if template != "" && !isBuiltin(template) {
-			return nil, apperrors.NewApplicationError(mappings.AgentTemplateNotFoundError, nil)
-		}
-		return &Proposal{NotebookID: notebook, Title: strings.TrimSpace(title), Kind: "create", After: body, TemplateID: template}, nil
+		return &Proposal{NotebookID: note.notebookID, Title: note.title, Kind: "create", After: note.body, TemplateID: note.templateID}, nil
 	}
-	ref, isString := input["noteId"].(string)
-	if !isString || core.Len(ref) > 8192 {
-		return nil, apperrors.NewApplicationError(mappings.AgentNoteReferenceInvalidError, nil)
+	note, read, err := s.noteToChangeLocked(lib, c, input, mappings.AgentProposalVersionConflictError)
+	if err != nil {
+		return nil, err
 	}
-	link, ok := core.ParseNoteReference(ref)
-	id := strings.TrimSpace(ref)
-	if ok {
-		id = link.ID
-	}
-	var note *domain.Note
-	for i := range lib.Notes {
-		n := &lib.Notes[i]
-		if n.ID == id && n.DeletedAt == nil && n.NotebookID != nil && s.scope[*n.NotebookID] {
-			note = n
-			break
-		}
-	}
-	if note == nil {
-		return nil, apperrors.NewApplicationError(mappings.AgentNoteNotFoundError, nil)
-	}
-	versionID, _ := input["version"].(string)
-	entry, exists := c.Versions[id]
-	if !exists || entry.ID != versionID || s.now().After(entry.Expires) || !sameSnapshot(entry.Snapshot, note) {
-		return nil, apperrors.NewApplicationError(mappings.AgentProposalVersionConflictError, nil)
-	}
-	base := &Proposal{NotebookID: *note.NotebookID, NoteID: id, Title: note.Title, Expected: &entry.Snapshot}
+	base := &Proposal{NotebookID: *note.NotebookID, NoteID: note.ID, Title: note.Title, Expected: &read}
 	switch tool {
 	case "propose_patch_note":
 		raw, _ := input["edits"].([]any)
@@ -653,73 +628,6 @@ func (s *Service) Review(id string) (Proposal, error) {
 	}
 	return copy, nil
 }
-func (s *Service) Claim(id string) (Proposal, error) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	p := s.pending[id]
-	if p == nil || !s.writes || !s.scope[p.NotebookID] {
-		return Proposal{}, apperrors.NewApplicationError(mappings.AgentProposalNotFoundError, nil)
-	}
-	if p.Busy {
-		return Proposal{}, apperrors.NewApplicationError(mappings.AgentProposalConflictError, nil)
-	}
-	if p.Link != nil {
-		return Proposal{}, apperrors.NewApplicationError(mappings.AgentLinkReviewInvalidError, nil)
-	}
-	if p.Expected != nil {
-		lib, err := s.library.Load()
-		if err != nil {
-			return Proposal{}, err
-		}
-		var note *domain.Note
-		for i := range lib.Notes {
-			if lib.Notes[i].ID == p.NoteID {
-				note = &lib.Notes[i]
-				break
-			}
-		}
-		if !sameSnapshot(*p.Expected, note) {
-			return Proposal{}, apperrors.NewApplicationError(mappings.AgentProposalVersionConflictError, nil)
-		}
-	}
-	p.Busy = true
-	return *p, nil
-}
-func (s *Service) Finish(id, outcomeName, noteID string) error {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	p := s.pending[id]
-	if p == nil {
-		return nil
-	}
-	if p.Link != nil && (outcomeName != "rejected" || p.Busy) {
-		return apperrors.NewApplicationError(mappings.AgentLinkDecisionInvalidError, nil)
-	}
-	if outcomeName == "retry" {
-		p.Busy = false
-		return nil
-	}
-	if outcomeName == "accepted" && !p.Busy {
-		return apperrors.NewApplicationError(mappings.AgentReviewInvalidError, nil)
-	}
-	if outcomeName != "accepted" && outcomeName != "rejected" {
-		return apperrors.NewApplicationError(mappings.AgentDecisionInvalidError, nil)
-	}
-	delete(s.pending, id)
-	if noteID == "" {
-		noteID = p.NoteID
-	}
-	s.rememberLocked(id, outcomeOf(p, outcomeName, noteID))
-	s.recordLocked(p.Name, outcomeName, noteID, p.SessionID)
-	return nil
-}
-func outcomeOf(p *Proposal, decision, noteID string) outcome {
-	status := "rejected"
-	if decision == "accepted" {
-		status = "approved"
-	}
-	return outcome{sessionID: p.SessionID, status: status, noteID: noteID}
-}
 func (s *Service) recordLocked(name, kind, noteID, sessionID string) {
 	var id *string
 	if noteID != "" {
@@ -747,14 +655,6 @@ func snapshot(n *domain.Note) NoteSnapshot {
 }
 func sameSnapshot(a NoteSnapshot, n *domain.Note) bool {
 	return n != nil && n.DeletedAt == nil && n.ID == a.ID && n.Title == a.Title && n.Body == a.Body && utils.SameValue(n.NotebookID, a.NotebookID) && n.UpdatedAt == a.UpdatedAt && string(n.Status) == a.Status
-}
-func hasBook(l *domain.Library, id string) bool {
-	for _, b := range l.Notebooks {
-		if b.ID == id {
-			return true
-		}
-	}
-	return false
 }
 func clean(v any) string {
 	s, _ := v.(string)
@@ -794,6 +694,18 @@ func jsSlice(v string, n int) string {
 		}
 	}
 	return v
+}
+func toTemplateOutputData(t domain.Template) TemplateOutputData {
+	body, instructions := t.SplitAgentInstructions()
+	return TemplateOutputData{
+		ID:                t.ID,
+		Title:             t.Title,
+		Body:              body,
+		Category:          t.Category,
+		Status:            t.Status,
+		Meta:              t.Meta,
+		AgentInstructions: instructions,
+	}
 }
 func builtinTemplates() []domain.Template { return templates.BuiltinTemplates() }
 func isBuiltin(id string) bool {

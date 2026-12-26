@@ -3,19 +3,19 @@
 import {wailsadapter} from '../models';
 import {agent} from '../models';
 
+export function Accept(arg1:wailsadapter.AcceptProposalRequest):Promise<agent.AcceptOutput>;
+
 export function Approve(arg1:wailsadapter.ApproveProposalRequest):Promise<agent.ApproveOutput>;
 
-export function Claim(arg1:wailsadapter.ClaimProposalRequest):Promise<agent.ClaimOutput>;
-
 export function Configure(arg1:wailsadapter.ConfigureAgentRequest):Promise<agent.ConfigureOutput>;
-
-export function Finish(arg1:wailsadapter.FinishProposalRequest):Promise<void>;
 
 export function Get():Promise<agent.GetStateOutput>;
 
 export function PlayConnectionSound():Promise<void>;
 
 export function PlayProposalSound():Promise<void>;
+
+export function Reject(arg1:wailsadapter.RejectProposalRequest):Promise<void>;
 
 export function Review(arg1:wailsadapter.ReviewProposalRequest):Promise<agent.ReviewOutput>;
 

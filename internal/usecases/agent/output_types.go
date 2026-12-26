@@ -6,15 +6,6 @@ import (
 )
 
 type (
-	NoteSnapshotOutputData struct {
-		ID         string  `json:"id"`
-		Title      string  `json:"title"`
-		Body       string  `json:"body"`
-		NotebookID *string `json:"notebookId"`
-		UpdatedAt  float64 `json:"updatedAt"`
-		Status     string  `json:"status"`
-	}
-
 	FolderLinkOutputData struct {
 		Folder     string                              `json:"folder"`
 		Files      int                                 `json:"files"`
@@ -25,20 +16,31 @@ type (
 	}
 
 	ProposalOutputData struct {
-		ID         string                  `json:"id"`
-		NotebookID string                  `json:"notebookId"`
-		NoteID     string                  `json:"noteId,omitempty"`
-		Title      string                  `json:"title"`
-		Kind       string                  `json:"kind"`
-		Before     string                  `json:"before"`
-		After      string                  `json:"after"`
-		TemplateID string                  `json:"templateId,omitempty"`
-		Expected   *NoteSnapshotOutputData `json:"expected,omitempty"`
-		Name       string                  `json:"name"`
-		SessionID  string                  `json:"sessionId"`
-		CreatedAt  int64                   `json:"createdAt"`
-		Busy       bool                    `json:"busy"`
-		Link       *FolderLinkOutputData   `json:"link,omitempty"`
+		ID         string                `json:"id"`
+		NotebookID string                `json:"notebookId"`
+		NoteID     string                `json:"noteId,omitempty"`
+		Title      string                `json:"title"`
+		Kind       string                `json:"kind"`
+		Before     string                `json:"before"`
+		After      string                `json:"after"`
+		TemplateID string                `json:"templateId,omitempty"`
+		Name       string                `json:"name"`
+		SessionID  string                `json:"sessionId"`
+		CreatedAt  int64                 `json:"createdAt"`
+		Busy       bool                  `json:"busy"`
+		Link       *FolderLinkOutputData `json:"link,omitempty"`
+	}
+
+	ProposalSummaryOutputData struct {
+		ID         string `json:"id"`
+		NotebookID string `json:"notebookId"`
+		NoteID     string `json:"noteId,omitempty"`
+		Title      string `json:"title"`
+		Kind       string `json:"kind"`
+		Name       string `json:"name"`
+		SessionID  string `json:"sessionId"`
+		CreatedAt  int64  `json:"createdAt"`
+		Busy       bool   `json:"busy"`
 	}
 
 	ClientOutputData struct {
@@ -57,17 +59,17 @@ type (
 	}
 
 	StateOutputData struct {
-		Enabled         bool                 `json:"enabled"`
-		SocketPath      string               `json:"socketPath"`
-		Books           []string             `json:"books"`
-		Writes          bool                 `json:"writes"`
-		DirectWrite     bool                 `json:"directWrite"`
-		RestoreOnLaunch bool                 `json:"restoreOnLaunch"`
-		Clients         []ClientOutputData   `json:"clients"`
-		Pending         []ProposalOutputData `json:"pending"`
-		Activity        []ActivityOutputData `json:"activity"`
-		ConnectionSound bool                 `json:"connectionSound"`
-		ProposalSound   bool                 `json:"proposalSound"`
+		Enabled         bool                        `json:"enabled"`
+		SocketPath      string                      `json:"socketPath"`
+		Books           []string                    `json:"books"`
+		Writes          bool                        `json:"writes"`
+		DirectWrite     bool                        `json:"directWrite"`
+		RestoreOnLaunch bool                        `json:"restoreOnLaunch"`
+		Clients         []ClientOutputData          `json:"clients"`
+		Pending         []ProposalSummaryOutputData `json:"pending"`
+		Activity        []ActivityOutputData        `json:"activity"`
+		ConnectionSound bool                        `json:"connectionSound"`
+		ProposalSound   bool                        `json:"proposalSound"`
 	}
 )
 
@@ -84,11 +86,6 @@ func toFolderLinkOutputData(link *bridge.FolderLink) *FolderLinkOutputData {
 }
 
 func toProposalOutputData(proposal bridge.Proposal) ProposalOutputData {
-	var expected *NoteSnapshotOutputData
-	if proposal.Expected != nil {
-		snapshot := NoteSnapshotOutputData(*proposal.Expected)
-		expected = &snapshot
-	}
 	return ProposalOutputData{
 		ID:         proposal.ID,
 		NotebookID: proposal.NotebookID,
@@ -98,12 +95,25 @@ func toProposalOutputData(proposal bridge.Proposal) ProposalOutputData {
 		Before:     proposal.Before,
 		After:      proposal.After,
 		TemplateID: proposal.TemplateID,
-		Expected:   expected,
 		Name:       proposal.Name,
 		SessionID:  proposal.SessionID,
 		CreatedAt:  proposal.CreatedAt,
 		Busy:       proposal.Busy,
 		Link:       toFolderLinkOutputData(proposal.Link),
+	}
+}
+
+func toProposalSummaryOutputData(proposal bridge.Proposal) ProposalSummaryOutputData {
+	return ProposalSummaryOutputData{
+		ID:         proposal.ID,
+		NotebookID: proposal.NotebookID,
+		NoteID:     proposal.NoteID,
+		Title:      proposal.Title,
+		Kind:       proposal.Kind,
+		Name:       proposal.Name,
+		SessionID:  proposal.SessionID,
+		CreatedAt:  proposal.CreatedAt,
+		Busy:       proposal.Busy,
 	}
 }
 
@@ -116,7 +126,7 @@ func ToStateOutputData(state bridge.State) StateOutputData {
 		DirectWrite:     state.DirectWrite,
 		RestoreOnLaunch: state.RestoreOnLaunch,
 		Clients:         make([]ClientOutputData, 0, len(state.Clients)),
-		Pending:         make([]ProposalOutputData, 0, len(state.Pending)),
+		Pending:         make([]ProposalSummaryOutputData, 0, len(state.Pending)),
 		ConnectionSound: state.ConnectionSound,
 		ProposalSound:   state.ProposalSound,
 	}
@@ -124,7 +134,7 @@ func ToStateOutputData(state bridge.State) StateOutputData {
 		data.Clients = append(data.Clients, ClientOutputData(client))
 	}
 	for _, proposal := range state.Pending {
-		data.Pending = append(data.Pending, toProposalOutputData(proposal))
+		data.Pending = append(data.Pending, toProposalSummaryOutputData(proposal))
 	}
 	for _, activity := range state.Activity {
 		data.Activity = append(data.Activity, ActivityOutputData(activity))

@@ -215,13 +215,10 @@ func TestProposalSound(t *testing.T) {
 	f.call(session, "propose_create_note", create)
 	f.expectProposals(1, "after the window")
 	f.wait(time.Hour)
-	if _, err := f.svc.Claim(ids["propose_create_note"]); err != nil {
+	if _, err := f.svc.Accept(ids["propose_create_note"]); err != nil {
 		t.Fatal(err)
 	}
-	if err := f.svc.Finish(ids["propose_create_note"], "accepted", noteID); err != nil {
-		t.Fatal(err)
-	}
-	if err := f.svc.Finish(ids["propose_patch_note"], "rejected", ""); err != nil {
+	if err := f.svc.Reject(ids["propose_patch_note"]); err != nil {
 		t.Fatal(err)
 	}
 	linker.fail = true

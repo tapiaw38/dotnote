@@ -1,5 +1,35 @@
 export namespace agent {
 	
+	export class AcceptOutput {
+	    data: library.NoteOutputData;
+	
+	    static createFrom(source: any = {}) {
+	        return new AcceptOutput(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.data = this.convertValues(source["data"], library.NoteOutputData);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
 	export class ActivityOutputData {
 	    name: string;
 	    type: string;
@@ -30,6 +60,132 @@ export namespace agent {
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.data = this.convertValues(source["data"], foldersync.LinkResultOutputData);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class ClientOutputData {
+	    id: string;
+	    name: string;
+	    project: string;
+	    connectedAt: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new ClientOutputData(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.name = source["name"];
+	        this.project = source["project"];
+	        this.connectedAt = source["connectedAt"];
+	    }
+	}
+	export class ProposalSummaryOutputData {
+	    id: string;
+	    notebookId: string;
+	    noteId?: string;
+	    title: string;
+	    kind: string;
+	    name: string;
+	    sessionId: string;
+	    createdAt: number;
+	    busy: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new ProposalSummaryOutputData(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.notebookId = source["notebookId"];
+	        this.noteId = source["noteId"];
+	        this.title = source["title"];
+	        this.kind = source["kind"];
+	        this.name = source["name"];
+	        this.sessionId = source["sessionId"];
+	        this.createdAt = source["createdAt"];
+	        this.busy = source["busy"];
+	    }
+	}
+	export class StateOutputData {
+	    enabled: boolean;
+	    socketPath: string;
+	    books: string[];
+	    writes: boolean;
+	    directWrite: boolean;
+	    restoreOnLaunch: boolean;
+	    clients: ClientOutputData[];
+	    pending: ProposalSummaryOutputData[];
+	    activity: ActivityOutputData[];
+	    connectionSound: boolean;
+	    proposalSound: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new StateOutputData(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.enabled = source["enabled"];
+	        this.socketPath = source["socketPath"];
+	        this.books = source["books"];
+	        this.writes = source["writes"];
+	        this.directWrite = source["directWrite"];
+	        this.restoreOnLaunch = source["restoreOnLaunch"];
+	        this.clients = this.convertValues(source["clients"], ClientOutputData);
+	        this.pending = this.convertValues(source["pending"], ProposalSummaryOutputData);
+	        this.activity = this.convertValues(source["activity"], ActivityOutputData);
+	        this.connectionSound = source["connectionSound"];
+	        this.proposalSound = source["proposalSound"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class ConfigureOutput {
+	    data: StateOutputData;
+	
+	    static createFrom(source: any = {}) {
+	        return new ConfigureOutput(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.data = this.convertValues(source["data"], StateOutputData);
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -90,213 +246,6 @@ export namespace agent {
 		    return a;
 		}
 	}
-	export class NoteSnapshotOutputData {
-	    id: string;
-	    title: string;
-	    body: string;
-	    notebookId?: string;
-	    updatedAt: number;
-	    status: string;
-	
-	    static createFrom(source: any = {}) {
-	        return new NoteSnapshotOutputData(source);
-	    }
-	
-	    constructor(source: any = {}) {
-	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.id = source["id"];
-	        this.title = source["title"];
-	        this.body = source["body"];
-	        this.notebookId = source["notebookId"];
-	        this.updatedAt = source["updatedAt"];
-	        this.status = source["status"];
-	    }
-	}
-	export class ProposalOutputData {
-	    id: string;
-	    notebookId: string;
-	    noteId?: string;
-	    title: string;
-	    kind: string;
-	    before: string;
-	    after: string;
-	    templateId?: string;
-	    expected?: NoteSnapshotOutputData;
-	    name: string;
-	    sessionId: string;
-	    createdAt: number;
-	    busy: boolean;
-	    link?: FolderLinkOutputData;
-	
-	    static createFrom(source: any = {}) {
-	        return new ProposalOutputData(source);
-	    }
-	
-	    constructor(source: any = {}) {
-	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.id = source["id"];
-	        this.notebookId = source["notebookId"];
-	        this.noteId = source["noteId"];
-	        this.title = source["title"];
-	        this.kind = source["kind"];
-	        this.before = source["before"];
-	        this.after = source["after"];
-	        this.templateId = source["templateId"];
-	        this.expected = this.convertValues(source["expected"], NoteSnapshotOutputData);
-	        this.name = source["name"];
-	        this.sessionId = source["sessionId"];
-	        this.createdAt = source["createdAt"];
-	        this.busy = source["busy"];
-	        this.link = this.convertValues(source["link"], FolderLinkOutputData);
-	    }
-	
-		convertValues(a: any, classs: any, asMap: boolean = false): any {
-		    if (!a) {
-		        return a;
-		    }
-		    if (a.slice && a.map) {
-		        return (a as any[]).map(elem => this.convertValues(elem, classs));
-		    } else if ("object" === typeof a) {
-		        if (asMap) {
-		            for (const key of Object.keys(a)) {
-		                a[key] = new classs(a[key]);
-		            }
-		            return a;
-		        }
-		        return new classs(a);
-		    }
-		    return a;
-		}
-	}
-	export class ClaimOutput {
-	    data: ProposalOutputData;
-	
-	    static createFrom(source: any = {}) {
-	        return new ClaimOutput(source);
-	    }
-	
-	    constructor(source: any = {}) {
-	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.data = this.convertValues(source["data"], ProposalOutputData);
-	    }
-	
-		convertValues(a: any, classs: any, asMap: boolean = false): any {
-		    if (!a) {
-		        return a;
-		    }
-		    if (a.slice && a.map) {
-		        return (a as any[]).map(elem => this.convertValues(elem, classs));
-		    } else if ("object" === typeof a) {
-		        if (asMap) {
-		            for (const key of Object.keys(a)) {
-		                a[key] = new classs(a[key]);
-		            }
-		            return a;
-		        }
-		        return new classs(a);
-		    }
-		    return a;
-		}
-	}
-	export class ClientOutputData {
-	    id: string;
-	    name: string;
-	    project: string;
-	    connectedAt: number;
-	
-	    static createFrom(source: any = {}) {
-	        return new ClientOutputData(source);
-	    }
-	
-	    constructor(source: any = {}) {
-	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.id = source["id"];
-	        this.name = source["name"];
-	        this.project = source["project"];
-	        this.connectedAt = source["connectedAt"];
-	    }
-	}
-	export class StateOutputData {
-	    enabled: boolean;
-	    socketPath: string;
-	    books: string[];
-	    writes: boolean;
-	    directWrite: boolean;
-	    restoreOnLaunch: boolean;
-	    clients: ClientOutputData[];
-	    pending: ProposalOutputData[];
-	    activity: ActivityOutputData[];
-	    connectionSound: boolean;
-	    proposalSound: boolean;
-	
-	    static createFrom(source: any = {}) {
-	        return new StateOutputData(source);
-	    }
-	
-	    constructor(source: any = {}) {
-	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.enabled = source["enabled"];
-	        this.socketPath = source["socketPath"];
-	        this.books = source["books"];
-	        this.writes = source["writes"];
-	        this.directWrite = source["directWrite"];
-	        this.restoreOnLaunch = source["restoreOnLaunch"];
-	        this.clients = this.convertValues(source["clients"], ClientOutputData);
-	        this.pending = this.convertValues(source["pending"], ProposalOutputData);
-	        this.activity = this.convertValues(source["activity"], ActivityOutputData);
-	        this.connectionSound = source["connectionSound"];
-	        this.proposalSound = source["proposalSound"];
-	    }
-	
-		convertValues(a: any, classs: any, asMap: boolean = false): any {
-		    if (!a) {
-		        return a;
-		    }
-		    if (a.slice && a.map) {
-		        return (a as any[]).map(elem => this.convertValues(elem, classs));
-		    } else if ("object" === typeof a) {
-		        if (asMap) {
-		            for (const key of Object.keys(a)) {
-		                a[key] = new classs(a[key]);
-		            }
-		            return a;
-		        }
-		        return new classs(a);
-		    }
-		    return a;
-		}
-	}
-	export class ConfigureOutput {
-	    data: StateOutputData;
-	
-	    static createFrom(source: any = {}) {
-	        return new ConfigureOutput(source);
-	    }
-	
-	    constructor(source: any = {}) {
-	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.data = this.convertValues(source["data"], StateOutputData);
-	    }
-	
-		convertValues(a: any, classs: any, asMap: boolean = false): any {
-		    if (!a) {
-		        return a;
-		    }
-		    if (a.slice && a.map) {
-		        return (a as any[]).map(elem => this.convertValues(elem, classs));
-		    } else if ("object" === typeof a) {
-		        if (asMap) {
-		            for (const key of Object.keys(a)) {
-		                a[key] = new classs(a[key]);
-		            }
-		            return a;
-		        }
-		        return new classs(a);
-		    }
-		    return a;
-		}
-	}
-	
 	export class GetStateOutput {
 	    data: StateOutputData;
 	
@@ -327,7 +276,60 @@ export namespace agent {
 		    return a;
 		}
 	}
+	export class ProposalOutputData {
+	    id: string;
+	    notebookId: string;
+	    noteId?: string;
+	    title: string;
+	    kind: string;
+	    before: string;
+	    after: string;
+	    templateId?: string;
+	    name: string;
+	    sessionId: string;
+	    createdAt: number;
+	    busy: boolean;
+	    link?: FolderLinkOutputData;
 	
+	    static createFrom(source: any = {}) {
+	        return new ProposalOutputData(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.notebookId = source["notebookId"];
+	        this.noteId = source["noteId"];
+	        this.title = source["title"];
+	        this.kind = source["kind"];
+	        this.before = source["before"];
+	        this.after = source["after"];
+	        this.templateId = source["templateId"];
+	        this.name = source["name"];
+	        this.sessionId = source["sessionId"];
+	        this.createdAt = source["createdAt"];
+	        this.busy = source["busy"];
+	        this.link = this.convertValues(source["link"], FolderLinkOutputData);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
 	
 	export class ReviewOutput {
 	    data: ProposalOutputData;
@@ -3113,6 +3115,18 @@ export namespace shortcuts {
 
 export namespace wailsadapter {
 	
+	export class AcceptProposalRequest {
+	    id: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new AcceptProposalRequest(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	    }
+	}
 	export class AddAttachmentRequest {
 	    name: string;
 	    data: number[];
@@ -3450,18 +3464,6 @@ export namespace wailsadapter {
 		    }
 		    return a;
 		}
-	}
-	export class ClaimProposalRequest {
-	    id: string;
-	
-	    static createFrom(source: any = {}) {
-	        return new ClaimProposalRequest(source);
-	    }
-	
-	    constructor(source: any = {}) {
-	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.id = source["id"];
-	    }
 	}
 	export class ConfigureAgentRequest {
 	    enabled: boolean;
@@ -3852,22 +3854,6 @@ export namespace wailsadapter {
 		    return a;
 		}
 	}
-	export class FinishProposalRequest {
-	    id: string;
-	    outcome: string;
-	    noteId: string;
-	
-	    static createFrom(source: any = {}) {
-	        return new FinishProposalRequest(source);
-	    }
-	
-	    constructor(source: any = {}) {
-	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.id = source["id"];
-	        this.outcome = source["outcome"];
-	        this.noteId = source["noteId"];
-	    }
-	}
 	export class ImportMarkdownFileRequest {
 	    path: string;
 	    notebookId?: string;
@@ -4021,6 +4007,18 @@ export namespace wailsadapter {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.showHide = source["showHide"];
 	        this.quickNote = source["quickNote"];
+	    }
+	}
+	export class RejectProposalRequest {
+	    id: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new RejectProposalRequest(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
 	    }
 	}
 	export class RelinkRequest {

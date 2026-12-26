@@ -134,14 +134,6 @@ func TestNoteReferenceGolden(t *testing.T) {
 				Anchor string `json:"anchor"`
 			} `json:"result"`
 		} `json:"parse"`
-		LinkText []struct {
-			Note    Note `json:"note"`
-			Heading *struct {
-				ID   string `json:"id"`
-				Text string `json:"text"`
-			} `json:"heading"`
-			Result string `json:"result"`
-		} `json:"linkText"`
 	}
 	load(t, "noteReference.json", &golden)
 	require.Len(t, golden.Parse, 20)
@@ -158,32 +150,6 @@ func TestNoteReferenceGolden(t *testing.T) {
 		}
 		assert.True(t, ok, "case %d: %q", i, input)
 		assert.Equal(t, NoteLink{ID: tc.Result.ID, Anchor: tc.Result.Anchor}, got, "case %d", i)
-	}
-	for i, tc := range golden.LinkText {
-		var heading *Heading
-		if tc.Heading != nil {
-			heading = &Heading{ID: tc.Heading.ID, Text: tc.Heading.Text}
-		}
-		assert.Equal(t, tc.Result, NoteLinkText(tc.Note, heading), "link text %d", i)
-	}
-}
-
-func TestProposalExcerptGolden(t *testing.T) {
-	var golden struct {
-		Cases []struct {
-			Before string `json:"before"`
-			After  string `json:"after"`
-			Result struct {
-				From   int    `json:"from"`
-				Before string `json:"before"`
-				After  string `json:"after"`
-			} `json:"result"`
-		} `json:"cases"`
-	}
-	load(t, "proposalExcerpt.json", &golden)
-	require.Len(t, golden.Cases, 8)
-	for i, tc := range golden.Cases {
-		assert.Equal(t, Excerpt(tc.Result), ProposalExcerpt(tc.Before, tc.After), "case %d", i)
 	}
 }
 

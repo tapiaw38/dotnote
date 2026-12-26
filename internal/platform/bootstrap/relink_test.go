@@ -70,8 +70,8 @@ func TestAgentMovesAPausedFolderLink(t *testing.T) {
 	if err != nil || review.Kind != "relink" || review.Link.Relink.Previous != f.project || review.Link.Folder != archived {
 		t.Fatalf("review %+v %v", review.Link, err)
 	}
-	if _, err := f.svc.Claim(id); err == nil {
-		t.Fatal("claimed as a note change")
+	if _, err := f.svc.Accept(id); err == nil {
+		t.Fatal("accepted as a note change")
 	}
 	result, err := f.svc.Approve(id)
 	if err != nil || result.NotebookID != book || result.Conflicts != 0 || result.Imported != 0 {

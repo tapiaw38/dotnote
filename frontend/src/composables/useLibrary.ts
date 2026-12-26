@@ -8,11 +8,10 @@ import { useNoteSaveStore } from '../stores/noteSaveStore'
 import { useSettingsStore } from '../stores/settingsStore'
 import { useTemplateStore } from '../stores/templateStore'
 import { useUiStore } from '../stores/uiStore'
-import type { AgentProposal } from '../types/agent'
-import type { BulkOp, Library, NoteStatus } from '../types/library'
+import type { BulkOp, Library, Note, NoteStatus } from '../types/library'
 import { noteStatuses } from '../types/library'
 import type { TemplateEntry } from '../types/templates'
-import { UserError, errorMessage } from '../utils/errors'
+import { errorMessage } from '../utils/errors'
 import { useNoteList } from './useNoteList'
 import { useNoteSave } from './useNoteSave'
 import { useNotices } from './useNotices'
@@ -34,12 +33,8 @@ export function useLibrary() {
   const refs = storeToRefs(library)
 
   function rememberAgentChanges(next: Library) {
-    if (useSettingsStore(settingsService)().settings.hideAgentChanges) return
-    for (const note of next.notes) {
-      const previous = note.agentUnread ? library.findNote(note.id) : undefined
-      if (previous && previous.body !== note.body)
-        ui.rememberAgentChange(note.id, previous.body)
-    }
+    for (const note of next.notes)
+      if (note.agentUnread) rememberAgentChange(note)
   }
 
   function replaceLibrary(next: Library) {
@@ -211,43 +206,20 @@ export function useLibrary() {
     })
   }
 
-  async function applyProposal(proposal: AgentProposal) {
-    await flushSave()
-    if (!library.hasNotebook(proposal.notebookId))
-      throw new UserError('The destination notebook no longer exists.')
-    if (proposal.kind === 'create') {
-      const now = Date.now()
-      const created = await library.addNote({
-        id: crypto.randomUUID(),
-        notebookId: proposal.notebookId,
-        title: proposal.title,
-        body: proposal.after,
-        tags: [],
-        status: 'Active',
-        createdAt: now,
-        updatedAt: now,
-        ...(proposal.templateId && { sourceTemplateId: proposal.templateId }),
-      })
-      await notes.markUnread(created.id, true)
-      await notes.refreshVisible()
-      return created.id
-    }
-    const previous = library.findNote(proposal.noteId)?.body
-    if (
-      proposal.kind !== 'status' &&
-      previous !== undefined &&
-      !useSettingsStore(settingsService)().settings.hideAgentChanges
-    )
-      ui.rememberAgentChange(proposal.noteId, previous)
-    const saved =
-      proposal.kind === 'status'
-        ? await library.setStatus(proposal.noteId, proposal.after)
-        : await library.updateBody(proposal.noteId, proposal.after)
-    applyServerNote(saved)
-    await notes.markUnread(saved.id, true)
+  function rememberAgentChange(next: Note) {
+    if (useSettingsStore(settingsService)().settings.hideAgentChanges) return
+    const previous = library.findNote(next.id)
+    if (previous && previous.body !== next.body)
+      ui.rememberAgentChange(next.id, previous.body)
+  }
+
+  async function adoptAgentNote(note: Note) {
+    if (library.findNote(note.id)) {
+      rememberAgentChange(note)
+      applyServerNote(note)
+      ui.requestEditorReload()
+    } else library.prepend(note)
     await notes.refreshVisible()
-    ui.requestEditorReload()
-    return saved.id
   }
 
   async function duplicateSelected() {
@@ -392,7 +364,7 @@ export function useLibrary() {
     refreshExternal,
     createNote,
     createLinkedNote,
-    applyProposal,
+    adoptAgentNote,
     duplicateSelected,
     togglePinSelected,
     trashSelected,

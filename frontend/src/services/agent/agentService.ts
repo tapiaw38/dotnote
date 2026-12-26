@@ -1,9 +1,9 @@
 import {
+  Accept,
   Approve,
-  Claim,
   Configure,
-  Finish,
   Get,
+  Reject,
   Review,
   PlayConnectionSound,
   PlayProposalSound,
@@ -13,42 +13,40 @@ import {
 import { wailsadapter } from '../../../wailsjs/go/models'
 import { EventsOn } from '../../../wailsjs/runtime/runtime'
 import type {
+  AgentActivityType,
   AgentConfigureInput,
-  AgentOutcome,
   AgentProposal,
   AgentProposalKind,
+  AgentProposalSummary,
   AgentState,
 } from '../../types/agent'
+import { toNote } from '../library/toNote'
 
 const stateEvent = 'agent:state'
 
 type RawState = Awaited<ReturnType<typeof Get>>['data']
+type RawSummary = RawState['pending'][number]
 type RawProposal = Awaited<ReturnType<typeof Review>>['data']
 
-function toProposal(raw: RawProposal): AgentProposal {
+function toSummary(raw: RawSummary): AgentProposalSummary {
   return {
     id: raw.id,
     notebookId: raw.notebookId,
     noteId: raw.noteId ?? '',
     title: raw.title ?? '',
     kind: raw.kind as AgentProposalKind,
-    before: raw.before ?? '',
-    after: raw.after ?? '',
-    templateId: raw.templateId ?? '',
-    expected: raw.expected
-      ? {
-          id: raw.expected.id,
-          title: raw.expected.title,
-          body: raw.expected.body,
-          notebookId: raw.expected.notebookId ?? null,
-          updatedAt: raw.expected.updatedAt,
-          status: raw.expected.status,
-        }
-      : null,
     name: raw.name,
     sessionId: raw.sessionId,
     createdAt: raw.createdAt,
     busy: raw.busy === true,
+  }
+}
+
+function toProposal(raw: RawProposal): AgentProposal {
+  return {
+    ...toSummary(raw),
+    before: raw.before ?? '',
+    after: raw.after ?? '',
     link: raw.link
       ? {
           folder: raw.link.folder,
@@ -74,10 +72,10 @@ function toState(value: RawState | null | undefined): AgentState {
     connectionSound: raw.connectionSound !== false,
     proposalSound: raw.proposalSound !== false,
     clients: (raw.clients ?? []).map((client) => ({ ...client })),
-    pending: (raw.pending ?? []).map(toProposal),
+    pending: (raw.pending ?? []).map(toSummary),
     activity: (raw.activity ?? []).map((entry) => ({
       name: entry.name,
-      type: entry.type,
+      type: entry.type as AgentActivityType,
       noteId: entry.noteId ?? null,
       sessionId: entry.sessionId,
       at: entry.at,
@@ -98,9 +96,10 @@ export const agentService = {
   async review(id: string) {
     return toProposal((await Review({ id })).data)
   },
-  async claim(id: string) {
-    return toProposal((await Claim({ id })).data)
+  async accept(id: string) {
+    return toNote((await Accept({ id })).data)
   },
+  reject: (id: string) => Reject({ id }),
   approve: async (id: string) => (await Approve({ id })).data,
   async setConnectionSound(enabled: boolean) {
     return toState((await SetConnectionSound({ enabled })).data)
@@ -110,8 +109,6 @@ export const agentService = {
     return toState((await SetProposalSound({ enabled })).data)
   },
   playProposalSound: () => PlayProposalSound(),
-  finish: (id: string, outcome: AgentOutcome, noteId = '') =>
-    Finish({ id, outcome, noteId }),
   onState: (callback: (state: AgentState) => void) =>
     EventsOn(stateEvent, (raw: RawState) => callback(toState(raw))),
 }

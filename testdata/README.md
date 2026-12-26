@@ -18,7 +18,7 @@ Los fixtures y golden están versionados. Para regenerarlos o cambiar su formato
 | `workspace-settings.json` | `normalizeWorkspaceSettings`, `updateWorkspaceSettings` (resultado o error), `editorFontFamilyCss`, `normalizeShortcut` |
 | `notebooks.json` | `notebookSubtree` y `deleteNotebook` sobre `full` |
 | `markdown/NN-*.md/.html/.outline.json` | `renderMarkdown` e `inspectDocument` (29 documentos) |
-| `agent/*.json` | `exactPatch`, `setTaskChecked`, `makeAgentProposal`/`readAgentNote` (alcance, versión obsoleta, caducidad 10 min), `queryAgentNotes`, `prepareAgentEdit`, revisiones, `parseNoteReference`/`noteLinkText`, `proposalExcerpt` |
+| `agent/*.json` | `exactPatch`, `setTaskChecked`, `makeAgentProposal`/`readAgentNote` (alcance, versión obsoleta, caducidad 10 min), `queryAgentNotes`, `prepareAgentEdit`, `parseNoteReference` |
 
 Los casos de error guardan `{ "error": "<mensaje>" }`; los correctos `{ "result": ... }`.
 

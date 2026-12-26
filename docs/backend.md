@@ -9,7 +9,7 @@
 
 - Every read-modify-write goes through `Repository.UpdateLibrary` or `UpdateNoteText`, which serialize writers.
 - Activity is recorded per note and day. The persisted day and note IDs stop a restart from counting an edit twice.
-- A note saved from the editor is merged field by field against the text the editor started from. A field changed on both sides leaves the note alone and keeps the edit in a conflicted copy, which never reaches a linked folder until the user moves it.
+- A note saved from the editor is merged field by field against the text the editor started from. A field changed on both sides leaves the note alone and keeps the edit in a conflicted copy, which never reaches a linked folder until it is moved to another notebook, by the user or by an agent with Direct write.
 
 ## Backups
 
@@ -39,9 +39,13 @@
 ## Agent bridge
 
 - Folder links are proposals only the user applies, in any write mode, because note text could talk an agent into asking.
+- `propose_link_folder` checks the folder before the user approves it, so the agent learns whether it exists, its resolved path and how many Markdown files it holds, or how many match when a link moves. It never gets file names or content. The folders a link refuses are refused here too, and the tool needs proposals allowed.
 - A linked notebook exports everything inside it, so linking must not reach notebooks the user did not share.
 - `sync_note` never accepts a filesystem path: the read version authorizes exactly the reviewed revision, and access is checked again before writing.
 - The bridge never holds its lock while calling the synchronizer, which calls back into it.
+- The MCP process drops its connection after any failed exchange, because a late answer would be read as the answer to the next request. The next call reconnects and says hello again. A request that was sent is never repeated, since it may have been applied.
+- When the socket cannot start, the bridge is suspended in memory only. The saved access stays on disk, and Preferences offers it again.
+- Accepting a proposal compares the note, saves it and closes the proposal inside one library update. The webview saves the text being edited first and only shows the result. On a conflict the proposal stays pending, so the user can still read or reject it.
 - Agent limits are expressed in UTF-16 code units, matching the JavaScript clients. Section anchors follow the preview renderer.
 - A connection sounds only when the same client and project has been away for a while, and clients or proposals arriving together sound once.
 

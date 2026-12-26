@@ -615,7 +615,7 @@ dialog input, dialog select { width: 100%; padding: 5px 6px; border: 1px solid v
 .sidebar .agent-event { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 26px; padding: 0 12px 0 14px; border-radius: 0; text-align: left; color: var(--sidebar-muted); }
 .agent-event .ui-icon { width: 16px; height: 16px; flex: 0 0 auto; }
 .agent-read .ui-icon { color: #55b5a5; }
-.agent-accepted .ui-icon { color: #e9a33b; }
+.agent-event:is(.agent-accepted, .agent-write) .ui-icon { color: #e9a33b; }
 .agent-event-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .agent-event-time { flex: 0 0 auto; font-variant-numeric: tabular-nums; }
 .agent-empty { margin: 0; padding: 2px 14px 0; color: var(--sidebar-muted); opacity: .7; }

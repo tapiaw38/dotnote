@@ -53,7 +53,7 @@ export const useAgentStore = (agentService: AgentService) =>
         for (const entry of state.agent.activity) {
           if (
             entry.noteId &&
-            (entry.type === 'read' || entry.type === 'accepted') &&
+            ['read', 'write', 'accepted'].includes(entry.type) &&
             state.now - entry.at < highlightWindow &&
             !marks.has(entry.noteId)
           )

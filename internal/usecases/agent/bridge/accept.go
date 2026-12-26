@@ -1,23 +1,67 @@
 package bridge
 
 import (
-	"time"
-
 	"dotnote/internal/domain"
 	apperrors "dotnote/internal/platform/errors"
 	"dotnote/internal/platform/errors/mappings"
+	"dotnote/internal/platform/utils"
+
+	"github.com/google/uuid"
 )
+
+func (s *Service) Accept(id string) (domain.Note, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	p := s.pending[id]
+	if p == nil || !s.writes || !s.scope[p.NotebookID] {
+		return domain.Note{}, apperrors.NewApplicationError(mappings.AgentProposalNotFoundError, nil)
+	}
+	if p.Link != nil {
+		return domain.Note{}, apperrors.NewApplicationError(mappings.AgentLinkReviewInvalidError, nil)
+	}
+	var saved domain.Note
+	err := s.library.Update(func(current *domain.Library) error {
+		next, noteID, err := PrepareEdit(current, *p, s.now().UnixMilli(), uuid.NewString)
+		if err != nil {
+			return err
+		}
+		note := next.NoteByID(noteID)
+		note.AgentUnread = utils.Pointer(true)
+		saved = note.Clone()
+		*current = *next
+		return nil
+	})
+	if err != nil {
+		return domain.Note{}, err
+	}
+	s.closeLocked(p, outcome{status: "approved", noteID: saved.ID}, "accepted")
+	return saved, nil
+}
+
+func (s *Service) Reject(id string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	p := s.pending[id]
+	if p == nil {
+		return nil
+	}
+	if p.Busy {
+		return apperrors.NewApplicationError(mappings.AgentProposalConflictError, nil)
+	}
+	s.closeLocked(p, outcome{status: "rejected", noteID: p.NoteID}, "rejected")
+	return nil
+}
+
+func (s *Service) closeLocked(p *Proposal, done outcome, activity string) {
+	delete(s.pending, p.ID)
+	done.sessionID = p.SessionID
+	s.rememberLocked(p.ID, done)
+	s.recordLocked(p.Name, activity, done.noteID, p.SessionID)
+}
 
 func PrepareEdit(library *domain.Library, proposal Proposal, now int64, makeID func() string) (*domain.Library, string, error) {
 	next := library.Clone()
-	bookExists := false
-	for _, book := range next.Notebooks {
-		if book.ID == proposal.NotebookID {
-			bookExists = true
-			break
-		}
-	}
-	if !bookExists {
+	if !next.HasNotebook(proposal.NotebookID) {
 		return nil, "", apperrors.NewApplicationError(mappings.AgentNotebookNotFoundError, nil)
 	}
 	if proposal.Kind == "create" {
@@ -47,7 +91,7 @@ func PrepareEdit(library *domain.Library, proposal Proposal, now int64, makeID f
 			}
 			note.Status = domain.NoteStatus(proposal.After)
 		} else {
-			RememberRevision(note, now, true)
+			rememberText(note, now)
 			note.Body = proposal.After
 		}
 		if note.CreatedAt == nil {
@@ -60,16 +104,9 @@ func PrepareEdit(library *domain.Library, proposal Proposal, now int64, makeID f
 	return nil, "", apperrors.NewApplicationError(mappings.AgentProposalOutdatedConflictError, nil)
 }
 
-func RememberRevision(note *domain.Note, now int64, force bool) bool {
-	if len(note.Revisions) > 0 {
-		last := note.Revisions[0]
-		if last.Title == note.Title && last.Body == note.Body || !force && float64(now)-last.SavedAt < float64(2*time.Minute/time.Millisecond) {
-			return false
-		}
+func rememberText(note *domain.Note, now int64) {
+	if len(note.Revisions) > 0 && note.Revisions[0].Title == note.Title && note.Revisions[0].Body == note.Body {
+		return
 	}
-	note.Revisions = append([]domain.Revision{{Title: note.Title, Body: note.Body, UpdatedAt: note.UpdatedAt, SavedAt: float64(now)}}, note.Revisions...)
-	if len(note.Revisions) > domain.RevisionLimit {
-		note.Revisions = note.Revisions[:domain.RevisionLimit]
-	}
-	return true
+	note.Remember(float64(now))
 }

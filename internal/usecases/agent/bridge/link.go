@@ -160,8 +160,8 @@ func (s *Service) proposeLink(sessionID string, input map[string]any) (any, erro
 		}
 	}
 	title := name
-	if title == "" {
-		title = bookName(lib, target)
+	if book := lib.NotebookByID(target); title == "" && book != nil {
+		title = book.Name
 	}
 	p := &Proposal{ID: uuid.NewString(), Kind: kind, NotebookID: target, Title: title, Link: details, Name: client.Client.Name, SessionID: sessionID, CreatedAt: s.now().UnixMilli()}
 	s.pending[p.ID] = p
@@ -174,15 +174,6 @@ func (s *Service) proposeLink(sessionID string, input map[string]any) (any, erro
 		result["message"] = "The user must approve moving this folder link in Dotnote. Nothing changed yet. Check it with proposal_status."
 	}
 	return result, nil
-}
-
-func bookName(lib *domain.Library, id string) string {
-	for _, book := range lib.Notebooks {
-		if book.ID == id {
-			return book.Name
-		}
-	}
-	return ""
 }
 
 func (s *Service) reviewLink(p Proposal) (Proposal, error) {

@@ -8,9 +8,12 @@ import type {
 import { agentClientName } from './agentClients'
 
 const sessionRows = 12
-const eventKinds: Record<string, { icon: string; label: string }> = {
+const eventKinds: Partial<
+  Record<AgentActivityType, { icon: string; label: string }>
+> = {
   read: { icon: 'eye', label: 'Read' },
   proposed: { icon: 'pencil', label: 'Proposed a change' },
+  write: { icon: 'pencil', label: 'Wrote without review' },
   accepted: { icon: 'pencil', label: 'Wrote' },
   rejected: { icon: 'x', label: 'Proposal rejected' },
 }
@@ -24,7 +27,7 @@ function toRow(
   return {
     key,
     noteId: entry.noteId ?? '',
-    type: entry.type as AgentActivityType,
+    type: entry.type,
     icon: kind.icon,
     label: kind.label,
     title: title || 'Untitled note',

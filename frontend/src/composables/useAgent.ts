@@ -29,7 +29,7 @@ export function useAgent() {
   const sessions = computed(() =>
     agentSessions(
       store.agent,
-      new Map(library.activeNotes.map((note) => [note.id, note.title])),
+      new Map(library.allNotes.map((note) => [note.id, note.title])),
     ),
   )
 

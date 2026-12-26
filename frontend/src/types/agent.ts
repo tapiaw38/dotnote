@@ -7,11 +7,21 @@ export type AgentClient = {
   connectedAt: number
 }
 
-export type AgentActivityType = 'read' | 'proposed' | 'accepted' | 'rejected'
+export type AgentActivityType =
+  | 'connected'
+  | 'disconnected'
+  | 'searched'
+  | 'read'
+  | 'write'
+  | 'proposed'
+  | 'accepted'
+  | 'rejected'
+  | 'failed'
+  | 'synchronized'
 
 export type AgentActivity = {
   name: string
-  type: string
+  type: AgentActivityType
   noteId: string | null
   sessionId: string
   at: number
@@ -29,29 +39,21 @@ export type AgentFolderLink = {
   relink: RelinkPreview | null
 }
 
-export type AgentSnapshot = {
-  id: string
-  title: string
-  body: string
-  notebookId: string | null
-  updatedAt: number
-  status: string
-}
-
-export type AgentProposal = {
+export type AgentProposalSummary = {
   id: string
   notebookId: string
   noteId: string
   title: string
   kind: AgentProposalKind
-  before: string
-  after: string
-  templateId: string
-  expected: AgentSnapshot | null
   name: string
   sessionId: string
   createdAt: number
   busy: boolean
+}
+
+export type AgentProposal = AgentProposalSummary & {
+  before: string
+  after: string
   link: AgentFolderLink | null
 }
 
@@ -65,7 +67,7 @@ export type AgentState = {
   connectionSound: boolean
   proposalSound: boolean
   clients: AgentClient[]
-  pending: AgentProposal[]
+  pending: AgentProposalSummary[]
   activity: AgentActivity[]
 }
 
@@ -76,8 +78,6 @@ export type AgentConfigureInput = {
   directWrite?: boolean
   restoreOnLaunch: boolean
 }
-
-export type AgentOutcome = 'accepted' | 'rejected' | 'retry'
 
 export type AgentPanelLayout = {
   expanded: boolean

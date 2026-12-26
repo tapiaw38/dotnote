@@ -7,12 +7,12 @@ type Usecases struct {
 	Configure          ConfigureUsecase
 	RestoreSaved       RestoreSavedUsecase
 	Review             ReviewUsecase
-	Claim              ClaimUsecase
+	Accept             AcceptUsecase
 	Approve            ApproveUsecase
 	SetConnectionSound SetConnectionSoundUsecase
 	SetProposalSound   SetProposalSoundUsecase
 	PlaySound          PlaySoundUsecase
-	Finish             FinishUsecase
+	Reject             RejectUsecase
 	OpenSession        OpenSessionUsecase
 	CloseSession       CloseSessionUsecase
 	CallTool           CallToolUsecase
@@ -24,12 +24,12 @@ func NewUsecases(contextFactory appcontext.Factory) Usecases {
 		Configure:          NewConfigureUsecase(contextFactory),
 		RestoreSaved:       NewRestoreSavedUsecase(contextFactory),
 		Review:             NewReviewUsecase(contextFactory),
-		Claim:              NewClaimUsecase(contextFactory),
+		Accept:             NewAcceptUsecase(contextFactory),
 		Approve:            NewApproveUsecase(contextFactory),
 		SetConnectionSound: NewSetConnectionSoundUsecase(contextFactory),
 		SetProposalSound:   NewSetProposalSoundUsecase(contextFactory),
 		PlaySound:          NewPlaySoundUsecase(contextFactory),
-		Finish:             NewFinishUsecase(contextFactory),
+		Reject:             NewRejectUsecase(contextFactory),
 		OpenSession:        NewOpenSessionUsecase(contextFactory),
 		CloseSession:       NewCloseSessionUsecase(contextFactory),
 		CallTool:           NewCallToolUsecase(contextFactory),

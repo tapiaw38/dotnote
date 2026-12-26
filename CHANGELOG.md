@@ -4,6 +4,24 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Changed
+
+- Direct write for agents only works while proposals are allowed, so turning proposals off leaves the bridge read-only. The Direct write preference is kept.
+
+### Fixed
+
+- Agents connected over MCP recover when Dotnote answers late, restarts or turns the bridge off and on, without restarting their MCP server. A change without a confirmed result is reported as unknown instead of asking the agent to try again.
+- An agent request over 512 KB gets a clear error instead of losing its connection.
+- Closing a second Dotnote window that could not open the profile no longer disconnects the agents of the first one.
+- Preferences show the saved Direct write choice after a restart, so changing another bridge setting does not lose it.
+- If the agent bridge cannot start, the shared notebooks and permissions stay saved for the next launch instead of being erased.
+- Agent proposals and connected agents keep their order, oldest first, instead of moving with every agent action.
+- Agent activity stays fast with many pending proposals of long notes, because their text is only loaded when you review them.
+- Accepting an agent proposal can no longer overwrite a change made at the same moment by a linked folder, the HTTP API or another agent. On a conflict, both the note and the proposal stay.
+- Notes that an agent changes with Direct write appear in the agent activity and are marked in the note list. Notes it moved to Trash open the Trash.
+- `read_note` describes the template of a note with the same fields as `list_templates`.
+- A conflicted copy that an agent moves to another notebook is synchronized again, as when you move it yourself.
+
 ## [0.4.0] - 2026-12-25
 
 ### Added

@@ -27,10 +27,9 @@ import {
   SetNoteStatus,
   SetNoteTags,
   TrashNote,
-  UpdateNoteBody,
 } from '../../../wailsjs/go/wailsadapter/LibraryAPI'
 import { EventsOn } from '../../../wailsjs/runtime/runtime'
-import { wailsadapter } from '../../../wailsjs/go/models'
+import { library, wailsadapter } from '../../../wailsjs/go/models'
 import type { TemplateEntry } from '../../types/templates'
 import type {
   BulkOp,
@@ -38,44 +37,11 @@ import type {
   LibraryTemplate,
   Note,
   NoteQuery,
-  NoteStatus,
   NoteText,
   Notebook,
   NotebookTemplateOption,
 } from '../../types/library'
-
-type RawNote = Awaited<ReturnType<typeof CreateNote>>['data']
-
-function toNote(raw: RawNote): Note {
-  return {
-    id: raw.id,
-    notebookId: raw.notebookId ?? null,
-    title: raw.title ?? '',
-    body: raw.body ?? '',
-    tags: raw.tags ?? [],
-    status: raw.status as NoteStatus,
-    updatedAt: raw.updatedAt,
-    ...(raw.createdAt != null && { createdAt: raw.createdAt }),
-    ...(raw.pinned != null && { pinned: raw.pinned }),
-    ...(raw.deletedAt != null && { deletedAt: raw.deletedAt }),
-    ...(raw.sourceTemplateId != null && {
-      sourceTemplateId: raw.sourceTemplateId,
-    }),
-    ...(raw.agentUnread && { agentUnread: true }),
-    ...(raw.conflictCopy && { conflictCopy: true }),
-    ...(raw.order != null && { order: raw.order }),
-    ...(raw.published && {
-      published: {
-        gistId: raw.published.gistId,
-        url: raw.published.url,
-        updatedAt: raw.published.updatedAt,
-      },
-    }),
-    ...(raw.revisions?.length && {
-      revisions: raw.revisions.map((revision) => ({ ...revision })),
-    }),
-  }
-}
+import { toNote } from './toNote'
 
 const toNotebook = (book: {
   id: string
@@ -173,12 +139,9 @@ export const libraryService = {
       wailsadapter.SaveNoteEditRequest.createFrom({ id, base, edit }),
     )
     return {
-      note: toNote(data.note as RawNote),
+      note: toNote(data.note as library.NoteOutputData),
       copy: data.copy ? toNote(data.copy) : null,
     }
-  },
-  async updateNoteBody(id: string, body: string) {
-    return toNote((await UpdateNoteBody({ id, body })).data)
   },
   async setStatus(id: string, status: string) {
     return toNote((await SetNoteStatus({ id, status })).data)
@@ -216,7 +179,7 @@ export const libraryService = {
     const { data } = await BulkUpdate(
       wailsadapter.BulkUpdateRequest.createFrom(request),
     )
-    return ((data.notes ?? []) as RawNote[]).map(toNote)
+    return ((data.notes ?? []) as library.NoteOutputData[]).map(toNote)
   },
   async bulkRestore(notes: Note[]) {
     await BulkRestore(

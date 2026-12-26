@@ -64,10 +64,11 @@ const editor = reactive(useEditorSettings())
       <input id="agentDirectWrite" v-model="form.directWrite" type="checkbox" />
       <span
         >Direct write<small
-          >Off by default. Lets connected agents create and update shared notes,
-          move them between shared notebooks and move them to Trash without
-          review. Changes are version-checked and marked unread. Linking a
-          folder on disk always needs your approval.</small
+          >Off by default. Only works while proposals are allowed. Lets
+          connected agents create and update shared notes, move them between
+          shared notebooks and move them to Trash without review. Changes are
+          version-checked and marked unread. Linking a folder on disk always
+          needs your approval.</small
         ></span
       >
     </label>

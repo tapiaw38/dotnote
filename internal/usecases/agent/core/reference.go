@@ -15,23 +15,11 @@ type NoteLink struct {
 	Anchor string
 }
 
-type Heading struct {
-	ID   string
-	Text string
-}
-
-type Note struct {
-	ID    string
-	Title string
-}
-
 const space = `\s\x{a0}\x{1680}\x{2000}-\x{200a}\x{2028}\x{2029}\x{202f}\x{205f}\x{3000}\x{feff}`
 
 var (
 	noteLink = regexp.MustCompile(`(?i)^dotnote:([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?:#([\p{L}\p{N}_-]+))?$`)
 	markdown = regexp.MustCompile(`(?i)^\[(?:[^\\\[\]\r\n]|\\[\\\[\]])*\]\((dotnote:[^` + space + `()]+)\)$`)
-	escapes  = regexp.MustCompile(`[\\\[\]]`)
-	runs     = regexp.MustCompile(`[\r\n]+`)
 )
 
 func ParseNoteLink(link string) (NoteLink, bool) {
@@ -55,21 +43,6 @@ func ParseNoteReference(value string) (NoteLink, bool) {
 		return ParseNoteLink(m[1])
 	}
 	return NoteLink{}, false
-}
-
-func NoteLinkText(note Note, heading *Heading) string {
-	title := note.Title
-	if title == "" {
-		title = "Untitled note"
-	}
-	label := title
-	target := "dotnote:" + note.ID
-	if heading != nil {
-		label += " › " + heading.Text
-		target += "#" + heading.ID
-	}
-	label = escapes.ReplaceAllString(runs.ReplaceAllString(label, " "), `\$0`)
-	return "[" + label + "](" + target + ")"
 }
 
 type Fragment struct {

@@ -67,7 +67,7 @@ export function useAgentReview(id: string) {
   async function reject() {
     if (applying.value || finished.value) return
     try {
-      await agentService.finish(id, 'rejected')
+      await agentService.reject(id)
       modal.open({ kind: 'agentProposals' })
     } catch (error) {
       status.value = errorMessage(error)
@@ -99,27 +99,20 @@ export function useAgentReview(id: string) {
     if (item.link) return approveLink()
     applying.value = true
     status.value = ''
-    let claimed = false
-    let saved = false
     try {
       await library.flushSave()
-      const held = await agentService.claim(id)
-      claimed = true
-      const noteId = await library.applyProposal(held)
-      saved = true
+      const note = await agentService.accept(id)
       finished.value = true
-      await agentService.finish(id, 'accepted', noteId)
+      await library.adoptAgentNote(note)
       modal.close()
-      if (!(await library.revealNote(noteId)))
+      if (!(await library.revealNote(note.id)))
         ui.notify(
           `Saved “${item.title}”. It is outside the list you are viewing.`,
           'info',
         )
     } catch (error) {
-      if (claimed && !saved)
-        await agentService.finish(id, 'retry').catch(() => {})
       status.value = errorMessage(error)
-      if (saved) await library.reload()
+      if (finished.value) await library.reload()
     } finally {
       applying.value = false
     }
