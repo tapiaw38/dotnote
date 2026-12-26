@@ -7,7 +7,7 @@ import { useModalStore } from '../stores/modalStore'
 import { useUiStore } from '../stores/uiStore'
 import type { AgentProposal } from '../types/agent'
 import { errorMessage } from '../utils/errors'
-import { proposalExcerpt } from '../utils/proposalExcerpt'
+import { proposalDiff } from '../utils/proposalDiff'
 
 export function useAgentReview(id: string) {
   const library = reactive({
@@ -23,20 +23,22 @@ export function useAgentReview(id: string) {
   const applying = ref(false)
   const finished = ref(false)
 
-  const excerpt = computed(() => {
+  const diff = computed(() => {
     const item = proposal.value
     if (!item || item.link) return null
-    return item.kind === 'status'
-      ? { from: 1, before: item.before, after: item.after }
-      : proposalExcerpt(item.before, item.after)
+    return proposalDiff(item.before, item.after)
   })
   const kindLabel = computed(() => {
     const kind = proposal.value?.kind
     if (kind === 'link') return 'Link a folder on this computer'
     if (kind === 'relink') return 'Move the folder link of a notebook'
     if (kind === 'status') return 'Note status'
-    if (kind === 'patch')
-      return `Changed region, starting at line ${excerpt.value?.from ?? 1}`
+    if (kind === 'patch') {
+      const sections = diff.value ?? []
+      return sections.length > 1
+        ? `${sections.length} changed regions`
+        : `Changed region, starting at line ${sections[0]?.line ?? 1}`
+    }
     return 'New note'
   })
   const header = computed(() => {
@@ -126,7 +128,7 @@ export function useAgentReview(id: string) {
     status,
     applying,
     finished,
-    excerpt,
+    diff,
     kindLabel,
     header,
     back,

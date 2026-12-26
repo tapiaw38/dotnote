@@ -205,6 +205,109 @@ try {
   await page.locator('#agentToggle').click()
   console.log('PASS direct writes are listed in the agent activity')
 
+  const wrongDiffs = await page.evaluate(async () => {
+    const { proposalDiff } = await import('/src/utils/proposalDiff.ts')
+    const pick = (from) => from[Math.floor(Math.random() * from.length)]
+    const wrong = []
+    for (let run = 0; run < 400; run++) {
+      const size = 1 + Math.floor(Math.random() * 30)
+      const before = Array.from({ length: size }, () => pick(['', 'a', 'b', '  c ', '<b>x</b>']))
+      const after = before.flatMap((line) => pick([[line], [line], [line], [line], [], ['new'], [line, 'more']]))
+      if (before.join('\n') === after.join('\n')) continue
+      const old = before.join('\n'), next = after.join('\n')
+      const sections = proposalDiff(old, next)
+      const rebuilt = []
+      let copied = 0
+      for (const { line, blocks } of old && next ? sections : []) {
+        rebuilt.push(...after.slice(copied, line - 1))
+        copied = line - 1
+        for (const { kind, text } of blocks) {
+          const lines = text.slice(0, -1).split('\n')
+          if (kind !== 'added') rebuilt.push(...lines)
+          if (kind === 'removed') continue
+          if (lines.join('\n') !== after.slice(copied, copied + lines.length).join('\n')) wrong.push([old, next])
+          copied += lines.length
+        }
+      }
+      rebuilt.push(...after.slice(copied))
+      if (old && next && rebuilt.join('\n') !== old) wrong.push([old, next])
+    }
+    return wrong
+  })
+  assert.deepEqual(wrongDiffs, [], 'the diff explains every change exactly')
+
+  const showProposal = async (proposal) => {
+    await page.evaluate(async (proposal) => {
+      window.answers['AgentAPI.Review'] = { id: 'p4', notebookId: 'b', noteId: 'n', title: 'beta', kind: 'patch', name: 'Claude', sessionId: 's', createdAt: 1, ...proposal }
+      ;(await import('/src/stores/modalStore.ts')).useModalStore().open({ kind: 'agentReview', proposalId: 'p4' })
+    }, proposal)
+    await page.locator('.agent-diff').waitFor()
+  }
+  const hideProposal = async () => {
+    await page.locator('#closeWorkspace').click()
+    await dialog.waitFor({ state: 'detached' })
+  }
+  const blocks = () =>
+    page.locator('.agent-diff pre').evaluateAll((all) => all.map((pre) => [pre.className.replace('agent-diff-', ''), pre.textContent]))
+  const numbered = Array.from({ length: 40 }, (_, i) => `line ${i + 1}`)
+  const edited = numbered.with(4, '**bold** <!-- hidden --> [text](https://example.com)').toSpliced(30, 1)
+  await showProposal({ before: numbered.join('\n'), after: edited.join('\n') })
+  assert.deepEqual(await blocks(), [
+    ['same', 'line 3\nline 4\n'],
+    ['removed', 'line 5\n'],
+    ['added', '**bold** <!-- hidden --> [text](https://example.com)\n'],
+    ['same', 'line 6\nline 7\n'],
+    ['same', 'line 29\nline 30\n'],
+    ['removed', 'line 31\n'],
+    ['same', 'line 32\nline 33\n'],
+  ])
+  assert.deepEqual(await page.locator('.agent-diff h3').allInnerTexts(), ['Line 3', 'Line 29'])
+  await dialog.getByText('2 changed regions').waitFor()
+  const themeColors = async (theme, colorScheme) => {
+    await page.emulateMedia({ colorScheme })
+    await page.evaluate(async (theme) => (await import('/src/composables/useTheme.ts')).useTheme().setTheme(theme), theme)
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/diff-${theme}-${colorScheme}.png` })
+    return page.evaluate(() => ['added', 'removed'].map((kind) => getComputedStyle(document.querySelector(`.agent-diff-${kind}`)).backgroundColor))
+  }
+  const expectedColors = { dark: ['rgb(27, 70, 50)', 'rgb(77, 35, 44)'], light: ['rgb(211, 240, 221)', 'rgb(251, 220, 222)'] }
+  for (const [theme, scheme, expected] of [['dark', 'light', 'dark'], ['light', 'dark', 'light'], ['system', 'dark', 'dark'], ['system', 'light', 'light']])
+    assert.deepEqual(await themeColors(theme, scheme), expectedColors[expected], `${theme} theme on a ${scheme} system`)
+  await hideProposal()
+
+  await showProposal({ kind: 'create', before: '', after: 'one\n\nthree\n' })
+  assert.deepEqual(await blocks(), [['added', 'one\n\nthree\n\n']])
+  await hideProposal()
+  await showProposal({ kind: 'status', before: 'Active', after: 'Completed' })
+  assert.deepEqual(await blocks(), [['removed', 'Active\n'], ['added', 'Completed\n']])
+  await hideProposal()
+
+  const large = {
+    'every other line of 2000': [Array.from({ length: 1990 }, (_, i) => `line ${i}`), (line, i) => (i % 2 ? line : `${line} changed`)],
+    'every line of 50000': [Array.from({ length: 50000 }, (_, i) => `${i % 10}`), (line) => `x${line}`.slice(0, 1)],
+    'one line of 100000 characters': [['x'.repeat(99990)], (line) => `${line}y`],
+  }
+  for (const [name, [lines, edit]] of Object.entries(large)) {
+    const busy = page.evaluate(() => new Promise((resolve) => {
+      let longest = 0
+      let last = performance.now()
+      window.stopMeasuring = () => resolve(Math.round(longest))
+      const tick = () => {
+        longest = Math.max(longest, performance.now() - last)
+        last = performance.now()
+        setTimeout(tick, 0)
+      }
+      tick()
+    }))
+    await showProposal({ before: lines.join('\n'), after: lines.map(edit).join('\n') })
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0))))
+    await page.evaluate(() => window.stopMeasuring())
+    const pause = await busy
+    console.log(`     ${name}: longest pause ${pause} ms`)
+    assert.ok(pause < 1000, `${name} blocked the window for ${pause} ms`)
+    await hideProposal()
+  }
+  console.log('PASS the review shows an exact diff by lines')
+
   const lines = Array.from({ length: 90 }, (_, i) => `line ${i}`)
   await page.evaluate((body) => {
     const [note] = window.answers['LibraryAPI.LoadLibrary'].notes

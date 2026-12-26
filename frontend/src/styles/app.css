@@ -598,7 +598,7 @@ dialog input, dialog select { width: 100%; padding: 5px 6px; border: 1px solid v
 .agent-scope { border: 1px solid var(--line); border-radius: 4px; margin: 8px 0; }
 #agentBooks { max-height: 145px; overflow: auto; }
 #agentCommands label { margin-top: 12px; }
-.agent-command, .agent-diff pre { overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.55 var(--mono-font); background: var(--list); padding: 8px; margin: 5px 0; border: 1px solid var(--line); border-radius: 4px; }
+.agent-command, .agent-diff { overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.55 var(--mono-font); background: var(--list); padding: 8px; margin: 5px 0; border: 1px solid var(--line); border-radius: 4px; }
 .agent-queue { padding: 0 8px 8px; }
 #agentReview { display: flex; align-items: center; gap: 7px; width: 100%; min-height: 30px; padding: 4px 7px; border: 1px solid var(--guide-ink); border-radius: 5px; background: var(--selected); color: var(--nav-selected-ink); font-weight: 600; text-align: left; }
 #agentReview:hover { background: var(--nav-hover); color: var(--sidebar-ink); }
@@ -625,9 +625,15 @@ dialog input, dialog select { width: 100%; padding: 5px 6px; border: 1px solid v
 .agent-empty { margin: 0; padding: 2px 14px 0; color: var(--sidebar-muted); opacity: .7; }
 .note-item.agent-read { box-shadow: inset 4px 0 #65cfb2; }
 .note-item.agent-write { box-shadow: inset 4px 0 #ec9f11; }
-.agent-diff { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.agent-diff h3 { font-size: 12px; margin: 4px 0; }
-.agent-diff pre { max-height: 42vh; }
+.agent-diff { max-height: 42vh; }
+.agent-diff section + section { margin-top: 8px; padding-top: 4px; border-top: 1px solid var(--line); }
+.agent-diff h3 { margin: 4px 0; color: var(--muted); font: 600 12px var(--ui-font); }
+.agent-diff pre { position: relative; margin: 0; padding-left: 18px; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+.agent-diff pre::before { position: absolute; left: 4px; }
+.agent-diff-added { background: var(--agent-added-bg); }
+.agent-diff-added::before { content: '+'; }
+.agent-diff-removed { background: var(--agent-removed-bg); }
+.agent-diff-removed::before { content: '−'; }
 .agent-sound-actions { margin-bottom: 12px; }
 .agent-link p { margin: 6px 0; overflow-wrap: anywhere; }
 .agent-link pre { max-height: 18vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.55 var(--mono-font); background: var(--list); padding: 8px; margin: 5px 0; border: 1px solid var(--line); border-radius: 4px; }

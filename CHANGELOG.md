@@ -7,6 +7,7 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 ### Changed
 
 - Direct write for agents only works while proposals are allowed, so turning proposals off leaves the bridge read-only. The Direct write preference is kept.
+- Reviewing an agent proposal shows its changes line by line, with the exact text, colors and line numbers. Changes far apart are separate regions, instead of one block with everything between them.
 
 ### Fixed
 

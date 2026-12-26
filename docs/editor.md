@@ -35,3 +35,9 @@
 - A block starts fading only once it has been visible in the editor. Until then a button offers to jump to it; the view moves on its own only when a note with pending changes is opened. Leaving the note keeps the earlier text so the marks come back.
 - The text before the change is kept in memory until the note is shown in the editor. A note that stays in preview keeps it, and restarting the app drops it.
 - A change counts as an agent's when it arrives on a note marked unread by an agent, or from an accepted proposal. Folder sync changes are not marked.
+
+## Agent proposal review
+
+- The review compares lines with the same `diffLines` and `changeHunks` as the editor marks. It shows the Markdown source and never renders it, because a rendered note can hide comments, link targets or attributes from the person approving it.
+- Consecutive lines of the same kind share one element, so a note of thousands of lines adds few nodes and does not block the window.
+- Each block ends with a line break, or a blank last line would not be visible.
