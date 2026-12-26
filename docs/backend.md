@@ -39,6 +39,7 @@
 ## Agent bridge
 
 - Folder links are proposals only the user applies, in any write mode, because note text could talk an agent into asking.
+- `propose_link_folder` checks the folder before the user approves it, so the agent learns whether it exists, its resolved path and how many Markdown files it holds, or how many match when a link moves. It never gets file names or content. The folders a link refuses are refused here too, and the tool needs proposals allowed.
 - A linked notebook exports everything inside it, so linking must not reach notebooks the user did not share.
 - `sync_note` never accepts a filesystem path: the read version authorizes exactly the reviewed revision, and access is checked again before writing.
 - The bridge never holds its lock while calling the synchronizer, which calls back into it.

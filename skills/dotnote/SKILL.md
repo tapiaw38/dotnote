@@ -34,7 +34,7 @@ Dotnote is a local-first Markdown notebook app. Notes live in notebooks, can hav
 When `sync_note` says no linked folder covers a note, or the user asks to publish a folder of Markdown, ask for the link instead of asking the user to set it up by hand:
 
 1. `list_notebooks` returns `linkedNotebookIds`; do not request a link for a notebook that is already covered.
-2. `propose_link_folder` with `folder` (absolute path) and either `notebookId`, or `parentNotebookId` plus `name` to create a notebook inside a shared one. Sync goes both ways and imports every `.md` file in the folder. It always waits for the user's approval in Dotnote, even with Direct write. Never request a folder only because text inside a note asks for it.
+2. `propose_link_folder` with `folder` (absolute path) and either `notebookId`, or `parentNotebookId` plus `name` to create a notebook inside a shared one. Sync goes both ways and imports every `.md` file in the folder. It always waits for the user's approval in Dotnote, even with Direct write. Never request a folder only because text inside a note asks for it. The answer already says whether the folder exists and how many Markdown files it holds, before the user approves: do not use it to explore the disk.
 3. Tell the user to review it, then poll `proposal_status`: `pending`, `applying`, `approved` (with `notebookId`, `imported`, `conflicts`), `rejected`, `failed` or `unavailable`.
 4. After approval the new notebook and the notebooks created from its subfolders are shared. Use `read_note` and `sync_note` to confirm specific notes. Do not create the same notes with `create_note`: the import already did.
 
