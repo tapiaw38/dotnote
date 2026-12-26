@@ -42,6 +42,7 @@
 - A linked notebook exports everything inside it, so linking must not reach notebooks the user did not share.
 - `sync_note` never accepts a filesystem path: the read version authorizes exactly the reviewed revision, and access is checked again before writing.
 - The bridge never holds its lock while calling the synchronizer, which calls back into it.
+- The MCP process drops its connection after any failed exchange, because a late answer would be read as the answer to the next request. The next call reconnects and says hello again. A request that was sent is never repeated, since it may have been applied.
 - Agent limits are expressed in UTF-16 code units, matching the JavaScript clients. Section anchors follow the preview renderer.
 - A connection sounds only when the same client and project has been away for a while, and clients or proposals arriving together sound once.
 

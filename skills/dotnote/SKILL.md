@@ -18,6 +18,11 @@ Dotnote is a local-first Markdown notebook app. Notes live in notebooks, can hav
 - If the user enables **Direct write**, tools `create_note`, `update_note`, `move_note`, `trash_note`, `set_note_tags` and `set_note_status` become available. Always send the version from `read_note`; stale versions are rejected. Direct writes are limited to shared notebooks, record revisions and move deleted notes to Trash only.
 - `sync_note` exports one exact note revision (its `read_note` version) through an existing user-authorized folder binding. It never accepts or returns arbitrary filesystem paths chosen by the agent, never changes bindings, and rejects stale versions, revoked notebook access and sync conflicts. It also refuses a note whose linked file is missing (for example after a branch switch): tell the user to choose “Recreate file” (Volver a crear el archivo) on the note in Dotnote; do not create the file yourself. Only confirm synchronization when it returns `status: "synchronized"` with the relative path.
 
+### When Dotnote restarts or does not answer
+
+- The next tool call reconnects on its own. Versions from `read_note` and proposal IDs belong to the lost connection: read the note again before changing it, and ask the user about proposals made earlier.
+- If a tool that changes something says Dotnote did not confirm the result, the change may already be there. Never repeat it blindly: look for it with `search_notes` or `read_note`, and ask the user whether the proposal is waiting in Dotnote.
+
 ## Saving a spec and syncing it
 
 1. Create the spec in an explicitly shared notebook with `propose_create_note` (ask the user to approve in Dotnote) or `create_note` when Direct write is enabled.
