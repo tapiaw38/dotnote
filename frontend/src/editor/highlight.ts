@@ -1,29 +1,7 @@
-import {
-  HighlightStyle,
-  LanguageDescription,
-  syntaxHighlighting,
-} from '@codemirror/language'
-import { css } from '@codemirror/lang-css'
-import { javascript } from '@codemirror/lang-javascript'
-import { json } from '@codemirror/lang-json'
-import { python } from '@codemirror/lang-python'
+import { HighlightStyle, syntaxHighlighting } from '@codemirror/language'
 import { tags } from '@lezer/highlight'
 
-export const fencedLanguages = [
-  LanguageDescription.of({
-    name: 'JavaScript',
-    alias: ['js', 'jsx', 'mjs'],
-    support: javascript({ jsx: true }),
-  }),
-  LanguageDescription.of({
-    name: 'TypeScript',
-    alias: ['ts', 'tsx'],
-    support: javascript({ typescript: true, jsx: true }),
-  }),
-  LanguageDescription.of({ name: 'Python', alias: ['py'], support: python() }),
-  LanguageDescription.of({ name: 'JSON', support: json() }),
-  LanguageDescription.of({ name: 'CSS', support: css() }),
-]
+export { languages as fencedLanguages } from '@codemirror/language-data'
 
 export const palette = syntaxHighlighting(
   HighlightStyle.define([

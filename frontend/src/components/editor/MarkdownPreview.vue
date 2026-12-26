@@ -190,6 +190,12 @@ async function follow(event: MouseEvent) {
   }
   if (!href || !(href.startsWith('#') || /^dotnote:/i.test(href))) return
   event.preventDefault()
+  if (link?.matches('.footnote-ref, .footnote-backref')) {
+    article.value
+      ?.querySelector(`#${CSS.escape(decodeURIComponent(href.slice(1)))}`)
+      ?.scrollIntoView({ block: 'center' })
+    return
+  }
   try {
     if (href.startsWith('#') && library.noteId) {
       await revealHeading(library.noteId, decodeURIComponent(href.slice(1)))

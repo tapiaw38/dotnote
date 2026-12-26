@@ -4,8 +4,20 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Added
+
+- Code blocks in the preview and in HTML and PDF exports have colors and line numbers, and can show a file name, a starting line and a title.
+- Copy button on code blocks in the preview.
+- The editor highlights more than 100 languages instead of five.
+- Footnotes in the preview.
+
+### Changed
+
+- GitHub alerts such as `> [!WARNING]` keep their color in the preview instead of showing the marker.
+
 ### Fixed
 
+- Searching the preview no longer fails or marks extra letters in text with characters such as `İ`.
 - Exporting a note to PDF on Linux no longer closes the app.
 
 ## [0.3.0] - 2026-12-25

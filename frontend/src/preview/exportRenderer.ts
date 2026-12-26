@@ -1,3 +1,4 @@
+import { codeService } from './codeService'
 import { diagramService } from './diagramService'
 import { renderSwatches } from './swatchService'
 import type { ExportPage } from '../types/export'
@@ -29,6 +30,7 @@ async function renderContent(
     }
   }
   renderSwatches(div)
+  await codeService.render(div)
   for (const code of [
     ...div.querySelectorAll<HTMLElement>('pre > code.language-mermaid'),
   ]) {

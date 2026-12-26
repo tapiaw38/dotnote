@@ -52,4 +52,13 @@ The user can copy a selection as Markdown, drag it as plain text to another inpu
 ## Notes conventions
 
 - Use GitHub-style Markdown alert blocks (`> [!NOTE]`, `> [!WARNING]`), task lists, tables, `$$math$$`, Mermaid diagrams and emoji shortcodes.
+- Start fenced code with its language. When the code comes from a file, say which one and where it starts, so the user can find it:
+
+  ````markdown
+  ```ts filename="src/index.ts" line=70 title="what this shows"
+  const total = 1
+  ```
+  ````
+
+- Use footnotes (`[^why]` with `[^why]: Reason.`) for sources and side remarks. An alert marker such as `[!WARNING]` must be alone on its line.
 - Keep note titles short; use tags and statuses instead of duplicating metadata in the body.

@@ -1,7 +1,9 @@
 import { useNoteList } from './useNoteList'
 import { useEditorSettings } from './useEditorSettings'
+import { useCopyCode } from './useCopyCode'
 import { useFolderSync } from './useFolderSync'
 import { nextTick, onBeforeUnmount, watch, type Ref, reactive } from 'vue'
+import { codeService } from '../preview/codeService'
 import { diagramService } from '../preview/diagramService'
 import { mathService } from '../preview/mathService'
 import { renderSwatches } from '../preview/swatchService'
@@ -13,6 +15,7 @@ export function useNotePreview(target: Ref<HTMLElement | null>) {
   const library = reactive(useNoteList())
   const settings = reactive(useEditorSettings())
   const ui = useUiStore()
+  const copyCode = useCopyCode()
   const sync = reactive(useFolderSync())
   let version = 0
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -54,6 +57,7 @@ export function useNotePreview(target: Ref<HTMLElement | null>) {
       const current = ++version
       if (!element) return
       element.innerHTML = html
+      const highlighted = codeService.render(element, copyCode)
       for (const marker of element.querySelectorAll<HTMLElement>(
         '.md-remote-image',
       )) {
@@ -80,6 +84,8 @@ export function useNotePreview(target: Ref<HTMLElement | null>) {
       }
       await nextTick()
       if (html) {
+        await highlighted
+        if (current !== version) return
         await mathService.render(element)
         renderSwatches(element)
         await diagramService.render(element, () => current === version)
