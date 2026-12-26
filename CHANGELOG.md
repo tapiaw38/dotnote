@@ -4,6 +4,10 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Fixed
+
+- Exporting a note to PDF on Linux no longer closes the app.
+
 ## [0.3.0] - 2026-12-25
 
 ### Added

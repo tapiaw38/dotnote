@@ -30,5 +30,6 @@ Tests create symlinks through `fsutiltest.Symlink`. It skips the test only when 
 ## Desktop
 
 - PDF export runs Microsoft Edge headless on Windows and WebKitGTK on Linux.
+- On Linux the PDF is printed on the GTK thread: `pdf_linux.go` queues the work with `g_idle_add` and waits. GTK calls from the goroutine of the binding crash the app. Without a running GTK loop, as in tests, the caller runs the loop itself.
 - System-wide shortcuts use `RegisterHotKey` on Windows and the XDG portal on Linux. The Windows defaults are `<Ctrl><Alt>d` and `<Ctrl><Alt>n`, because Windows reserves most combinations with its own key.
 - The Windows build has no console. `dotnote --version` attaches to the terminal that launched it; PowerShell does not wait for it unless the output is piped or assigned.
