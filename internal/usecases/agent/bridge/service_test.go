@@ -237,3 +237,28 @@ func TestSuspendingKeepsTheSavedAccess(t *testing.T) {
 	require.NoError(t, err)
 	assert.True(t, restored.Enabled && restored.Writes && restored.DirectWrite)
 }
+
+func TestStateKeepsItsOrder(t *testing.T) {
+	f := newAgentFixture(t)
+	now := time.Unix(1_700_000_000, 0)
+	f.svc.WithClock(func() time.Time { return now })
+	titles, projects := []string{}, []string{}
+	for i := range 12 {
+		name := string(rune('a' + i))
+		titles, projects = append(titles, name), append(projects, name)
+		now = now.Add(time.Second)
+		f.session = f.svc.NewSession()
+		f.call("hello", map[string]any{"name": "agent", "project": name})
+		f.call("propose_create_note", map[string]any{"notebookId": "shared", "title": name, "body": "x"})
+	}
+
+	state := f.svc.Get()
+
+	gotTitles, gotProjects := []string{}, []string{}
+	for i := range state.Pending {
+		gotTitles, gotProjects = append(gotTitles, state.Pending[i].Title), append(gotProjects, state.Clients[i].Project)
+	}
+	assert.Equal(t, titles, gotTitles, "oldest proposal first")
+	assert.Equal(t, projects, gotProjects, "oldest connection first")
+	assert.Equal(t, []string{"second", "shared"}, state.Books)
+}

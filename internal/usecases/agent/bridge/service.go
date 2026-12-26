@@ -1,6 +1,7 @@
 package bridge
 
 import (
+	"cmp"
 	"context"
 	libraryRepo "dotnote/internal/adapters/datasources/repositories/library"
 	"dotnote/internal/adapters/datasources/templates"
@@ -175,6 +176,13 @@ func (s *Service) stateLocked() State {
 	for _, p := range s.pending {
 		pending = append(pending, *p)
 	}
+	slices.Sort(books)
+	slices.SortFunc(clients, func(a, b Client) int {
+		return cmp.Or(cmp.Compare(a.ConnectedAt, b.ConnectedAt), cmp.Compare(a.ID, b.ID))
+	})
+	slices.SortFunc(pending, func(a, b Proposal) int {
+		return cmp.Or(cmp.Compare(a.CreatedAt, b.CreatedAt), cmp.Compare(a.ID, b.ID))
+	})
 	activity := append([]Activity(nil), s.activity...)
 	if len(activity) > 200 {
 		activity = activity[:200]
