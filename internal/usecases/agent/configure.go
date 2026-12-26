@@ -37,13 +37,13 @@ func NewConfigureUsecase(contextFactory appcontext.Factory) ConfigureUsecase {
 
 func (u *configureUsecase) Execute(ctx context.Context, input ConfigureInput) (*ConfigureOutput, apperrors.ApplicationError) {
 	app := u.contextFactory()
-	state, err := app.Agent.Configure(input.Enabled, input.Books, input.AllowProposals, input.RestoreOnLaunch, input.DirectWrite)
+	_, err := app.Agent.Configure(input.Enabled, input.Books, input.AllowProposals, input.RestoreOnLaunch, input.DirectWrite)
 	if err != nil {
 		return nil, engineError(err)
 	}
 	if !input.Enabled {
 		app.Integrations.AgentSocket.Stop()
-	} else if err := startSocket(app, state.RestoreOnLaunch); err != nil {
+	} else if err := startSocket(app); err != nil {
 		return nil, err
 	}
 	app.Agent.Emit()

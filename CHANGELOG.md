@@ -14,6 +14,7 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 - An agent request over 512 KB gets a clear error instead of losing its connection.
 - Closing a second Dotnote window that could not open the profile no longer disconnects the agents of the first one.
 - Preferences show the saved Direct write choice after a restart, so changing another bridge setting does not lose it.
+- If the agent bridge cannot start, the shared notebooks and permissions stay saved for the next launch instead of being erased.
 
 ## [0.4.0] - 2026-12-25
 

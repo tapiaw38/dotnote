@@ -243,3 +243,15 @@ func (mr *MockEngineMockRecorder) Review(id any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Review", reflect.TypeOf((*MockEngine)(nil).Review), id)
 }
+
+// Suspend mocks base method.
+func (m *MockEngine) Suspend() {
+	m.ctrl.T.Helper()
+	m.ctrl.Call(m, "Suspend")
+}
+
+// Suspend indicates an expected call of Suspend.
+func (mr *MockEngineMockRecorder) Suspend() *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Suspend", reflect.TypeOf((*MockEngine)(nil).Suspend))
+}

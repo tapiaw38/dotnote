@@ -213,3 +213,27 @@ func TestSavedDirectWriteIsShownBeforeEnablingAgain(t *testing.T) {
 	assert.True(t, state.DirectWrite, "otherwise the next save from Preferences would lose it")
 	assert.False(t, state.Enabled)
 }
+
+func TestSuspendingKeepsTheSavedAccess(t *testing.T) {
+	f := newAgentFixture(t)
+	f.configure(true, true)
+	f.connect()
+	f.call("propose_create_note", map[string]any{"notebookId": "shared", "title": "New", "body": "x"})
+	saved := f.settings.value
+
+	f.svc.Suspend()
+
+	state := f.svc.Get()
+	assert.Equal(t, saved, f.settings.value)
+	assert.False(t, state.Enabled)
+	assert.Empty(t, state.Pending)
+	assert.ElementsMatch(t, []string{"shared", "second"}, state.Books, "Preferences offer the saved access again")
+	assert.True(t, state.Writes && state.DirectWrite)
+	_, err := f.svc.Dispatch(f.session, "list_notebooks", nil)
+	require.ErrorContains(t, err, "Enable agent access")
+
+	next := New(f.lib, f.settings, "")
+	restored, err := next.RestoreSaved()
+	require.NoError(t, err)
+	assert.True(t, restored.Enabled && restored.Writes && restored.DirectWrite)
+}

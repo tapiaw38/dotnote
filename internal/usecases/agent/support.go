@@ -23,9 +23,10 @@ func socketError(err error) apperrors.ApplicationError {
 	return apperrors.Wrap(mappings.AgentSocketInternalError, err)
 }
 
-func startSocket(app *appcontext.Context, restoreOnLaunch bool) apperrors.ApplicationError {
+func startSocket(app *appcontext.Context) apperrors.ApplicationError {
 	if err := app.Integrations.AgentSocket.Start(); err != nil {
-		_, _ = app.Agent.Configure(false, nil, false, &restoreOnLaunch)
+		app.Agent.Suspend()
+		app.Agent.Emit()
 		return socketError(err)
 	}
 	return nil

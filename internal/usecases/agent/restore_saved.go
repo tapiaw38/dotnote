@@ -36,7 +36,7 @@ func (u *restoreSavedUsecase) Execute(ctx context.Context, input RestoreSavedInp
 		return nil, engineError(err)
 	}
 	if state.Enabled {
-		if err := startSocket(app, state.RestoreOnLaunch); err != nil {
+		if err := startSocket(app); err != nil {
 			return nil, err
 		}
 	}

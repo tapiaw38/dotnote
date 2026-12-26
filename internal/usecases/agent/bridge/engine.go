@@ -8,6 +8,7 @@ type Engine interface {
 	Get() State
 	Configure(enabled bool, books []string, writes bool, restore *bool, direct ...bool) (State, error)
 	RestoreSaved() (State, error)
+	Suspend()
 	Review(id string) (Proposal, error)
 	Claim(id string) (Proposal, error)
 	Approve(id string) (engine.LinkResult, error)

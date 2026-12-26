@@ -27,14 +27,28 @@ func TestUsecases_Errors(t *testing.T) {
 		execute func(agent.Usecases) apperrors.ApplicationError
 		code    string
 	}{
-		"configure rolls back when the socket is taken": {
+		"configure suspends the bridge when the socket is taken": {
 			prepare: func(e *mocks.MockEngine, s *socketMocks.MockSocket) {
 				e.EXPECT().Configure(true, []string{"b"}, false, nil, false).Return(bridge.State{}, nil)
 				s.EXPECT().Start().Return(unixsocket.ErrListening)
-				e.EXPECT().Configure(false, nil, false, gomock.Any()).Return(bridge.State{}, nil)
+				e.EXPECT().Suspend()
+				e.EXPECT().Emit()
 			},
 			execute: func(u agent.Usecases) apperrors.ApplicationError {
 				_, err := u.Configure.Execute(ctx, agent.ConfigureInput{Enabled: true, Books: []string{"b"}})
+				return err
+			},
+			code: "agent:socket-listening:conflict",
+		},
+		"restore suspends the bridge when the socket is taken": {
+			prepare: func(e *mocks.MockEngine, s *socketMocks.MockSocket) {
+				e.EXPECT().RestoreSaved().Return(bridge.State{Enabled: true}, nil)
+				s.EXPECT().Start().Return(unixsocket.ErrListening)
+				e.EXPECT().Suspend()
+				e.EXPECT().Emit()
+			},
+			execute: func(u agent.Usecases) apperrors.ApplicationError {
+				_, err := u.RestoreSaved.Execute(ctx, agent.RestoreSavedInput{})
 				return err
 			},
 			code: "agent:socket-listening:conflict",

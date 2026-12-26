@@ -179,7 +179,11 @@ func (s *Service) stateLocked() State {
 	if len(activity) > 200 {
 		activity = activity[:200]
 	}
-	return State{Enabled: len(s.scope) > 0, SocketPath: s.socketPath, Books: books, Writes: s.writes, DirectWrite: s.directWrite, RestoreOnLaunch: s.settingsValue.RestoreOnLaunch, Clients: clients, Pending: pending, Activity: activity, ConnectionSound: !s.settingsValue.MuteConnectionSound, ProposalSound: !s.settingsValue.MuteProposalSound}
+	writes := s.writes
+	if !s.enabledLocked() && s.settingsValue.Enabled {
+		books, writes = slices.Clone(s.settingsValue.Books), s.settingsValue.Writes
+	}
+	return State{Enabled: s.enabledLocked(), SocketPath: s.socketPath, Books: books, Writes: writes, DirectWrite: s.directWrite, RestoreOnLaunch: s.settingsValue.RestoreOnLaunch, Clients: clients, Pending: pending, Activity: activity, ConnectionSound: !s.settingsValue.MuteConnectionSound, ProposalSound: !s.settingsValue.MuteProposalSound}
 }
 func (s *Service) Configure(enabled bool, books []string, writes bool, restore *bool, direct ...bool) (State, error) {
 	s.mu.Lock()
@@ -231,17 +235,15 @@ func (s *Service) Configure(enabled bool, books []string, writes bool, restore *
 	}
 	s.settingsValue = stored
 	s.directWrite = nextDirect
-	s.scope = map[string]bool{}
-	if enabled {
-		for _, id := range books {
-			s.scope[id] = true
-		}
-		s.writes = writes
-	} else {
-		s.writes = false
-		s.sessions = map[string]*session{}
-		s.pending = map[string]*Proposal{}
+	if !enabled {
+		s.revokeLocked()
+		return s.stateLocked(), nil
 	}
+	s.scope = map[string]bool{}
+	for _, id := range books {
+		s.scope[id] = true
+	}
+	s.writes = writes
 	return s.stateLocked(), nil
 }
 func (s *Service) RestoreSaved() (State, error) {
@@ -282,9 +284,22 @@ func (s *Service) RestoreSaved() (State, error) {
 }
 func (s *Service) Close() {
 	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.disconnectLocked()
+}
+func (s *Service) Suspend() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.revokeLocked()
+}
+func (s *Service) revokeLocked() {
+	s.scope = map[string]bool{}
+	s.writes = false
+	s.disconnectLocked()
+}
+func (s *Service) disconnectLocked() {
 	s.sessions = map[string]*session{}
 	s.pending = map[string]*Proposal{}
-	s.mu.Unlock()
 }
 func (s *Service) NewSession() string {
 	s.mu.Lock()
