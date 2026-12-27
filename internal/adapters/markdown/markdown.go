@@ -47,7 +47,6 @@ func New() *Adapter {
 		goldmark.WithExtensions(
 			extension.Table,
 			extension.Strikethrough,
-			extension.NewFootnote(extension.WithFootnoteIDPrefix([]byte("dn-"))),
 			extension.NewTypographer(extension.WithTypographicSubstitutions(extension.TypographicSubstitutions{
 				extension.LeftDoubleQuote:  []byte("“"),
 				extension.RightDoubleQuote: []byte("”"),
@@ -69,14 +68,16 @@ func New() *Adapter {
 		goldmark.WithParserOptions(
 			parser.WithASTTransformers(
 				util.Prioritized(alertTransformer{}, 40),
+				util.Prioritized(tagTransformer{}, 45),
 				util.Prioritized(mergeTextTransformer{}, 50),
 				util.Prioritized(headingTransformer{}, 100),
 				util.Prioritized(linkTransformer{}, 200),
 				util.Prioritized(taskTransformer{}, 300),
+				util.Prioritized(extension.NewFootnoteASTTransformer(), 999),
 			),
 		),
 		goldmark.WithRendererOptions(
-			renderer.WithNodeRenderers(util.Prioritized(nodeRenderer{}, 1)),
+			renderer.WithNodeRenderers(util.Prioritized(nodeRenderer{}, 1), footnoteRenderer()),
 		),
 	)}
 }
@@ -136,7 +137,14 @@ func (p lineATXParser) Open(parent ast.Node, reader text.Reader, pc parser.Conte
 }
 
 func inlineParsers() []util.PrioritizedValue {
-	out := []util.PrioritizedValue{util.Prioritized(taskParser{}, 0), util.Prioritized(mathParser{}, 0)}
+	out := []util.PrioritizedValue{
+		util.Prioritized(taskParser{}, 0),
+		util.Prioritized(mathParser{}, 0),
+		util.Prioritized(extension.NewFootnoteParser(), 101),
+		util.Prioritized(commentParser{}, 350),
+		util.Prioritized(tagParser{}, 360),
+		util.Prioritized(newBareLinkParser(), 999),
+	}
 	for _, v := range parser.DefaultInlineParsers() {
 		if fmt.Sprintf("%T", v.Value) == "*parser.rawHTMLParser" {
 			continue
@@ -263,7 +271,11 @@ func (mathParser) Parse(parent ast.Node, reader text.Reader, _ parser.Context) a
 }
 
 func blockParsers() []util.PrioritizedValue {
-	out := []util.PrioritizedValue{util.Prioritized(mathBlockParser{}, 450)}
+	out := []util.PrioritizedValue{
+		util.Prioritized(mathBlockParser{}, 450),
+		util.Prioritized(commentBlockParser{}, 850),
+		util.Prioritized(flatFootnoteParser{extension.NewFootnoteBlockParser()}, 999),
+	}
 	for _, v := range parser.DefaultBlockParsers() {
 		switch v.Priority {
 		case 900:
@@ -692,6 +704,9 @@ func (nodeRenderer) RegisterFuncs(reg renderer.NodeRendererFuncRegisterer) {
 	reg.Register(kindTaskDone, renderTaskDone)
 	reg.Register(kindMathInline, renderMathInline)
 	reg.Register(kindMathBlock, renderMathBlock)
+	reg.Register(kindCommentBlock, renderCommentBlock)
+	reg.Register(kindCommentInline, renderCommentInline)
+	reg.Register(kindTagSpan, renderTagSpan)
 }
 
 func renderMathInline(w util.BufWriter, source []byte, n ast.Node, entering bool) (ast.WalkStatus, error) {

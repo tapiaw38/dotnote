@@ -412,6 +412,86 @@ try {
   assert.equal(await mode.textContent(), 'INSERT')
   assert.equal(await body(), '![p](dotnote-asset:x.png)')
 
+  await page.evaluate(() => window.editor.setVim(false))
+  const fenced = async (value, line = 1) => {
+    await load(value, line, `fence ${Math.random()}`)
+    await end()
+  }
+  const dismissed = async () => {
+    await page.waitForTimeout(250)
+    assert.equal(await menu.isVisible(), false)
+  }
+
+  await fenced('')
+  await run('```ts', 'TypeScript')
+  assert.equal(await body(), '```ts\n\n```')
+  assert.deepEqual(await range(), [6, 6])
+
+  await fenced('')
+  await run('```go', 'Go')
+  assert.equal(await body(), '```go\n\n```')
+
+  await fenced('')
+  await run('```', 'Plain text')
+  assert.equal(await body(), '```\n\n```')
+  assert.deepEqual(await range(), [4, 4])
+
+  await fenced('```\ncode\n```')
+  await run('js', 'JavaScript')
+  assert.equal(await body(), '```js\ncode\n```', 'no second closing fence')
+  assert.deepEqual(await range(), [6, 6])
+
+  await fenced('```\n```')
+  await run('py', 'Python')
+  assert.equal(await body(), '```python\n\n```')
+
+  await fenced('\n\n```python\nx = 1\n```')
+  await run('```sql', 'SQL')
+  assert.equal(await body(), '```sql\n\n```\n\n```python\nx = 1\n```')
+
+  await fenced('> ')
+  await run('```rust', 'Rust')
+  assert.equal(await body(), '> ```rust\n> \n> ```')
+
+  await fenced('- ')
+  await run('```yaml', 'YAML')
+  assert.equal(await body(), '- ```yaml\n  \n  ```')
+
+  await fenced('```js\ncode\n', 3)
+  await page.keyboard.type('```')
+  await dismissed()
+  await fenced('```js\ncode\n```')
+  await page.locator('.cm-line').last().click()
+  await end()
+  await dismissed()
+  await fenced('text ')
+  await page.keyboard.type('```ts')
+  await dismissed()
+
+  await fenced('')
+  await page.keyboard.type('```tsx')
+  await offered('TSX')
+  await page.keyboard.type('qq')
+  await menu.waitFor({ state: 'hidden' })
+  await page.keyboard.press('Backspace')
+  await page.keyboard.press('Backspace')
+  await offered('TSX')
+  await page.keyboard.press('Escape')
+  await menu.waitFor({ state: 'hidden' })
+  await page.keyboard.press('Backspace')
+  await dismissed()
+  assert.equal(await body(), '```ts')
+
+  await fenced('- a\n- ', 2)
+  await page.keyboard.type(':smi')
+  await menu.waitFor()
+  await page.keyboard.press('Tab')
+  assert.equal(
+    (await body()).startsWith('- a\n- :smi'),
+    true,
+    'Tab does not indent while the menu is open',
+  )
+
   console.log('PASS slash menu')
 } finally {
   await browser?.close()

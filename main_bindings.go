@@ -25,6 +25,7 @@ func main() {
 			&wailsadapter.SettingsAPI{},
 			&wailsadapter.UIStateAPI{},
 			&wailsadapter.MarkdownAPI{},
+			&wailsadapter.WebPageAPI{},
 			&wailsadapter.AttachmentAPI{},
 			&wailsadapter.LibraryIOAPI{},
 			&wailsadapter.BackupAPI{},

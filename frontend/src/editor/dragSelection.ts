@@ -19,6 +19,12 @@ export function enableSelectionDrag(view: EditorView) {
   const press = (event: MouseEvent) => {
     if (event.button !== 0 || event.detail !== 1 || event.shiftKey) return
     if (!view.contentDOM.contains(event.target as Node)) return
+    if (event.altKey) {
+      const { main } = view.state.selection
+      if (!event.ctrlKey && !main.empty)
+        view.dispatch({ selection: { anchor: main.head } })
+      return
+    }
     if (!view.hasFocus && !view.state.selection.main.empty) view.focus()
     if (insideSelection(view, event)) event.stopPropagation()
   }

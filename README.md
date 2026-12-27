@@ -95,6 +95,22 @@ dotnote --user-data-dir /tmp/dotnote-test
 | `Ctrl+Shift+D` | Focus mode |
 | `Ctrl+,` | Preferences |
 
+In the editor:
+
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl+click` | Add a cursor |
+| `Ctrl+Alt+Up` / `Ctrl+Alt+Down` | Add a cursor above or below |
+| `Alt+drag` | Rectangular selection |
+| `Ctrl+Shift+J` | Select the next occurrence |
+| `Ctrl+Shift+L` | Select all occurrences |
+| `Esc` | Back to one cursor |
+| `Tab` / `Shift+Tab` | Nest or move up list items |
+| `Ctrl+M` | Let Tab move the focus, until pressed again |
+| `Alt+Enter` | Choose what to do with a pasted link |
+
+Some desktops keep `Alt+drag` or `Ctrl+Alt` arrows for moving windows; `Ctrl+click` always works. The occurrence shortcuts can be changed in Preferences → Keybindings; a profile that already uses one of those combinations for another command keeps it, and the new command starts without a shortcut.
+
 You can change them in Preferences → Keybindings.
 
 ## Folder sync

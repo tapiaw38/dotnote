@@ -27,6 +27,7 @@ import (
 	"dotnote/internal/adapters/integrations/indexstatus"
 	keyringstore "dotnote/internal/adapters/integrations/keyring"
 	"dotnote/internal/adapters/integrations/pdf"
+	"dotnote/internal/adapters/integrations/webpage"
 	"dotnote/internal/adapters/markdown"
 	"dotnote/internal/platform/appcontext"
 	"dotnote/internal/platform/config"
@@ -71,6 +72,7 @@ func New(profile config.Profile) *Context {
 		GitHub:          github.NewClient(nil, github.DefaultBaseURL),
 		GitHubSecrets:   keyringstore.NewNamed("dotnote-github", profile.Dir),
 		PDF:             pdf.NewPrinter(),
+		Web:             webpage.NewClient(webpage.Options{}),
 		Renderer:        markdown.New(),
 		Shortcuts:       shortcutsService,
 	}

@@ -20,7 +20,15 @@
       "split": "Ctrl+P",
       "sidebar": "Ctrl+/",
       "focus": "Ctrl+Shift+D",
-      "search": "Ctrl+F"
+      "search": "Ctrl+F",
+      "selectNextOccurrence": {
+        "context": "editor",
+        "keys": "Ctrl+Shift+J"
+      },
+      "selectAllOccurrences": {
+        "context": "editor",
+        "keys": "Ctrl+Shift+L"
+      }
     }
   },
   "orderOptions": [
@@ -94,6 +102,16 @@
       "search",
       "Search notes",
       "Ctrl+F"
+    ],
+    [
+      "selectNextOccurrence",
+      "Select next occurrence",
+      "Ctrl+Shift+J"
+    ],
+    [
+      "selectAllOccurrences",
+      "Select all occurrences",
+      "Ctrl+Shift+L"
     ]
   ],
   "normalize": [
@@ -121,7 +139,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -150,7 +176,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -179,7 +213,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -208,7 +250,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -237,7 +287,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -268,7 +326,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -299,7 +365,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -330,7 +404,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -361,7 +443,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -392,7 +482,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -423,7 +521,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -454,7 +560,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -485,7 +599,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -516,7 +638,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -547,7 +677,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -578,7 +716,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -609,7 +755,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -640,7 +794,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -671,7 +833,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -702,7 +872,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -733,7 +911,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -764,7 +950,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -795,7 +989,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -826,7 +1028,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -857,7 +1067,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -888,7 +1106,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -919,7 +1145,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -951,7 +1185,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -983,7 +1225,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -1014,7 +1264,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -1045,7 +1303,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -1076,7 +1342,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -1107,7 +1381,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -1138,7 +1420,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -1169,7 +1459,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -1200,7 +1498,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -1231,7 +1537,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -1262,7 +1576,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -1293,7 +1615,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -1324,7 +1654,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -1355,7 +1693,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -1386,7 +1732,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -1417,7 +1771,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -1448,7 +1810,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -1479,7 +1849,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -1510,7 +1888,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -1541,7 +1927,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -1572,7 +1966,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -1603,7 +2005,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -1634,7 +2044,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -1675,7 +2093,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+G"
+          "search": "Ctrl+G",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -1708,7 +2134,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -1741,7 +2175,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -1774,7 +2216,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -1807,7 +2257,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -1840,7 +2298,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -1873,7 +2339,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -1907,7 +2381,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -1940,7 +2422,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -1973,7 +2463,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -2014,7 +2512,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -2045,7 +2551,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -2076,7 +2590,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -2108,7 +2630,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -2161,7 +2691,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+G"
+          "search": "Ctrl+G",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     }
@@ -2194,7 +2732,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -2228,7 +2774,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -2262,7 +2816,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -2293,7 +2855,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -2324,7 +2894,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -2379,7 +2957,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+G"
+          "search": "Ctrl+G",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -2478,7 +3064,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+F"
+          "search": "Ctrl+F",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     },
@@ -2522,7 +3116,15 @@
           "split": "Ctrl+P",
           "sidebar": "Ctrl+/",
           "focus": "Ctrl+Shift+D",
-          "search": "Ctrl+G"
+          "search": "Ctrl+G",
+          "selectNextOccurrence": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+J"
+          },
+          "selectAllOccurrences": {
+            "context": "editor",
+            "keys": "Ctrl+Shift+L"
+          }
         }
       }
     }

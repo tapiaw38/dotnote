@@ -3854,6 +3854,18 @@ export namespace wailsadapter {
 		    return a;
 		}
 	}
+	export class GitHubSnippetRequest {
+	    url: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new GitHubSnippetRequest(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.url = source["url"];
+	    }
+	}
 	export class ImportMarkdownFileRequest {
 	    path: string;
 	    notebookId?: string;
@@ -3954,6 +3966,18 @@ export namespace wailsadapter {
 	    }
 	}
 	
+	export class PageTitleRequest {
+	    url: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new PageTitleRequest(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.url = source["url"];
+	    }
+	}
 	export class PublishNoteRequest {
 	    noteId: string;
 	    html: string;
@@ -4614,6 +4638,102 @@ export namespace wailsadapter {
 	        this.patch = source["patch"];
 	    }
 	}
+
+}
+
+export namespace webpage {
+	
+	export class SnippetOutputData {
+	    code: string;
+	    fence: string;
+	    filename: string;
+	    firstLine: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new SnippetOutputData(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.code = source["code"];
+	        this.fence = source["fence"];
+	        this.filename = source["filename"];
+	        this.firstLine = source["firstLine"];
+	    }
+	}
+	export class GetGitHubSnippetOutput {
+	    data: SnippetOutputData;
+	
+	    static createFrom(source: any = {}) {
+	        return new GetGitHubSnippetOutput(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.data = this.convertValues(source["data"], SnippetOutputData);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class PageTitleOutputData {
+	    title: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new PageTitleOutputData(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.title = source["title"];
+	    }
+	}
+	export class GetPageTitleOutput {
+	    data: PageTitleOutputData;
+	
+	    static createFrom(source: any = {}) {
+	        return new GetPageTitleOutput(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.data = this.convertValues(source["data"], PageTitleOutputData);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	
 
 }
 

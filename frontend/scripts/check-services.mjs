@@ -50,6 +50,9 @@ async () => {
   check('folderSync.status null → []', Array.isArray(await (await import('/src/services/folderSync/folderSyncService.ts')).folderSyncService.status()))
   check('markdown.outline null → []', Array.isArray(await (await import('/src/services/markdown/markdownService.ts')).markdownService.outline('x')))
   check('uiState.get null → {}', typeof (await (await import('/src/services/uiState/uiStateService.ts')).uiStateService.get()) === 'object')
+  const web = (await import('/src/services/webpage/webPageService.ts')).webPageService
+  check('webPage.title null → empty', (await web.title('https://example.com')) === '')
+  check('webPage.snippet null → null', (await web.snippet('https://github.com/o/r/blob/m/a#L1')) === null)
   const paths = await import('/src/utils/paths.ts')
   const windows = 'C:\\\\Users\\\\a b\\\\notes\\\\Plan.md'
   check('paths.posix name and folder', paths.baseName('/home/a/Plan.md') === 'Plan.md' && paths.directoryName('/home/a/Plan.md') === '/home/a')

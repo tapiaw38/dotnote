@@ -21,6 +21,11 @@ import {
   type Extension,
 } from '@codemirror/state'
 import {
+  selectNextOccurrence,
+  selectSelectionMatches,
+} from '@codemirror/search'
+import {
+  crosshairCursor,
   drawSelection,
   EditorView,
   highlightActiveLine,
@@ -28,6 +33,7 @@ import {
   keymap,
   lineNumbers,
   placeholder,
+  rectangularSelection,
   scrollPastEnd,
   type KeyBinding,
 } from '@codemirror/view'
@@ -65,6 +71,8 @@ import { installVimClipboard } from './vimClipboard'
 import { installVimMappings } from './vimMappings'
 import { installMappedEx, parseAppEx } from './vimEx'
 import { tableKeys } from './tableKeys'
+import { listKeys } from './listKeys'
+import { urlPaste } from './urlPaste'
 import { tableToolbar } from './tableToolbar'
 import { wrappingExtensions, type WrapMode } from './wrapping'
 
@@ -92,6 +100,7 @@ export function createMarkdownEditor(
     autocomplete,
     openImage,
     vimEx,
+    pasteLinks,
   }: EditorCallbacks,
 ): MarkdownEditor {
   const suggestions = createInlineSuggestions(transport)
@@ -249,6 +258,7 @@ export function createMarkdownEditor(
           ...historyKeymap,
         ]),
         tableKeys((view) => !vimCommands(view)),
+        listKeys((view) => !vimCommands(view)),
         Prec.high(keymap.of(leaveToVim(markdownKeymap))),
         markdown({
           addKeymap: false,
@@ -260,6 +270,7 @@ export function createMarkdownEditor(
         mdAlerts,
         agentChanges,
         autoExtension,
+        pasteLinks ? urlPaste(pasteLinks) : [],
         tableBar.of(hideTableBar ? [] : tableToolbar()),
         imageToolbar(),
         images.of(imageExtension()),
@@ -267,6 +278,9 @@ export function createMarkdownEditor(
         suggestions.extension,
         history(),
         drawSelection(),
+        EditorState.allowMultipleSelections.of(true),
+        rectangularSelection(),
+        crosshairCursor(),
         doubleClickLine,
         caretTheme,
         scrollCaret,
@@ -608,7 +622,11 @@ export function createMarkdownEditor(
     },
     command(name: EditorCommand) {
       view.focus()
-      if (name === 'selectAll') {
+      if (name === 'selectNextOccurrence') {
+        selectNextOccurrence(view)
+      } else if (name === 'selectAllOccurrences') {
+        selectSelectionMatches(view)
+      } else if (name === 'selectAll') {
         selectAll(view)
       } else if (name === 'delete') {
         view.dispatch(view.state.replaceSelection(''), {

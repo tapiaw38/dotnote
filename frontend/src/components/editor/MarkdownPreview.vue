@@ -13,7 +13,8 @@ import { noteLinkText, parseNoteLink } from '../../utils/noteLinks'
 import { copyMenu } from '../../editor/copyLink'
 import ZoomViewer from '../common/ZoomViewer.vue'
 
-const { createFind } = usePreview()
+const { createFind, holdLink, linkAt, opensOutside, openExternal } =
+  usePreview()
 const settings = reactive(useEditorSettings())
 const article = ref<HTMLElement | null>(null)
 useNotePreview(article)
@@ -154,6 +155,7 @@ watch(findQuery, onFindInput)
 onBeforeUnmount(() => finder?.clear())
 
 function previewMenu(event: MouseEvent) {
+  holdLink(event)
   const target = event.target as Element | null
   const heading = target?.closest('h1, h2, h3, h4, h5, h6')
   const slug =
@@ -177,20 +179,24 @@ function previewMenu(event: MouseEvent) {
 }
 
 async function follow(event: MouseEvent) {
-  const link = (event.target as Element).closest('a')
-  const href = link?.getAttribute('href')
-  if (href?.startsWith('dotnote-asset:')) {
-    event.preventDefault()
+  const link = linkAt(event)
+  if (!link) return
+  event.preventDefault()
+  const href = link.getAttribute('href') ?? ''
+  if (opensOutside(href)) {
+    await openExternal(href)
+    return
+  }
+  if (href.startsWith('dotnote-asset:')) {
     try {
-      await saveAttachmentAs(href, link?.textContent?.trim() || 'attachment')
+      await saveAttachmentAs(href, link.textContent?.trim() || 'attachment')
     } catch (error) {
       ui.error = errorMessage(error)
     }
     return
   }
-  if (!href || !(href.startsWith('#') || /^dotnote:/i.test(href))) return
-  event.preventDefault()
-  if (link?.matches('.footnote-ref, .footnote-backref')) {
+  if (!(href.startsWith('#') || /^dotnote:/i.test(href))) return
+  if (link.matches('.footnote-ref, .footnote-backref')) {
     article.value
       ?.querySelector(`#${CSS.escape(decodeURIComponent(href.slice(1)))}`)
       ?.scrollIntoView({ block: 'center' })
@@ -258,6 +264,8 @@ async function follow(event: MouseEvent) {
     class="markdown"
     tabindex="0"
     @click="follow"
+    @auxclick="holdLink"
+    @dragstart="holdLink"
     @contextmenu="previewMenu"
     @dblclick="zoomTarget"
     @keydown="onPreviewKeydown"

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { existsSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
@@ -16,6 +16,225 @@ const executablePath =
         .map((name) => join(cache, name, 'chrome-linux64/chrome'))
         .find(existsSync)
     : undefined)
+const kinds = ['note', 'tip', 'important', 'warning', 'caution']
+const syntaxHtml =
+  '<p>text<sup id="dn-fnref:1"><a href="#dn-fn:1" class="footnote-ref" role="doc-noteref">1</a></sup> H<sub>2</sub>O <mark>key</mark></p>' +
+  kinds
+    .map(
+      (kind) =>
+        `<div class="md-alert md-alert-${kind}" role="note"><p class="md-alert-title">${kind}</p><p>body</p></div>`,
+    )
+    .join('') +
+  '<p>filler</p>'.repeat(80) +
+  '<div class="footnotes" role="doc-endnotes"><hr><ol><li id="dn-fn:1"><p>source <a href="#dn-fnref:1" class="footnote-backref" role="doc-backlink">↩︎</a></p></li></ol></div>'
+
+const linksHtml =
+  '<p><a href="https://example.com/a_(b)?q=~x!">web</a> <a href="mailto:me@example.com">mail</a> <a href="docs/guia.md">relative</a> <a href="/root">root</a> <a href="?q=1">query</a> <a href="//example.com/x">schemeless</a> <a href="ftp://example.com">ftp</a> <a href="">empty</a> <a href="https://example.com/img"><em>nested</em></a></p>'
+
+const contrastOf = (page, selector) =>
+  page.evaluate((selector) => {
+    const context = document.createElement('canvas').getContext('2d')
+    const paint = (color) => {
+      context.fillStyle = color
+      context.fillRect(0, 0, 1, 1)
+    }
+    const luminance = () => {
+      const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].map((v) => {
+        const c = v / 255
+        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+      })
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    }
+    const title = document.querySelector(selector)
+    const chain = []
+    for (let node = title; node; node = node.parentElement) chain.unshift(node)
+    paint('#fff')
+    for (const node of chain) paint(getComputedStyle(node).backgroundColor)
+    const behind = luminance()
+    paint(getComputedStyle(title).color)
+    const ink = luminance()
+    return (Math.max(ink, behind) + 0.05) / (Math.min(ink, behind) + 0.05)
+  }, selector)
+
+async function assertTitleContrast(page, root, label) {
+  for (const kind of kinds) {
+    const ratio = await contrastOf(
+      page,
+      `${root} .md-alert-${kind} .md-alert-title`,
+    )
+    if (process.env.VERBOSE) console.log(label, kind, ratio.toFixed(2))
+    assert.ok(ratio >= 4.5, `${label} ${kind} title contrast ${ratio}`)
+  }
+}
+
+async function checkLinks(page, root, opens) {
+  await page.evaluate(
+    ([root, html]) => {
+      document.querySelector(root).innerHTML = html
+      window.opened = []
+    },
+    [root, linksHtml],
+  )
+  const start = page.url()
+  const links = page.locator(`${root} a`)
+  for (let index = 0; index < (await links.count()); index++) {
+    const link = links.nth(index)
+    if (!(await link.textContent())) continue
+    await link.click()
+    await link.click({ modifiers: ['Control'] })
+    await link.click({ modifiers: ['Shift'] })
+    await link.click({ button: 'middle' })
+    await link.focus()
+    await page.keyboard.press('Enter')
+    for (const type of ['auxclick', 'dragstart', 'contextmenu'])
+      assert.equal(
+        await link.evaluate(
+          (node, type) =>
+            node.dispatchEvent(
+              new MouseEvent(type, { bubbles: true, cancelable: true }),
+            ),
+          type,
+        ),
+        false,
+        `${root} ${type} not held`,
+      )
+  }
+  await page.waitForTimeout(200)
+  assert.equal(page.url(), start)
+  assert.equal(page.context().pages().length, 1)
+  const opened = await page.evaluate(() => window.opened)
+  const times = (address) => opened.filter((url) => url === address).length
+  const expected = opens ? 4 : 0
+  assert.equal(times('https://example.com/a_%28b%29?q=%7Ex%21'), expected)
+  assert.equal(times('mailto:me@example.com'), expected)
+  assert.equal(times('https://example.com/img'), expected)
+  assert.equal(opened.length, expected * 3, `${opened}`)
+}
+
+async function checkSyntaxAndLinks(context, origin) {
+  const page = await context.newPage()
+  const errors = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  await page.setViewportSize({ width: 1200, height: 700 })
+  await page.addInitScript(`
+    const db={notebooks:[{id:'b',name:'B'}],notes:[{id:'n1',notebookId:'b',title:'T',body:'x',tags:[],status:'Active',updatedAt:1}]};
+    window.go=new Proxy({},{get:()=>new Proxy({},{get:()=>new Proxy({},{get:(_,m)=>async()=>{
+      if(m==='ListTemplates'||m==='ListNotebookTemplates'||m==='Status') return {data:[]};
+      if(m==='IndexStatus') return {data:''};
+      if(m==='GetOnboarding') return {data:{hidden:false,completed:[]}};
+      if(m==='LoadLibrary') return {data:JSON.parse(JSON.stringify(db))};
+      if(m==='SearchNotes') return {data:db.notes};
+      if(m==='GetWorkspaceSettings') return {data:{order:'updated-desc',fontSize:14,previewFontSize:15,fontFamily:'mono',wrap:true,shortcuts:{}}};
+      if(m==='RenderNote'||m==='Render') return {data:${JSON.stringify(syntaxHtml)}};
+      if(m==='GetUIState') return {data:{view:'preview',noteId:'n1'}};
+      if(m==='Get'||m==='Load'||m==='State') return {};
+      return null}})})});
+    window.opened=[];
+    window.runtime=new Proxy({},{get:(_,m)=>m==='BrowserOpenURL'?(url)=>window.opened.push(url):()=>()=>{}});
+  `)
+  await page.goto(origin)
+  await page.locator('#preview mark').waitFor()
+  for (const theme of ['light', 'dark']) {
+    const painted = await page.evaluate((theme) => {
+      document.documentElement.dataset.theme = theme
+      const style = (selector) =>
+        getComputedStyle(document.querySelector(`#preview ${selector}`))
+      return {
+        mark: style('mark').backgroundColor,
+        markInk: style('mark').color,
+        ink: style('p:has(mark)').color,
+        sub: style('sub').verticalAlign,
+      }
+    }, theme)
+    assert.notEqual(painted.mark, 'rgba(0, 0, 0, 0)')
+    assert.equal(painted.markInk, painted.ink)
+    assert.equal(painted.sub, 'sub')
+    await assertTitleContrast(page, '#preview', theme)
+  }
+
+  await page.evaluate(async () => {
+    const { createApp } = await import('/@id/vue')
+    const main = await (await fetch('/src/main.ts')).text()
+    const { createPinia } = await import(
+      main.match(/from "([^"]*pinia[^"]*)"/)[1]
+    )
+    const { default: MarkdownView } = await import(
+      '/src/components/common/MarkdownView.vue'
+    )
+    const host = document.createElement('div')
+    host.id = 'second'
+    host.style.cssText =
+      'position:fixed;inset:0;display:flex;background:var(--bg)'
+    document.body.append(host)
+    createApp(MarkdownView, { source: 'x' }).use(createPinia()).mount(host)
+  })
+  await page.locator('#second mark').waitFor()
+  await checkLinks(page, '#second .markdown', false)
+  await page.evaluate(() => document.querySelector('#second').remove())
+  await checkLinks(page, '#preview', true)
+
+  await page.locator('#preview').focus()
+  await page.keyboard.press('Control+f')
+  await page.locator('#previewFindInput').waitFor()
+  const held = await page.evaluate(() => {
+    const prevented = (selector, button) =>
+      ['mousedown', 'mouseup', 'auxclick'].map((type) => {
+        const event = new MouseEvent(type, {
+          button,
+          bubbles: true,
+          cancelable: true,
+        })
+        document.querySelector(selector).dispatchEvent(event)
+        return event.defaultPrevented
+      })
+    return {
+      pane: prevented('.preview-side', 1),
+      note: prevented('#preview', 1),
+      link: prevented('#preview a', 1),
+      findBar: prevented('.preview-find-bar button', 1),
+      findInput: prevented('#previewFindInput', 1).slice(0, 2),
+      leftClick: prevented('#preview', 0).slice(0, 2),
+      editor: prevented('.edit-side .cm-content', 1),
+    }
+  })
+  assert.deepEqual(held, {
+    pane: [true, true, true],
+    note: [true, true, true],
+    link: [true, true, true],
+    findBar: [true, true, true],
+    findInput: [false, false],
+    leftClick: [false, false],
+    editor: [false, false, false],
+  })
+
+  const frame = await page.evaluate(async () => {
+    const { diagramService, diagramFrame } = await import(
+      '/src/preview/diagramService.ts'
+    )
+    const svg = await diagramService.renderSvg(
+      'flowchart TD\n A[go]\n click A href "https://example.com/diagram"',
+      false,
+    )
+    const iframe = diagramFrame(svg)
+    return {
+      reachable: iframe.style.pointerEvents !== 'none' || iframe.tabIndex >= 0,
+      sandbox: iframe.getAttribute('sandbox'),
+    }
+  })
+  assert.deepEqual(frame, { reachable: false, sandbox: '' })
+
+  const style = readFileSync(
+    new URL('../../testdata/golden/html-export/basic.html', import.meta.url),
+    'utf8',
+  ).match(/<style>[\s\S]*<\/style>/)[0]
+  await page.setContent(
+    `<!doctype html>${style}<main class="markdown">${syntaxHtml}</main>`,
+  )
+  await assertTitleContrast(page, 'main', 'export')
+  assert.deepEqual(errors, [])
+  await page.close()
+}
+
 const server = await createServer({ server: { host: '127.0.0.1', port: 0 } })
 let browser
 try {
@@ -326,6 +545,11 @@ try {
   assert.equal(await scroll(), 0, 'the back link returns to the reference')
   assert.equal(await app.getByText('Heading not found').count(), 0)
   console.log('Preview math, swatch and find checks passed')
+  await checkSyntaxAndLinks(
+    await browser.newContext(),
+    server.resolvedUrls.local[0],
+  )
+  console.log('Preview link, tag and contrast checks passed')
 } finally {
   await browser?.close()
   await server.close()

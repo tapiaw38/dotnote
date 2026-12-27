@@ -22,6 +22,16 @@ export const commandRegistry: CommandDefinition[] = [
   { id: 'paste', label: 'Paste', shortcut: 'Ctrl+V' },
   { id: 'delete', label: 'Delete' },
   { id: 'selectAll', label: 'Select all', shortcut: 'Ctrl+A' },
+  {
+    id: 'selectNextOccurrence',
+    label: 'Select next occurrence',
+    shortcut: 'Ctrl+Shift+J',
+  },
+  {
+    id: 'selectAllOccurrences',
+    label: 'Select all occurrences',
+    shortcut: 'Ctrl+Shift+L',
+  },
   { id: 'noteTools', label: 'Note tools' },
   { id: 'inlineAi', label: 'Edit with AI' },
   { id: 'attachFiles', label: 'Attach files' },

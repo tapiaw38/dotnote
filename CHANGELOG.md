@@ -4,6 +4,10 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Changed
+
+- The anchor of a heading no longer includes the names of `<mark>`, `<sub>` or `<sup>` tags, or the text of a comment, so a saved link to such a section points to the new anchor.
+
 ## [0.5.0] - 2026-12-26
 
 ### Changed

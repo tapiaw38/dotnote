@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"dotnote/internal/adapters/datasources/profilefiles"
@@ -87,6 +88,12 @@ func TestShortcutPersistenceLegacyAndRoundTrip(t *testing.T) {
 		t.Fatal(err)
 	}
 	for key, value := range shortcuts {
+		if domain.IsOptionalShortcut(key) {
+			if !strings.Contains(string(value), `"context":"editor"`) {
+				t.Fatalf("%s lost its context: %s", key, value)
+			}
+			continue
+		}
 		var legacyString string
 		if err := json.Unmarshal(value, &legacyString); err != nil {
 			t.Fatalf("default %s was not persisted as legacy string: %s", key, value)
@@ -107,6 +114,34 @@ func TestShortcutPersistenceLegacyAndRoundTrip(t *testing.T) {
 	}
 	if unmarshaled.Shortcuts["newNote"].Keys != "Ctrl+N" || unmarshaled.Shortcuts["preview"].Context != domain.ShortcutContextEditor {
 		t.Fatalf("unmarshal lost bindings: %+v", unmarshaled.Shortcuts)
+	}
+}
+
+func TestProfileWithCustomShortcutsKeepsThemWhenNewOnesArrive(t *testing.T) {
+	saved := []byte(`{"shortcuts":{"newNote":"Ctrl+Shift+J","templates":"Ctrl+T","quick":"Ctrl+G","settings":"Ctrl+,","preview":{"context":"editor","keys":"Ctrl+K P"},"split":"Ctrl+P","sidebar":"Ctrl+/","focus":"Ctrl+Shift+D","search":"Ctrl+F"}}`)
+	want := map[string]domain.ShortcutBinding{
+		"newNote":              {Context: domain.ShortcutContextGlobal, Keys: "Ctrl+Shift+J"},
+		"quick":                {Context: domain.ShortcutContextGlobal, Keys: "Ctrl+G"},
+		"preview":              {Context: domain.ShortcutContextEditor, Keys: "Ctrl+K P"},
+		"selectNextOccurrence": {Context: domain.ShortcutContextEditor, Keys: ""},
+		"selectAllOccurrences": {Context: domain.ShortcutContextEditor, Keys: "Ctrl+Shift+L"},
+	}
+	opened := profilefiles.DecodeWorkspaceSettings(saved)
+	stored, err := profilefiles.MarshalWorkspaceSettings(opened)
+	if err != nil {
+		t.Fatal(err)
+	}
+	reopened := profilefiles.DecodeWorkspaceSettings(stored)
+	updated, err := profilefiles.UpdateWorkspaceSettingsJSON(saved, map[string]json.RawMessage{"spellcheck": json.RawMessage("false")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for stage, settings := range map[string]domain.WorkspaceSettings{"opened": opened, "reopened": reopened, "after another change": updated} {
+		for name, binding := range want {
+			if settings.Shortcuts[name] != binding {
+				t.Fatalf("%s: %s = %+v, want %+v", stage, name, settings.Shortcuts[name], binding)
+			}
+		}
 	}
 }
 

@@ -23,6 +23,7 @@ import { useUiStore } from '../stores/uiStore'
 import { noteLinkText } from '../utils/noteLinks'
 import { pickAttachment } from './useAttachments'
 import { commandRegistry } from '../menus/commands'
+import { useWebPage } from './useWebPage'
 
 export function useMarkdownEditor(host: Ref<HTMLElement | null>) {
   const library = reactive({
@@ -35,6 +36,7 @@ export function useMarkdownEditor(host: Ref<HTMLElement | null>) {
   const ai = reactive(useAi())
   const sync = reactive(useFolderSync())
   const { run } = useCommands()
+  const webPage = useWebPage()
   const editor = shallowRef<MarkdownEditor | null>(null)
   const zoom = ref<{ src: string; alt: string } | null>(null)
 
@@ -96,6 +98,7 @@ export function useMarkdownEditor(host: Ref<HTMLElement | null>) {
         const note = library.allNotes.find((item) => item.id === id)
         return note ? noteLinkText(note) : null
       },
+      pasteLinks: webPage,
       openImage: (src, alt) => {
         zoom.value = { src, alt }
       },

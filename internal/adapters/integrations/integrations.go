@@ -9,6 +9,7 @@ import (
 	"dotnote/internal/adapters/integrations/keyring"
 	"dotnote/internal/adapters/integrations/localapi"
 	"dotnote/internal/adapters/integrations/pdf"
+	"dotnote/internal/adapters/integrations/webpage"
 	"dotnote/internal/adapters/markdown"
 )
 
@@ -20,6 +21,7 @@ type Integrations struct {
 	GitHub          github.Client
 	GitHubSecrets   keyring.Secrets
 	PDF             pdf.Printer
+	Web             webpage.Client
 	Capture         captureclient.Client
 	Renderer        markdown.Renderer
 	Shortcuts       globalhotkeys.Registrar

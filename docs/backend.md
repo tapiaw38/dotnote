@@ -54,6 +54,18 @@
 - A new suggestion supersedes the previous one, and a late cancellation must name the request it belongs to.
 - Imported Electron providers never carry their encrypted keys; they wait for the user to type one.
 
+## Shortcuts
+
+- A saved set missing some commands is completed with their defaults, without resetting the rest. A default already used by another command is left empty; only the occurrence commands may be saved empty from Preferences.
+- 0.5.0 opens such a profile and keeps the other shortcuts, but drops the two occurrence commands the next time it saves any preference.
+
+## Web requests
+
+- `integrations/webpage` only runs on an explicit choice in the editor. It allows `http` and `https`, 8 seconds, 5 redirects and 1 MiB, sends no cookies or credentials, and ignores proxy variables, because through a proxy the destination could not be checked.
+- The destination is checked in `net.Dialer.Control`, on the already resolved address of every connection, which covers redirects and DNS rebinding. IPv4 rejects private, loopback, link-local, CGNAT, multicast and reserved ranges; IPv6 only allows global unicast outside its transition and documentation ranges.
+- Its errors are fixed values. A `net/http` error carries the whole address, and application errors log their cause.
+- GitHub files are read from `raw.githubusercontent.com`, so a branch with `/` needs no API call, and never with the publishing token.
+
 ## Notes order
 
 Notes the user never arranged come first, newest on top. Reordering only trades places among the moved notes, so hidden notes keep their position.

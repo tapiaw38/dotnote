@@ -163,6 +163,8 @@ export function useCommands() {
       case 'paste':
       case 'delete':
       case 'selectAll':
+      case 'selectNextOccurrence':
+      case 'selectAllOccurrences':
         return commands.editorBridge?.command(id)
       default:
         ui.notify(
