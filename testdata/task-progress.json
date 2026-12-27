@@ -148,5 +148,17 @@
   "source": "- <!--\n  note --> [ ] a",
   "done": 0,
   "total": 1
+ },
+ {
+  "name": "task after math block",
+  "source": "$$x$$\n- [ ] a",
+  "done": 0,
+  "total": 1
+ },
+ {
+  "name": "task on the line after a multiline math block",
+  "source": "$$\nx\n$$\n- [x] a",
+  "done": 1,
+  "total": 1
  }
 ]

@@ -210,12 +210,16 @@ func (commentParser) Parse(parent ast.Node, reader text.Reader, pc parser.Contex
 }
 
 func renderCommentBlock(w util.BufWriter, _ []byte, n ast.Node, entering bool) (ast.WalkStatus, error) {
+	return renderTrailingText(w, n, entering), nil
+}
+
+func renderTrailingText(w util.BufWriter, n ast.Node, entering bool) ast.WalkStatus {
 	if !n.HasChildren() {
-		return ast.WalkSkipChildren, nil
+		return ast.WalkSkipChildren
 	}
 	if item, ok := n.Parent().(*ast.ListItem); ok {
 		if list, ok := item.Parent().(*ast.List); ok && list.IsTight {
-			return ast.WalkContinue, nil
+			return ast.WalkContinue
 		}
 	}
 	if entering {
@@ -223,7 +227,7 @@ func renderCommentBlock(w util.BufWriter, _ []byte, n ast.Node, entering bool) (
 	} else {
 		_, _ = w.WriteString("</p>\n")
 	}
-	return ast.WalkContinue, nil
+	return ast.WalkContinue
 }
 
 func renderCommentInline(util.BufWriter, []byte, ast.Node, bool) (ast.WalkStatus, error) {
