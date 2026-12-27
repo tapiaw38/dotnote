@@ -21,22 +21,24 @@ var toolOrder = map[string]int{
 	"propose_patch_note":       6,
 	"propose_set_note_status":  7,
 	"propose_set_task_checked": 8,
-	"create_note":              9,
-	"update_note":              10,
-	"add_attachment":           11,
-	"move_note":                12,
-	"trash_note":               13,
-	"set_note_tags":            14,
-	"set_note_status":          15,
-	"sync_note":                16,
-	"propose_link_folder":      17,
-	"proposal_status":          18,
+	"propose_create_notebook":  9,
+	"create_note":              10,
+	"update_note":              11,
+	"add_attachment":           12,
+	"move_note":                13,
+	"trash_note":               14,
+	"set_note_tags":            15,
+	"set_note_status":          16,
+	"create_notebook":          17,
+	"sync_note":                18,
+	"propose_link_folder":      19,
+	"proposal_status":          20,
 }
 
 var directToolNames = map[string]bool{
 	"create_note": true, "update_note": true, "move_note": true,
 	"trash_note": true, "set_note_tags": true, "set_note_status": true,
-	"add_attachment": true,
+	"add_attachment": true, "create_notebook": true,
 }
 
 type orderedToolTransport struct {

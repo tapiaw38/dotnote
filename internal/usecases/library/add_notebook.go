@@ -33,14 +33,16 @@ func NewAddNotebookUsecase(contextFactory appcontext.Factory) AddNotebookUsecase
 
 func (u *addNotebookUsecase) Execute(ctx context.Context, input AddNotebookInput) (*AddNotebookOutput, apperrors.ApplicationError) {
 	err := updateLibrary(ctx, u.contextFactory(), mappings.LibrarySaveError, func(lib *domain.Library) apperrors.ApplicationError {
-		if lib.HasNotebook(input.Notebook.ID) {
+		switch err := lib.AddNotebook(input.Notebook.toDomain()); err {
+		case nil:
+			return nil
+		case domain.ErrNotebookIDTaken:
 			return apperrors.NewApplicationError(mappings.NotebookCreateConflictError, nil)
-		}
-		if parent := input.Notebook.ParentID; parent != nil && !lib.HasNotebook(*parent) {
+		case domain.ErrNotebookParentMissing:
 			return apperrors.NewApplicationError(mappings.NotebookParentNotFoundError, nil)
+		default:
+			return apperrors.NewApplicationError(mappings.LibrarySaveError, err)
 		}
-		lib.Notebooks = append(lib.Notebooks, input.Notebook.toDomain())
-		return nil
 	})
 	if err != nil {
 		return nil, err

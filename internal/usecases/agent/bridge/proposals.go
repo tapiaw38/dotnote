@@ -24,9 +24,20 @@ type Proposal struct {
 	CreatedAt  int64         `json:"createdAt"`
 	Busy       bool          `json:"busy"`
 	Link       *FolderLink   `json:"link,omitempty"`
+	Linked     bool          `json:"linked,omitempty"`
 }
 
 func (s *Service) propose(lib *domain.Library, c *session, tool string, input map[string]any) (*Proposal, error) {
+	if tool == "propose_create_notebook" {
+		parent, name, err := notebookArguments(input)
+		if err != nil {
+			return nil, err
+		}
+		if err := s.checkNotebookLocked(lib, parent, name); err != nil {
+			return nil, err
+		}
+		return &Proposal{NotebookID: parent, Title: name, Kind: notebookProposal}, nil
+	}
 	if tool == "propose_create_note" {
 		note, err := s.newNoteLocked(lib, input)
 		if err != nil {
@@ -100,6 +111,9 @@ func (s *Service) Review(id string) (Proposal, error) {
 	s.mu.Unlock()
 	if copy.Link != nil {
 		return s.reviewLink(copy)
+	}
+	if copy.Kind == notebookProposal {
+		return s.reviewNotebook(copy)
 	}
 	return copy, nil
 }

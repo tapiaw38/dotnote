@@ -28,7 +28,7 @@ export type AgentActivity = {
 }
 
 export type AgentProposalKind =
-  'create' | 'patch' | 'status' | 'link' | 'relink'
+  'create' | 'patch' | 'status' | 'link' | 'relink' | 'notebook'
 
 export type AgentFolderLink = {
   folder: string
@@ -54,6 +54,7 @@ export type AgentProposalSummary = {
 export type AgentProposal = AgentProposalSummary & {
   before: string
   after: string
+  linked: boolean
   link: AgentFolderLink | null
 }
 

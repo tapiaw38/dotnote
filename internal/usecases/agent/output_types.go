@@ -29,6 +29,7 @@ type (
 		CreatedAt  int64                 `json:"createdAt"`
 		Busy       bool                  `json:"busy"`
 		Link       *FolderLinkOutputData `json:"link,omitempty"`
+		Linked     bool                  `json:"linked"`
 	}
 
 	ProposalSummaryOutputData struct {
@@ -100,6 +101,7 @@ func toProposalOutputData(proposal bridge.Proposal) ProposalOutputData {
 		CreatedAt:  proposal.CreatedAt,
 		Busy:       proposal.Busy,
 		Link:       toFolderLinkOutputData(proposal.Link),
+		Linked:     proposal.Linked,
 	}
 }
 

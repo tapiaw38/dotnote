@@ -71,6 +71,11 @@ func (s *Service) Configure(enabled bool, books []string, writes bool, restore *
 		s.scope[id] = true
 	}
 	s.writes = writes
+	for _, proposal := range s.pending {
+		if proposal.Kind == notebookProposal && (!s.writes || !s.scope[proposal.NotebookID]) {
+			s.closeLocked(proposal, outcome{status: "failed", message: "The notebook could not be created because agent access changed."}, "failed")
+		}
+	}
 	return s.stateLocked(), nil
 }
 

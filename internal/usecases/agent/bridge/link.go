@@ -203,6 +203,15 @@ func (s *Service) reviewLink(p Proposal) (Proposal, error) {
 func (s *Service) Approve(id string) (engine.LinkResult, error) {
 	s.mu.Lock()
 	p := s.pending[id]
+	if p != nil && p.Kind == notebookProposal {
+		result, err := s.approveNotebookLocked(p)
+		listener := s.onLibrary
+		s.mu.Unlock()
+		if err == nil && listener != nil {
+			listener()
+		}
+		return result, err
+	}
 	if p == nil || p.Link == nil || !s.writes || !s.scope[p.NotebookID] || s.linker == nil {
 		s.mu.Unlock()
 		return engine.LinkResult{}, apperrors.NewApplicationError(mappings.AgentProposalNotFoundError, nil)
@@ -251,6 +260,18 @@ func (s *Service) grant(p *Proposal, created []string) (func(), error) {
 			return nil, errUnsharedInside
 		}
 	}
+	undo, err := s.grantLocked(created)
+	if err != nil {
+		return nil, err
+	}
+	return func() {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		undo()
+	}, nil
+}
+
+func (s *Service) grantLocked(created []string) (func(), error) {
 	if len(s.scope)+len(created) > maxBooks {
 		return nil, apperrors.NewApplicationError(mappings.AgentShareLimitConflictError, nil)
 	}
@@ -267,8 +288,6 @@ func (s *Service) grant(p *Proposal, created []string) (func(), error) {
 		s.scope[id] = true
 	}
 	return func() {
-		s.mu.Lock()
-		defer s.mu.Unlock()
 		for _, id := range created {
 			delete(s.scope, id)
 		}

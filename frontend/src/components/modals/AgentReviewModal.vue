@@ -39,6 +39,16 @@ const {
         :link="proposal.link"
         :notebook-id="proposal.notebookId"
       />
+      <template v-else-if="proposal.kind === 'notebook'">
+        <p>
+          This notebook will be shared with connected agents. Other notebooks
+          inside its parent will not be shared automatically.
+        </p>
+        <p v-if="proposal.linked" role="alert" class="dialog-hint">
+          This notebook is inside a linked folder. Its notes will also be
+          synchronized to that folder.
+        </p>
+      </template>
       <TextDiff v-else-if="diff" :sections="diff" />
       <div class="workspace-row">
         <div></div>
@@ -62,7 +72,9 @@ const {
                 ? 'Move folder link'
                 : proposal.link
                   ? 'Link folder'
-                  : 'Accept change'
+                  : proposal.kind === 'notebook'
+                    ? 'Create notebook'
+                    : 'Accept change'
             }}
           </button>
         </div>

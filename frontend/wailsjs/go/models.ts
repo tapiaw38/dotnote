@@ -290,6 +290,7 @@ export namespace agent {
 	    createdAt: number;
 	    busy: boolean;
 	    link?: FolderLinkOutputData;
+	    linked: boolean;
 	
 	    static createFrom(source: any = {}) {
 	        return new ProposalOutputData(source);
@@ -310,6 +311,7 @@ export namespace agent {
 	        this.createdAt = source["createdAt"];
 	        this.busy = source["busy"];
 	        this.link = this.convertValues(source["link"], FolderLinkOutputData);
+	        this.linked = source["linked"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {

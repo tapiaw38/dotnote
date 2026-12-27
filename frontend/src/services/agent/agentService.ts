@@ -47,6 +47,7 @@ function toProposal(raw: RawProposal): AgentProposal {
     ...toSummary(raw),
     before: raw.before ?? '',
     after: raw.after ?? '',
+    linked: raw.linked === true,
     link: raw.link
       ? {
           folder: raw.link.folder,

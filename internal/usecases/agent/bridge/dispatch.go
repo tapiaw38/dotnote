@@ -58,6 +58,9 @@ func (s *Service) Dispatch(sessionID, tool string, input map[string]any) (any, e
 	if client.Client.Name == "" {
 		return nil, apperrors.NewApplicationError(mappings.AgentSessionInvalidError, nil)
 	}
+	if tool == "capabilities" {
+		return map[string]any{"directWrite": s.directWriteLocked()}, nil
+	}
 	if tool == "list_templates" {
 		catalog := builtinTemplates()
 		out := make([]TemplateOutputData, len(catalog))
@@ -118,6 +121,24 @@ func (s *Service) Dispatch(sessionID, tool string, input map[string]any) (any, e
 		s.recordLocked(client.Client.Name, "write", directNoteID(result), sessionID)
 		wrote = s.onLibrary
 		return result, nil
+	case "create_notebook":
+		if !s.directWriteLocked() {
+			return nil, apperrors.NewApplicationError(mappings.AgentDirectWriteForbiddenError, nil)
+		}
+		parent, name, err := notebookArguments(input)
+		if err != nil {
+			return nil, err
+		}
+		if err := s.checkNotebookLocked(lib, parent, name); err != nil {
+			return nil, err
+		}
+		book, err := s.createNotebookLocked(parent, name)
+		if err != nil {
+			return nil, err
+		}
+		s.recordLocked(client.Client.Name, "write", "", sessionID)
+		wrote = s.onLibrary
+		return map[string]any{"id": book.ID, "notebookId": book.ID, "status": "saved", "notebook": NotebookOutputData{ID: book.ID, Name: book.Name, ParentID: book.ParentID}}, nil
 	case "create_note", "update_note", "move_note", "trash_note", "set_note_tags", "set_note_status":
 		if !s.directWriteLocked() {
 			return nil, apperrors.NewApplicationError(mappings.AgentDirectWriteForbiddenError, nil)
@@ -129,7 +150,7 @@ func (s *Service) Dispatch(sessionID, tool string, input map[string]any) (any, e
 		s.recordLocked(client.Client.Name, "write", directNoteID(result), sessionID)
 		wrote = s.onLibrary
 		return result, nil
-	case "propose_create_note", "propose_patch_note", "propose_set_note_status", "propose_set_task_checked":
+	case "propose_create_note", "propose_patch_note", "propose_set_note_status", "propose_set_task_checked", "propose_create_notebook":
 		if !s.writes {
 			return nil, apperrors.NewApplicationError(mappings.AgentAccessLockedError, nil)
 		}
@@ -147,7 +168,7 @@ func (s *Service) Dispatch(sessionID, tool string, input map[string]any) (any, e
 		s.pending[proposal.ID] = proposal
 		s.proposedLocked()
 		s.recordLocked(client.Client.Name, "proposed", proposal.NoteID, sessionID)
-		return map[string]any{"proposalId": proposal.ID, "status": "pending", "message": "The user must review and accept this proposal in Dotnote. No note was changed."}, nil
+		return map[string]any{"proposalId": proposal.ID, "status": "pending", "message": "The user must review and accept this proposal in Dotnote. Nothing was changed."}, nil
 	default:
 		return nil, apperrors.NewApplicationError(mappings.AgentToolInvalidError, nil)
 	}

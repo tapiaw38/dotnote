@@ -106,6 +106,32 @@ try {
   assert.deepEqual(saveDialog.args[0].filters.map(({ name, pattern }) => ({ name, pattern })), [{ name: 'PDF', pattern: '*.pdf' }])
   console.log('PASS agent link approval and PDF file name')
 
+  const notebookReview = async (linked) => {
+    await page.evaluate(async (linked) => {
+      const proposal = { id: 'book-proposal', notebookId: 'b', title: 'API', kind: 'notebook', name: 'Claude', sessionId: 's', createdAt: 1, linked }
+      window.answers['AgentAPI.Review'] = proposal
+      for (const listener of window.listeners['agent:state']) listener({ ...window.answers['AgentAPI.Get'], pending: [proposal] })
+      ;(await import('/src/stores/modalStore.ts')).useModalStore().open({ kind: 'agentProposals' })
+    }, linked)
+    await dialog.getByText('Claude · New notebook').waitFor()
+    await dialog.getByRole('button', { name: 'Review', exact: true }).click()
+    await dialog.getByRole('button', { name: 'Create notebook', exact: true }).waitFor()
+    await dialog.getByText('Claude · API · Book').waitFor()
+    await dialog.getByText(/Other notebooks inside its parent will not be shared automatically/).waitFor()
+  }
+  await notebookReview(true)
+  await dialog.getByRole('alert').getByText(/notes will also be synchronized/).waitFor()
+  assert.equal(await dialog.locator('.text-diff').count(), 0, 'a notebook is not a note diff')
+  await page.locator('#closeWorkspace').click()
+  await dialog.waitFor({ state: 'detached' })
+  assert.equal(await approvals(), 1, 'closing the notebook review does not create it')
+  await notebookReview(false)
+  assert.equal(await dialog.getByRole('alert').count(), 0, 'unlinked notebooks have no folder warning')
+  await dialog.getByRole('button', { name: 'Create notebook', exact: true }).click()
+  await dialog.waitFor({ state: 'detached' })
+  assert.deepEqual((await called('AgentAPI.Approve')).map((call) => call.args), [[{ id: 'p1' }], [{ id: 'book-proposal' }]])
+  console.log('PASS notebook proposals show sharing and linked-folder warnings')
+
   const change = (body, extra) =>
     page.evaluate(
       ({ body, extra }) => {

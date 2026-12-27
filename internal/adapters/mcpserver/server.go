@@ -30,7 +30,16 @@ func New(bridgePath, project string) *Server {
 		return func(ctx context.Context, method string, req mcp.Request) (mcp.Result, error) {
 			if withInfo, ok := req.(interface{ ClientInfo() *mcp.Implementation }); ok && method != "initialize" && method != "tools/call" {
 				if info := withInfo.ClientInfo(); info != nil {
-					_ = s.bridge.ready(ctx, s.hello(info))
+					if err := s.bridge.ready(ctx, s.hello(info)); err != nil {
+						s.directWrite.Store(false)
+					} else if method == "tools/list" {
+						result, err := s.bridge.call(ctx, s.hello(info), "capabilities", nil)
+						if welcome, ok := result.(map[string]any); err == nil && ok {
+							s.welcomed(welcome)
+						} else {
+							s.directWrite.Store(false)
+						}
+					}
 				}
 			}
 			return next(ctx, method, req)
@@ -113,6 +122,7 @@ func baseTools() []ToolDef {
 		{name: "propose_patch_note", description: "Queue exact replacements for review using a version from read_note. Each oldText must match exactly once. To fill a blank note, send a single edit with an empty oldText. Does not write by itself.", schema: object(map[string]any{"noteId": str(1, 8192), "version": id, "edits": map[string]any{"type": "array", "minItems": 1, "maxItems": 20, "items": object(map[string]any{"oldText": str(0, core.MaxBody), "newText": markdown}, "oldText", "newText")}}, "noteId", "version", "edits")},
 		{name: "propose_set_note_status", description: "Queue a change to the entire note’s status for manual review. Requires the version from read_note. Does not write by itself.", schema: object(map[string]any{"noteId": str(1, 8192), "version": id, "status": map[string]any{"type": "string", "enum": []string{"Active", "On hold", "Completed", "Dropped"}}}, "noteId", "version", "status")},
 		{name: "propose_set_task_checked", description: "Queue a checkbox change on a Markdown list item for manual review. Use the 1-based line number in the body returned by read_note, plus its version. Adds a checkbox if the item has none. Does not change the note status or write by itself.", schema: object(map[string]any{"noteId": str(1, 8192), "version": id, "line": map[string]any{"type": "integer", "minimum": 1, "maximum": core.MaxBody + 1}, "checked": map[string]any{"type": "boolean"}}, "noteId", "version", "line", "checked")},
+		{name: "propose_create_notebook", description: "Ask the user to create a notebook inside an explicitly shared notebook. The new notebook will also be shared. Root notebooks are not allowed.", schema: object(map[string]any{"parentNotebookId": id, "name": str(1, 80)}, "parentNotebookId", "name")},
 		{name: "propose_link_folder", description: "Ask the user to link a folder on disk to a notebook, synchronizing Markdown both ways. Give notebookId, or parentNotebookId and name to create a notebook inside a shared one. Always needs the user's approval in Dotnote, even with Direct write. Never replaces a working link; if the notebook's folder is missing, notebookId with the folder's new location proposes moving the link.", schema: object(map[string]any{"folder": str(1, 4096), "notebookId": id, "parentNotebookId": id, "name": str(1, 80)}, "folder")},
 		{name: "proposal_status", description: "Tell whether a proposal made in this session is pending, approved, rejected or failed.", schema: object(map[string]any{"proposalId": id}, "proposalId")},
 		{name: "sync_note", description: "Export the exact note revision read by this agent through its existing authorized folder binding. Never accepts a path, never changes bindings, and confirms only after writing Markdown. Requires read_note version.", schema: object(map[string]any{"noteId": str(1, 8192), "version": id}, "noteId", "version")},
@@ -124,6 +134,7 @@ func directTools() []ToolDef {
 	markdown := str(0, core.MaxBody)
 	statusEnum := map[string]any{"type": "string", "enum": []string{"Active", "On hold", "Completed", "Dropped"}}
 	return []ToolDef{
+		{name: "create_notebook", description: "Create a notebook inside an explicitly shared notebook and share it with agents. Direct write is opt-in in Dotnote. Root notebooks are not allowed.", schema: object(map[string]any{"parentNotebookId": id, "name": str(1, 80)}, "parentNotebookId", "name")},
 		{name: "create_note", description: "Create a note in a shared notebook. Direct write is opt-in in Dotnote.", schema: object(map[string]any{"notebookId": id, "title": str(1, 180), "body": markdown, "templateId": id}, "notebookId", "title", "body")},
 		{name: "update_note", description: "Update a shared note title or body using the version from read_note. Direct write is opt-in in Dotnote.", schema: object(map[string]any{"noteId": str(1, 8192), "version": id, "title": str(1, 180), "body": markdown}, "noteId", "version")},
 		{name: "add_attachment", description: "Append a file to a shared note using its read_note version. Send a file name and base64 data, never a path or URL. Limit 350 KB.", schema: object(map[string]any{"noteId": str(1, 8192), "version": id, "name": str(1, 130), "data": str(1, 477868)}, "noteId", "version", "name", "data")},

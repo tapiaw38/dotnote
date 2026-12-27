@@ -107,7 +107,7 @@ func TestDotnoteMCPBridgeIntegration(t *testing.T) {
 	defer cs.Close()
 	tools, err := cs.ListTools(ctx, nil)
 	require.NoError(t, err)
-	expected := []string{"list_notebooks", "search_notes", "read_note", "read_attachment", "list_templates", "propose_create_note", "propose_patch_note", "propose_set_note_status", "propose_set_task_checked", "sync_note", "propose_link_folder", "proposal_status"}
+	expected := []string{"list_notebooks", "search_notes", "read_note", "read_attachment", "list_templates", "propose_create_note", "propose_patch_note", "propose_set_note_status", "propose_set_task_checked", "propose_create_notebook", "sync_note", "propose_link_folder", "proposal_status"}
 	require.Len(t, tools.Tools, len(expected))
 	gotNames := make([]string, 0, len(tools.Tools))
 	for _, tool := range tools.Tools {
@@ -178,7 +178,7 @@ func TestDotnoteMCPBridgeIntegration(t *testing.T) {
 	defer cs2.Close()
 	tools2, err := cs2.ListTools(ctx, nil)
 	require.NoError(t, err)
-	require.Len(t, tools2.Tools, len(expected)+7)
+	require.Len(t, tools2.Tools, len(expected)+8)
 	call2 := func(name string, args map[string]any) *mcp.CallToolResult {
 		r, e := cs2.CallTool(ctx, &mcp.CallToolParams{Name: name, Arguments: args})
 		require.NoError(t, e)
