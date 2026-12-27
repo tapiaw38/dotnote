@@ -16,25 +16,13 @@
 .dn-action-root {
   position: fixed;
   z-index: 40;
-  --menu-surface: #fff;
-  --menu-ink: #2e3436;
-  --menu-muted: #747879;
-  --menu-active: #3584e4;
-  --menu-active-ink: #fff;
-  --menu-line: #e6e6e6;
-  --menu-shadow: 0 0 0 1px rgb(0 0 0 / 0.14), 0 8px 24px rgb(0 0 0 / 0.28);
-}
-
-@media (prefers-color-scheme: dark) {
-  .dn-action-root {
-    --menu-surface: #2f2f2f;
-    --menu-ink: #eeeeec;
-    --menu-muted: #9a9a99;
-    --menu-active: #15539e;
-    --menu-active-ink: #fff;
-    --menu-line: #2a2a2a;
-    --menu-shadow: 0 0 0 1px rgb(0 0 0 / 0.5), 0 8px 24px rgb(0 0 0 / 0.5);
-  }
+  --menu-surface: var(--action-menu-surface);
+  --menu-ink: var(--action-menu-ink);
+  --menu-muted: var(--action-menu-muted);
+  --menu-active: var(--action-menu-active);
+  --menu-active-ink: var(--action-menu-active-ink);
+  --menu-line: var(--action-menu-line);
+  --menu-shadow: var(--action-menu-shadow);
 }
 
 .dn-action-menu {

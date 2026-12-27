@@ -67,6 +67,13 @@
   --menu-bg: rgb(22 20 21 / .86);
   --menu-border: rgb(255 255 255 / .14);
   --menu-shadow: 0 10px 30px rgb(0 0 0 / .55);
+  --action-menu-surface: #2f2f2f;
+  --action-menu-ink: #eeeeec;
+  --action-menu-muted: #9a9a99;
+  --action-menu-active: #15539e;
+  --action-menu-active-ink: #fff;
+  --action-menu-line: #2a2a2a;
+  --action-menu-shadow: 0 0 0 1px rgb(0 0 0 / 0.5), 0 8px 24px rgb(0 0 0 / 0.5);
 }
 
 :root[data-theme='light'] {
@@ -138,4 +145,11 @@
   --menu-bg: rgb(255 255 255 / .88);
   --menu-border: rgb(0 0 0 / .1);
   --menu-shadow: 0 8px 26px rgb(0 0 0 / .16);
+  --action-menu-surface: #fff;
+  --action-menu-ink: #2e3436;
+  --action-menu-muted: #747879;
+  --action-menu-active: #3584e4;
+  --action-menu-active-ink: #fff;
+  --action-menu-line: #e6e6e6;
+  --action-menu-shadow: 0 0 0 1px rgb(0 0 0 / 0.14), 0 8px 24px rgb(0 0 0 / 0.28);
 }
