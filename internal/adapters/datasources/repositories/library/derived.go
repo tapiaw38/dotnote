@@ -22,27 +22,25 @@ func rebuildCountsTx(ctx context.Context, tx *sql.Tx) error {
 	if _, err := tx.ExecContext(ctx, `DELETE FROM counts`); err != nil {
 		return err
 	}
-	rows, err := tx.QueryContext(ctx, `SELECT id, status_raw, notebook_id, deleted_at FROM notes`)
-	if err != nil {
-		return err
-	}
 	type noteInfo struct {
 		status   string
 		notebook string
 		deleted  bool
 	}
 	infos := map[string]noteInfo{}
-	for rows.Next() {
+	err := eachRow(ctx, tx, func(rows *sql.Rows) error {
 		var id, status string
 		var notebook sql.NullString
 		var deleted sql.NullFloat64
 		if err := rows.Scan(&id, &status, &notebook, &deleted); err != nil {
-			rows.Close()
 			return err
 		}
 		infos[id] = noteInfo{status: status, notebook: notebook.String, deleted: deleted.Valid}
+		return nil
+	}, `SELECT id, status_raw, notebook_id, deleted_at FROM notes`)
+	if err != nil {
+		return err
 	}
-	rows.Close()
 	for id, info := range infos {
 		if info.deleted {
 			continue
@@ -53,20 +51,16 @@ func rebuildCountsTx(ctx context.Context, tx *sql.Tx) error {
 		if err := adjustCount(ctx, tx, "notebook", info.notebook, 1); err != nil {
 			return err
 		}
-		tagRows, err := tx.QueryContext(ctx, `SELECT tag FROM tags WHERE note_id = ?`, id)
+		err := eachRow(ctx, tx, func(rows *sql.Rows) error {
+			var tag string
+			if err := rows.Scan(&tag); err != nil {
+				return err
+			}
+			return adjustCount(ctx, tx, "tag", tag, 1)
+		}, `SELECT tag FROM tags WHERE note_id = ?`, id)
 		if err != nil {
 			return err
 		}
-		for tagRows.Next() {
-			var tag string
-			if tagRows.Scan(&tag) == nil {
-				if err := adjustCount(ctx, tx, "tag", tag, 1); err != nil {
-					tagRows.Close()
-					return err
-				}
-			}
-		}
-		tagRows.Close()
 	}
 	return nil
 }
@@ -78,24 +72,22 @@ func rebuildDerivedTx(ctx context.Context, tx *sql.Tx) error {
 	if _, err := tx.ExecContext(ctx, `CREATE VIRTUAL TABLE notes_fts USING fts5(note_id UNINDEXED, title, body, tokenize='trigram')`); err != nil {
 		return err
 	}
-	rows, err := tx.QueryContext(ctx, `SELECT rowid, id, title_fold, body_fold FROM notes`)
-	if err != nil {
-		return err
-	}
 	type ftsRow struct {
 		rowid                   int64
 		id, titleFold, bodyFold string
 	}
 	var all []ftsRow
-	for rows.Next() {
+	err := eachRow(ctx, tx, func(rows *sql.Rows) error {
 		var row ftsRow
 		if err := rows.Scan(&row.rowid, &row.id, &row.titleFold, &row.bodyFold); err != nil {
-			rows.Close()
 			return err
 		}
 		all = append(all, row)
+		return nil
+	}, `SELECT rowid, id, title_fold, body_fold FROM notes`)
+	if err != nil {
+		return err
 	}
-	rows.Close()
 	for _, row := range all {
 		if _, err := tx.ExecContext(ctx, `INSERT INTO notes_fts(rowid,note_id,title,body) VALUES(?,?,?,?)`, row.rowid, row.id, row.titleFold, row.bodyFold); err != nil {
 			return err

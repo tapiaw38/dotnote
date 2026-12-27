@@ -33,6 +33,34 @@ func validateChangedNote(note domain.Note, bookIDs map[string]bool) error {
 	return nil
 }
 
+func readIfPresent(row *sql.Row, values ...any) (bool, error) {
+	err := row.Scan(values...)
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, nil
+	}
+	return err == nil, err
+}
+
+func uncountNote(ctx context.Context, tx *sql.Tx, id string) error {
+	var status string
+	var notebook sql.NullString
+	var deleted sql.NullFloat64
+	found, err := readIfPresent(tx.QueryRowContext(ctx, `SELECT status_raw, notebook_id, deleted_at FROM notes WHERE id = ?`, id), &status, &notebook, &deleted)
+	if err != nil || !found || deleted.Valid {
+		return err
+	}
+	_ = adjustCount(ctx, tx, "status", status, -1)
+	_ = adjustCount(ctx, tx, "notebook", notebook.String, -1)
+	return eachRow(ctx, tx, func(rows *sql.Rows) error {
+		var tag string
+		if err := rows.Scan(&tag); err != nil {
+			return err
+		}
+		_ = adjustCount(ctx, tx, "tag", tag, -1)
+		return nil
+	}, `SELECT tag FROM tags WHERE note_id = ?`, id)
+}
+
 func (r *repository) save(ctx context.Context, lib *domain.Library) error {
 	if err := ctx.Err(); err != nil {
 		return err
@@ -85,19 +113,17 @@ func (r *repository) save(ctx context.Context, lib *domain.Library) error {
 		bookIDs[book.ID] = true
 	}
 	oldBookExtras := map[string]json.RawMessage{}
-	bookRows, err := tx.QueryContext(ctx, `SELECT id, extra_json FROM notebooks`)
-	if err != nil {
-		return err
-	}
-	for bookRows.Next() {
+	err = eachRow(ctx, tx, func(rows *sql.Rows) error {
 		var id, extra string
-		if err := bookRows.Scan(&id, &extra); err != nil {
-			bookRows.Close()
+		if err := rows.Scan(&id, &extra); err != nil {
 			return err
 		}
 		oldBookExtras[id] = json.RawMessage(extra)
+		return nil
+	}, `SELECT id, extra_json FROM notebooks`)
+	if err != nil {
+		return err
 	}
-	bookRows.Close()
 	if _, err := tx.ExecContext(ctx, `DELETE FROM notebooks`); err != nil {
 		return err
 	}
@@ -112,19 +138,17 @@ func (r *repository) save(ctx context.Context, lib *domain.Library) error {
 		}
 	}
 	oldTemplateExtras := map[string]json.RawMessage{}
-	tRow, err := tx.QueryContext(ctx, `SELECT id, extra_json FROM templates`)
-	if err != nil {
-		return err
-	}
-	for tRow.Next() {
+	err = eachRow(ctx, tx, func(rows *sql.Rows) error {
 		var id, extra string
-		if err := tRow.Scan(&id, &extra); err != nil {
-			tRow.Close()
+		if err := rows.Scan(&id, &extra); err != nil {
 			return err
 		}
 		oldTemplateExtras[id] = json.RawMessage(extra)
+		return nil
+	}, `SELECT id, extra_json FROM templates`)
+	if err != nil {
+		return err
 	}
-	tRow.Close()
 	if _, err := tx.ExecContext(ctx, `DELETE FROM templates`); err != nil {
 		return err
 	}
@@ -200,27 +224,19 @@ func (r *repository) save(ctx context.Context, lib *domain.Library) error {
 		var oldRowID int64
 		if exists {
 			var extra string
-			if err := tx.QueryRowContext(ctx, `SELECT extra_json FROM notes WHERE id = ?`, note.ID).Scan(&extra); err == nil {
+			found, err := readIfPresent(tx.QueryRowContext(ctx, `SELECT extra_json FROM notes WHERE id = ?`, note.ID), &extra)
+			if err != nil {
+				return err
+			}
+			if found {
 				oldExtra = json.RawMessage(extra)
 			}
-			_ = tx.QueryRowContext(ctx, `SELECT rowid FROM notes WHERE id = ?`, note.ID).Scan(&oldRowID)
+			if _, err := readIfPresent(tx.QueryRowContext(ctx, `SELECT rowid FROM notes WHERE id = ?`, note.ID), &oldRowID); err != nil {
+				return err
+			}
 			if derivedOK {
-				var status, notebook string
-				var deleted sql.NullFloat64
-				_ = tx.QueryRowContext(ctx, `SELECT status_raw, notebook_id, deleted_at FROM notes WHERE id = ?`, note.ID).Scan(&status, &notebook, &deleted)
-				if !deleted.Valid {
-					_ = adjustCount(ctx, tx, "status", status, -1)
-					_ = adjustCount(ctx, tx, "notebook", notebook, -1)
-					tagRows, _ := tx.QueryContext(ctx, `SELECT tag FROM tags WHERE note_id = ?`, note.ID)
-					if tagRows != nil {
-						for tagRows.Next() {
-							var tag string
-							if tagRows.Scan(&tag) == nil {
-								_ = adjustCount(ctx, tx, "tag", tag, -1)
-							}
-						}
-						tagRows.Close()
-					}
+				if err := uncountNote(ctx, tx, note.ID); err != nil {
+					return err
 				}
 			}
 			if _, err := tx.ExecContext(ctx, `DELETE FROM notes_fts WHERE rowid = ?`, oldRowID); err != nil && derivedOK {
@@ -254,25 +270,14 @@ func (r *repository) save(ctx context.Context, lib *domain.Library) error {
 				continue
 			}
 			if derivedOK {
-				var status, notebook string
-				var deleted sql.NullFloat64
-				if err := tx.QueryRowContext(ctx, `SELECT status_raw, notebook_id, deleted_at FROM notes WHERE id = ?`, id).Scan(&status, &notebook, &deleted); err == nil && !deleted.Valid {
-					_ = adjustCount(ctx, tx, "status", status, -1)
-					_ = adjustCount(ctx, tx, "notebook", notebook, -1)
-					tagRows, _ := tx.QueryContext(ctx, `SELECT tag FROM tags WHERE note_id = ?`, id)
-					if tagRows != nil {
-						for tagRows.Next() {
-							var tag string
-							if tagRows.Scan(&tag) == nil {
-								_ = adjustCount(ctx, tx, "tag", tag, -1)
-							}
-						}
-						tagRows.Close()
-					}
+				if err := uncountNote(ctx, tx, id); err != nil {
+					return err
 				}
 			}
 			var rowID int64
-			_ = tx.QueryRowContext(ctx, `SELECT rowid FROM notes WHERE id = ?`, id).Scan(&rowID)
+			if _, err := readIfPresent(tx.QueryRowContext(ctx, `SELECT rowid FROM notes WHERE id = ?`, id), &rowID); err != nil {
+				return err
+			}
 			if _, err := tx.ExecContext(ctx, `DELETE FROM notes WHERE id = ?`, id); err != nil {
 				return err
 			}

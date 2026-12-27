@@ -13,6 +13,10 @@ type Counts struct {
 	Notebooks map[string]int
 }
 
+func emptyCounts() Counts {
+	return Counts{Status: map[string]int{}, Tags: map[string]int{}, Notebooks: map[string]int{}}
+}
+
 func (r *repository) Counts(ctx context.Context) (Counts, error) {
 	if err := ctx.Err(); err != nil {
 		return Counts{}, err
@@ -22,53 +26,48 @@ func (r *repository) Counts(ctx context.Context) (Counts, error) {
 	if err := r.check(); err != nil {
 		return Counts{}, err
 	}
-	out := Counts{Status: map[string]int{}, Tags: map[string]int{}, Notebooks: map[string]int{}}
-	rows, err := r.db.QueryContext(ctx, `SELECT kind, key, value FROM counts`)
-	if err == nil {
-		for rows.Next() {
-			var kind, key string
-			var value int
-			if err := rows.Scan(&kind, &key, &value); err != nil {
-				rows.Close()
-				return out, err
-			}
-			switch kind {
-			case "status":
-				out.Status[key] = value
-			case "tag":
-				out.Tags[key] = value
-			case "notebook":
-				out.Notebooks[key] = value
-			}
+	out := emptyCounts()
+	err := eachRow(ctx, r.db, func(rows *sql.Rows) error {
+		var kind, key string
+		var value int
+		if err := rows.Scan(&kind, &key, &value); err != nil {
+			return err
 		}
-		rows.Close()
-		if len(out.Status)+len(out.Tags)+len(out.Notebooks) > 0 {
-			return out, nil
+		switch kind {
+		case "status":
+			out.Status[key] = value
+		case "tag":
+			out.Tags[key] = value
+		case "notebook":
+			out.Notebooks[key] = value
 		}
+		return nil
+	}, `SELECT kind, key, value FROM counts`)
+	if err == nil && len(out.Status)+len(out.Tags)+len(out.Notebooks) > 0 {
+		return out, nil
 	}
+	out = emptyCounts()
 
-	noteRows, err := r.db.QueryContext(ctx, `SELECT id, status_raw, notebook_id, deleted_at FROM notes`)
-	if err != nil {
-		return out, err
-	}
 	type nrow struct {
 		id, status string
 		notebook   sql.NullString
 	}
 	activeRows := []nrow{}
-	for noteRows.Next() {
+	err = eachRow(ctx, r.db, func(rows *sql.Rows) error {
 		var id, status string
 		var notebook sql.NullString
 		var deleted sql.NullFloat64
-		if err := noteRows.Scan(&id, &status, &notebook, &deleted); err != nil {
-			noteRows.Close()
-			return out, err
+		if err := rows.Scan(&id, &status, &notebook, &deleted); err != nil {
+			return err
 		}
 		if !deleted.Valid {
 			activeRows = append(activeRows, nrow{id: id, status: status, notebook: notebook})
 		}
+		return nil
+	}, `SELECT id, status_raw, notebook_id, deleted_at FROM notes`)
+	if err != nil {
+		return out, err
 	}
-	noteRows.Close()
 	for _, row := range activeRows {
 		out.Status[row.status]++
 		if row.notebook.Valid {
@@ -76,17 +75,17 @@ func (r *repository) Counts(ctx context.Context) (Counts, error) {
 		} else {
 			out.Notebooks[""]++
 		}
-		tagRows, err := r.db.QueryContext(ctx, `SELECT tag FROM tags WHERE note_id = ?`, row.id)
+		err := eachRow(ctx, r.db, func(rows *sql.Rows) error {
+			var tag string
+			if err := rows.Scan(&tag); err != nil {
+				return err
+			}
+			out.Tags[tag]++
+			return nil
+		}, `SELECT tag FROM tags WHERE note_id = ?`, row.id)
 		if err != nil {
 			return out, err
 		}
-		for tagRows.Next() {
-			var tag string
-			if tagRows.Scan(&tag) == nil {
-				out.Tags[tag]++
-			}
-		}
-		tagRows.Close()
 	}
 	if err := r.rebuildDerivedCountsOnly(ctx); err == nil {
 		r.derivedNote = ""

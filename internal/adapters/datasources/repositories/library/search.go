@@ -2,6 +2,7 @@ package library
 
 import (
 	"context"
+	"database/sql"
 	"dotnote/internal/adapters/datasources/libraryformat"
 	"dotnote/internal/domain"
 	"dotnote/internal/platform/search"
@@ -108,24 +109,8 @@ func (r *repository) searchSQL(ctx context.Context, options search.Options, useF
 	if options.NotebookID != nil && *options.NotebookID != "" {
 		query = `WITH RECURSIVE sub(id) AS (SELECT ? UNION ALL SELECT n.id FROM notebooks n JOIN sub ON n.parent_id = sub.id) ` + query
 	}
-	rows, err := r.db.QueryContext(ctx, query, args...)
+	notes, err := r.queryNotes(ctx, query, args...)
 	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	notes := []domain.Note{}
-	for rows.Next() {
-		var raw string
-		if err := rows.Scan(&raw); err != nil {
-			return nil, err
-		}
-		var note domain.Note
-		if err := libraryformat.UnmarshalNote([]byte(raw), &note); err != nil {
-			return nil, err
-		}
-		notes = append(notes, note)
-	}
-	if err := rows.Err(); err != nil {
 		return nil, err
 	}
 	search.SortNotes(notes, order)
@@ -139,38 +124,34 @@ func appendAny(args *[]any, values ...any) *[]any {
 
 func (r *repository) canonicalScanSearch(ctx context.Context, options search.Options) ([]domain.Note, error) {
 	lib := &domain.Library{Notebooks: []domain.Notebook{}, Notes: []domain.Note{}}
-	bookRows, err := r.db.QueryContext(ctx, `SELECT notebook_json FROM notebooks ORDER BY seq, rowid`)
-	if err != nil {
-		return nil, err
-	}
-	for bookRows.Next() {
+	err := eachRow(ctx, r.db, func(rows *sql.Rows) error {
 		var raw string
-		if err := bookRows.Scan(&raw); err != nil {
-			bookRows.Close()
-			return nil, err
+		if err := rows.Scan(&raw); err != nil {
+			return err
 		}
 		var book domain.Notebook
 		if libraryformat.UnmarshalNotebook([]byte(raw), &book) == nil {
 			lib.Notebooks = append(lib.Notebooks, book)
 		}
-	}
-	bookRows.Close()
-	noteRows, err := r.db.QueryContext(ctx, `SELECT note_json FROM notes ORDER BY seq, rowid`)
+		return nil
+	}, `SELECT notebook_json FROM notebooks ORDER BY seq, rowid`)
 	if err != nil {
 		return nil, err
 	}
-	for noteRows.Next() {
+	err = eachRow(ctx, r.db, func(rows *sql.Rows) error {
 		var raw string
-		if err := noteRows.Scan(&raw); err != nil {
-			noteRows.Close()
-			return nil, err
+		if err := rows.Scan(&raw); err != nil {
+			return err
 		}
 		var note domain.Note
 		if libraryformat.UnmarshalNote([]byte(raw), &note) == nil {
 			lib.Notes = append(lib.Notes, note)
 		}
+		return nil
+	}, `SELECT note_json FROM notes ORDER BY seq, rowid`)
+	if err != nil {
+		return nil, err
 	}
-	noteRows.Close()
 	return search.VisibleNotes(lib, options), nil
 }
 

@@ -2,6 +2,7 @@ package library
 
 import (
 	"context"
+	"database/sql"
 	"dotnote/internal/adapters/datasources/libraryformat"
 	"encoding/json"
 
@@ -99,40 +100,36 @@ func exportRawQ(ctx context.Context, q queryer) ([]byte, error) {
 		}
 	}
 	notebooks := []any{}
-	rows, err := q.QueryContext(ctx, `SELECT notebook_json FROM notebooks ORDER BY seq, rowid`)
-	if err != nil {
-		return nil, err
-	}
-	for rows.Next() {
+	err := eachRow(ctx, q, func(rows *sql.Rows) error {
 		var raw string
 		if err := rows.Scan(&raw); err != nil {
-			rows.Close()
-			return nil, err
+			return err
 		}
 		var obj any
 		if json.Unmarshal([]byte(raw), &obj) == nil {
 			notebooks = append(notebooks, obj)
 		}
-	}
-	rows.Close()
-	root["notebooks"] = notebooks
-	notes := []any{}
-	rows, err = q.QueryContext(ctx, `SELECT note_json FROM notes ORDER BY seq, rowid`)
+		return nil
+	}, `SELECT notebook_json FROM notebooks ORDER BY seq, rowid`)
 	if err != nil {
 		return nil, err
 	}
-	for rows.Next() {
+	root["notebooks"] = notebooks
+	notes := []any{}
+	err = eachRow(ctx, q, func(rows *sql.Rows) error {
 		var raw string
 		if err := rows.Scan(&raw); err != nil {
-			rows.Close()
-			return nil, err
+			return err
 		}
 		var obj any
 		if json.Unmarshal([]byte(raw), &obj) == nil {
 			notes = append(notes, obj)
 		}
+		return nil
+	}, `SELECT note_json FROM notes ORDER BY seq, rowid`)
+	if err != nil {
+		return nil, err
 	}
-	rows.Close()
 	root["notes"] = notes
 	templates := []any{}
 	hasTemplates := false
@@ -140,55 +137,46 @@ func exportRawQ(ctx context.Context, q queryer) ([]byte, error) {
 	if err := q.QueryRowContext(ctx, `SELECT value FROM meta WHERE key='templates_present'`).Scan(&presence); err == nil && presence == "true" {
 		hasTemplates = true
 	}
-	rows, err = q.QueryContext(ctx, `SELECT template_json FROM templates ORDER BY seq, rowid`)
-	if err != nil {
-		return nil, err
-	}
-	for rows.Next() {
+	err = eachRow(ctx, q, func(rows *sql.Rows) error {
 		hasTemplates = true
 		var raw string
 		if err := rows.Scan(&raw); err != nil {
-			rows.Close()
-			return nil, err
+			return err
 		}
 		var obj any
 		if json.Unmarshal([]byte(raw), &obj) == nil {
 			templates = append(templates, obj)
 		}
+		return nil
+	}, `SELECT template_json FROM templates ORDER BY seq, rowid`)
+	if err != nil {
+		return nil, err
 	}
-	rows.Close()
 	if hasTemplates {
 		root["templates"] = templates
 	}
 	activity := map[string]any{}
-	rows, err = q.QueryContext(ctx, `SELECT day, created, edited FROM activity`)
-	if err != nil {
-		return nil, err
-	}
-	for rows.Next() {
+	err = eachRow(ctx, q, func(rows *sql.Rows) error {
 		var day string
 		var created, edited int
 		if err := rows.Scan(&day, &created, &edited); err != nil {
-			rows.Close()
-			return nil, err
+			return err
 		}
 		activity[day] = map[string]int{"created": created, "edited": edited}
+		return nil
+	}, `SELECT day, created, edited FROM activity`)
+	if err != nil {
+		return nil, err
 	}
-	rows.Close()
 	if len(activity) > 0 {
 		root["activity"] = activity
 	}
 	dedupeDay := ""
 	var dedupeIDs []string
-	rows, err = q.QueryContext(ctx, `SELECT day, note_id FROM activity_dedupe ORDER BY day DESC, position, note_id`)
-	if err != nil {
-		return nil, err
-	}
-	for rows.Next() {
+	err = eachRow(ctx, q, func(rows *sql.Rows) error {
 		var day, id string
 		if err := rows.Scan(&day, &id); err != nil {
-			rows.Close()
-			return nil, err
+			return err
 		}
 		if dedupeDay == "" {
 			dedupeDay = day
@@ -196,8 +184,11 @@ func exportRawQ(ctx context.Context, q queryer) ([]byte, error) {
 		if day == dedupeDay {
 			dedupeIDs = append(dedupeIDs, id)
 		}
+		return nil
+	}, `SELECT day, note_id FROM activity_dedupe ORDER BY day DESC, position, note_id`)
+	if err != nil {
+		return nil, err
 	}
-	rows.Close()
 	if dedupeDay != "" {
 		root["activityDay"] = dedupeDay
 		root["activityIds"] = dedupeIDs
