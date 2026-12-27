@@ -144,6 +144,21 @@ func (mr *MockRepositoryMockRecorder) Initialize(arg0, arg1 any) *gomock.Call {
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Initialize", reflect.TypeOf((*MockRepository)(nil).Initialize), arg0, arg1)
 }
 
+// ListLinkCandidates mocks base method.
+func (m *MockRepository) ListLinkCandidates(arg0 context.Context, arg1 library.ListLinkCandidatesFilterOptions) ([]domain.Note, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListLinkCandidates", arg0, arg1)
+	ret0, _ := ret[0].([]domain.Note)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListLinkCandidates indicates an expected call of ListLinkCandidates.
+func (mr *MockRepositoryMockRecorder) ListLinkCandidates(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListLinkCandidates", reflect.TypeOf((*MockRepository)(nil).ListLinkCandidates), arg0, arg1)
+}
+
 // ListNotes mocks base method.
 func (m *MockRepository) ListNotes(arg0 context.Context, arg1 library.ListNotesFilterOptions) ([]domain.Note, error) {
 	m.ctrl.T.Helper()

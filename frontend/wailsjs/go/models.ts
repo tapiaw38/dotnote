@@ -1375,6 +1375,56 @@ export namespace htmlexport {
 
 export namespace library {
 	
+	export class BacklinkLineOutputData {
+	    line: number;
+	    text: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new BacklinkLineOutputData(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.line = source["line"];
+	        this.text = source["text"];
+	    }
+	}
+	export class BacklinkOutputData {
+	    noteId: string;
+	    title: string;
+	    notebookId?: string;
+	    lines: BacklinkLineOutputData[];
+	
+	    static createFrom(source: any = {}) {
+	        return new BacklinkOutputData(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.noteId = source["noteId"];
+	        this.title = source["title"];
+	        this.notebookId = source["notebookId"];
+	        this.lines = this.convertValues(source["lines"], BacklinkLineOutputData);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
 	export class RevisionOutputData {
 	    title: string;
 	    body: string;
@@ -1759,6 +1809,36 @@ export namespace library {
 		    return a;
 		}
 	}
+	export class ListBacklinksOutput {
+	    data: BacklinkOutputData[];
+	
+	    static createFrom(source: any = {}) {
+	        return new ListBacklinksOutput(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.data = this.convertValues(source["data"], BacklinkOutputData);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
 	export class NotebookTemplateNoteOutputData {
 	    book: string;
 	    title: string;
@@ -2102,11 +2182,11 @@ export namespace library {
 	export class SearchTermOutputData {
 	    field: string;
 	    value: string;
-
+	
 	    static createFrom(source: any = {}) {
 	        return new SearchTermOutputData(source);
 	    }
-
+	
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.field = source["field"];
@@ -2145,7 +2225,7 @@ export namespace library {
 		    return a;
 		}
 	}
-
+	
 	export class SetNotePinnedOutput {
 	    data: NoteOutputData;
 	
@@ -3911,6 +3991,18 @@ export namespace wailsadapter {
 	        this.path = source["path"];
 	        this.notebookId = source["notebookId"];
 	        this.createNotebook = source["createNotebook"];
+	    }
+	}
+	export class ListBacklinksRequest {
+	    noteId: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new ListBacklinksRequest(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.noteId = source["noteId"];
 	    }
 	}
 	export class MarkNoteAgentUnreadRequest {

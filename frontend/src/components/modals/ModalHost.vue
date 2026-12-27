@@ -4,6 +4,7 @@ import ActivityModal from './ActivityModal.vue'
 import AgentProposalsModal from './AgentProposalsModal.vue'
 import AgentReviewModal from './AgentReviewModal.vue'
 import AiEditModal from './AiEditModal.vue'
+import BacklinksModal from './BacklinksModal.vue'
 import ConfirmModal from './ConfirmModal.vue'
 import EditTemplateModal from './EditTemplateModal.vue'
 import LinkPickerModal from './LinkPickerModal.vue'
@@ -61,6 +62,10 @@ const modal = useModalStore()
       v-else-if="modal.current.kind === 'removeTemplate'"
       kind="removeTemplate"
       :target-id="modal.current.templateId"
+    />
+    <BacklinksModal
+      v-else-if="modal.current.kind === 'backlinks'"
+      :note-id="modal.current.noteId"
     />
     <OutlineModal
       v-else-if="modal.current.kind === 'outline'"

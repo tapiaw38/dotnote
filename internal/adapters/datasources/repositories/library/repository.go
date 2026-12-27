@@ -21,6 +21,7 @@ type (
 		Initialize(context.Context, *domain.Library) error
 		GetNote(context.Context, GetNoteFilterOptions) (*domain.Note, error)
 		ListNotes(context.Context, ListNotesFilterOptions) ([]domain.Note, error)
+		ListLinkCandidates(context.Context, ListLinkCandidatesFilterOptions) ([]domain.Note, error)
 		UpdateNoteText(context.Context, string, time.Time, func(*domain.Note) error) error
 		Counts(context.Context) (Counts, error)
 		HasLibrary(context.Context) error
@@ -54,6 +55,10 @@ type (
 
 	GetNoteFilterOptions struct {
 		ID string
+	}
+
+	ListLinkCandidatesFilterOptions struct {
+		TargetID string
 	}
 
 	ListNotesFilterOptions struct {

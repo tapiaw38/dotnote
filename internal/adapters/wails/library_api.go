@@ -50,6 +50,12 @@ func (a *LibraryAPI) SearchNotes(request SearchNotesRequest) (*library.SearchNot
 	})
 }
 
+func (a *LibraryAPI) ListBacklinks(request ListBacklinksRequest) (*library.ListBacklinksOutput, error) {
+	return respond(a.access, func(ctx context.Context) (*library.ListBacklinksOutput, apperrors.ApplicationError) {
+		return a.usecases.ListBacklinks.Execute(ctx, library.ListBacklinksInput{NoteID: request.NoteID})
+	})
+}
+
 func (a *LibraryAPI) CreateNote(request CreateNoteRequest) (*library.CreateNoteOutput, error) {
 	return respond(a.access, func(ctx context.Context) (*library.CreateNoteOutput, apperrors.ApplicationError) {
 		return a.usecases.CreateNote.Execute(ctx, library.CreateNoteInput{Note: NoteRequest(request).fields()})

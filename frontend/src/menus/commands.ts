@@ -40,6 +40,7 @@ export const commandRegistry: CommandDefinition[] = [
   { id: 'pasteImage', label: 'Paste image' },
   { id: 'outline', label: 'Outline' },
   { id: 'link', label: 'Insert note link' },
+  { id: 'backlinks', label: 'Backlinks…' },
   { id: 'revisions', label: 'Revision history' },
   { id: 'saveTemplate', label: 'Save as template' },
   { id: 'duplicate', label: 'Duplicate', shortcut: 'Ctrl+D' },

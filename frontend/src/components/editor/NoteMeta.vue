@@ -88,6 +88,18 @@ const ownIcon = computed(() => lucideName(notebook.value?.icon) !== null)
         :known="knownTags"
         @change="emit('tags', $event)"
       />
+      <button
+        v-if="backlinkCount"
+        id="backlinkCount"
+        type="button"
+        class="note-backlinks"
+        title="Show backlinks"
+        :aria-label="`${backlinkCount} ${backlinkCount === 1 ? 'backlink' : 'backlinks'}`"
+        @click="emit('backlinks')"
+      >
+        <UiIcon name="file-text" />{{ backlinkCount }}
+        <span>{{ backlinkCount === 1 ? 'backlink' : 'backlinks' }}</span>
+      </button>
     </div>
   </div>
 </template>

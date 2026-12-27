@@ -99,6 +99,7 @@ export function useCommands() {
       case 'forward':
         return library.stepNote(1)
       case 'outline':
+      case 'backlinks':
       case 'revisions':
       case 'saveTemplate':
       case 'link': {

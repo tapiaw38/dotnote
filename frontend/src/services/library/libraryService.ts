@@ -4,6 +4,7 @@ import {
   BulkUpdate,
   CreateNotebookFromTemplate,
   IndexStatus,
+  ListBacklinks,
   DeleteNotebook,
   RenameNotebook,
   CreateNote,
@@ -32,6 +33,7 @@ import { EventsOn } from '../../../wailsjs/runtime/runtime'
 import { library, wailsadapter } from '../../../wailsjs/go/models'
 import type { TemplateEntry } from '../../types/templates'
 import type {
+  Backlink,
   BulkOp,
   Library,
   LibraryTemplate,
@@ -40,6 +42,8 @@ import type {
   NoteText,
   Notebook,
   NotebookTemplateOption,
+  SearchResult,
+  SearchTerm,
 } from '../../types/library'
 import { toNote } from './toNote'
 
@@ -81,14 +85,29 @@ export const libraryService = {
       ),
     }
   },
-  async search(query: NoteQuery): Promise<string[]> {
+  async search(query: NoteQuery): Promise<SearchResult> {
     const result = await SearchNotes(
       wailsadapter.SearchNotesRequest.createFrom({
         ...query,
         notebookId: query.notebookId ?? undefined,
       }),
     )
-    return (result?.data ?? []).map((note) => note.id)
+    return {
+      ids: (result?.data ?? []).map((note) => note.id),
+      terms: (result?.terms ?? []).map(({ field, value }): SearchTerm => ({
+        field: field === 'title' ? 'title' : '',
+        value,
+      })),
+    }
+  },
+  async backlinks(noteId: string): Promise<Backlink[]> {
+    const data = (await ListBacklinks({ noteId }))?.data
+    return (data ?? []).map((item) => ({
+      noteId: item.noteId,
+      title: item.title,
+      notebookId: item.notebookId ?? null,
+      lines: (item.lines ?? []).map(({ line, text }) => ({ line, text })),
+    }))
   },
   async createNote(note: Note) {
     return toNote(

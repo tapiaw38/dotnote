@@ -15,6 +15,7 @@ export type ModalState =
   | { kind: 'removeTemplate'; templateId: string }
   | { kind: 'deleteNote'; noteId: string }
   | { kind: 'outline'; noteId: string }
+  | { kind: 'backlinks'; noteId: string }
   | { kind: 'linkPicker'; noteId: string }
   | { kind: 'revisions'; noteId: string }
   | { kind: 'revisionPreview'; noteId: string; index: number }

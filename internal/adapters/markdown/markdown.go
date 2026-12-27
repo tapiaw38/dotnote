@@ -36,6 +36,7 @@ type Renderer interface {
 	Render(src string) string
 	RenderPreview(src string, images ImageResolver) string
 	Outline(src string) []Heading
+	NoteLinks(src string) []NoteLink
 }
 
 type Adapter struct {

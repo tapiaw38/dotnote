@@ -24,6 +24,7 @@ export const useLibraryStore = (service: LibraryService) =>
   defineStore('library', () => {
     const library = ref<Library | null>(null)
     const loadError = ref('')
+    const revision = ref(0)
     const notebookTemplates = ref<NotebookTemplateOption[]>([])
 
     const notebooks = computed(() => library.value?.notebooks ?? [])
@@ -85,10 +86,12 @@ export const useLibraryStore = (service: LibraryService) =>
     function replace(next: Library) {
       library.value = next
       loadError.value = ''
+      revision.value++
     }
 
     async function refresh() {
       library.value = await service.load()
+      revision.value++
     }
 
     function failLoad(message: string) {
@@ -97,11 +100,13 @@ export const useLibraryStore = (service: LibraryService) =>
 
     function prepend(note: Note) {
       library.value?.notes.unshift(note)
+      revision.value++
     }
 
     function adopt(server: Note, keepText: boolean) {
       const note = findNote(server.id)
       if (!note) return false
+      revision.value++
       const { title, body } = note
       const revisions = server.revisions ?? note.revisions
       Object.assign(note, server, { revisions })
@@ -147,6 +152,7 @@ export const useLibraryStore = (service: LibraryService) =>
         library.value.notes = library.value.notes.filter(
           (note) => note.id !== id,
         )
+      revision.value++
     }
 
     async function renameNotebook(id: string, name: string) {
@@ -176,6 +182,7 @@ export const useLibraryStore = (service: LibraryService) =>
     return {
       library,
       loadError,
+      revision,
       notebookTemplates,
       notebooks,
       allNotes,

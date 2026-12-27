@@ -25,6 +25,8 @@ export function DuplicateNote(arg1:wailsadapter.DuplicateNoteRequest):Promise<li
 
 export function IndexStatus():Promise<library.IndexStatusOutput>;
 
+export function ListBacklinks(arg1:wailsadapter.ListBacklinksRequest):Promise<library.ListBacklinksOutput>;
+
 export function ListNotebookTemplates():Promise<library.ListNotebookTemplatesOutput>;
 
 export function ListTemplates():Promise<library.ListTemplatesOutput>;

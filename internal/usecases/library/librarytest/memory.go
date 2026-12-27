@@ -60,4 +60,14 @@ func (m *Memory) ListNotes(_ context.Context, filters libraryRepo.ListNotesFilte
 	return search.VisibleNotes(m.Library, search.Options(filters)), nil
 }
 
+func (m *Memory) ListLinkCandidates(context.Context, libraryRepo.ListLinkCandidatesFilterOptions) ([]domain.Note, error) {
+	notes := []domain.Note{}
+	for _, note := range m.Library.Notes {
+		if note.DeletedAt == nil {
+			notes = append(notes, note)
+		}
+	}
+	return notes, nil
+}
+
 func (m *Memory) Notice() string { return "" }

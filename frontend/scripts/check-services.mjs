@@ -35,7 +35,9 @@ async () => {
   const lib = (await import('/src/services/library/libraryService.ts')).libraryService
   const loaded = await lib.load()
   check('library.load null → empty collections', Array.isArray(loaded.notebooks) && Array.isArray(loaded.notes) && Array.isArray(loaded.templates))
-  check('library.search null → []', Array.isArray(await lib.search({ notebookId: null, search: '', tag: '', status: '', pinnedOnly: false, order: 'updated-desc' })))
+  const found = await lib.search({ notebookId: null, search: '', tag: '', status: '', pinnedOnly: false, order: 'updated-desc' })
+  check('library.search null → no ids and no terms', found.ids.length === 0 && found.terms.length === 0)
+  check('library.backlinks null → []', Array.isArray(await lib.backlinks('n')))
   check('library.listTemplates null → []', Array.isArray(await lib.listTemplates()))
   const agent = await (await import('/src/services/agent/agentService.ts')).agentService.state()
   check('agent.state null → empty lists', [agent.books, agent.clients, agent.pending, agent.activity].every(Array.isArray))

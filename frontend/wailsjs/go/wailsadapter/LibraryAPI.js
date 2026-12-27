@@ -46,6 +46,10 @@ export function IndexStatus() {
   return window['go']['wailsadapter']['LibraryAPI']['IndexStatus']();
 }
 
+export function ListBacklinks(arg1) {
+  return window['go']['wailsadapter']['LibraryAPI']['ListBacklinks'](arg1);
+}
+
 export function ListNotebookTemplates() {
   return window['go']['wailsadapter']['LibraryAPI']['ListNotebookTemplates']();
 }

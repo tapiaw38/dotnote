@@ -142,3 +142,18 @@ export type SaveHandlers = {
 }
 
 export type VisibleQuery = Omit<NoteQuery, 'order'> & { unreadOnly: boolean }
+
+export type SearchTerm = { field: '' | 'title'; value: string }
+
+export type SearchResult = { ids: string[]; terms: SearchTerm[] }
+
+export type TextPart = { text: string; hit: boolean }
+
+export type TaskProgress = { done: number; total: number }
+
+export type Backlink = {
+  noteId: string
+  title: string
+  notebookId: string | null
+  lines: { line: number; text: string }[]
+}

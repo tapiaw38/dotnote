@@ -15,6 +15,7 @@ import DnDropdown from '../common/DnDropdown.vue'
 import { notebookMenuItems } from '../../utils/notebookItems'
 import UiIcon from '../common/UiIcon.vue'
 import { useCommands } from '../../composables/useCommands'
+import { useBacklinks } from '../../composables/useBacklinks'
 import { usePreview } from '../../composables/usePreview'
 import { noteToolsMenuItems } from '../../menus/noteToolsMenu'
 import EditorFooter from './EditorFooter.vue'
@@ -32,6 +33,8 @@ const settings = reactive(useEditorSettings())
 const sync = reactive(useFolderSync())
 const { holdMiddleClick } = usePreview()
 const { run } = useCommands()
+const links = reactive(useBacklinks())
+links.follow()
 const toolsButton = ref<HTMLButtonElement | null>(null)
 const editor = ref<InstanceType<typeof MarkdownEditorHost> | null>(null)
 
@@ -313,6 +316,8 @@ const views: { id: EditorView; label: string; title: string; icon: string }[] =
         :note="note"
         :notebooks="store.notebooks"
         :known-tags="store.tagCounts"
+        :backlink-count="links.backlinks.length"
+        @backlinks="run('backlinks')"
         @title="store.editTitle(note.id, $event)"
         @notebook="store.moveNote(note.id, $event)"
         @status="store.setStatusOf(note.id, $event as NoteStatus)"

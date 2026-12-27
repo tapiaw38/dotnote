@@ -4,6 +4,7 @@ export type NoteMetaProps = {
   note: Note
   notebooks: Notebook[]
   knownTags: [string, number][]
+  backlinkCount: number
 }
 
 export type NoteMetaEmits = {
@@ -11,4 +12,5 @@ export type NoteMetaEmits = {
   notebook: [id: string | null]
   status: [value: string]
   tags: [tags: string[]]
+  backlinks: []
 }

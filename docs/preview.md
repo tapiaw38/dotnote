@@ -35,3 +35,10 @@
 - The Wails window does not restrict navigation, so every link click in a rendered note is intercepted. The preview opens `http`, `https` and `mailto` with `BrowserOpenURL`; `MarkdownView` only blocks. Middle click, link dragging and the link context menu are held too.
 - Wails 2.15 silently drops URLs that contain shell metacharacters such as `()`, `~` or `!`, so the desktop service percent-encodes them after the origin. IPv6 literal hosts are still rejected by Wails.
 - Mermaid keeps `click` links even with `securityLevel: 'strict'`. They are unreachable in the app because the diagram frame takes neither pointer nor keyboard input; exported pages keep them.
+
+## Note list and backlinks
+
+- The task count of a card is computed in the webview (`utils/taskProgress.ts`) and must agree with the checkboxes the Go renderer draws. `testdata/task-progress.json` is checked against both.
+- Highlights map the search fold (NFKC and lower case) back to the original text grapheme by grapheme, because folding changes lengths.
+- Cards use `contain: content` and only the visible ones are measured; without both, scrolling a list of thousands of notes stalls.
+- Backlinks are not stored. The repository returns candidates by substring, from the search index or from `body_fold`, and the Markdown parser confirms real links, so code and comments never count.
