@@ -60,6 +60,9 @@ func (u *saveAttachmentUsecase) Execute(ctx context.Context, input SaveAttachmen
 	if path == "" {
 		return &SaveAttachmentOutput{}, nil
 	}
+	if app.OwnsLibraryFile(path) {
+		return nil, apperrors.NewApplicationError(mappings.ExportLiveLibraryError, nil)
+	}
 	if err := app.Repositories.Attachments.WriteCopy(path, data); err != nil {
 		return nil, apperrors.NewApplicationError(mappings.AttachmentSaveError, err)
 	}

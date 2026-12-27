@@ -11,6 +11,13 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func TestOwnsNothingWithoutAProfile(t *testing.T) {
+	t.Chdir(t.TempDir())
+	require.NoError(t, os.WriteFile(libraryfile.Name, nil, 0o600))
+
+	assert.False(t, libraryfile.Owns("", libraryfile.Name))
+}
+
 func TestOwns(t *testing.T) {
 	profile := t.TempDir()
 	for _, name := range []string{"library.sqlite", "library.sqlite-wal", "library.sqlite-shm", "notes.json"} {

@@ -51,6 +51,9 @@ func New(library LibraryFiles, files BackupFiles, attachments AttachmentFiles) *
 func (s *Service) HasLibrary() error { return s.library.HasLibrary(context.Background()) }
 
 func (s *Service) Create(ctx context.Context, path string, replace bool) error {
+	if s.library.OwnsFile(path) {
+		return apperrors.NewApplicationError(mappings.BackupLiveLibraryError, nil)
+	}
 	data, err := s.library.SnapshotBytes(ctx)
 	if err != nil {
 		return err

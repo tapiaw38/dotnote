@@ -35,6 +35,9 @@ func NewExportNotePDFUsecase(contextFactory appcontext.Factory) ExportNotePDFUse
 
 func (u *exportNotePDFUsecase) Execute(ctx context.Context, input ExportNotePDFInput) (*ExportNotePDFOutput, apperrors.ApplicationError) {
 	app := u.contextFactory()
+	if app.OwnsLibraryFile(input.Path) {
+		return nil, apperrors.NewApplicationError(mappings.ExportLiveLibraryError, nil)
+	}
 	rendered, err := render(app, input.Page, input.Pages)
 	if err != nil {
 		return nil, err

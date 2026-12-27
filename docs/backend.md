@@ -16,7 +16,7 @@
 On Linux the SQLite locks are POSIX locks, which belong to the process and not to a file descriptor. Closing any descriptor of `library.sqlite`, `-wal` or `-shm` drops them all for that inode, even while the connection stays open. Another connection then believes it is alone, and closing it removes the write-ahead log the app is still writing to, so those writes vanish unless the app closes cleanly.
 
 - While a connection is open, only SQLite opens those three files. Never read, copy, hash or sniff them from the app process: use `SnapshotBytes`, or `DatabaseBytes`, which closes the connection first when the raw file is needed.
-- A path chosen by the user is checked with `libraryfile.Owns` before it is opened.
+- A path chosen by the user is checked with `libraryfile.Owns` before it is opened or written. Writing over the database, even by renaming a file onto it, leaves it damaged.
 - `bootstrap.Open` copies the profile on first use before the library is opened.
 - A process that does not own the profile, or could not make that copy, never opens the library.
 

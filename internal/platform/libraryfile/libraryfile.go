@@ -11,7 +11,7 @@ func Path(profileDir string) string { return filepath.Join(profileDir, Name) }
 
 func Owns(profileDir, path string) bool {
 	info, err := os.Stat(path)
-	if err != nil {
+	if err != nil || profileDir == "" {
 		return false
 	}
 	for _, suffix := range []string{"", "-wal", "-shm"} {

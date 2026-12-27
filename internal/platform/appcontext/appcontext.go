@@ -5,6 +5,7 @@ import (
 
 	"dotnote/internal/adapters/datasources/repositories"
 	"dotnote/internal/adapters/integrations"
+	"dotnote/internal/platform/libraryfile"
 	"dotnote/internal/usecases/agent/bridge"
 	aiengine "dotnote/internal/usecases/aiassistant/engine"
 	backups "dotnote/internal/usecases/backups/engine"
@@ -31,6 +32,10 @@ type (
 
 	Factory func(...Option) *Context
 )
+
+func (c *Context) OwnsLibraryFile(path string) bool {
+	return libraryfile.Owns(c.Config.ProfileDir, path)
+}
 
 func WithBackups(engine backups.Engine) Option {
 	return func(c *Context) { c.Backups = engine }
