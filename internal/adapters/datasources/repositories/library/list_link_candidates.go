@@ -22,6 +22,9 @@ func (r *repository) ListLinkCandidates(ctx context.Context, filters ListLinkCan
 			return notes, nil
 		}
 	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	r.derivedNote = "Search index unavailable; using canonical SQLite scan."
 	return r.queryNotes(ctx, `SELECT note_json FROM notes WHERE deleted_at IS NULL AND instr(body_fold, ?) > 0`, address)
 }

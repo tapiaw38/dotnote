@@ -58,12 +58,18 @@ func (r *repository) save(ctx context.Context, lib *domain.Library) error {
 	var marker int
 	if err := r.db.QueryRowContext(ctx, `SELECT 1 FROM notes_fts LIMIT 1`).Scan(&marker); err != nil && err != sql.ErrNoRows {
 		if rebuildErr := r.rebuildDerived(ctx); rebuildErr != nil {
+			if err := ctx.Err(); err != nil {
+				return err
+			}
 			derivedOK = false
 			r.derivedNote = "Search index unavailable; using canonical scan."
 		}
 	}
 	if err := r.db.QueryRowContext(ctx, `SELECT 1 FROM counts LIMIT 1`).Scan(&marker); err != nil && err != sql.ErrNoRows {
 		if rebuildErr := r.rebuildDerived(ctx); rebuildErr != nil {
+			if err := ctx.Err(); err != nil {
+				return err
+			}
 			derivedOK = false
 			r.derivedNote = "Search index and counts unavailable; using canonical scan."
 		}

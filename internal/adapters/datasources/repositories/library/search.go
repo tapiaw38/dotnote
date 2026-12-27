@@ -189,6 +189,9 @@ func (r *repository) ListNotes(ctx context.Context, filters ListNotesFilterOptio
 			return notes, nil
 		}
 	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	r.derivedNote = "Search index unavailable; using canonical SQLite scan."
 	notes, scanErr := r.canonicalScanSearch(ctx, options)
 	if scanErr != nil {
