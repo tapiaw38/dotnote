@@ -11,6 +11,17 @@
 - Activity is recorded per note and day. The persisted day and note IDs stop a restart from counting an edit twice.
 - A note saved from the editor is merged field by field against the text the editor started from. A field changed on both sides leaves the note alone and keeps the edit in a conflicted copy, which never reaches a linked folder until it is moved to another notebook, by the user or by an agent with Direct write.
 
+## The open library file
+
+On Linux the SQLite locks are POSIX locks, which belong to the process and not to a file descriptor. Closing any descriptor of `library.sqlite`, `-wal` or `-shm` drops them all for that inode, even while the connection stays open. Another connection then believes it is alone, and closing it removes the write-ahead log the app is still writing to, so those writes vanish unless the app closes cleanly.
+
+- While a connection is open, only SQLite opens those three files. Never read, copy, hash or sniff them from the app process: use `SnapshotBytes`, or `DatabaseBytes`, which closes the connection first when the raw file is needed.
+- A path chosen by the user is checked with `libraryfile.Owns` before it is opened.
+- `bootstrap.Open` copies the profile on first use before the library is opened.
+- A process that does not own the profile, or could not make that copy, never opens the library.
+
+`TestWritesSurviveAnExternalConnection` checks this with two real processes. Add an operation that opens user-chosen or profile files to its table.
+
 ## Backups
 
 - A snapshot is validated completely before recovery files or the active database are touched.

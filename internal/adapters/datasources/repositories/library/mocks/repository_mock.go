@@ -86,6 +86,21 @@ func (mr *MockRepositoryMockRecorder) DBPath() *gomock.Call {
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DBPath", reflect.TypeOf((*MockRepository)(nil).DBPath))
 }
 
+// DatabaseBytes mocks base method.
+func (m *MockRepository) DatabaseBytes(arg0 context.Context) ([]byte, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DatabaseBytes", arg0)
+	ret0, _ := ret[0].([]byte)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// DatabaseBytes indicates an expected call of DatabaseBytes.
+func (mr *MockRepositoryMockRecorder) DatabaseBytes(arg0 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DatabaseBytes", reflect.TypeOf((*MockRepository)(nil).DatabaseBytes), arg0)
+}
+
 // GetLibrary mocks base method.
 func (m *MockRepository) GetLibrary(arg0 context.Context) (*domain.Library, error) {
 	m.ctrl.T.Helper()
@@ -186,6 +201,20 @@ func (m *MockRepository) Notice() string {
 func (mr *MockRepositoryMockRecorder) Notice() *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Notice", reflect.TypeOf((*MockRepository)(nil).Notice))
+}
+
+// OwnsFile mocks base method.
+func (m *MockRepository) OwnsFile(arg0 string) bool {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "OwnsFile", arg0)
+	ret0, _ := ret[0].(bool)
+	return ret0
+}
+
+// OwnsFile indicates an expected call of OwnsFile.
+func (mr *MockRepositoryMockRecorder) OwnsFile(arg0 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "OwnsFile", reflect.TypeOf((*MockRepository)(nil).OwnsFile), arg0)
 }
 
 // ReadRaw mocks base method.

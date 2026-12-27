@@ -27,9 +27,9 @@ import (
 type App struct {
 	profile         string
 	ctx             context.Context
-	configProfile   config.Profile
 	profileLock     *os.File
 	profileLockErr  error
+	recoveryErr     error
 	profileAccess   *profileAccess
 	attachmentAPI   *AttachmentAPI
 	backupAPI       *BackupAPI
@@ -68,22 +68,16 @@ func Run(assets fs.FS, icon []byte, profile config.Profile) error {
 			}
 		}
 	}
-	lock, lockErr := profile.TryAcquireLock()
-	if lockErr == nil {
-		if err := profile.MigrateLegacy(); err != nil {
-			lockErr = err
-		}
-	}
-	application := bootstrap.New(profile)
+	session := bootstrap.Open(profile)
+	profile, application, lock := session.Profile, session.Context, session.Lock
 	app := New(profile.Dir)
 	application.Integrations.IndexStatus.SetListener(func(message string) {
 		if app.ctx != nil {
 			runtime.EventsEmit(app.ctx, "index:disabled", message)
 		}
 	})
-	app.configProfile = profile
-	access := &profileAccess{unavailable: lockErr != nil}
-	app.profileLock, app.profileLockErr, app.profileAccess = lock, lockErr, access
+	access := &profileAccess{unavailable: session.LockError != nil || session.RecoveryError != nil}
+	app.profileLock, app.profileLockErr, app.recoveryErr, app.profileAccess = lock, session.LockError, session.RecoveryError, access
 	app.attachmentAPI = newAttachmentAPI(application.Usecases.Attachments, access)
 	app.backupAPI = newBackupAPI(application.Usecases.Backups, application.AutomaticBackup, access)
 	app.dialogAPI = newDialogAPI(access)
@@ -161,10 +155,8 @@ func (a *App) startup(ctx context.Context) {
 		a.showProfileError(ctx, mappings.ProfileAccessLockedError.Message)
 		return
 	}
-	if _, err := a.configProfile.SnapshotFirstUse(); err != nil {
-		a.profileLockErr = err
-		a.profileAccess.unavailable = true
-		apperrors.NewApplicationError(mappings.ProfileRecoveryError, err).Log(ctx)
+	if a.recoveryErr != nil {
+		apperrors.NewApplicationError(mappings.ProfileRecoveryError, a.recoveryErr).Log(ctx)
 		a.showProfileError(ctx, mappings.ProfileRecoveryError.Message)
 		return
 	}

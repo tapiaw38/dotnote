@@ -28,6 +28,8 @@ type (
 		SnapshotBytes(context.Context) ([]byte, error)
 		SnapshotLibrary(context.Context, []byte) (*domain.Library, error)
 		RestoreSnapshotBytes(context.Context, []byte) error
+		DatabaseBytes(context.Context) ([]byte, error)
+		OwnsFile(string) bool
 		ReadRaw(context.Context) ([]byte, error)
 		WriteRaw(context.Context, []byte) error
 		Notice() string

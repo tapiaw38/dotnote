@@ -26,6 +26,7 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 
 ### Fixed
 
+- On Linux, notes written during the first session of a new profile, or of one brought from the Electron app, could be lost: if another program opened and closed `library.sqlite` meanwhile, such as the `sqlite3` tool or a second Dotnote window that could not find the first, later changes survived only if Dotnote then closed normally. Choosing the open library as a backup to restore or as an attachment is now refused, because it weakened the same protection. Affects 0.1.0 to 0.5.0.
 - Clicking a web link no longer replaces the Dotnote window with the page; it opens in your browser.
 - The preview no longer fails in notes with footnotes defined inside other footnotes.
 - Importing a folder as a new notebook creates it inside the chosen destination, instead of at the top level.

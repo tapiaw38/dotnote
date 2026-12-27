@@ -3,7 +3,6 @@ package bootstrap
 import (
 	"context"
 	"os"
-	"path/filepath"
 	"time"
 
 	"dotnote/internal/adapters/agentunix"
@@ -52,8 +51,7 @@ type Context struct {
 	LocalAPI        *httpapi.Server
 }
 
-func New(profile config.Profile) *Context {
-	library := openLibrary(context.Background(), profile.Dir, filepath.Join(profile.Dir, "notes.json"))
+func build(profile config.Profile, library libraryrepo.Repository) *Context {
 	stores := &repositories.Repositories{
 		Library:     library,
 		Attachments: attachmentsRepo.New(profile.Dir),

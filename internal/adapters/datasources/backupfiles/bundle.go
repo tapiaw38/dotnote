@@ -66,10 +66,6 @@ func (s *Store) Unbundle(raw []byte) ([]Blob, error) {
 	return blobs, err
 }
 
-func (s *Store) ReadDatabase(profile string) ([]byte, error) {
-	return os.ReadFile(filepath.Join(profile, "library.sqlite"))
-}
-
 func withSnapshot(raw []byte, use func(*sql.DB) error) ([]byte, error) {
 	dir, err := os.MkdirTemp("", "dotnote-backup-")
 	if err != nil {
