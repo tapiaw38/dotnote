@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+	"sync"
 	"unicode"
 
 	markdownadapter "dotnote/internal/adapters/markdown"
@@ -20,7 +21,10 @@ import (
 var idPattern = regexp.MustCompile(`^[a-f0-9]{64}\.[a-z0-9]{1,10}$`)
 var mediaTypes = map[string]string{"png": "image/png", "jpg": "image/jpeg", "gif": "image/gif", "webp": "image/webp"}
 
-type Store struct{ profile string }
+type Store struct {
+	profile string
+	mu      sync.Mutex
+}
 
 func New(profile string) Repository { return &Store{profile: profile} }
 func (s *Store) root(create bool) (string, error) {
@@ -42,38 +46,6 @@ func (s *Store) root(create bool) (string, error) {
 	}
 	return root, nil
 }
-func (s *Store) Add(name string, data []byte) (string, string, error) {
-	if len(data) == 0 || len(data) > domain.MaxAttachmentBytes {
-		return "", "", ErrInvalidSize
-	}
-	label := cleanName(name)
-	imageExt := RasterExtension(data)
-	ext := strings.TrimPrefix(strings.ToLower(filepath.Ext(label)), ".")
-	if imageExt != "" {
-		ext = imageExt
-	} else if !validExtension(ext) || mediaTypes[ext] != "" {
-		ext = "bin"
-	}
-	digest := sha256.Sum256(data)
-	id := hex.EncodeToString(digest[:]) + "." + ext
-	root, err := s.root(true)
-	if err != nil {
-		return "", "", err
-	}
-	target := filepath.Join(root, id)
-	if existing, err := s.readPath(target); err == nil {
-		if string(existing) != string(data) {
-			return "", "", errors.New("attachment hash collision or damaged file")
-		}
-		return id, label, nil
-	} else if !errors.Is(err, os.ErrNotExist) {
-		return "", "", err
-	}
-	if err := fsutil.WriteFile(target, data); err != nil {
-		return "", "", err
-	}
-	return id, label, nil
-}
 func (s *Store) Verify(id string, data []byte) error {
 	if !idPattern.MatchString(id) || len(data) == 0 || len(data) > domain.MaxAttachmentBytes {
 		return errors.New("invalid backup attachment")
@@ -89,6 +61,8 @@ func (s *Store) Verify(id string, data []byte) error {
 	return nil
 }
 func (s *Store) Put(id string, data []byte) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	if err := s.Verify(id, data); err != nil {
 		return err
 	}

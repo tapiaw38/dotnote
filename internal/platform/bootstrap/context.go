@@ -86,6 +86,7 @@ func New(profile config.Profile) *Context {
 	operations := usecases.NewUsecases(factory)
 	localAPI.SetHandler(httpapi.NewRouter(localAPI, operations.Library))
 	agentSocket.SetUsecases(operations.Agent)
+	agentBridge.SetAttachments(stores.Attachments)
 	agentBridge.SetNoteSynchronizer(folderSyncService)
 	agentBridge.SetFolderLinker(folderSyncService)
 	home, _ := os.UserHomeDir()

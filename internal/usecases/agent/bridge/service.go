@@ -25,6 +25,7 @@ type NoteSynchronizer interface {
 type Service struct {
 	mu           sync.Mutex
 	library      Library
+	attachments  AttachmentStore
 	synchronizer NoteSynchronizer
 	outline      func(string) []core.Section
 	linker       FolderLinker
@@ -91,6 +92,12 @@ func (s *Service) DropSession(id string) {
 			s.recordLocked(c.Client.Name, "disconnected", "", id)
 		}
 	}
+}
+
+func (s *Service) SetAttachments(store AttachmentStore) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.attachments = store
 }
 
 func (s *Service) SetNoteSynchronizer(synchronizer NoteSynchronizer) {

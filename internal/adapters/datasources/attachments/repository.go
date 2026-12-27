@@ -11,6 +11,9 @@ var (
 
 type Repository interface {
 	Add(name string, data []byte) (id, label string, err error)
+	AddWithCommit(name string, data []byte, commit func(id, label string) error) (id, label string, err error)
+	MatchesImageExtension(name string, data []byte) bool
+	ReferenceName(source, id string) (string, bool)
 	Put(id string, data []byte) error
 	Verify(id string, data []byte) error
 	Read(id string) ([]byte, error)

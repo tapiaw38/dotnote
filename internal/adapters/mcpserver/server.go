@@ -50,6 +50,9 @@ func New(bridgePath, project string) *Server {
 			if err != nil {
 				return toolError(err), nil
 			}
+			if t.name == "read_attachment" {
+				return attachmentResult(result)
+			}
 			encoded, err := json.Marshal(result)
 			if err != nil {
 				return toolError(err), nil
@@ -104,6 +107,7 @@ func baseTools() []ToolDef {
 		{name: "list_notebooks", description: "List notebooks explicitly shared by the user. Access does not include their children automatically.", schema: object(map[string]any{})},
 		{name: "search_notes", description: "Search shared notes. Returns excerpts with IDs. Supports tag:, status:, notebook:, title:, quoted text, and exclusions.", schema: object(map[string]any{"query": str(0, 512), "notebookId": id, "limit": map[string]any{"type": "integer", "minimum": 1, "maximum": 40}})},
 		{name: "read_note", description: "Read a shared note by ID, dotnote: URI, or a complete pasted Markdown note link. Returns an expiring version for proposals.", schema: object(map[string]any{"noteId": str(1, 8192)}, "noteId")},
+		{name: "read_attachment", description: "Read an attachment referenced by a shared note. Returns images or UTF-8 text up to 5 MB; other files return metadata only.", schema: object(map[string]any{"noteId": str(1, 8192), "attachmentId": str(1, 75)}, "noteId", "attachmentId")},
 		{name: "list_templates", description: "List the built-in Markdown templates. Custom templates are not exposed through this tool.", schema: object(map[string]any{})},
 		{name: "propose_create_note", description: "Queue a new note for user review. Requires an explicitly shared notebook and proposals enabled. Does not write by itself.", schema: object(map[string]any{"notebookId": id, "title": str(1, 180), "body": markdown, "templateId": id}, "notebookId", "title", "body")},
 		{name: "propose_patch_note", description: "Queue exact replacements for review using a version from read_note. Each oldText must match exactly once. To fill a blank note, send a single edit with an empty oldText. Does not write by itself.", schema: object(map[string]any{"noteId": str(1, 8192), "version": id, "edits": map[string]any{"type": "array", "minItems": 1, "maxItems": 20, "items": object(map[string]any{"oldText": str(0, core.MaxBody), "newText": markdown}, "oldText", "newText")}}, "noteId", "version", "edits")},
@@ -122,6 +126,7 @@ func directTools() []ToolDef {
 	return []ToolDef{
 		{name: "create_note", description: "Create a note in a shared notebook. Direct write is opt-in in Dotnote.", schema: object(map[string]any{"notebookId": id, "title": str(1, 180), "body": markdown, "templateId": id}, "notebookId", "title", "body")},
 		{name: "update_note", description: "Update a shared note title or body using the version from read_note. Direct write is opt-in in Dotnote.", schema: object(map[string]any{"noteId": str(1, 8192), "version": id, "title": str(1, 180), "body": markdown}, "noteId", "version")},
+		{name: "add_attachment", description: "Append a file to a shared note using its read_note version. Send a file name and base64 data, never a path or URL. Limit 350 KB.", schema: object(map[string]any{"noteId": str(1, 8192), "version": id, "name": str(1, 130), "data": str(1, 477868)}, "noteId", "version", "name", "data")},
 		{name: "move_note", description: "Move a shared note into another shared notebook using the version from read_note.", schema: object(map[string]any{"noteId": str(1, 8192), "version": id, "notebookId": id}, "noteId", "version", "notebookId")},
 		{name: "trash_note", description: "Move a shared note to Trash using the version from read_note. Never deletes permanently.", schema: object(map[string]any{"noteId": str(1, 8192), "version": id}, "noteId", "version")},
 		{name: "set_note_tags", description: "Replace the tags of a shared note using the version from read_note.", schema: object(map[string]any{"noteId": str(1, 8192), "version": id, "tags": map[string]any{"type": "array", "items": str(1, 64)}}, "noteId", "version", "tags")},

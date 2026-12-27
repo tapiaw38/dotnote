@@ -100,6 +100,24 @@ func (s *Service) Dispatch(sessionID, tool string, input map[string]any) (any, e
 		}
 		s.recordLocked(client.Client.Name, "read", result["id"].(string), sessionID)
 		return result, nil
+	case "read_attachment":
+		result, noteID, err := s.readAttachment(lib, input)
+		if err != nil {
+			return nil, err
+		}
+		s.recordLocked(client.Client.Name, "read", noteID, sessionID)
+		return result, nil
+	case "add_attachment":
+		if !s.directWriteLocked() {
+			return nil, apperrors.NewApplicationError(mappings.AgentDirectWriteForbiddenError, nil)
+		}
+		result, err := s.addAttachment(lib, client, input)
+		if err != nil {
+			return nil, err
+		}
+		s.recordLocked(client.Client.Name, "write", directNoteID(result), sessionID)
+		wrote = s.onLibrary
+		return result, nil
 	case "create_note", "update_note", "move_note", "trash_note", "set_note_tags", "set_note_status":
 		if !s.directWriteLocked() {
 			return nil, apperrors.NewApplicationError(mappings.AgentDirectWriteForbiddenError, nil)
