@@ -871,6 +871,14 @@ dialog .dn-select-field { margin-top: 4px; }
 .zoom-viewer-diagram svg { max-width: 88vw; max-height: 80vh; background: var(--paper); border-radius: 8px; }
 
 .book-icon { display: inline-flex; width: 16px; justify-content: center; }
+.lucide-icon { display: inline-block; width: 14px; height: 14px; flex: 0 0 auto; vertical-align: middle; }
+.note-item-book .lucide-icon, .properties .lucide-icon { width: 12px; height: 12px; }
+:is(.dn-select-label, .dn-select-value, .quick-label) :is(.lucide-icon, .ui-icon, .book-icon) { margin-inline-end: 6px; }
+.icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); grid-auto-rows: 38px; gap: 2px; height: min(320px, 45vh); margin-top: 8px; overflow-y: auto; }
+.icon-grid button { display: grid; place-items: center; border: 0; border-radius: 4px; background: none; color: var(--ink); }
+.icon-grid button:hover { background: var(--hover); }
+.icon-grid button[aria-selected='true'] { background: var(--selected); }
+.icon-grid .lucide-icon { width: 20px; height: 20px; }
 .book-row.drop-before, .note-item.drop-before { box-shadow: inset 0 2px 0 var(--accent); }
 .book-row.drop-after, .note-item.drop-after { box-shadow: inset 0 -2px 0 var(--accent); }
 .book-row.drop-inside { box-shadow: inset 0 0 0 2px var(--accent); }

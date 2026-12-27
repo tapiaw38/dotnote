@@ -269,7 +269,7 @@ Dotnote is free and open source. Donations help pay for the domain, development 
 
 Copyright (C) 2026 Walter Tapia.
 
-Dotnote is free software under the [GNU Affero General Public License, version 3](LICENSE) (`AGPL-3.0-only`). It comes with no warranty. The [Lucide](https://lucide.dev) icons keep their own [ISC license](frontend/src/assets/icons/lucide/LICENSE).
+Dotnote is free software under the [GNU Affero General Public License, version 3](LICENSE) (`AGPL-3.0-only`). It comes with no warranty. The [Lucide](https://lucide.dev) icons, including the set offered for notebooks, keep their own [ISC license](frontend/src/assets/icons/lucide/LICENSE), which the app bundles with the icon data.
 
 The license does not cover the Dotnote name or logo: see [TRADEMARKS.md](TRADEMARKS.md). To contribute, read [CONTRIBUTING.md](CONTRIBUTING.md).
 

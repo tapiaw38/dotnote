@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { setDragLabel } from '../../utils/dragLabel'
+import NotebookIcon from '../common/NotebookIcon.vue'
 import UiIcon from '../common/UiIcon.vue'
 import type { NotebookTreeEmits, NotebookTreeProps } from './NotebookTree.types'
 
@@ -126,8 +127,7 @@ function onKey(event: KeyboardEvent, id: string) {
         :aria-pressed="activeId === row.book.id"
         @click="emit('select', row.book.id)"
       >
-        <span v-if="row.book.icon" class="book-icon">{{ row.book.icon }}</span>
-        <UiIcon v-else name="notebook" />
+        <NotebookIcon :icon="row.book.icon" />
         <span class="nav-label">{{ row.book.name }}</span>
         <span
           v-if="paused.has(row.book.id)"

@@ -18,6 +18,7 @@ import { getEditorBridge, useCommands } from '../../composables/useCommands'
 import { useModalStore } from '../../stores/modalStore'
 import { useUiStore } from '../../stores/uiStore'
 import { commandRegistry } from '../../menus/commands'
+import NotebookIcon from '../common/NotebookIcon.vue'
 import { quickMatch } from '../../utils/fuzzy'
 import { noteStatuses } from '../../types/library'
 
@@ -137,6 +138,7 @@ const providers = computed<Record<string, PaletteEntry[]>>(() => {
   }))
   const notebooks: PaletteEntry[] = store.notebooks.map((book) => ({
     label: book.name,
+    icon: book.icon,
     kind: 'Notebook',
     group: 'Notebooks',
     detail: store.notebookPath(book.id),
@@ -345,7 +347,10 @@ onBeforeUnmount(() => dialog.value?.close())
             @click="choose(at, $event.ctrlKey || $event.metaKey)"
           >
             <span>
-              <span class="quick-label">{{ entry.label }}</span>
+              <span class="quick-label">
+                <NotebookIcon v-if="entry.icon" :icon="entry.icon" />
+                {{ entry.label }}
+              </span>
               <small v-if="entry.detail" class="quick-detail">{{
                 entry.detail
               }}</small>

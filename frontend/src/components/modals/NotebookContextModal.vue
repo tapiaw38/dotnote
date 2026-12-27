@@ -9,6 +9,8 @@ import type { FolderBinding, FolderCandidate } from '../../types/folderSync'
 import { useModalStore } from '../../stores/modalStore'
 import { useUiStore } from '../../stores/uiStore'
 import { errorMessage } from '../../utils/errors'
+import NotebookIcon from '../common/NotebookIcon.vue'
+import { lucideName } from '../../utils/notebookIcons'
 import ModalForm from './ModalForm.vue'
 
 const props = defineProps<NotebookContextModalProps>()
@@ -25,7 +27,9 @@ const book = computed(() =>
 const binding = ref<FolderBinding | null>(null)
 const syncText = ref('Checking folder sync…')
 const syncKnown = ref(false)
-const iconDraft = ref(book.value?.icon ?? '')
+const iconDraft = ref(
+  lucideName(book.value?.icon) === null ? (book.value?.icon ?? '') : '',
+)
 
 onMounted(async () => {
   try {
@@ -72,12 +76,16 @@ async function exportNotebook() {
 }
 
 async function setIcon() {
-  await store.setNotebookIcon(props.notebookId, iconDraft.value.trim() || null)
-  ui.notify(
-    iconDraft.value.trim()
-      ? 'Notebook icon updated.'
-      : 'Notebook icon cleared.',
-  )
+  const icon = iconDraft.value.trim()
+  if (!icon) return
+  await store.setNotebookIcon(props.notebookId, icon)
+  ui.notify('Notebook icon updated.')
+}
+
+async function removeIcon() {
+  await store.setNotebookIcon(props.notebookId, null)
+  iconDraft.value = ''
+  ui.notify('Notebook icon cleared.')
 }
 
 async function copyID() {
@@ -111,9 +119,9 @@ async function disableSync() {
   >
     <div class="workspace-row">
       <div>
-        <strong>Icon</strong>
+        <strong>Icon <NotebookIcon :icon="book.icon" /></strong>
         <p class="dialog-hint">
-          Use an emoji or leave empty for the folder icon.
+          Choose an icon or use an emoji. Without one, the folder icon is shown.
         </p>
       </div>
       <div class="workspace-actions">
@@ -125,8 +133,30 @@ async function disableSync() {
           aria-label="Notebook icon"
           placeholder="📚"
         />
-        <button id="setNotebookIcon" type="button" @click="setIcon">
+        <button
+          id="setNotebookIcon"
+          type="button"
+          :disabled="!iconDraft.trim()"
+          @click="setIcon"
+        >
           Set icon
+        </button>
+        <button
+          id="chooseNotebookIcon"
+          type="button"
+          @click="
+            go(() => modal.open({ kind: 'notebookIcon', notebookId: book!.id }))
+          "
+        >
+          Choose icon…
+        </button>
+        <button
+          v-if="book.icon"
+          id="removeNotebookIcon"
+          type="button"
+          @click="removeIcon"
+        >
+          Remove icon
         </button>
       </div>
     </div>

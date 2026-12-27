@@ -5,6 +5,7 @@ export type DnMenuItem = {
   status?: string
   check?: boolean
   path?: string
+  icon?: string
   level?: number
 }
 

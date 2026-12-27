@@ -6,7 +6,8 @@ import DnDropdown from '../common/DnDropdown.vue'
 import StatusMark from '../common/StatusMark.vue'
 import TagInput from './TagInput.vue'
 import UiIcon from '../common/UiIcon.vue'
-import { notebookMenuItems } from '../../utils/notebookItems'
+import { lucideName } from '../../utils/notebookIcons'
+import { notebookLabel, notebookMenuItems } from '../../utils/notebookItems'
 import type { NoteMetaEmits, NoteMetaProps } from './NoteMeta.types'
 
 const props = defineProps<NoteMetaProps>()
@@ -31,10 +32,13 @@ const statusItems = noteStatuses.map((value) => ({
   label: value,
   status: value,
 }))
-const notebookLabel = computed(() => {
-  const book = props.notebooks.find((item) => item.id === props.note.notebookId)
-  return book ? `${book.icon ? `${book.icon} ` : ''}${book.name}` : 'Unfiled'
-})
+const notebook = computed(() =>
+  props.notebooks.find((item) => item.id === props.note.notebookId),
+)
+const displayLabel = computed(() =>
+  notebook.value ? notebookLabel(notebook.value) : 'Unfiled',
+)
+const ownIcon = computed(() => lucideName(notebook.value?.icon) !== null)
 </script>
 
 <template>
@@ -57,12 +61,12 @@ const notebookLabel = computed(() => {
         >Published</span
       >
       <label class="note-property-select">
-        <UiIcon name="notebook" />
+        <UiIcon v-if="!ownIcon" name="notebook" />
         <DnDropdown
           label="Note notebook"
           :value="note.notebookId ?? ''"
           :items="notebookItems"
-          :display-label="notebookLabel"
+          :display-label="displayLabel"
           search-placeholder="Search notebooks..."
           empty-label="No notebooks found"
           bold

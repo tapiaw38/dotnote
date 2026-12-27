@@ -11,6 +11,7 @@ import GuideModal from './GuideModal.vue'
 import LibraryModal from './LibraryModal.vue'
 import MoveTargetModal from './MoveTargetModal.vue'
 import NotebookContextModal from './NotebookContextModal.vue'
+import NotebookIconModal from './NotebookIconModal.vue'
 import NotebookNameModal from './NotebookNameModal.vue'
 import NoteContextModal from './NoteContextModal.vue'
 import PathModal from './PathModal.vue'
@@ -85,6 +86,10 @@ const modal = useModalStore()
     />
     <NotebookContextModal
       v-else-if="modal.current.kind === 'notebookContext'"
+      :notebook-id="modal.current.notebookId"
+    />
+    <NotebookIconModal
+      v-else-if="modal.current.kind === 'notebookIcon'"
       :notebook-id="modal.current.notebookId"
     />
     <NoteContextModal

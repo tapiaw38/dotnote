@@ -20,6 +20,7 @@ export type ModalState =
   | { kind: 'revisionPreview'; noteId: string; index: number }
   | { kind: 'notebookName'; parentId: string | null; renameId?: string }
   | { kind: 'notebookContext'; notebookId: string }
+  | { kind: 'notebookIcon'; notebookId: string }
   | { kind: 'noteContext'; noteId: string }
   | { kind: 'moveTarget'; target: 'note' | 'notebook'; id: string }
   | { kind: 'deleteNotebook'; notebookId: string }

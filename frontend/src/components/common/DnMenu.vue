@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Row } from './DnMenu.types'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import NotebookIcon from './NotebookIcon.vue'
 import StatusMark from './StatusMark.vue'
 import UiIcon from './UiIcon.vue'
 import { fuzzyMatch } from '../../utils/fuzzy'
@@ -172,6 +173,7 @@ onBeforeUnmount(() => {
                 : undefined
             "
           >
+            <NotebookIcon v-if="row.item.icon" :icon="row.item.icon" />
             <template v-for="(part, at) in parts(row)" :key="at">
               <mark v-if="part.hit" class="dn-select-match">{{
                 part.text

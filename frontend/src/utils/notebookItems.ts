@@ -1,5 +1,9 @@
 import type { DnMenuItem } from '../components/common/DnMenu.types'
 import type { Notebook } from '../types/library'
+import { lucideName } from './notebookIcons'
+
+export const notebookLabel = ({ icon, name }: Notebook) =>
+  icon && lucideName(icon) === null ? `${icon} ${name}` : name
 
 type Options = {
   root?: string
@@ -36,7 +40,8 @@ export function notebookMenuItems(
       if (!exclude?.has(book.id)) {
         items.push({
           value: book.id,
-          label: `${book.icon ? `${book.icon} ` : ''}${book.name}`,
+          label: notebookLabel(book),
+          ...(lucideName(book.icon) !== null && { icon: book.icon }),
           path: path.join(' › '),
           level: names.length,
         })

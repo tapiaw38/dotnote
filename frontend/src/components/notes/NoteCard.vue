@@ -5,7 +5,7 @@ import { listDate, noteExcerpt, uiLocale } from '../../utils/noteDisplay'
 import { setDragLabel } from '../../utils/dragLabel'
 import StatusMark from '../common/StatusMark.vue'
 import TagChip from '../common/TagChip.vue'
-import UiIcon from '../common/UiIcon.vue'
+import NotebookIcon from '../common/NotebookIcon.vue'
 import type { NoteCardEmits, NoteCardProps } from './NoteCard.types'
 
 const props = defineProps<NoteCardProps>()
@@ -63,8 +63,7 @@ const title = computed(
       @click.stop="emit('openNotebook', note.notebookId)"
       @keydown.enter.stop="emit('openNotebook', note.notebookId)"
     >
-      <span v-if="notebookIcon" class="book-icon">{{ notebookIcon }}</span>
-      <UiIcon v-else name="notebook" />{{
+      <NotebookIcon :icon="notebookIcon" />{{
         showPath && notebookPath ? notebookPath : notebookName
       }}
     </span>
