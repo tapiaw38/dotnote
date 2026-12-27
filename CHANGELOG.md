@@ -30,6 +30,8 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 - Saving a backup, an exported note or an attachment over the library that is open is now refused. Choosing `library.sqlite` or one of its `-wal` and `-shm` files as the destination could damage the library or lose recent changes. Affects 0.1.0 to 0.5.0.
 - Clicking a web link no longer replaces the Dotnote window with the page; it opens in your browser.
 - The preview no longer fails in notes with footnotes defined inside other footnotes.
+- The line after a `$$…$$` formula, and text written after its closing `$$`, no longer disappear from the preview and exports.
+- Note menus follow the theme chosen in Dotnote instead of the system theme.
 - Importing a folder as a new notebook creates it inside the chosen destination, instead of at the top level.
 - Editing a custom template no longer removes its instructions for agents, category, status or other template settings.
 
