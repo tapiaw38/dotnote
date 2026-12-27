@@ -1,13 +1,14 @@
 package domain
 
 type AgentSettings struct {
-	RestoreOnLaunch     bool
-	Enabled             bool
-	Books               []string
-	Writes              bool
-	DirectWrite         bool
-	MuteConnectionSound bool
-	MuteProposalSound   bool
+	RestoreOnLaunch      bool
+	Enabled              bool
+	Books                []string
+	Writes               bool
+	DirectWrite          bool
+	ShareCustomTemplates bool
+	MuteConnectionSound  bool
+	MuteProposalSound    bool
 }
 
 func (s AgentSettings) AllowsDirectWrite() bool {

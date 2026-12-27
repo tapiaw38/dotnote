@@ -9,7 +9,7 @@ var (
 	AgentProposalOutdatedConflictError = define("agent:proposal-outdated", KindConflict, "The note changed since the agent read it. Reject this proposal and ask the agent to read the note again.")
 	AgentScopeNotFoundError            = define("agent:scope", KindNotFound, "Notebook not found in the permitted scope.")
 	AgentNoteTextInvalidError          = define("agent:note-text", KindInvalid, "Invalid note title or body.")
-	AgentTemplateNotFoundError         = define("agent:template", KindNotFound, "Unknown built-in template.")
+	AgentTemplateNotFoundError         = define("agent:template", KindNotFound, "Unknown template.")
 	AgentNoteReferenceInvalidError     = define("agent:note-reference", KindInvalid, "Provide a note ID or Dotnote Markdown link.")
 	AgentNoteNotFoundError             = define("agent:note", KindNotFound, "Note not found in the permitted notebooks.")
 	AgentVersionConflictError          = define("agent:version", KindConflict, "The note version is stale. Read the note again before changing it.")

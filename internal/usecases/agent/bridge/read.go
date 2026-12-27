@@ -118,11 +118,8 @@ func (s *Service) read(lib *domain.Library, c *session, input map[string]any) (m
 		result["fragment"] = fragment
 	}
 	if note.SourceTemplateID != nil {
-		for _, template := range builtinTemplates() {
-			if template.ID == *note.SourceTemplateID {
-				result["sourceTemplate"] = toTemplateOutputData(template)
-				break
-			}
+		if template, ok := s.templateByIDLocked(lib, *note.SourceTemplateID); ok {
+			result["sourceTemplate"] = toTemplateOutputData(template)
 		}
 	}
 	return result, nil

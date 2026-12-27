@@ -64,6 +64,7 @@ export type AgentState = {
   books: string[]
   writes: boolean
   directWrite: boolean
+  shareCustomTemplates: boolean
   restoreOnLaunch: boolean
   connectionSound: boolean
   proposalSound: boolean
@@ -77,6 +78,7 @@ export type AgentConfigureInput = {
   books: string[]
   allowProposals: boolean
   directWrite?: boolean
+  shareCustomTemplates?: boolean
   restoreOnLaunch: boolean
 }
 

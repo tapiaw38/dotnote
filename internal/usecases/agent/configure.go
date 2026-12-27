@@ -19,11 +19,12 @@ type (
 	}
 
 	ConfigureInput struct {
-		Enabled         bool
-		Books           []string
-		AllowProposals  bool
-		DirectWrite     bool
-		RestoreOnLaunch *bool
+		Enabled              bool
+		Books                []string
+		AllowProposals       bool
+		DirectWrite          bool
+		ShareCustomTemplates *bool
+		RestoreOnLaunch      *bool
 	}
 
 	ConfigureOutput struct {
@@ -37,7 +38,11 @@ func NewConfigureUsecase(contextFactory appcontext.Factory) ConfigureUsecase {
 
 func (u *configureUsecase) Execute(ctx context.Context, input ConfigureInput) (*ConfigureOutput, apperrors.ApplicationError) {
 	app := u.contextFactory()
-	_, err := app.Agent.Configure(input.Enabled, input.Books, input.AllowProposals, input.RestoreOnLaunch, input.DirectWrite)
+	permissions := []bool{input.DirectWrite}
+	if input.ShareCustomTemplates != nil {
+		permissions = append(permissions, *input.ShareCustomTemplates)
+	}
+	_, err := app.Agent.Configure(input.Enabled, input.Books, input.AllowProposals, input.RestoreOnLaunch, permissions...)
 	if err != nil {
 		return nil, engineError(err)
 	}

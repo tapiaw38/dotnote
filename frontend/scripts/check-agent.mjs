@@ -359,6 +359,27 @@ try {
   await page.evaluate(async () => (await import('/src/stores/modalStore.ts')).useModalStore().open({ kind: 'preferences' }))
   await dialog.waitFor()
   await dialog.getByRole('button', { name: 'Integrations' }).first().click()
+  const shareTemplates = page.locator('#agentShareCustomTemplates')
+  assert.equal(await shareTemplates.isChecked(), false, 'custom templates are private by default')
+  await page.evaluate(() => {
+    window.answers['AgentAPI.Configure'] = (input) => ({
+      ...window.answers['AgentAPI.Get'],
+      enabled: input.enabled,
+      books: input.books,
+      writes: input.allowProposals,
+      directWrite: input.directWrite,
+      shareCustomTemplates: input.shareCustomTemplates,
+      restoreOnLaunch: input.restoreOnLaunch,
+    })
+  })
+  await shareTemplates.check()
+  await page.locator('#enableAgent').click()
+  await page.waitForFunction(() => window.calls.some((call) => call.name === 'AgentAPI.Configure' && call.args[0].shareCustomTemplates === true))
+  assert.equal(await shareTemplates.isChecked(), true, 'the saved opt-in remains selected')
+  await shareTemplates.uncheck()
+  await page.locator('#enableAgent').click()
+  await page.waitForFunction(() => window.calls.some((call) => call.name === 'AgentAPI.Configure' && call.args[0].shareCustomTemplates === false))
+  console.log('PASS custom template sharing is opt-in and can be revoked')
   const toggle = page.locator('#agentHighlights')
   assert.equal(await toggle.isChecked(), true, 'highlighting is on by default')
   await page.evaluate(() => (window.answers['SettingsAPI.UpdateWorkspaceSettings'] = { hideAgentChanges: true }))

@@ -3,6 +3,7 @@ package bridge
 import (
 	"strings"
 
+	"dotnote/internal/domain"
 	apperrors "dotnote/internal/platform/errors"
 	"dotnote/internal/platform/errors/mappings"
 
@@ -62,7 +63,15 @@ func (s *Service) Dispatch(sessionID, tool string, input map[string]any) (any, e
 		return map[string]any{"directWrite": s.directWriteLocked()}, nil
 	}
 	if tool == "list_templates" {
-		catalog := builtinTemplates()
+		var lib *domain.Library
+		if s.settingsValue.ShareCustomTemplates {
+			var err error
+			lib, err = s.library.Load()
+			if err != nil {
+				return nil, err
+			}
+		}
+		catalog := s.templateCatalogLocked(lib)
 		out := make([]TemplateOutputData, len(catalog))
 		for i, t := range catalog {
 			out[i] = toTemplateOutputData(t)

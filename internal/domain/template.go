@@ -73,7 +73,16 @@ func (t Template) Clone() Template {
 }
 
 func (t Template) SplitAgentInstructions() (string, string) {
-	return splitAgentInstructions(t.Body)
+	body, embedded := splitAgentInstructions(t.Body)
+	explicit := strings.TrimSpace(t.AgentInstructions)
+	switch {
+	case explicit == "" || explicit == embedded:
+		return body, embedded
+	case embedded == "":
+		return body, explicit
+	default:
+		return body, strings.Join([]string{explicit, embedded}, "\n\n")
+	}
 }
 
 func (t Template) RenderTitle(now time.Time) string {

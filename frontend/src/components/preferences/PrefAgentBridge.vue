@@ -73,6 +73,20 @@ const editor = reactive(useEditorSettings())
       >
     </label>
     <label class="preference-check">
+      <input
+        id="agentShareCustomTemplates"
+        v-model="form.shareCustomTemplates"
+        type="checkbox"
+      />
+      <span
+        >Share custom templates<small
+          >Off by default. Connected agents can read their contents and agent
+          instructions. Choose Update access or Enable bridge to save this
+          setting.</small
+        ></span
+      >
+    </label>
+    <label class="preference-check">
       <input id="agentRestore" v-model="form.restore" type="checkbox" />
       <span
         >Restore bridge on launch<small

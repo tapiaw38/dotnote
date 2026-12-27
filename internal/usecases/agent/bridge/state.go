@@ -21,17 +21,18 @@ type Activity struct {
 }
 
 type State struct {
-	Enabled         bool       `json:"enabled"`
-	SocketPath      string     `json:"socketPath"`
-	Books           []string   `json:"books"`
-	Writes          bool       `json:"writes"`
-	DirectWrite     bool       `json:"directWrite"`
-	RestoreOnLaunch bool       `json:"restoreOnLaunch"`
-	Clients         []Client   `json:"clients"`
-	Pending         []Proposal `json:"pending"`
-	Activity        []Activity `json:"activity"`
-	ConnectionSound bool       `json:"connectionSound"`
-	ProposalSound   bool       `json:"proposalSound"`
+	Enabled              bool       `json:"enabled"`
+	SocketPath           string     `json:"socketPath"`
+	Books                []string   `json:"books"`
+	Writes               bool       `json:"writes"`
+	DirectWrite          bool       `json:"directWrite"`
+	ShareCustomTemplates bool       `json:"shareCustomTemplates"`
+	RestoreOnLaunch      bool       `json:"restoreOnLaunch"`
+	Clients              []Client   `json:"clients"`
+	Pending              []Proposal `json:"pending"`
+	Activity             []Activity `json:"activity"`
+	ConnectionSound      bool       `json:"connectionSound"`
+	ProposalSound        bool       `json:"proposalSound"`
 }
 
 func (s *Service) SetListener(fn func(State)) {
@@ -75,7 +76,7 @@ func (s *Service) stateLocked() State {
 	if !s.enabledLocked() && s.settingsValue.Enabled {
 		books, writes = slices.Clone(s.settingsValue.Books), s.settingsValue.Writes
 	}
-	return State{Enabled: s.enabledLocked(), SocketPath: s.socketPath, Books: books, Writes: writes, DirectWrite: s.directWrite, RestoreOnLaunch: s.settingsValue.RestoreOnLaunch, Clients: clients, Pending: pending, Activity: activity, ConnectionSound: !s.settingsValue.MuteConnectionSound, ProposalSound: !s.settingsValue.MuteProposalSound}
+	return State{Enabled: s.enabledLocked(), SocketPath: s.socketPath, Books: books, Writes: writes, DirectWrite: s.directWrite, ShareCustomTemplates: s.settingsValue.ShareCustomTemplates, RestoreOnLaunch: s.settingsValue.RestoreOnLaunch, Clients: clients, Pending: pending, Activity: activity, ConnectionSound: !s.settingsValue.MuteConnectionSound, ProposalSound: !s.settingsValue.MuteProposalSound}
 }
 
 func (s *Service) recordLocked(name, kind, noteID, sessionID string) {

@@ -41,6 +41,7 @@ async () => {
   check('library.listTemplates null → []', Array.isArray(await lib.listTemplates()))
   const agent = await (await import('/src/services/agent/agentService.ts')).agentService.state()
   check('agent.state null → empty lists', [agent.books, agent.clients, agent.pending, agent.activity].every(Array.isArray))
+  check('agent.state null → custom templates remain private', agent.shareCustomTemplates === false)
   const ai = await (await import('/src/services/ai/aiService.ts')).aiService.state()
   check('ai.state null → providers []', Array.isArray(ai.providers))
   const backup = await (await import('/src/services/backup/backupService.ts')).backupService.automatic()

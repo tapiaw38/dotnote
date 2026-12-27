@@ -132,6 +132,7 @@ export namespace agent {
 	    books: string[];
 	    writes: boolean;
 	    directWrite: boolean;
+	    shareCustomTemplates: boolean;
 	    restoreOnLaunch: boolean;
 	    clients: ClientOutputData[];
 	    pending: ProposalSummaryOutputData[];
@@ -150,6 +151,7 @@ export namespace agent {
 	        this.books = source["books"];
 	        this.writes = source["writes"];
 	        this.directWrite = source["directWrite"];
+	        this.shareCustomTemplates = source["shareCustomTemplates"];
 	        this.restoreOnLaunch = source["restoreOnLaunch"];
 	        this.clients = this.convertValues(source["clients"], ClientOutputData);
 	        this.pending = this.convertValues(source["pending"], ProposalSummaryOutputData);
@@ -3601,6 +3603,7 @@ export namespace wailsadapter {
 	    books: string[];
 	    allowProposals: boolean;
 	    directWrite: boolean;
+	    shareCustomTemplates?: boolean;
 	    restoreOnLaunch?: boolean;
 	
 	    static createFrom(source: any = {}) {
@@ -3613,6 +3616,7 @@ export namespace wailsadapter {
 	        this.books = source["books"];
 	        this.allowProposals = source["allowProposals"];
 	        this.directWrite = source["directWrite"];
+	        this.shareCustomTemplates = source["shareCustomTemplates"];
 	        this.restoreOnLaunch = source["restoreOnLaunch"];
 	    }
 	}

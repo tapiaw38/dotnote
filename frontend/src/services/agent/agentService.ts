@@ -69,6 +69,7 @@ function toState(value: RawState | null | undefined): AgentState {
     books: raw.books ?? [],
     writes: raw.writes === true,
     directWrite: raw.directWrite === true,
+    shareCustomTemplates: raw.shareCustomTemplates === true,
     restoreOnLaunch: raw.restoreOnLaunch === true,
     connectionSound: raw.connectionSound !== false,
     proposalSound: raw.proposalSound !== false,
