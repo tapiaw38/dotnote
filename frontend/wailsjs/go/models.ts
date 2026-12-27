@@ -2099,8 +2099,23 @@ export namespace library {
 		}
 	}
 	
+	export class SearchTermOutputData {
+	    field: string;
+	    value: string;
+
+	    static createFrom(source: any = {}) {
+	        return new SearchTermOutputData(source);
+	    }
+
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.field = source["field"];
+	        this.value = source["value"];
+	    }
+	}
 	export class SearchNotesOutput {
 	    data: NoteOutputData[];
+	    terms: SearchTermOutputData[];
 	
 	    static createFrom(source: any = {}) {
 	        return new SearchNotesOutput(source);
@@ -2109,6 +2124,7 @@ export namespace library {
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.data = this.convertValues(source["data"], NoteOutputData);
+	        this.terms = this.convertValues(source["terms"], SearchTermOutputData);
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -2129,6 +2145,7 @@ export namespace library {
 		    return a;
 		}
 	}
+
 	export class SetNotePinnedOutput {
 	    data: NoteOutputData;
 	

@@ -29,7 +29,8 @@ type (
 	}
 
 	SearchNotesOutput struct {
-		Data []NoteOutputData `json:"data"`
+		Data  []NoteOutputData       `json:"data"`
+		Terms []SearchTermOutputData `json:"terms"`
 	}
 )
 
@@ -42,5 +43,5 @@ func (u *searchNotesUsecase) Execute(ctx context.Context, input SearchNotesInput
 	if err != nil {
 		return nil, err
 	}
-	return &SearchNotesOutput{Data: toNoteOutputDataList(notes)}, nil
+	return &SearchNotesOutput{Data: toNoteOutputDataList(notes), Terms: toSearchTermOutputDataList(input.Search)}, nil
 }

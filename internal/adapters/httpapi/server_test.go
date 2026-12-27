@@ -192,8 +192,8 @@ func TestHTTPAPINotesNotebooksTagsVersionConflictAndEvents(t *testing.T) {
 	}
 	id := created["id"].(string)
 	version := created["updatedAt"].(float64)
-	code, listed := do(t, "GET", base+"/notes?q="+url.QueryEscape("tag:release status:Active"), token, nil)
-	if code != 200 || len(asSlice(listed["notes"])) != 1 {
+	code, listed := do(t, "GET", base+"/notes?q="+url.QueryEscape("title:api tag:release status:Active"), token, nil)
+	if code != 200 || len(asSlice(listed["notes"])) != 1 || len(listed) != 1 {
 		t.Fatalf("search status=%d body=%+v", code, listed)
 	}
 	if code, _ := do(t, "GET", base+"/notes/"+id, token, nil); code != 200 {

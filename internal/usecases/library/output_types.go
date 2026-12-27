@@ -1,8 +1,16 @@
 package library
 
-import "dotnote/internal/domain"
+import (
+	"dotnote/internal/domain"
+	"dotnote/internal/platform/search"
+)
 
 type (
+	SearchTermOutputData struct {
+		Field string `json:"field"`
+		Value string `json:"value"`
+	}
+
 	NoteOutputData struct {
 		ID               string               `json:"id"`
 		NotebookID       *string              `json:"notebookId"`
@@ -100,6 +108,17 @@ type (
 		Notes       []NotebookTemplateNoteOutputData `json:"notes"`
 	}
 )
+
+func toSearchTermOutputDataList(query string) []SearchTermOutputData {
+	terms := search.CompileQuery(query)
+	data := make([]SearchTermOutputData, 0, len(terms))
+	for _, term := range terms {
+		if !term.Negative && (term.Field == "" || term.Field == "title") {
+			data = append(data, SearchTermOutputData{Field: term.Field, Value: term.Value})
+		}
+	}
+	return data
+}
 
 func toPublishedOutputData(published *domain.Published) *PublishedOutputData {
 	if published == nil {
