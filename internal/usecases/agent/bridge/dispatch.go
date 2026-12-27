@@ -20,6 +20,9 @@ func (s *Service) Dispatch(sessionID, tool string, input map[string]any) (any, e
 	if tool == "sync_note" {
 		return s.syncNote(sessionID, input)
 	}
+	if tool == "read_backlinks" {
+		return s.readBacklinks(sessionID, input)
+	}
 	if tool == "propose_link_folder" {
 		return s.proposeLink(sessionID, input)
 	}

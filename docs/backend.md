@@ -43,6 +43,8 @@
 - A linked notebook exports everything inside it, so linking must not reach notebooks the user did not share.
 - `sync_note` never accepts a filesystem path: the read version authorizes exactly the reviewed revision, and access is checked again before writing.
 - The bridge never holds its lock while calling the synchronizer, which calls back into it.
+- Backlinks are queried outside the bridge lock, restricted to the shared notebooks before anything is counted, and filtered again with the access in force when the answer is built.
+- Saving an edited template keeps what the editor never shows: instructions for agents, category, status and metadata.
 - The MCP process drops its connection after any failed exchange, because a late answer would be read as the answer to the next request. The next call reconnects and says hello again. A request that was sent is never repeated, since it may have been applied.
 - When the socket cannot start, the bridge is suspended in memory only. The saved access stays on disk, and Preferences offers it again.
 - Accepting a proposal compares the note, saves it and closes the proposal inside one library update. The webview saves the text being edited first and only shows the result. On a conflict the proposal stays pending, so the user can still read or reject it.

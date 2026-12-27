@@ -5,6 +5,8 @@ import (
 	"time"
 
 	"dotnote/internal/domain"
+	apperrors "dotnote/internal/platform/errors"
+	"dotnote/internal/platform/errors/mappings"
 	"dotnote/internal/usecases/agent/core"
 
 	"github.com/google/uuid"
@@ -28,6 +30,7 @@ type Service struct {
 	attachments  AttachmentStore
 	synchronizer NoteSynchronizer
 	outline      func(string) []core.Section
+	backlinks    BacklinkSource
 	linker       FolderLinker
 	outcomes     map[string]outcome
 	outcomeOrder []string
@@ -72,6 +75,21 @@ func (s *Service) Close() {
 func (s *Service) disconnectLocked() {
 	s.sessions = map[string]*session{}
 	s.pending = map[string]*Proposal{}
+}
+
+func (s *Service) sessionLibraryLocked(sessionID string) (*session, *domain.Library, error) {
+	if !s.enabledLocked() {
+		return nil, nil, apperrors.NewApplicationError(mappings.AgentAccessForbiddenError, nil)
+	}
+	client := s.sessions[sessionID]
+	if client == nil || client.Client.Name == "" {
+		return nil, nil, apperrors.NewApplicationError(mappings.AgentSessionInvalidError, nil)
+	}
+	lib, err := s.library.Load()
+	if err != nil {
+		return nil, nil, err
+	}
+	return client, lib, nil
 }
 
 func (s *Service) NewSession() string {

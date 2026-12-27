@@ -107,7 +107,7 @@ func TestDotnoteMCPBridgeIntegration(t *testing.T) {
 	defer cs.Close()
 	tools, err := cs.ListTools(ctx, nil)
 	require.NoError(t, err)
-	expected := []string{"list_notebooks", "search_notes", "read_note", "read_attachment", "list_templates", "propose_create_note", "propose_patch_note", "propose_set_note_status", "propose_set_task_checked", "propose_create_notebook", "sync_note", "propose_link_folder", "proposal_status"}
+	expected := []string{"list_notebooks", "search_notes", "read_note", "read_backlinks", "read_attachment", "list_templates", "propose_create_note", "propose_patch_note", "propose_set_note_status", "propose_set_task_checked", "propose_create_notebook", "sync_note", "propose_link_folder", "proposal_status"}
 	require.Len(t, tools.Tools, len(expected))
 	gotNames := make([]string, 0, len(tools.Tools))
 	for _, tool := range tools.Tools {

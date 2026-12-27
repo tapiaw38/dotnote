@@ -4,9 +4,32 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Added
+
+- Bare `http://` and `https://` addresses are links, HTML comments are hidden, and `<mark>`, `<sub>` and `<sup>` work, in the preview and in exports.
+- Several cursors, rectangular selection, and commands to select the next or every occurrence of the selected text.
+- `Tab` and `Shift+Tab` nest and move up list items, renumbering ordered lists.
+- Language suggestions when you start a code block.
+- When you paste a web address you can replace it with a link that has the page title, or, for lines of a file on GitHub, insert the code. Dotnote only makes these two requests when you choose the option.
+- Workspaces: open a notebook so the sidebar, the list, the search and the counters show only it and its notebooks.
+- A revision shows what changed compared with the current note.
+- Choose a notebook icon from a searchable set.
+- The note list shows how many tasks are done and highlights what you searched for.
+- The note header shows how many notes link to the open one, and lists them.
+- Agents can list the notes that link to a shared note, read and add attachments, propose or create notebooks inside a shared one and, if you turn on **Share custom templates**, use your templates.
+- **Use linked notes as context** lets suggestions send short excerpts of linked notes to your AI provider. It is off by default.
+
 ### Changed
 
+- Saved keyboard shortcuts are kept when a release adds commands, instead of being reset.
 - The anchor of a heading no longer includes the names of `<mark>`, `<sub>` or `<sup>` tags, or the text of a comment, so a saved link to such a section points to the new anchor.
+
+### Fixed
+
+- Clicking a web link no longer replaces the Dotnote window with the page; it opens in your browser.
+- The preview no longer fails in notes with footnotes defined inside other footnotes.
+- Importing a folder as a new notebook creates it inside the chosen destination, instead of at the top level.
+- Editing a custom template no longer removes its instructions for agents, category, status or other template settings.
 
 ## [0.5.0] - 2026-12-26
 

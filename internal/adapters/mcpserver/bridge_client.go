@@ -26,7 +26,7 @@ var (
 
 var readOnlyTools = map[string]bool{
 	"hello": true, "capabilities": true, "list_notebooks": true, "search_notes": true,
-	"read_note": true, "read_attachment": true, "list_templates": true, "proposal_status": true,
+	"read_note": true, "read_backlinks": true, "read_attachment": true, "list_templates": true, "proposal_status": true,
 }
 
 type (

@@ -37,6 +37,7 @@ import (
 	aiengine "dotnote/internal/usecases/aiassistant/engine"
 	backups "dotnote/internal/usecases/backups/engine"
 	engine "dotnote/internal/usecases/foldersync/engine"
+	libraryusecases "dotnote/internal/usecases/library"
 )
 
 type Context struct {
@@ -87,6 +88,7 @@ func New(profile config.Profile) *Context {
 	localAPI.SetHandler(httpapi.NewRouter(localAPI, operations.Library))
 	agentSocket.SetUsecases(operations.Agent)
 	agentBridge.SetAttachments(stores.Attachments)
+	agentBridge.SetBacklinks(agentBacklinks(operations.Library.ListBacklinks))
 	agentBridge.SetNoteSynchronizer(folderSyncService)
 	agentBridge.SetFolderLinker(folderSyncService)
 	home, _ := os.UserHomeDir()
@@ -127,4 +129,25 @@ func openLibrary(ctx context.Context, profileDir, notesPath string) libraryrepo.
 		return libraryrepo.BlockedAt(profileDir, notesPath, err)
 	}
 	return repository
+}
+
+func agentBacklinks(usecase libraryusecases.ListBacklinksUsecase) bridge.BacklinkSource {
+	return func(noteID string, notebookIDs []string) ([]bridge.BacklinkOutputData, error) {
+		output, err := usecase.Execute(context.Background(), libraryusecases.ListBacklinksInput{NoteID: noteID, NotebookIDs: notebookIDs})
+		if err != nil {
+			return nil, err
+		}
+		backlinks := make([]bridge.BacklinkOutputData, 0, len(output.Data))
+		for _, item := range output.Data {
+			if item.NotebookID == nil {
+				continue
+			}
+			lines := make([]bridge.BacklinkLineOutputData, len(item.Lines))
+			for i, line := range item.Lines {
+				lines[i] = bridge.BacklinkLineOutputData(line)
+			}
+			backlinks = append(backlinks, bridge.BacklinkOutputData{ID: item.NoteID, Title: item.Title, NotebookID: *item.NotebookID, Lines: lines})
+		}
+		return backlinks, nil
+	}
 }

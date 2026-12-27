@@ -85,6 +85,28 @@ func (t Template) SplitAgentInstructions() (string, string) {
 	}
 }
 
+func (t Template) EditedFrom(previous Template) Template {
+	if t.Category == "" {
+		t.Category = previous.Category
+	}
+	if t.Status == "" {
+		t.Status = previous.Status
+	}
+	if t.Meta == nil {
+		t.Meta = maps.Clone(previous.Meta)
+	}
+	_, kept := previous.SplitAgentInstructions()
+	if t.AgentInstructions != "" || kept == "" {
+		return t
+	}
+	body, added := splitAgentInstructions(t.Body)
+	if added != "" && !strings.Contains("\n\n"+kept+"\n\n", "\n\n"+added+"\n\n") {
+		kept += "\n\n" + added
+	}
+	t.Body, t.AgentInstructions = body, kept
+	return t
+}
+
 func (t Template) RenderTitle(now time.Time) string {
 	if title, ok := t.Meta["title"].(string); ok && title != "" {
 		return renderTemplateTitle(title, now)
