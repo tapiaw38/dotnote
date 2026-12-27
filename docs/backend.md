@@ -52,6 +52,8 @@
 ## AI assistant
 
 - A new suggestion supersedes the previous one, and a late cancellation must name the request it belongs to.
+- Linked notes are context only while the option is on: it turns off with suggestions, when a connection is saved and when the active one is removed. The webview only sends IDs, and only those the open note really links to are read, followed by its backlinks.
+- Reading linked notes has its own short deadline, so a slow or failing note never delays or drops the suggestion. Their excerpts take at most 1 KiB of the 4 KiB, travel in their own field and are declared untrusted to the model.
 - Imported Electron providers never carry their encrypted keys; they wait for the user to type one.
 
 ## Shortcuts

@@ -21,6 +21,7 @@ export type SuggestionTransport = {
   suggest: (context: SuggestionContext) => Promise<string | null | undefined>
   cancel: (id?: string) => void | Promise<void>
   title?: () => string
+  linkedNoteId?: () => string | null
   delay?: number
 }
 
@@ -30,6 +31,8 @@ export type SuggestionContext = {
   heading?: string
   before: string
   after: string
+  noteId?: string
+  links?: string[]
 }
 
 export type PasteLinks = {

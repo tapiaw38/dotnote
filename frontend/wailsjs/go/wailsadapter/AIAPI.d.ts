@@ -13,6 +13,8 @@ export function Rewrite(arg1:wailsadapter.RewriteRequest):Promise<aiassistant.Re
 
 export function Save(arg1:wailsadapter.SaveAIProviderRequest):Promise<aiassistant.SaveOutput>;
 
+export function SetLinkedContext(arg1:wailsadapter.SetLinkedContextRequest):Promise<aiassistant.SetLinkedContextOutput>;
+
 export function SetSuggestions(arg1:wailsadapter.SetSuggestionsRequest):Promise<aiassistant.SetSuggestionsOutput>;
 
 export function Suggest(arg1:wailsadapter.SuggestRequest):Promise<aiassistant.SuggestOutput>;

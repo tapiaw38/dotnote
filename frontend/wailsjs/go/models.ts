@@ -456,6 +456,7 @@ export namespace aiassistant {
 	    active: string;
 	    pending?: string;
 	    suggestions: boolean;
+	    linkedContext: boolean;
 	    providers: ProviderOutputData[];
 	
 	    static createFrom(source: any = {}) {
@@ -467,6 +468,7 @@ export namespace aiassistant {
 	        this.active = source["active"];
 	        this.pending = source["pending"];
 	        this.suggestions = source["suggestions"];
+	        this.linkedContext = source["linkedContext"];
 	        this.providers = this.convertValues(source["providers"], ProviderOutputData);
 	    }
 	
@@ -566,6 +568,36 @@ export namespace aiassistant {
 	
 	    static createFrom(source: any = {}) {
 	        return new SaveOutput(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.data = this.convertValues(source["data"], StateOutputData);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class SetLinkedContextOutput {
+	    data: StateOutputData;
+	
+	    static createFrom(source: any = {}) {
+	        return new SetLinkedContextOutput(source);
 	    }
 	
 	    constructor(source: any = {}) {
@@ -4503,6 +4535,18 @@ export namespace wailsadapter {
 	        this.text = source["text"];
 	    }
 	}
+	export class SetLinkedContextRequest {
+	    enabled: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new SetLinkedContextRequest(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.enabled = source["enabled"];
+	    }
+	}
 	export class SetNotePinnedRequest {
 	    id: string;
 	    pinned: boolean;
@@ -4615,6 +4659,8 @@ export namespace wailsadapter {
 	    heading?: string;
 	    before: string;
 	    after: string;
+	    noteId?: string;
+	    links?: string[];
 	
 	    static createFrom(source: any = {}) {
 	        return new SuggestRequest(source);
@@ -4627,6 +4673,8 @@ export namespace wailsadapter {
 	        this.heading = source["heading"];
 	        this.before = source["before"];
 	        this.after = source["after"];
+	        this.noteId = source["noteId"];
+	        this.links = source["links"];
 	    }
 	}
 	export class SyncCaptureRequest {

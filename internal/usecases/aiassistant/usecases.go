@@ -7,6 +7,7 @@ type Usecases struct {
 	Save             SaveUsecase
 	Remove           RemoveUsecase
 	SetSuggestions   SetSuggestionsUsecase
+	SetLinkedContext SetLinkedContextUsecase
 	TestProvider     TestProviderUsecase
 	Rewrite          RewriteUsecase
 	Suggest          SuggestUsecase
@@ -19,6 +20,7 @@ func NewUsecases(contextFactory appcontext.Factory) Usecases {
 		Save:             NewSaveUsecase(contextFactory),
 		Remove:           NewRemoveUsecase(contextFactory),
 		SetSuggestions:   NewSetSuggestionsUsecase(contextFactory),
+		SetLinkedContext: NewSetLinkedContextUsecase(contextFactory),
 		TestProvider:     NewTestProviderUsecase(contextFactory),
 		Rewrite:          NewRewriteUsecase(contextFactory),
 		Suggest:          NewSuggestUsecase(contextFactory),

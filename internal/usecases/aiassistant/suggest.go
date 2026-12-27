@@ -25,6 +25,8 @@ type (
 		Heading string
 		Before  string
 		After   string
+		NoteID  string
+		Links   []string
 	}
 
 	SuggestOutput struct {
@@ -37,5 +39,9 @@ func NewSuggestUsecase(contextFactory appcontext.Factory) SuggestUsecase {
 }
 
 func (u *suggestUsecase) Execute(ctx context.Context, input SuggestInput) (*SuggestOutput, apperrors.ApplicationError) {
-	return &SuggestOutput{Data: u.contextFactory().AI.Suggest(engine.SuggestInput(input))}, nil
+	request := engine.SuggestInput{ID: input.ID, Title: input.Title, Heading: input.Heading, Before: input.Before, After: input.After}
+	if input.NoteID != "" {
+		request.Linked = linkedNotes(u.contextFactory, input)
+	}
+	return &SuggestOutput{Data: u.contextFactory().AI.Suggest(request)}, nil
 }

@@ -28,6 +28,7 @@ type (
 		Pending            string           `json:"pending,omitempty"`
 		PendingSuggestions bool             `json:"pendingSuggestions,omitempty"`
 		Suggestions        bool             `json:"suggestions"`
+		LinkedContext      bool             `json:"linkedContext,omitempty"`
 		Providers          []aiProviderJSON `json:"providers"`
 	}
 )
@@ -59,6 +60,7 @@ func (s *Store) Load() (domain.AIConfig, error) {
 		Pending:            raw.Pending,
 		PendingSuggestions: raw.PendingSuggestions,
 		Suggestions:        raw.Suggestions,
+		LinkedContext:      raw.LinkedContext,
 		Providers:          providers,
 	}, nil
 }
@@ -79,6 +81,7 @@ func (s *Store) Save(value domain.AIConfig) error {
 		Pending:            value.Pending,
 		PendingSuggestions: value.PendingSuggestions,
 		Suggestions:        value.Suggestions,
+		LinkedContext:      value.LinkedContext,
 		Providers:          providers,
 	}, "", "  ")
 	if err != nil {

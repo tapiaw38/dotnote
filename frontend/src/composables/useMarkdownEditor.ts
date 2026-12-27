@@ -56,6 +56,7 @@ export function useMarkdownEditor(host: Ref<HTMLElement | null>) {
       suggestions: {
         suggest: (context) => aiService.suggest(context),
         title: () => library.selectedNote?.title ?? '',
+        linkedNoteId: () => (ai.linkedContextOn ? library.noteId : null),
         cancel: (id) => aiService.cancelSuggestion(id),
       },
       editWithAI: () => void run('inlineAi'),

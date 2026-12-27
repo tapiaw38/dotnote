@@ -13,6 +13,7 @@ export type AiState = {
   active: string
   pending: string
   suggestions: boolean
+  linkedContext: boolean
   providers: AiProvider[]
 }
 
