@@ -4,6 +4,12 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-27
+
+### Changed
+
+- The views without an open note have the same background glow as Templates. It is centered behind the illustration and stays round in narrow windows.
+
 ## [0.6.0] - 2026-12-27
 
 ### Added
