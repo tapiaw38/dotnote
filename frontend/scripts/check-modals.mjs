@@ -42,7 +42,10 @@ const lib={
   ...Array.from({length:30},(_,i)=>({id:'x'+i,notebookId:'b1',title:'Note number '+i,body:'text',tags:[],status:'Active',updatedAt:now-i*1e4}))],
  templates:Array.from({length:8},(_,i)=>({id:'t'+i,title:'Custom template '+i,body:'# T'+i+'\\n\\nbody'}))};
 const catalog=Array.from({length:24},(_,i)=>({id:'c'+i,title:'Built-in '+i,body:'# Heading\\n\\ntext',category:'Cat '+(i%3)}));
-window.go=new Proxy({},{get:(_,ns)=>new Proxy({},{get:(_,api)=>new Proxy({},{get:(_,m)=>async()=>{
+window.noteCalls=[];
+window.go=new Proxy({},{get:(_,ns)=>new Proxy({},{get:(_,api)=>new Proxy({},{get:(_,m)=>async(...args)=>{
+  if(api==='LibraryAPI') window.noteCalls.push({method:m,args});
+  if(m==='SaveNoteEdit') return new Promise(()=>{});
   if(api==='AIAPI'&&m==='Get') return {data:ai};
   if(m==='GetWorkspaceSettings') return {data:{order:'updated-desc',fontSize:14,previewFontSize:14,fontFamily:'mono',fontWeight:400,lineHeight:1.6,spellcheck:false,wrap:true,highlightActiveLine:true,statusBars:true,shortcuts:{}}};
   if(m==='LoadLibrary') return {data:lib};
@@ -317,6 +320,127 @@ async function checkDialogNotices(page, theme) {
     `${closed.stacks}/${closed.warnings}`,
   )
   await page.getByRole('button', { name: 'Dismiss warning' }).click()
+}
+
+async function checkRevisions(page, theme) {
+  const dialog = page.locator('dialog[open]')
+  const openRevision = () => open(page, ['revisionPreview', { kind: 'revisionPreview', noteId: 'n1', index: 0 }])
+  await openRevision()
+  await page.evaluate(() => { window.restoreLoadCount = window.noteCalls.filter((call) => call.method === 'LoadLibrary').length })
+  await dialog.getByRole('button', { name: 'Restore this version' }).click()
+  await page.waitForFunction(() => window.noteCalls.some((call) => call.method === 'RestoreRevision'))
+  await page.waitForFunction(() => window.noteCalls.filter((call) => call.method === 'LoadLibrary').length > window.restoreLoadCount)
+  await page.waitForTimeout(200)
+  const restores = await page.evaluate(() => window.noteCalls.filter((call) => call.method === 'RestoreRevision'))
+  report(restores.length === 1 && restores[0].args[0].id === 'n1' && restores[0].args[0].index === 0,
+    `[${theme}] restoring from a revision calls the existing restore operation`)
+
+  await page.evaluate(async () => {
+    const library = (await import('/src/composables/useLibrary.ts')).useLibrary()
+    const save = (await import('/src/composables/useNoteSave.ts')).useNoteSave()
+    const note = library.allNotes.value.find((item) => item.id === 'n1')
+    const lines = Array.from({ length: 500 }, (_, i) => `line ${i + 1}`)
+    Object.assign(note, { title: 'Old title', body: lines.join('\n'), revisions: [{ title: 'Old title', body: lines.join('\n'), updatedAt: 1, savedAt: 1 }] })
+    save.editTitle('n1', 'Unsaved title')
+    save.editBody('n1', [...lines.slice(0, -1), 'Unsaved final line'].join('\n'))
+  })
+  await openRevision()
+  await dialog.getByText('Unsaved final line').waitFor()
+  const details = await dialog.evaluate((root) => ({
+    headings: [...root.querySelectorAll('.text-diff h3')].map((item) => item.textContent),
+    removed: [...root.querySelectorAll('.text-diff-removed')].map((item) => item.textContent),
+    added: [...root.querySelectorAll('.text-diff-added')].map((item) => item.textContent),
+    accessible: [...root.querySelectorAll('.text-diff [role=group]')].map((item) => item.getAttribute('aria-label')),
+    colors: ['removed', 'added'].map((kind) => getComputedStyle(root.querySelector(`.text-diff-${kind}`)).backgroundColor),
+  }))
+  report(details.removed.some((text) => text.includes('Old title')) && details.added.some((text) => text.includes('Unsaved title')) &&
+    details.removed.some((text) => text.includes('line 500')) && details.added.some((text) => text.includes('Unsaved final line')) &&
+    details.headings.includes('Line 498') && !details.removed.some((text) => text.includes('line 1\n')),
+    `[${theme}] diff shows unsaved title and body, with context and line numbers`, JSON.stringify(details.headings))
+  report(details.accessible.includes('Added') && details.accessible.includes('Removed') && details.colors[0] !== details.colors[1],
+    `[${theme}] diff has accessible labels and distinct colors`, details.colors.join(' / '))
+  await dialog.getByRole('button', { name: 'Show full text' }).click()
+  report((await dialog.locator('.revision-preview').innerText()).includes('line 500'), `[${theme}] full revision text can be shown`)
+  await dialog.getByRole('button', { name: 'Show differences' }).click()
+  await page.evaluate(async () => {
+    const note = (await import('/src/composables/useLibrary.ts')).useLibrary().allNotes.value.find((item) => item.id === 'n1')
+    note.revisions[0] = { ...note.revisions[0], title: note.title, body: note.body }
+  })
+  await dialog.getByText('No differences.').waitFor()
+  report(true, `[${theme}] identical revisions report no differences`)
+  await page.locator('#closeWorkspace').click()
+  const untouched = await page.evaluate(async () => {
+    const note = (await import('/src/composables/useLibrary.ts')).useLibrary().allNotes.value.find((item) => item.id === 'n1')
+    return note.title === 'Unsaved title' && note.body.endsWith('Unsaved final line') &&
+      window.noteCalls.filter((call) => call.method === 'RestoreRevision').length === 1
+  })
+  report(untouched, `[${theme}] comparing and closing does not restore or change the note`)
+
+  const closed = await page.evaluate(async () => {
+    const { nextTick } = await import('/node_modules/.vite/deps/vue.js')
+    const note = (await import('/src/composables/useLibrary.ts')).useLibrary().allNotes.value.find((item) => item.id === 'n1')
+    const modal = (await import('/src/stores/modalStore.ts')).useModalStore()
+    note.revisions[0] = { ...note.revisions[0], body: 'a'.repeat(4 * 1024 * 1024) }
+    note.body = 'b'.repeat(4 * 1024 * 1024)
+    const start = performance.now()
+    modal.open({ kind: 'revisionPreview', noteId: 'n1', index: 0 })
+    await nextTick()
+    const calculating = document.querySelector('dialog[open] [role=status]')?.textContent.includes('Comparing')
+    document.querySelector('#closeWorkspace').click()
+    await nextTick()
+    return { calculating, closed: !document.querySelector('dialog[open]'), ms: performance.now() - start }
+  })
+  report(closed.calculating && closed.closed, `[${theme}] 4 MiB comparison can be closed while calculating`, `${closed.ms.toFixed(1)} ms`)
+  await page.evaluate(async () => {
+    window.revisionStart = performance.now()
+    ;(await import('/src/stores/modalStore.ts')).useModalStore().open({ kind: 'revisionPreview', noteId: 'n1', index: 0 })
+  })
+  await dialog.getByText('Large changes are shown as whole text rather than line-by-line.').waitFor({ timeout: 15000 })
+  const elapsed = await page.evaluate(() => performance.now() - window.revisionStart)
+  const paged = await dialog.getByText(/^Page 1 of /).count()
+  await dialog.getByRole('button', { name: 'Next page' }).click()
+  report(paged === 1 && (await dialog.getByText(/^Page 2 of /).count()) === 1,
+    `[${theme}] 4 MiB comparison returns a navigable result`, `${elapsed.toFixed(1)} ms`)
+  await page.locator('#closeWorkspace').click()
+  const roundtrip = await page.evaluate(async () => {
+    const worker = new Worker('/src/workers/revisionDiff.ts', { type: 'module' })
+    const before = ('a'.repeat(8191) + '😀\n').repeat(130)
+    const after = ('b'.repeat(8191) + '😄\n').repeat(130)
+    const result = await new Promise((resolve, reject) => {
+      worker.onmessage = (event) => resolve(event.data)
+      worker.onerror = reject
+      worker.postMessage({ beforeTitle: '', afterTitle: '', beforeBody: before, afterBody: after })
+    })
+    worker.terminate()
+    const blocks = result.pages.flatMap((sections) => sections.flatMap((section) => section.blocks))
+    const text = (kind) => blocks.filter((block) => block.kind === kind).map((block) => block.text).join('')
+    const validBoundaries = blocks.every(({ text }) => {
+      const first = text.charCodeAt(0), last = text.charCodeAt(text.length - 1)
+      return !(first >= 0xdc00 && first <= 0xdfff) && !(last >= 0xd800 && last <= 0xdbff)
+    })
+    return result.coarse && text('removed') === before + '\n' && text('added') === after + '\n' &&
+      result.fullPages.join('') === before && validBoundaries
+  })
+  report(roundtrip, `[${theme}] paginated changes preserve all text and Unicode boundaries`)
+  const similar = await page.evaluate(async () => {
+    const worker = new Worker('/src/workers/revisionDiff.ts', { type: 'module' })
+    const lines = Array.from({ length: 500 }, (_, i) => `line ${i + 1} ${'x'.repeat(8000)}`)
+    const before = lines.join('\n')
+    const after = [...lines.slice(0, -1), 'changed final line'].join('\n')
+    const start = performance.now()
+    const result = await new Promise((resolve, reject) => {
+      worker.onmessage = (event) => resolve(event.data)
+      worker.onerror = reject
+      worker.postMessage({ beforeTitle: '', afterTitle: '', beforeBody: before, afterBody: after })
+    })
+    worker.terminate()
+    const blocks = result.pages.flatMap((sections) => sections.flatMap((section) => section.blocks))
+    const text = (kind) => blocks.filter((block) => block.kind === kind).map((block) => block.text).join('')
+    return { precise: !result.coarse && result.pages[0][0].line === 498 &&
+      text('removed').includes('line 500') && text('added').includes('changed final line') &&
+      !text('same').includes('line 1 '), ms: performance.now() - start }
+  })
+  report(similar.precise, `[${theme}] mostly unchanged large notes retain a precise, compact diff`, `${similar.ms.toFixed(1)} ms`)
 }
 
 async function waitForServer() {
@@ -768,6 +892,11 @@ async function main() {
           JSON.stringify(menuState),
         )
       } else report(false, menuLabel, 'probe closed')
+      await page.locator('dialog[open]', { hasText: 'Probe' }).evaluate((dialog) => { dialog.close(); dialog.remove() })
+      await page.evaluate(async () =>
+        (await import('/src/stores/modalStore.ts')).useModalStore().close(),
+      )
+      await checkRevisions(page, theme)
       report(
         errors.length === 0,
         `[${theme}] no page errors`,

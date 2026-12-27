@@ -7,7 +7,7 @@ import { useModalStore } from '../stores/modalStore'
 import { useUiStore } from '../stores/uiStore'
 import type { AgentProposal } from '../types/agent'
 import { errorMessage } from '../utils/errors'
-import { proposalDiff } from '../utils/proposalDiff'
+import { textDiff } from '../utils/textDiff'
 
 export function useAgentReview(id: string) {
   const library = reactive({
@@ -26,7 +26,7 @@ export function useAgentReview(id: string) {
   const diff = computed(() => {
     const item = proposal.value
     if (!item || item.link) return null
-    return proposalDiff(item.before, item.after)
+    return textDiff(item.before, item.after)
   })
   const kindLabel = computed(() => {
     const kind = proposal.value?.kind

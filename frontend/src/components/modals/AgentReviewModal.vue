@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useAgentReview } from '../../composables/useAgentReview'
 import AgentFolderLinkDetails from './AgentFolderLinkDetails.vue'
-import AgentProposalDiff from './AgentProposalDiff.vue'
+import TextDiff from './TextDiff.vue'
 import ModalForm from './ModalForm.vue'
 import type { AgentReviewModalProps } from './AgentReviewModal.types'
 
@@ -39,7 +39,7 @@ const {
         :link="proposal.link"
         :notebook-id="proposal.notebookId"
       />
-      <AgentProposalDiff v-else-if="diff" :sections="diff" />
+      <TextDiff v-else-if="diff" :sections="diff" />
       <div class="workspace-row">
         <div></div>
         <div class="workspace-actions">

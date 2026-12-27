@@ -206,7 +206,7 @@ try {
   console.log('PASS direct writes are listed in the agent activity')
 
   const wrongDiffs = await page.evaluate(async () => {
-    const { proposalDiff } = await import('/src/utils/proposalDiff.ts')
+    const { textDiff } = await import('/src/utils/textDiff.ts')
     const pick = (from) => from[Math.floor(Math.random() * from.length)]
     const wrong = []
     for (let run = 0; run < 400; run++) {
@@ -215,7 +215,7 @@ try {
       const after = before.flatMap((line) => pick([[line], [line], [line], [line], [], ['new'], [line, 'more']]))
       if (before.join('\n') === after.join('\n')) continue
       const old = before.join('\n'), next = after.join('\n')
-      const sections = proposalDiff(old, next)
+      const sections = textDiff(old, next)
       const rebuilt = []
       let copied = 0
       for (const { line, blocks } of old && next ? sections : []) {
@@ -241,14 +241,14 @@ try {
       window.answers['AgentAPI.Review'] = { id: 'p4', notebookId: 'b', noteId: 'n', title: 'beta', kind: 'patch', name: 'Claude', sessionId: 's', createdAt: 1, ...proposal }
       ;(await import('/src/stores/modalStore.ts')).useModalStore().open({ kind: 'agentReview', proposalId: 'p4' })
     }, proposal)
-    await page.locator('.agent-diff').waitFor()
+    await page.locator('.text-diff').waitFor()
   }
   const hideProposal = async () => {
     await page.locator('#closeWorkspace').click()
     await dialog.waitFor({ state: 'detached' })
   }
   const blocks = () =>
-    page.locator('.agent-diff pre').evaluateAll((all) => all.map((pre) => [pre.className.replace('agent-diff-', ''), pre.textContent]))
+    page.locator('.text-diff pre').evaluateAll((all) => all.map((pre) => [pre.className.replace('text-diff-', ''), pre.textContent]))
   const numbered = Array.from({ length: 40 }, (_, i) => `line ${i + 1}`)
   const edited = numbered.with(4, '**bold** <!-- hidden --> [text](https://example.com)').toSpliced(30, 1)
   await showProposal({ before: numbered.join('\n'), after: edited.join('\n') })
@@ -261,13 +261,13 @@ try {
     ['removed', 'line 31\n'],
     ['same', 'line 32\nline 33\n'],
   ])
-  assert.deepEqual(await page.locator('.agent-diff h3').allInnerTexts(), ['Line 3', 'Line 29'])
+  assert.deepEqual(await page.locator('.text-diff h3').allInnerTexts(), ['Line 3', 'Line 29'])
   await dialog.getByText('2 changed regions').waitFor()
   const themeColors = async (theme, colorScheme) => {
     await page.emulateMedia({ colorScheme })
     await page.evaluate(async (theme) => (await import('/src/composables/useTheme.ts')).useTheme().setTheme(theme), theme)
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/diff-${theme}-${colorScheme}.png` })
-    return page.evaluate(() => ['added', 'removed'].map((kind) => getComputedStyle(document.querySelector(`.agent-diff-${kind}`)).backgroundColor))
+    return page.evaluate(() => ['added', 'removed'].map((kind) => getComputedStyle(document.querySelector(`.text-diff-${kind}`)).backgroundColor))
   }
   const expectedColors = { dark: ['rgb(27, 70, 50)', 'rgb(77, 35, 44)'], light: ['rgb(211, 240, 221)', 'rgb(251, 220, 222)'] }
   for (const [theme, scheme, expected] of [['dark', 'light', 'dark'], ['light', 'dark', 'light'], ['system', 'dark', 'dark'], ['system', 'light', 'light']])
