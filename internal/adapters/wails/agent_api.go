@@ -20,11 +20,12 @@ type (
 	}
 
 	ConfigureAgentRequest struct {
-		Enabled         bool     `json:"enabled"`
-		Books           []string `json:"books"`
-		AllowProposals  bool     `json:"allowProposals"`
-		DirectWrite     bool     `json:"directWrite"`
-		RestoreOnLaunch *bool    `json:"restoreOnLaunch"`
+		Enabled              bool     `json:"enabled"`
+		Books                []string `json:"books"`
+		AllowProposals       bool     `json:"allowProposals"`
+		DirectWrite          bool     `json:"directWrite"`
+		ShareCustomTemplates *bool    `json:"shareCustomTemplates"`
+		RestoreOnLaunch      *bool    `json:"restoreOnLaunch"`
 	}
 
 	ReviewProposalRequest struct {
@@ -68,7 +69,7 @@ func (a *AgentAPI) Get() (*agent.GetStateOutput, error) {
 
 func (a *AgentAPI) Configure(request ConfigureAgentRequest) (*agent.ConfigureOutput, error) {
 	return respond(a.access, func(ctx context.Context) (*agent.ConfigureOutput, apperrors.ApplicationError) {
-		return a.usecases.Configure.Execute(ctx, agent.ConfigureInput{Enabled: request.Enabled, Books: request.Books, AllowProposals: request.AllowProposals, DirectWrite: request.DirectWrite, RestoreOnLaunch: request.RestoreOnLaunch})
+		return a.usecases.Configure.Execute(ctx, agent.ConfigureInput{Enabled: request.Enabled, Books: request.Books, AllowProposals: request.AllowProposals, DirectWrite: request.DirectWrite, ShareCustomTemplates: request.ShareCustomTemplates, RestoreOnLaunch: request.RestoreOnLaunch})
 	})
 }
 

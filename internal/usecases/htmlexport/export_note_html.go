@@ -5,6 +5,7 @@ import (
 
 	"dotnote/internal/platform/appcontext"
 	apperrors "dotnote/internal/platform/errors"
+	"dotnote/internal/platform/errors/mappings"
 )
 
 //go:generate mockgen -source=export_note_html.go -destination=mocks/export_note_html_mock.go -package=mocks
@@ -33,6 +34,9 @@ func NewExportNoteHTMLUsecase(contextFactory appcontext.Factory) ExportNoteHTMLU
 
 func (u *exportNoteHTMLUsecase) Execute(ctx context.Context, input ExportNoteHTMLInput) (*ExportNoteHTMLOutput, apperrors.ApplicationError) {
 	app := u.contextFactory()
+	if app.OwnsLibraryFile(input.Path) {
+		return nil, apperrors.NewApplicationError(mappings.ExportLiveLibraryError, nil)
+	}
 	rendered, err := render(app, input.Page, input.Pages)
 	if err != nil {
 		return nil, err

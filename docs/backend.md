@@ -11,6 +11,17 @@
 - Activity is recorded per note and day. The persisted day and note IDs stop a restart from counting an edit twice.
 - A note saved from the editor is merged field by field against the text the editor started from. A field changed on both sides leaves the note alone and keeps the edit in a conflicted copy, which never reaches a linked folder until it is moved to another notebook, by the user or by an agent with Direct write.
 
+## The open library file
+
+On Linux the SQLite locks are POSIX locks, which belong to the process and not to a file descriptor. Closing any descriptor of `library.sqlite`, `-wal` or `-shm` drops them all for that inode, even while the connection stays open. Another connection then believes it is alone, and closing it removes the write-ahead log the app is still writing to, so those writes vanish unless the app closes cleanly.
+
+- While a connection is open, only SQLite opens those three files. Never read, copy, hash or sniff them from the app process: use `SnapshotBytes`, or `DatabaseBytes`, which closes the connection first when the raw file is needed.
+- A path chosen by the user is checked with `libraryfile.Owns` before it is opened or written. Writing over the database, even by renaming a file onto it, leaves it damaged.
+- `bootstrap.Open` copies the profile on first use before the library is opened.
+- A process that does not own the profile, or could not make that copy, never opens the library.
+
+`TestWritesSurviveAnExternalConnection` checks this with two real processes. Add an operation that opens user-chosen or profile files to its table.
+
 ## Backups
 
 - A snapshot is validated completely before recovery files or the active database are touched.
@@ -43,6 +54,8 @@
 - A linked notebook exports everything inside it, so linking must not reach notebooks the user did not share.
 - `sync_note` never accepts a filesystem path: the read version authorizes exactly the reviewed revision, and access is checked again before writing.
 - The bridge never holds its lock while calling the synchronizer, which calls back into it.
+- Backlinks are queried outside the bridge lock, restricted to the shared notebooks before anything is counted, and filtered again with the access in force when the answer is built.
+- Saving an edited template keeps what the editor never shows: instructions for agents, category, status and metadata.
 - The MCP process drops its connection after any failed exchange, because a late answer would be read as the answer to the next request. The next call reconnects and says hello again. A request that was sent is never repeated, since it may have been applied.
 - When the socket cannot start, the bridge is suspended in memory only. The saved access stays on disk, and Preferences offers it again.
 - Accepting a proposal compares the note, saves it and closes the proposal inside one library update. The webview saves the text being edited first and only shows the result. On a conflict the proposal stays pending, so the user can still read or reject it.
@@ -52,7 +65,21 @@
 ## AI assistant
 
 - A new suggestion supersedes the previous one, and a late cancellation must name the request it belongs to.
+- Linked notes are context only while the option is on: it turns off with suggestions, when a connection is saved and when the active one is removed. The webview only sends IDs, and only those the open note really links to are read, followed by its backlinks.
+- Reading linked notes has its own short deadline, so a slow or failing note never delays or drops the suggestion. Their excerpts take at most 1 KiB of the 4 KiB, travel in their own field and are declared untrusted to the model.
 - Imported Electron providers never carry their encrypted keys; they wait for the user to type one.
+
+## Shortcuts
+
+- A saved set missing some commands is completed with their defaults, without resetting the rest. A default already used by another command is left empty; only the occurrence commands may be saved empty from Preferences.
+- 0.5.0 opens such a profile and keeps the other shortcuts, but drops the two occurrence commands the next time it saves any preference.
+
+## Web requests
+
+- `integrations/webpage` only runs on an explicit choice in the editor. It allows `http` and `https`, 8 seconds, 5 redirects and 1 MiB, sends no cookies or credentials, and ignores proxy variables, because through a proxy the destination could not be checked.
+- The destination is checked in `net.Dialer.Control`, on the already resolved address of every connection, which covers redirects and DNS rebinding. IPv4 rejects private, loopback, link-local, CGNAT, multicast and reserved ranges; IPv6 only allows global unicast outside its transition and documentation ranges.
+- Its errors are fixed values. A `net/http` error carries the whole address, and application errors log their cause.
+- GitHub files are read from `raw.githubusercontent.com`, so a branch with `/` needs no API call, and never with the publishing token.
 
 ## Notes order
 

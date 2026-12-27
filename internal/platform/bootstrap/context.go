@@ -3,7 +3,6 @@ package bootstrap
 import (
 	"context"
 	"os"
-	"path/filepath"
 	"time"
 
 	"dotnote/internal/adapters/agentunix"
@@ -27,6 +26,7 @@ import (
 	"dotnote/internal/adapters/integrations/indexstatus"
 	keyringstore "dotnote/internal/adapters/integrations/keyring"
 	"dotnote/internal/adapters/integrations/pdf"
+	"dotnote/internal/adapters/integrations/webpage"
 	"dotnote/internal/adapters/markdown"
 	"dotnote/internal/platform/appcontext"
 	"dotnote/internal/platform/config"
@@ -36,6 +36,7 @@ import (
 	aiengine "dotnote/internal/usecases/aiassistant/engine"
 	backups "dotnote/internal/usecases/backups/engine"
 	engine "dotnote/internal/usecases/foldersync/engine"
+	libraryusecases "dotnote/internal/usecases/library"
 )
 
 type Context struct {
@@ -50,8 +51,7 @@ type Context struct {
 	LocalAPI        *httpapi.Server
 }
 
-func New(profile config.Profile) *Context {
-	library := openLibrary(context.Background(), profile.Dir, filepath.Join(profile.Dir, "notes.json"))
+func build(profile config.Profile, library libraryrepo.Repository) *Context {
 	stores := &repositories.Repositories{
 		Library:     library,
 		Attachments: attachmentsRepo.New(profile.Dir),
@@ -71,6 +71,7 @@ func New(profile config.Profile) *Context {
 		GitHub:          github.NewClient(nil, github.DefaultBaseURL),
 		GitHubSecrets:   keyringstore.NewNamed("dotnote-github", profile.Dir),
 		PDF:             pdf.NewPrinter(),
+		Web:             webpage.NewClient(webpage.Options{}),
 		Renderer:        markdown.New(),
 		Shortcuts:       shortcutsService,
 	}
@@ -84,6 +85,8 @@ func New(profile config.Profile) *Context {
 	operations := usecases.NewUsecases(factory)
 	localAPI.SetHandler(httpapi.NewRouter(localAPI, operations.Library))
 	agentSocket.SetUsecases(operations.Agent)
+	agentBridge.SetAttachments(stores.Attachments)
+	agentBridge.SetBacklinks(agentBacklinks(operations.Library.ListBacklinks))
 	agentBridge.SetNoteSynchronizer(folderSyncService)
 	agentBridge.SetFolderLinker(folderSyncService)
 	home, _ := os.UserHomeDir()
@@ -124,4 +127,25 @@ func openLibrary(ctx context.Context, profileDir, notesPath string) libraryrepo.
 		return libraryrepo.BlockedAt(profileDir, notesPath, err)
 	}
 	return repository
+}
+
+func agentBacklinks(usecase libraryusecases.ListBacklinksUsecase) bridge.BacklinkSource {
+	return func(noteID string, notebookIDs []string) ([]bridge.BacklinkOutputData, error) {
+		output, err := usecase.Execute(context.Background(), libraryusecases.ListBacklinksInput{NoteID: noteID, NotebookIDs: notebookIDs})
+		if err != nil {
+			return nil, err
+		}
+		backlinks := make([]bridge.BacklinkOutputData, 0, len(output.Data))
+		for _, item := range output.Data {
+			if item.NotebookID == nil {
+				continue
+			}
+			lines := make([]bridge.BacklinkLineOutputData, len(item.Lines))
+			for i, line := range item.Lines {
+				lines[i] = bridge.BacklinkLineOutputData(line)
+			}
+			backlinks = append(backlinks, bridge.BacklinkOutputData{ID: item.NoteID, Title: item.Title, NotebookID: *item.NotebookID, Lines: lines})
+		}
+		return backlinks, nil
+	}
 }

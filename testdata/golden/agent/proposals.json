@@ -1681,7 +1681,7 @@
         "templateId": "note:template:nope"
       },
       "proposal": {
-        "error": "Unknown built-in template."
+        "error": "Unknown template."
       }
     },
     {
@@ -1704,7 +1704,7 @@
         "templateId": "tpl-custom-retro"
       },
       "proposal": {
-        "error": "Unknown built-in template."
+        "error": "Unknown template."
       }
     },
     {

@@ -22,6 +22,10 @@ export function Save(arg1) {
   return window['go']['wailsadapter']['AIAPI']['Save'](arg1);
 }
 
+export function SetLinkedContext(arg1) {
+  return window['go']['wailsadapter']['AIAPI']['SetLinkedContext'](arg1);
+}
+
 export function SetSuggestions(arg1) {
   return window['go']['wailsadapter']['AIAPI']['SetSuggestions'](arg1);
 }

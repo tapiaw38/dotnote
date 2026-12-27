@@ -106,6 +106,32 @@ try {
   assert.deepEqual(saveDialog.args[0].filters.map(({ name, pattern }) => ({ name, pattern })), [{ name: 'PDF', pattern: '*.pdf' }])
   console.log('PASS agent link approval and PDF file name')
 
+  const notebookReview = async (linked) => {
+    await page.evaluate(async (linked) => {
+      const proposal = { id: 'book-proposal', notebookId: 'b', title: 'API', kind: 'notebook', name: 'Claude', sessionId: 's', createdAt: 1, linked }
+      window.answers['AgentAPI.Review'] = proposal
+      for (const listener of window.listeners['agent:state']) listener({ ...window.answers['AgentAPI.Get'], pending: [proposal] })
+      ;(await import('/src/stores/modalStore.ts')).useModalStore().open({ kind: 'agentProposals' })
+    }, linked)
+    await dialog.getByText('Claude · New notebook').waitFor()
+    await dialog.getByRole('button', { name: 'Review', exact: true }).click()
+    await dialog.getByRole('button', { name: 'Create notebook', exact: true }).waitFor()
+    await dialog.getByText('Claude · API · Book').waitFor()
+    await dialog.getByText(/Other notebooks inside its parent will not be shared automatically/).waitFor()
+  }
+  await notebookReview(true)
+  await dialog.getByRole('alert').getByText(/notes will also be synchronized/).waitFor()
+  assert.equal(await dialog.locator('.text-diff').count(), 0, 'a notebook is not a note diff')
+  await page.locator('#closeWorkspace').click()
+  await dialog.waitFor({ state: 'detached' })
+  assert.equal(await approvals(), 1, 'closing the notebook review does not create it')
+  await notebookReview(false)
+  assert.equal(await dialog.getByRole('alert').count(), 0, 'unlinked notebooks have no folder warning')
+  await dialog.getByRole('button', { name: 'Create notebook', exact: true }).click()
+  await dialog.waitFor({ state: 'detached' })
+  assert.deepEqual((await called('AgentAPI.Approve')).map((call) => call.args), [[{ id: 'p1' }], [{ id: 'book-proposal' }]])
+  console.log('PASS notebook proposals show sharing and linked-folder warnings')
+
   const change = (body, extra) =>
     page.evaluate(
       ({ body, extra }) => {
@@ -206,7 +232,7 @@ try {
   console.log('PASS direct writes are listed in the agent activity')
 
   const wrongDiffs = await page.evaluate(async () => {
-    const { proposalDiff } = await import('/src/utils/proposalDiff.ts')
+    const { textDiff } = await import('/src/utils/textDiff.ts')
     const pick = (from) => from[Math.floor(Math.random() * from.length)]
     const wrong = []
     for (let run = 0; run < 400; run++) {
@@ -215,7 +241,7 @@ try {
       const after = before.flatMap((line) => pick([[line], [line], [line], [line], [], ['new'], [line, 'more']]))
       if (before.join('\n') === after.join('\n')) continue
       const old = before.join('\n'), next = after.join('\n')
-      const sections = proposalDiff(old, next)
+      const sections = textDiff(old, next)
       const rebuilt = []
       let copied = 0
       for (const { line, blocks } of old && next ? sections : []) {
@@ -241,14 +267,14 @@ try {
       window.answers['AgentAPI.Review'] = { id: 'p4', notebookId: 'b', noteId: 'n', title: 'beta', kind: 'patch', name: 'Claude', sessionId: 's', createdAt: 1, ...proposal }
       ;(await import('/src/stores/modalStore.ts')).useModalStore().open({ kind: 'agentReview', proposalId: 'p4' })
     }, proposal)
-    await page.locator('.agent-diff').waitFor()
+    await page.locator('.text-diff').waitFor()
   }
   const hideProposal = async () => {
     await page.locator('#closeWorkspace').click()
     await dialog.waitFor({ state: 'detached' })
   }
   const blocks = () =>
-    page.locator('.agent-diff pre').evaluateAll((all) => all.map((pre) => [pre.className.replace('agent-diff-', ''), pre.textContent]))
+    page.locator('.text-diff pre').evaluateAll((all) => all.map((pre) => [pre.className.replace('text-diff-', ''), pre.textContent]))
   const numbered = Array.from({ length: 40 }, (_, i) => `line ${i + 1}`)
   const edited = numbered.with(4, '**bold** <!-- hidden --> [text](https://example.com)').toSpliced(30, 1)
   await showProposal({ before: numbered.join('\n'), after: edited.join('\n') })
@@ -261,13 +287,13 @@ try {
     ['removed', 'line 31\n'],
     ['same', 'line 32\nline 33\n'],
   ])
-  assert.deepEqual(await page.locator('.agent-diff h3').allInnerTexts(), ['Line 3', 'Line 29'])
+  assert.deepEqual(await page.locator('.text-diff h3').allInnerTexts(), ['Line 3', 'Line 29'])
   await dialog.getByText('2 changed regions').waitFor()
   const themeColors = async (theme, colorScheme) => {
     await page.emulateMedia({ colorScheme })
     await page.evaluate(async (theme) => (await import('/src/composables/useTheme.ts')).useTheme().setTheme(theme), theme)
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/diff-${theme}-${colorScheme}.png` })
-    return page.evaluate(() => ['added', 'removed'].map((kind) => getComputedStyle(document.querySelector(`.agent-diff-${kind}`)).backgroundColor))
+    return page.evaluate(() => ['added', 'removed'].map((kind) => getComputedStyle(document.querySelector(`.text-diff-${kind}`)).backgroundColor))
   }
   const expectedColors = { dark: ['rgb(27, 70, 50)', 'rgb(77, 35, 44)'], light: ['rgb(211, 240, 221)', 'rgb(251, 220, 222)'] }
   for (const [theme, scheme, expected] of [['dark', 'light', 'dark'], ['light', 'dark', 'light'], ['system', 'dark', 'dark'], ['system', 'light', 'light']])
@@ -275,9 +301,11 @@ try {
   await hideProposal()
 
   await showProposal({ kind: 'create', before: '', after: 'one\n\nthree\n' })
+  assert.equal(await page.locator('.text-diff h3').count(), 0, 'a single region keeps the previous appearance')
   assert.deepEqual(await blocks(), [['added', 'one\n\nthree\n\n']])
   await hideProposal()
   await showProposal({ kind: 'status', before: 'Active', after: 'Completed' })
+  assert.equal(await page.locator('.text-diff h3').count(), 0, 'a single status change has no line heading')
   assert.deepEqual(await blocks(), [['removed', 'Active\n'], ['added', 'Completed\n']])
   await hideProposal()
 
@@ -331,6 +359,27 @@ try {
   await page.evaluate(async () => (await import('/src/stores/modalStore.ts')).useModalStore().open({ kind: 'preferences' }))
   await dialog.waitFor()
   await dialog.getByRole('button', { name: 'Integrations' }).first().click()
+  const shareTemplates = page.locator('#agentShareCustomTemplates')
+  assert.equal(await shareTemplates.isChecked(), false, 'custom templates are private by default')
+  await page.evaluate(() => {
+    window.answers['AgentAPI.Configure'] = (input) => ({
+      ...window.answers['AgentAPI.Get'],
+      enabled: input.enabled,
+      books: input.books,
+      writes: input.allowProposals,
+      directWrite: input.directWrite,
+      shareCustomTemplates: input.shareCustomTemplates,
+      restoreOnLaunch: input.restoreOnLaunch,
+    })
+  })
+  await shareTemplates.check()
+  await page.locator('#enableAgent').click()
+  await page.waitForFunction(() => window.calls.some((call) => call.name === 'AgentAPI.Configure' && call.args[0].shareCustomTemplates === true))
+  assert.equal(await shareTemplates.isChecked(), true, 'the saved opt-in remains selected')
+  await shareTemplates.uncheck()
+  await page.locator('#enableAgent').click()
+  await page.waitForFunction(() => window.calls.some((call) => call.name === 'AgentAPI.Configure' && call.args[0].shareCustomTemplates === false))
+  console.log('PASS custom template sharing is opt-in and can be revoked')
   const toggle = page.locator('#agentHighlights')
   assert.equal(await toggle.isChecked(), true, 'highlighting is on by default')
   await page.evaluate(() => (window.answers['SettingsAPI.UpdateWorkspaceSettings'] = { hideAgentChanges: true }))

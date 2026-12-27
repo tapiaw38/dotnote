@@ -37,6 +37,8 @@ const ui = useUiStore()
 const agent = reactive(useAgent())
 const modal = useModalStore()
 
+const searchTerms = () => store.terms
+
 const searchInput = ref<HTMLInputElement | null>(null)
 const sortButton = ref<HTMLButtonElement | null>(null)
 const filterButton = ref<HTMLButtonElement | null>(null)
@@ -119,7 +121,7 @@ const sortItems = computed(() =>
     check: true,
   })),
 )
-const tagNames = computed(() => store.tagCounts.map(([name]) => name))
+const tagNames = computed(() => store.scopeTagCounts.map(([name]) => name))
 const dateOf = (note: { createdAt?: number; updatedAt: number }) =>
   store.order.startsWith('created-')
     ? (note.createdAt ?? note.updatedAt)
@@ -389,6 +391,7 @@ function pickSort(value: string) {
           v-for="note in store.scopedNotes"
           :key="note.id"
           :note="note"
+          :terms="searchTerms"
           :notebook-name="store.notebookName(note.notebookId)"
           :notebook-path="store.notebookPath(note.notebookId)"
           :notebook-icon="store.notebookIcon(note.notebookId)"

@@ -115,7 +115,7 @@ export function useLibrary() {
     const home = library.hasNotebook(settings.defaultNotebook)
       ? settings.defaultNotebook
       : null
-    return list.notebookId ?? home
+    return list.notebookId ?? list.workspaceId ?? home
   }
 
   const scopeTags = () => (list.tag ? [list.tag] : [])
@@ -153,6 +153,7 @@ export function useLibrary() {
       if (list.pinnedOnly)
         created.pinned = (await library.setPinned(created.id, true)).pinned
       if (template) library.prepend(created)
+      notes.leaveWorkspaceFor(created.notebookId)
       list.collection = null
       list.pinnedOnly = false
       list.search = ''
@@ -167,7 +168,8 @@ export function useLibrary() {
   async function createLinkedNote(title: string) {
     await flushSave()
     try {
-      const notebookId = list.notebookId ?? settings.defaultNotebook ?? null
+      const notebookId =
+        list.notebookId ?? list.workspaceId ?? settings.defaultNotebook ?? null
       const home = library.hasNotebook(notebookId) ? notebookId : null
       return await library.addNote(
         blankNote(title.trim() || 'Untitled note', home, 'Active'),
@@ -291,6 +293,10 @@ export function useLibrary() {
     await mutate(async () => {
       const root = await library.createNotebookFromTemplate(templateId)
       await library.refresh()
+      if (list.workspaceId) {
+        await library.moveNotebook(root.id, list.workspaceId)
+        await library.refresh()
+      }
       await loadTemplates()
       list.collapsed = []
       list.clearSelection()
@@ -303,9 +309,11 @@ export function useLibrary() {
 
   async function createNotebook(name: string, parentId: string | null = null) {
     await mutate(async () => {
-      const book = { id: crypto.randomUUID(), name, parentId }
+      const parent = parentId ?? list.workspaceId
+      const book = { id: crypto.randomUUID(), name, parentId: parent }
       await library.addNotebook(book)
-      list.expand(parentId)
+      list.expand(parent)
+      notes.leaveWorkspaceFor(book.id)
       list.resetScope()
       list.notebookId = book.id
       await notes.refreshVisible()
@@ -342,9 +350,10 @@ export function useLibrary() {
       ui.error = 'A notebook cannot be moved into itself or its descendants.'
       return
     }
-    const parentId = position === 'inside' ? targetId : target.parentId
-    const beforeId = position === 'before' ? targetId : null
-    const afterId = position === 'after' ? targetId : null
+    const placed = targetId === list.workspaceId ? 'inside' : position
+    const parentId = placed === 'inside' ? targetId : target.parentId
+    const beforeId = placed === 'before' ? targetId : null
+    const afterId = placed === 'after' ? targetId : null
     await mutate(async () => {
       await library.reorderNotebook(id, parentId, beforeId, afterId)
       await reloadAll()
@@ -356,7 +365,8 @@ export function useLibrary() {
     ...refs,
     findNote: library.findNote,
     notebookName: library.notebookName,
-    notebookPath: library.notebookPath,
+    notebookPath: (id: string | null) =>
+      library.notebookPath(id, list.workspaceId),
     notebookIcon: library.notebookIcon,
     subtreeIds: library.subtreeIds,
     load,

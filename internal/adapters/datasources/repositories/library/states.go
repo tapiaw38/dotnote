@@ -125,21 +125,17 @@ func (r *repository) loadStateCachesLocked(ctx context.Context) error {
 	states := map[string]noteState{}
 	seqs := map[string]float64{}
 	bookNames := map[string]string{}
-	bookRows, err := r.db.QueryContext(ctx, `SELECT id, name FROM notebooks`)
-	if err == nil {
-		for bookRows.Next() {
-			var id, name string
-			if bookRows.Scan(&id, &name) == nil {
-				bookNames[id] = name
-			}
+	err := eachRow(ctx, r.db, func(rows *sql.Rows) error {
+		var id, name string
+		if rows.Scan(&id, &name) == nil {
+			bookNames[id] = name
 		}
-		bookRows.Close()
-	}
-	rows, err := r.db.QueryContext(ctx, `SELECT id, seq, status_raw, updated_at, created_at, deleted_at, pinned, agent_unread, source_template_id, published_json, title, body, body_len, tags_fold, tag_hash, tag_count, rev_count, rev_sig, notebook_id, json_extract(note_json, '$.order') FROM notes`)
+		return nil
+	}, `SELECT id, name FROM notebooks`)
 	if err != nil {
 		return err
 	}
-	for rows.Next() {
+	err = eachRow(ctx, r.db, func(rows *sql.Rows) error {
 		var id, status, published, title, body, revSig string
 		var source sql.NullString
 		var seq, updated, created, deleted, order sql.NullFloat64
@@ -147,7 +143,6 @@ func (r *repository) loadStateCachesLocked(ctx context.Context) error {
 		var tagsFold sql.NullString
 		var notebook sql.NullString
 		if err := rows.Scan(&id, &seq, &status, &updated, &created, &deleted, &pinned, &unread, &source, &published, &title, &body, &bodyLen, &tagsFold, &tagHash, &tagCount, &revCount, &revSig, &notebook, &order); err != nil {
-			rows.Close()
 			return err
 		}
 		states[id] = noteState{
@@ -158,11 +153,11 @@ func (r *repository) loadStateCachesLocked(ctx context.Context) error {
 			published: published, revCount: int(revCount), revSig: revSig,
 		}
 		seqs[id] = seq.Float64
-	}
-	if err := rows.Err(); err != nil {
+		return nil
+	}, `SELECT id, seq, status_raw, updated_at, created_at, deleted_at, pinned, agent_unread, source_template_id, published_json, title, body, body_len, tags_fold, tag_hash, tag_count, rev_count, rev_sig, notebook_id, json_extract(note_json, '$.order') FROM notes`)
+	if err != nil {
 		return err
 	}
-	rows.Close()
 	r.states = states
 	r.seqs = seqs
 	_, initialized := r.readMeta(ctx, "initialized")

@@ -14,6 +14,31 @@ export function useNoteScope() {
   const settings = useSettingsStore(settingsService)()
   const templates = useTemplateStore(templateService, libraryService)()
 
+  const workspaceIds = computed(() =>
+    list.workspaceId && library.hasNotebook(list.workspaceId)
+      ? library.subtreeIds(list.workspaceId)
+      : null,
+  )
+
+  const inWorkspace = (notebookId: string | null) =>
+    !workspaceIds.value ||
+    (notebookId !== null && workspaceIds.value.has(notebookId))
+
+  const workspaceNotes = computed(() =>
+    library.activeNotes.filter((note) => inWorkspace(note.notebookId)),
+  )
+
+  function leaveWorkspaceFor(notebookId: string | null) {
+    if (!inWorkspace(notebookId)) list.workspaceId = null
+  }
+
+  function reconcileWorkspace() {
+    if (!library.library) return
+    if (list.workspaceId && !library.hasNotebook(list.workspaceId))
+      list.workspaceId = null
+    if (list.notebookId && !inWorkspace(list.notebookId)) list.notebookId = null
+  }
+
   const scopedNotes = computed<Note[]>(() => {
     if (list.collection === 'trash') return library.trashedNotes
     if (list.collection === 'templates') return []
@@ -72,10 +97,14 @@ export function useNoteScope() {
   }
 
   async function refreshVisible() {
+    reconcileWorkspace()
     if (await list.query(settings.order)) syncSelection()
   }
 
   return {
+    workspaceIds,
+    workspaceNotes,
+    leaveWorkspaceFor,
     scopedNotes,
     collectionItems,
     collectionSelected,

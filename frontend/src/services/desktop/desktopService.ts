@@ -1,5 +1,6 @@
 import { ProfilePath, SetDragText } from '../../../wailsjs/go/wailsadapter/App'
 import {
+  BrowserOpenURL,
   EventsEmit,
   OnFileDrop,
   OnFileDropOff,
@@ -12,7 +13,19 @@ import {
   WindowUnfullscreen,
 } from '../../../wailsjs/runtime/runtime'
 
+const rejectedByRuntime = /[;|`$\\<>*{}[\]()~!\s]/g
+
+const percentEncoded = (value: string) =>
+  `%${value.charCodeAt(0).toString(16).padStart(2, '0').toUpperCase()}`
+
+function acceptedByRuntime(address: string) {
+  const [, origin = '', rest = address] =
+    /^(https?:\/\/[^/?#]*)(.*)$/i.exec(address) ?? []
+  return origin + rest.replace(rejectedByRuntime, percentEncoded)
+}
+
 export const desktopService = {
+  openExternal: (address: string) => BrowserOpenURL(acceptedByRuntime(address)),
   emit: (event: string, payload: unknown) => EventsEmit(event, payload),
   isCaptureWindow: () => {
     const host = window as unknown as {

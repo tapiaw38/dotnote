@@ -29,6 +29,7 @@ type (
 		CreatedAt  int64                 `json:"createdAt"`
 		Busy       bool                  `json:"busy"`
 		Link       *FolderLinkOutputData `json:"link,omitempty"`
+		Linked     bool                  `json:"linked"`
 	}
 
 	ProposalSummaryOutputData struct {
@@ -59,17 +60,18 @@ type (
 	}
 
 	StateOutputData struct {
-		Enabled         bool                        `json:"enabled"`
-		SocketPath      string                      `json:"socketPath"`
-		Books           []string                    `json:"books"`
-		Writes          bool                        `json:"writes"`
-		DirectWrite     bool                        `json:"directWrite"`
-		RestoreOnLaunch bool                        `json:"restoreOnLaunch"`
-		Clients         []ClientOutputData          `json:"clients"`
-		Pending         []ProposalSummaryOutputData `json:"pending"`
-		Activity        []ActivityOutputData        `json:"activity"`
-		ConnectionSound bool                        `json:"connectionSound"`
-		ProposalSound   bool                        `json:"proposalSound"`
+		Enabled              bool                        `json:"enabled"`
+		SocketPath           string                      `json:"socketPath"`
+		Books                []string                    `json:"books"`
+		Writes               bool                        `json:"writes"`
+		DirectWrite          bool                        `json:"directWrite"`
+		ShareCustomTemplates bool                        `json:"shareCustomTemplates"`
+		RestoreOnLaunch      bool                        `json:"restoreOnLaunch"`
+		Clients              []ClientOutputData          `json:"clients"`
+		Pending              []ProposalSummaryOutputData `json:"pending"`
+		Activity             []ActivityOutputData        `json:"activity"`
+		ConnectionSound      bool                        `json:"connectionSound"`
+		ProposalSound        bool                        `json:"proposalSound"`
 	}
 )
 
@@ -100,6 +102,7 @@ func toProposalOutputData(proposal bridge.Proposal) ProposalOutputData {
 		CreatedAt:  proposal.CreatedAt,
 		Busy:       proposal.Busy,
 		Link:       toFolderLinkOutputData(proposal.Link),
+		Linked:     proposal.Linked,
 	}
 }
 
@@ -119,16 +122,17 @@ func toProposalSummaryOutputData(proposal bridge.Proposal) ProposalSummaryOutput
 
 func ToStateOutputData(state bridge.State) StateOutputData {
 	data := StateOutputData{
-		Enabled:         state.Enabled,
-		SocketPath:      state.SocketPath,
-		Books:           state.Books,
-		Writes:          state.Writes,
-		DirectWrite:     state.DirectWrite,
-		RestoreOnLaunch: state.RestoreOnLaunch,
-		Clients:         make([]ClientOutputData, 0, len(state.Clients)),
-		Pending:         make([]ProposalSummaryOutputData, 0, len(state.Pending)),
-		ConnectionSound: state.ConnectionSound,
-		ProposalSound:   state.ProposalSound,
+		Enabled:              state.Enabled,
+		SocketPath:           state.SocketPath,
+		Books:                state.Books,
+		Writes:               state.Writes,
+		DirectWrite:          state.DirectWrite,
+		ShareCustomTemplates: state.ShareCustomTemplates,
+		RestoreOnLaunch:      state.RestoreOnLaunch,
+		Clients:              make([]ClientOutputData, 0, len(state.Clients)),
+		Pending:              make([]ProposalSummaryOutputData, 0, len(state.Pending)),
+		ConnectionSound:      state.ConnectionSound,
+		ProposalSound:        state.ProposalSound,
 	}
 	for _, client := range state.Clients {
 		data.Clients = append(data.Clients, ClientOutputData(client))

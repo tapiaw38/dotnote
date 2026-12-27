@@ -36,6 +36,11 @@ func (s *Service) directWriteTool(lib *domain.Library, c *session, tool string, 
 			if !current.HasNotebook(draft.notebookID) {
 				return apperrors.NewApplicationError(mappings.AgentScopeNotFoundError, nil)
 			}
+			if draft.templateID != "" {
+				if _, ok := s.templateByIDLocked(current, draft.templateID); !ok {
+					return apperrors.NewApplicationError(mappings.AgentTemplateNotFoundError, nil)
+				}
+			}
 			current.Notes = append([]domain.Note{note}, current.Notes...)
 			return nil
 		})

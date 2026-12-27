@@ -47,6 +47,7 @@ function toProposal(raw: RawProposal): AgentProposal {
     ...toSummary(raw),
     before: raw.before ?? '',
     after: raw.after ?? '',
+    linked: raw.linked === true,
     link: raw.link
       ? {
           folder: raw.link.folder,
@@ -68,6 +69,7 @@ function toState(value: RawState | null | undefined): AgentState {
     books: raw.books ?? [],
     writes: raw.writes === true,
     directWrite: raw.directWrite === true,
+    shareCustomTemplates: raw.shareCustomTemplates === true,
     restoreOnLaunch: raw.restoreOnLaunch === true,
     connectionSound: raw.connectionSound !== false,
     proposalSound: raw.proposalSound !== false,

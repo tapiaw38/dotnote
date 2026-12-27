@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useAgentReview } from '../../composables/useAgentReview'
 import AgentFolderLinkDetails from './AgentFolderLinkDetails.vue'
-import AgentProposalDiff from './AgentProposalDiff.vue'
+import TextDiff from './TextDiff.vue'
 import ModalForm from './ModalForm.vue'
 import type { AgentReviewModalProps } from './AgentReviewModal.types'
 
@@ -39,7 +39,17 @@ const {
         :link="proposal.link"
         :notebook-id="proposal.notebookId"
       />
-      <AgentProposalDiff v-else-if="diff" :sections="diff" />
+      <template v-else-if="proposal.kind === 'notebook'">
+        <p>
+          This notebook will be shared with connected agents. Other notebooks
+          inside its parent will not be shared automatically.
+        </p>
+        <p v-if="proposal.linked" role="alert" class="dialog-hint">
+          This notebook is inside a linked folder. Its notes will also be
+          synchronized to that folder.
+        </p>
+      </template>
+      <TextDiff v-else-if="diff" :sections="diff" />
       <div class="workspace-row">
         <div></div>
         <div class="workspace-actions">
@@ -62,7 +72,9 @@ const {
                 ? 'Move folder link'
                 : proposal.link
                   ? 'Link folder'
-                  : 'Accept change'
+                  : proposal.kind === 'notebook'
+                    ? 'Create notebook'
+                    : 'Accept change'
             }}
           </button>
         </div>

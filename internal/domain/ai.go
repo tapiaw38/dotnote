@@ -16,6 +16,7 @@ type AIConfig struct {
 	Pending            string
 	PendingSuggestions bool
 	Suggestions        bool
+	LinkedContext      bool
 	Providers          []AIProvider
 }
 

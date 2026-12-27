@@ -169,6 +169,29 @@ async function run(page) {
     }),
   )
   check('code block and table scroll by themselves', own.every(Boolean), own)
+  await page.click('#toggleFocus')
+  await page.setViewportSize({ width: 600, height: 700 })
+  await page.evaluate(async () => {
+    const { useNoteList } = await import('/src/composables/useNoteList.ts')
+    await useNoteList().enterWorkspace('b1')
+  })
+  await settle(page)
+  const workspace = await page.evaluate(() => {
+    const sidebar = document.querySelector('.sidebar').getBoundingClientRect()
+    const leave = document.querySelector('#leaveWorkspace')
+    const box = leave.getBoundingClientRect()
+    return {
+      scroll: document.documentElement.scrollWidth,
+      fits: box.width > 0 && box.left >= sidebar.left && box.right <= sidebar.right,
+      cut: leave.scrollWidth > leave.clientWidth,
+    }
+  })
+  check(
+    'the workspace exit fits a narrow window',
+    workspace.scroll === 600 && workspace.fits && !workspace.cut,
+    workspace,
+  )
+  if (shots) await page.screenshot({ path: `${shots}/workspace-600.png` })
 }
 
 async function waitForServer() {

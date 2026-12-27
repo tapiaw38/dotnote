@@ -35,7 +35,8 @@ const (
 )
 
 var (
-	shortcutDefaults  = map[string]string{"newNote": "Ctrl+N", "templates": "Ctrl+T", "quick": "Ctrl+K", "settings": "Ctrl+,", "preview": "Ctrl+E", "split": "Ctrl+P", "sidebar": "Ctrl+/", "focus": "Ctrl+Shift+D", "search": "Ctrl+F"}
+	shortcutDefaults  = map[string]string{"newNote": "Ctrl+N", "templates": "Ctrl+T", "quick": "Ctrl+K", "settings": "Ctrl+,", "preview": "Ctrl+E", "split": "Ctrl+P", "sidebar": "Ctrl+/", "focus": "Ctrl+Shift+D", "search": "Ctrl+F", "selectNextOccurrence": "Ctrl+Shift+J", "selectAllOccurrences": "Ctrl+Shift+L"}
+	optionalShortcuts = map[string]bool{"selectNextOccurrence": true, "selectAllOccurrences": true}
 	shortcutPattern   = regexp.MustCompile(`(?i)^ctrl\s*\+\s*(?:(shift)\s*\+\s*)?([a-z,/])$`)
 	weightPattern     = regexp.MustCompile(`^(?:normal|bold|[1-9][0-9]{0,2}|1000)$`)
 	familyControl     = regexp.MustCompile(`[\x00-\x1f\x7f]`)
@@ -147,6 +148,9 @@ func (b ShortcutBinding) Normalize() (ShortcutBinding, bool) {
 	}
 	if !ctx.Valid() {
 		return ShortcutBinding{}, false
+	}
+	if strings.TrimSpace(b.Keys) == "" {
+		return ShortcutBinding{Context: ctx}, true
 	}
 	normalizedKeys := b.Keys
 	for strings.Contains(normalizedKeys, " +") || strings.Contains(normalizedKeys, "+ ") {
@@ -267,7 +271,7 @@ func (s *WorkspaceSettings) ApplyPatch(patch WorkspaceSettingsPatch) error {
 		if patch.Shortcuts.Value == nil {
 			return ErrInvalidShortcuts
 		}
-		validated, ok := validateShortcutMap(*patch.Shortcuts.Value)
+		validated, ok := validateShortcutMap(*patch.Shortcuts.Value, IsOptionalShortcut)
 		if !ok {
 			return ErrInvalidShortcuts
 		}
@@ -354,13 +358,50 @@ func (s *WorkspaceSettings) ApplyPatch(patch WorkspaceSettingsPatch) error {
 
 func defaultShortcutBindings() map[string]ShortcutBinding {
 	shortcuts := make(map[string]ShortcutBinding, len(shortcutDefaults))
-	for k, v := range shortcutDefaults {
-		shortcuts[k] = ShortcutBinding{Context: ShortcutContextGlobal, Keys: normalizeSingleShortcut(v)}
+	for k := range shortcutDefaults {
+		shortcuts[k] = defaultShortcutBinding(k)
 	}
 	return shortcuts
 }
 
-func validateShortcutMap(candidate map[string]ShortcutBinding) (map[string]ShortcutBinding, bool) {
+func defaultShortcutBinding(name string) ShortcutBinding {
+	context := ShortcutContextGlobal
+	if optionalShortcuts[name] {
+		context = ShortcutContextEditor
+	}
+	return ShortcutBinding{Context: context, Keys: normalizeSingleShortcut(shortcutDefaults[name])}
+}
+
+func IsOptionalShortcut(name string) bool { return optionalShortcuts[name] }
+
+func anyShortcut(string) bool { return true }
+
+func CompleteShortcuts(saved map[string]ShortcutBinding) map[string]ShortcutBinding {
+	complete := maps.Clone(saved)
+	for _, name := range slices.Sorted(maps.Keys(shortcutDefaults)) {
+		if _, exists := saved[name]; exists {
+			continue
+		}
+		binding := defaultShortcutBinding(name)
+		if shortcutTaken(saved, binding.Keys) {
+			binding.Keys = ""
+		}
+		complete[name] = binding
+	}
+	return complete
+}
+
+func shortcutTaken(bindings map[string]ShortcutBinding, keys string) bool {
+	for _, binding := range bindings {
+		normalized, ok := binding.Normalize()
+		if ok && (normalized.Keys == keys || strings.HasPrefix(normalized.Keys, keys+" ")) {
+			return true
+		}
+	}
+	return false
+}
+
+func validateShortcutMap(candidate map[string]ShortcutBinding, mayBeEmpty func(string) bool) (map[string]ShortcutBinding, bool) {
 	if len(candidate) == 0 {
 		return nil, false
 	}
@@ -373,11 +414,11 @@ func validateShortcutMap(candidate map[string]ShortcutBinding) (map[string]Short
 			return nil, false
 		}
 		binding, ok := raw.Normalize()
-		if !ok {
+		if !ok || (binding.Keys == "" && !mayBeEmpty(key)) {
 			return nil, false
 		}
 		conflict := string(binding.Context) + "|" + binding.Keys
-		if seen[conflict] {
+		if binding.Keys != "" && seen[conflict] {
 			return nil, false
 		}
 		seen[conflict] = true
@@ -387,7 +428,10 @@ func validateShortcutMap(candidate map[string]ShortcutBinding) (map[string]Short
 }
 
 func normalizeShortcutMap(candidate map[string]ShortcutBinding) map[string]ShortcutBinding {
-	validated, ok := validateShortcutMap(candidate)
+	if len(candidate) == 0 {
+		return defaultShortcutBindings()
+	}
+	validated, ok := validateShortcutMap(CompleteShortcuts(candidate), anyShortcut)
 	if !ok {
 		return defaultShortcutBindings()
 	}

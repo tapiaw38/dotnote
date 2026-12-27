@@ -37,15 +37,21 @@ type (
 	}
 
 	SuggestRequest struct {
-		ID      string `json:"id,omitempty"`
-		Title   string `json:"title,omitempty"`
-		Heading string `json:"heading,omitempty"`
-		Before  string `json:"before"`
-		After   string `json:"after"`
+		ID      string   `json:"id,omitempty"`
+		Title   string   `json:"title,omitempty"`
+		Heading string   `json:"heading,omitempty"`
+		Before  string   `json:"before"`
+		After   string   `json:"after"`
+		NoteID  string   `json:"noteId,omitempty"`
+		Links   []string `json:"links,omitempty"`
 	}
 
 	CancelSuggestionRequest struct {
 		ID string `json:"id"`
+	}
+
+	SetLinkedContextRequest struct {
+		Enabled bool `json:"enabled"`
 	}
 
 	SetSuggestionsRequest struct {
@@ -94,7 +100,7 @@ func (a *AIAPI) Rewrite(request RewriteRequest) (*aiassistant.RewriteOutput, err
 
 func (a *AIAPI) Suggest(request SuggestRequest) (*aiassistant.SuggestOutput, error) {
 	return respond(a.access, func(ctx context.Context) (*aiassistant.SuggestOutput, apperrors.ApplicationError) {
-		return a.usecases.Suggest.Execute(ctx, aiassistant.SuggestInput{ID: request.ID, Title: request.Title, Heading: request.Heading, Before: request.Before, After: request.After})
+		return a.usecases.Suggest.Execute(ctx, aiassistant.SuggestInput{ID: request.ID, Title: request.Title, Heading: request.Heading, Before: request.Before, After: request.After, NoteID: request.NoteID, Links: request.Links})
 	})
 }
 
@@ -108,5 +114,11 @@ func (a *AIAPI) CancelSuggestion(request CancelSuggestionRequest) error {
 func (a *AIAPI) SetSuggestions(request SetSuggestionsRequest) (*aiassistant.SetSuggestionsOutput, error) {
 	return respond(a.access, func(ctx context.Context) (*aiassistant.SetSuggestionsOutput, apperrors.ApplicationError) {
 		return a.usecases.SetSuggestions.Execute(ctx, aiassistant.SetSuggestionsInput{Enabled: request.Enabled})
+	})
+}
+
+func (a *AIAPI) SetLinkedContext(request SetLinkedContextRequest) (*aiassistant.SetLinkedContextOutput, error) {
+	return respond(a.access, func(ctx context.Context) (*aiassistant.SetLinkedContextOutput, apperrors.ApplicationError) {
+		return a.usecases.SetLinkedContext.Execute(ctx, aiassistant.SetLinkedContextInput{Enabled: request.Enabled})
 	})
 }

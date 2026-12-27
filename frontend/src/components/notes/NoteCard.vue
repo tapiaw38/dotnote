@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { ref } from 'vue'
+import { useCardDetails } from '../../composables/useCardDetails'
 import { noteLinkText } from '../../utils/noteLinks'
-import { listDate, noteExcerpt, uiLocale } from '../../utils/noteDisplay'
+import { listDate, uiLocale } from '../../utils/noteDisplay'
 import { setDragLabel } from '../../utils/dragLabel'
 import StatusMark from '../common/StatusMark.vue'
 import TagChip from '../common/TagChip.vue'
-import UiIcon from '../common/UiIcon.vue'
+import NotebookIcon from '../common/NotebookIcon.vue'
 import type { NoteCardEmits, NoteCardProps } from './NoteCard.types'
 
 const props = defineProps<NoteCardProps>()
@@ -27,14 +28,18 @@ function onKey(event: KeyboardEvent) {
   }
 }
 
-const title = computed(
-  () =>
-    `${props.note.pinned ? '★ ' : ''}${props.note.title || 'Untitled note'}`,
+const card = ref<HTMLElement | null>(null)
+const { progress, titleParts, excerptParts } = useCardDetails(
+  card,
+  () => props.note.title || 'Untitled note',
+  () => props.note.body,
+  () => props.terms(),
 )
 </script>
 
 <template>
   <button
+    ref="card"
     type="button"
     class="note-item"
     :class="{
@@ -63,14 +68,19 @@ const title = computed(
       @click.stop="emit('openNotebook', note.notebookId)"
       @keydown.enter.stop="emit('openNotebook', note.notebookId)"
     >
-      <span v-if="notebookIcon" class="book-icon">{{ notebookIcon }}</span>
-      <UiIcon v-else name="notebook" />{{
+      <NotebookIcon :icon="notebookIcon" />{{
         showPath && notebookPath ? notebookPath : notebookName
       }}
     </span>
     <span class="note-item-top">
       <StatusMark :status="note.status" />
-      <span class="note-item-title">{{ title }}</span>
+      <span class="note-item-title"
+        >{{ note.pinned ? '★ ' : ''
+        }}<template v-for="(part, at) in titleParts" :key="at"
+          ><mark v-if="part.hit">{{ part.text }}</mark
+          ><template v-else>{{ part.text }}</template></template
+        ></span
+      >
       <span
         v-if="note.agentUnread"
         class="note-unread-dot"
@@ -84,11 +94,22 @@ const title = computed(
         :title="new Date(dateValue).toLocaleString(uiLocale)"
         >{{ listDate(dateValue) }}</span
       >
+      <span
+        v-if="progress"
+        class="note-progress"
+        :title="`${progress.done} of ${progress.total} tasks completed`"
+        >{{ progress.done }} of {{ progress.total }}</span
+      >
       <TagChip v-for="tag in note.tags.slice(0, 3)" :key="tag" :tag="tag" />
       <span v-if="note.published" class="note-published" title="Published"
         >Published</span
       >
     </span>
-    <span class="note-excerpt">{{ noteExcerpt(note.body) }}</span>
+    <span class="note-excerpt"
+      ><template v-for="(part, at) in excerptParts" :key="at"
+        ><mark v-if="part.hit">{{ part.text }}</mark
+        ><template v-else>{{ part.text }}</template></template
+      ></span
+    >
   </button>
 </template>

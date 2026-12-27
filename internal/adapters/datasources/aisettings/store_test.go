@@ -73,3 +73,33 @@ func TestStoreImportsElectronSettingsWithoutKeys(t *testing.T) {
 		t.Fatal("import ran twice")
 	}
 }
+
+func TestStoreKeepsLinkedContextOffForExistingProfiles(t *testing.T) {
+	cases := map[string]struct {
+		file string
+		want bool
+	}{
+		"profile from an earlier release": {file: `{"active":"openai","suggestions":true,"providers":[{"id":"openai","model":"m","fastModel":"f","configured":true}]}`},
+		"explicit choice":                 {file: `{"active":"openai","suggestions":true,"linkedContext":true,"providers":[]}`, want: true},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			profile := t.TempDir()
+			if err := os.WriteFile(filepath.Join(profile, "ai-settings.json"), []byte(tc.file), 0600); err != nil {
+				t.Fatal(err)
+			}
+			store := New(profile)
+			config, err := store.Load()
+			if err != nil || !config.Suggestions || config.LinkedContext != tc.want {
+				t.Fatalf("config=%+v err=%v", config, err)
+			}
+			if err = store.Save(config); err != nil {
+				t.Fatal(err)
+			}
+			saved, err := os.ReadFile(filepath.Join(profile, "ai-settings.json"))
+			if err != nil || strings.Contains(string(saved), "linkedContext") != tc.want {
+				t.Fatalf("settings=%s err=%v", saved, err)
+			}
+		})
+	}
+}

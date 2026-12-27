@@ -17,7 +17,12 @@ export function useAgentSettings() {
   const library = reactive(useLibrary())
   const modal = useModalStore()
   const books = ref<string[]>([])
-  const form = reactive({ writes: false, directWrite: false, restore: false })
+  const form = reactive({
+    writes: false,
+    directWrite: false,
+    shareCustomTemplates: false,
+    restore: false,
+  })
   const setup = ref<AgentSetup>('codex')
   const copied = ref('')
 
@@ -37,6 +42,7 @@ export function useAgentSettings() {
     books.value = [...agent.agent.books]
     form.writes = agent.agent.writes
     form.directWrite = agent.agent.directWrite
+    form.shareCustomTemplates = agent.agent.shareCustomTemplates
     form.restore = agent.agent.restoreOnLaunch
   }
 
@@ -53,6 +59,7 @@ export function useAgentSettings() {
       books: [...books.value],
       allowProposals: form.writes,
       directWrite: form.directWrite,
+      shareCustomTemplates: form.shareCustomTemplates,
       restoreOnLaunch: form.restore,
     })
     if (ok) reset()

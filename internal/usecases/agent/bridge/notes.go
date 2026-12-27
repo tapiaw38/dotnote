@@ -77,8 +77,14 @@ func (s *Service) newNoteLocked(lib *domain.Library, input map[string]any) (newN
 	if !validTitle(title) || !bodyOK || core.Len(body) > core.MaxBody {
 		return newNote{}, apperrors.NewApplicationError(mappings.AgentNoteTextInvalidError, nil)
 	}
-	if template != "" && !isBuiltin(template) {
-		return newNote{}, apperrors.NewApplicationError(mappings.AgentTemplateNotFoundError, nil)
+	if template != "" {
+		entry, ok := s.templateByIDLocked(lib, template)
+		if !ok {
+			return newNote{}, apperrors.NewApplicationError(mappings.AgentTemplateNotFoundError, nil)
+		}
+		if entry.custom {
+			body, _ = (domain.Note{Body: body}).SplitAgentInstructions()
+		}
 	}
 	return newNote{notebookID: notebook, title: title, body: body, templateID: template}, nil
 }

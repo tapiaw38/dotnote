@@ -1,7 +1,8 @@
-import type { Note } from '../../types/library'
+import type { Note, SearchTerm } from '../../types/library'
 
 export type NoteCardProps = {
   note: Note
+  terms: () => SearchTerm[]
   notebookName: string
   notebookPath?: string
   notebookIcon?: string

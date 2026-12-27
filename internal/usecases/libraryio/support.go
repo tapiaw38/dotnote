@@ -8,6 +8,7 @@ import (
 	"dotnote/internal/domain"
 	apperrors "dotnote/internal/platform/errors"
 	"dotnote/internal/platform/errors/mappings"
+	"dotnote/internal/platform/utils"
 
 	"github.com/google/uuid"
 )
@@ -54,13 +55,13 @@ func (f *folderImport) takeID() (string, apperrors.ApplicationError) {
 	return id, nil
 }
 
-func (f *folderImport) freeRootName(base string) string {
+func (f *folderImport) freeRootName(base string, parentID *string) string {
 	if base == "" {
 		base = fallbackNotebookName
 	}
 	taken := map[string]bool{}
 	for _, book := range f.data.Notebooks {
-		if book.ParentID == nil {
+		if utils.SameValue(book.ParentID, parentID) {
 			taken[strings.ToLower(book.Name)] = true
 		}
 	}
@@ -71,12 +72,12 @@ func (f *folderImport) freeRootName(base string) string {
 	return name
 }
 
-func (f *folderImport) addRoot(name string) apperrors.ApplicationError {
+func (f *folderImport) addRoot(name string, parentID *string) apperrors.ApplicationError {
 	id, err := f.takeID()
 	if err != nil {
 		return err
 	}
-	f.books = append(f.books, domain.Notebook{ID: id, Name: f.freeRootName(name)})
+	f.books = append(f.books, domain.Notebook{ID: id, Name: f.freeRootName(name, parentID), ParentID: parentID})
 	f.parents[""] = &id
 	return nil
 }
@@ -117,7 +118,7 @@ func importFolder(data *domain.Library, scanned markdownio.ImportScan, notebookI
 	}
 	pending := newFolderImport(data, notebookID)
 	if createNotebook {
-		if err := pending.addRoot(scanned.Name); err != nil {
+		if err := pending.addRoot(scanned.Name, notebookID); err != nil {
 			return 0, err
 		}
 	}

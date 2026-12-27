@@ -19,9 +19,10 @@ var (
 )
 
 var (
-	ExportEmptyError     = define("export:notes", KindInvalid, "There are no notes to export.")
-	ExportRenderError    = define("export:render", KindInternal, "Could not render the note.")
-	ExportHTMLWriteError = define("export:html", KindInternal, "Could not write the exported file.")
-	ExportPDFError       = define("export:pdf", KindInternal, "Could not export the PDF.")
-	ExportPDFEngineError = define("export:pdf-engine", KindInternal, "PDF export needs Microsoft Edge. Install it and try again.")
+	ExportLiveLibraryError = define("export:library", KindInvalid, "Choose another file, not the library Dotnote is using.")
+	ExportEmptyError       = define("export:notes", KindInvalid, "There are no notes to export.")
+	ExportRenderError      = define("export:render", KindInternal, "Could not render the note.")
+	ExportHTMLWriteError   = define("export:html", KindInternal, "Could not write the exported file.")
+	ExportPDFError         = define("export:pdf", KindInternal, "Could not export the PDF.")
+	ExportPDFEngineError   = define("export:pdf-engine", KindInternal, "PDF export needs Microsoft Edge. Install it and try again.")
 )

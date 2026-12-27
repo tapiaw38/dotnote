@@ -2,11 +2,14 @@ package mappings
 
 var (
 	AgentNotebookNotFoundError         = define("agent:notebook", KindNotFound, "The destination notebook no longer exists.")
+	AgentNotebookNameInvalidError      = define("agent:notebook-name", KindInvalid, "Choose a valid notebook name of up to 80 characters without slashes or control characters.")
+	AgentNotebookNameConflictError     = define("agent:notebook-name", KindConflict, "A notebook with that name already exists in the destination.")
+	AgentNotebookSaveInternalError     = define("agent:notebook-save", KindInternal, "Could not save the notebook or its sharing permission.")
 	AgentProposalKindInvalidError      = define("agent:proposal-kind", KindInvalid, "Unknown proposal.")
 	AgentProposalOutdatedConflictError = define("agent:proposal-outdated", KindConflict, "The note changed since the agent read it. Reject this proposal and ask the agent to read the note again.")
 	AgentScopeNotFoundError            = define("agent:scope", KindNotFound, "Notebook not found in the permitted scope.")
 	AgentNoteTextInvalidError          = define("agent:note-text", KindInvalid, "Invalid note title or body.")
-	AgentTemplateNotFoundError         = define("agent:template", KindNotFound, "Unknown built-in template.")
+	AgentTemplateNotFoundError         = define("agent:template", KindNotFound, "Unknown template.")
 	AgentNoteReferenceInvalidError     = define("agent:note-reference", KindInvalid, "Provide a note ID or Dotnote Markdown link.")
 	AgentNoteNotFoundError             = define("agent:note", KindNotFound, "Note not found in the permitted notebooks.")
 	AgentVersionConflictError          = define("agent:version", KindConflict, "The note version is stale. Read the note again before changing it.")

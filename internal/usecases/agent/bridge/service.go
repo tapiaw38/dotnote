@@ -5,6 +5,8 @@ import (
 	"time"
 
 	"dotnote/internal/domain"
+	apperrors "dotnote/internal/platform/errors"
+	"dotnote/internal/platform/errors/mappings"
 	"dotnote/internal/usecases/agent/core"
 
 	"github.com/google/uuid"
@@ -25,8 +27,10 @@ type NoteSynchronizer interface {
 type Service struct {
 	mu           sync.Mutex
 	library      Library
+	attachments  AttachmentStore
 	synchronizer NoteSynchronizer
 	outline      func(string) []core.Section
+	backlinks    BacklinkSource
 	linker       FolderLinker
 	outcomes     map[string]outcome
 	outcomeOrder []string
@@ -73,6 +77,21 @@ func (s *Service) disconnectLocked() {
 	s.pending = map[string]*Proposal{}
 }
 
+func (s *Service) sessionLibraryLocked(sessionID string) (*session, *domain.Library, error) {
+	if !s.enabledLocked() {
+		return nil, nil, apperrors.NewApplicationError(mappings.AgentAccessForbiddenError, nil)
+	}
+	client := s.sessions[sessionID]
+	if client == nil || client.Client.Name == "" {
+		return nil, nil, apperrors.NewApplicationError(mappings.AgentSessionInvalidError, nil)
+	}
+	lib, err := s.library.Load()
+	if err != nil {
+		return nil, nil, err
+	}
+	return client, lib, nil
+}
+
 func (s *Service) NewSession() string {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -91,6 +110,12 @@ func (s *Service) DropSession(id string) {
 			s.recordLocked(c.Client.Name, "disconnected", "", id)
 		}
 	}
+}
+
+func (s *Service) SetAttachments(store AttachmentStore) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.attachments = store
 }
 
 func (s *Service) SetNoteSynchronizer(synchronizer NoteSynchronizer) {

@@ -35,10 +35,13 @@ async () => {
   const lib = (await import('/src/services/library/libraryService.ts')).libraryService
   const loaded = await lib.load()
   check('library.load null → empty collections', Array.isArray(loaded.notebooks) && Array.isArray(loaded.notes) && Array.isArray(loaded.templates))
-  check('library.search null → []', Array.isArray(await lib.search({ notebookId: null, search: '', tag: '', status: '', pinnedOnly: false, order: 'updated-desc' })))
+  const found = await lib.search({ notebookId: null, search: '', tag: '', status: '', pinnedOnly: false, order: 'updated-desc' })
+  check('library.search null → no ids and no terms', found.ids.length === 0 && found.terms.length === 0)
+  check('library.backlinks null → []', Array.isArray(await lib.backlinks('n')))
   check('library.listTemplates null → []', Array.isArray(await lib.listTemplates()))
   const agent = await (await import('/src/services/agent/agentService.ts')).agentService.state()
   check('agent.state null → empty lists', [agent.books, agent.clients, agent.pending, agent.activity].every(Array.isArray))
+  check('agent.state null → custom templates remain private', agent.shareCustomTemplates === false)
   const ai = await (await import('/src/services/ai/aiService.ts')).aiService.state()
   check('ai.state null → providers []', Array.isArray(ai.providers))
   const backup = await (await import('/src/services/backup/backupService.ts')).backupService.automatic()
@@ -50,6 +53,9 @@ async () => {
   check('folderSync.status null → []', Array.isArray(await (await import('/src/services/folderSync/folderSyncService.ts')).folderSyncService.status()))
   check('markdown.outline null → []', Array.isArray(await (await import('/src/services/markdown/markdownService.ts')).markdownService.outline('x')))
   check('uiState.get null → {}', typeof (await (await import('/src/services/uiState/uiStateService.ts')).uiStateService.get()) === 'object')
+  const web = (await import('/src/services/webpage/webPageService.ts')).webPageService
+  check('webPage.title null → empty', (await web.title('https://example.com')) === '')
+  check('webPage.snippet null → null', (await web.snippet('https://github.com/o/r/blob/m/a#L1')) === null)
   const paths = await import('/src/utils/paths.ts')
   const windows = 'C:\\\\Users\\\\a b\\\\notes\\\\Plan.md'
   check('paths.posix name and folder', paths.baseName('/home/a/Plan.md') === 'Plan.md' && paths.directoryName('/home/a/Plan.md') === '/home/a')

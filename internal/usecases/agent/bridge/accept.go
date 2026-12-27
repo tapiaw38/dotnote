@@ -21,6 +21,11 @@ func (s *Service) Accept(id string) (domain.Note, error) {
 	}
 	var saved domain.Note
 	err := s.library.Update(func(current *domain.Library) error {
+		if p.Kind == "create" && p.TemplateID != "" {
+			if _, ok := s.templateByIDLocked(current, p.TemplateID); !ok {
+				return apperrors.NewApplicationError(mappings.AgentTemplateNotFoundError, nil)
+			}
+		}
 		next, noteID, err := PrepareEdit(current, *p, s.now().UnixMilli(), uuid.NewString)
 		if err != nil {
 			return err

@@ -40,7 +40,7 @@ func (u *saveTemplateUsecase) Execute(ctx context.Context, input SaveTemplateInp
 			lib.Templates = append(lib.Templates, template)
 			return nil
 		}
-		lib.Templates[index] = template
+		lib.Templates[index] = template.EditedFrom(lib.Templates[index])
 		return nil
 	})
 	if err != nil {

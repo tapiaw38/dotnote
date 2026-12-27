@@ -3,11 +3,11 @@ package attachments
 import (
 	"errors"
 	"path"
-	"path/filepath"
 	"regexp"
 	"strings"
 
 	attachmentsRepo "dotnote/internal/adapters/datasources/attachments"
+	"dotnote/internal/domain"
 	"dotnote/internal/platform/appcontext"
 	apperrors "dotnote/internal/platform/errors"
 	"dotnote/internal/platform/errors/mappings"
@@ -29,17 +29,7 @@ func addAttachment(app *appcontext.Context, name string, data []byte) (string, a
 	if err != nil {
 		return "", apperrors.NewApplicationError(mappings.AttachmentAddError, err)
 	}
-	return markdownReference(id, label), nil
-}
-
-func markdownReference(id, label string) string {
-	label = strings.NewReplacer("\\", "\\\\", "[", "\\[", "]", "\\]").Replace(label)
-	prefix := ""
-	switch filepath.Ext(id) {
-	case ".png", ".jpg", ".gif", ".webp":
-		prefix = "!"
-	}
-	return prefix + "[" + label + "](" + linkPrefix + id + ")"
+	return (domain.Attachment{ID: id, Name: label}).MarkdownReference(), nil
 }
 
 func parseAttachmentURI(uri string) string {

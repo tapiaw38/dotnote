@@ -16,6 +16,7 @@ import (
 	"dotnote/internal/usecases/profiledata"
 	"dotnote/internal/usecases/publish"
 	"dotnote/internal/usecases/shortcuts"
+	"dotnote/internal/usecases/webpage"
 )
 
 type Usecases struct {
@@ -33,6 +34,7 @@ type Usecases struct {
 	LibraryIO   libraryio.Usecases
 	Markdown    markdown.Usecases
 	Shortcuts   shortcuts.Usecases
+	WebPage     webpage.Usecases
 }
 
 func NewUsecases(contextFactory appcontext.Factory) Usecases {
@@ -51,5 +53,6 @@ func NewUsecases(contextFactory appcontext.Factory) Usecases {
 		LibraryIO:   libraryio.NewUsecases(contextFactory),
 		Markdown:    markdown.NewUsecases(contextFactory),
 		Shortcuts:   shortcuts.NewUsecases(contextFactory),
+		WebPage:     webpage.NewUsecases(contextFactory),
 	}
 }

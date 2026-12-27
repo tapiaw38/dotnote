@@ -22,3 +22,23 @@
 ## Footnotes
 
 - Footnote links carry `dn-fn:` and `dn-fnref:` ids and are resolved inside the preview. They must not go through heading navigation, which reports an unknown heading.
+
+## Raw tags, comments and bare links
+
+- Raw HTML is never rendered. The only tags honored are `<mark>`, `<sub>` and `<sup>`, lowercase, without attributes and balanced among siblings of the same block. An inline parser recognizes them; rendered HTML is never sanitized after the fact. They do not take part in heading anchors, and neither do hidden comments.
+- Closed HTML comments are hidden. As in GitHub, an open comment ends at the next `-->` of the same container, even one inside what would otherwise be a fenced block; without any closer the text stays visible. A comment inside code stays visible.
+- Only bare `http://` and `https://` URLs become links.
+
+## Links
+
+- A middle click pastes wherever the document selection is, which is still the hidden or unfocused editor after clicking a link. The preview pane prevents the middle button except on its text fields; the editor keeps the native paste.
+- The Wails window does not restrict navigation, so every link click in a rendered note is intercepted. The preview opens `http`, `https` and `mailto` with `BrowserOpenURL`; `MarkdownView` only blocks. Middle click, link dragging and the link context menu are held too.
+- Wails 2.15 silently drops URLs that contain shell metacharacters such as `()`, `~` or `!`, so the desktop service percent-encodes them after the origin. IPv6 literal hosts are still rejected by Wails.
+- Mermaid keeps `click` links even with `securityLevel: 'strict'`. They are unreachable in the app because the diagram frame takes neither pointer nor keyboard input; exported pages keep them.
+
+## Note list and backlinks
+
+- The task count of a card is computed in the webview (`utils/taskProgress.ts`) and must agree with the checkboxes the Go renderer draws. `testdata/task-progress.json` is checked against both.
+- Highlights map the search fold (NFKC and lower case) back to the original text grapheme by grapheme, because folding changes lengths.
+- Cards use `contain: content` and only the visible ones are measured; without both, scrolling a list of thousands of notes stalls.
+- Backlinks are not stored. The repository returns candidates by substring, from the search index or from `body_fold`, and the Markdown parser confirms real links, so code and comments never count.

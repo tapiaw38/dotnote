@@ -35,6 +35,9 @@ func NewExportMarkdownFileUsecase(contextFactory appcontext.Factory) ExportMarkd
 
 func (u *exportMarkdownFileUsecase) Execute(ctx context.Context, input ExportMarkdownFileInput) (*ExportMarkdownFileOutput, apperrors.ApplicationError) {
 	app := u.contextFactory()
+	if app.OwnsLibraryFile(input.Path) {
+		return nil, apperrors.NewApplicationError(mappings.ExportLiveLibraryError, nil)
+	}
 	data, appErr := currentLibrary(ctx, app)
 	if appErr != nil {
 		return nil, appErr

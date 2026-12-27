@@ -2,20 +2,17 @@ import { changeHunks } from '../editor/changeHunks'
 import type { ChangeHunk } from '../editor/editor.types'
 import { diffLines } from '../editor/lineDiff'
 import type {
-  ProposalDiffBlock,
-  ProposalDiffKind,
-  ProposalDiffSection,
-} from '../types/agent'
+  TextDiffBlock,
+  TextDiffKind,
+  TextDiffSection,
+} from '../types/diff'
 
 const contextLines = 2
 
 const hunkEnd = ({ at, added, removed }: ChangeHunk) =>
   Math.max(at, (added.at(-1) ?? -1) + 1, removed.at(-1)?.at ?? at)
 
-function wholeText(
-  kind: ProposalDiffKind,
-  text: string,
-): ProposalDiffSection[] {
+function wholeText(kind: TextDiffKind, text: string): TextDiffSection[] {
   return text ? [{ line: 1, blocks: [{ kind, text: `${text}\n` }] }] : []
 }
 
@@ -31,10 +28,7 @@ function sectionRanges(hunks: ChangeHunk[], lineCount: number) {
   return ranges
 }
 
-export function proposalDiff(
-  before: string,
-  after: string,
-): ProposalDiffSection[] {
+export function textDiff(before: string, after: string): TextDiffSection[] {
   if (!before) return wholeText('added', after)
   if (!after) return wholeText('removed', before)
   const lines = after.split('\n')
@@ -46,8 +40,8 @@ export function proposalDiff(
 
   return sectionRanges(changeHunks(changes), lines.length).map(
     ({ from, to }) => {
-      const groups: { kind: ProposalDiffKind; lines: string[] }[] = []
-      const push = (kind: ProposalDiffKind, line: string) => {
+      const groups: { kind: TextDiffKind; lines: string[] }[] = []
+      const push = (kind: TextDiffKind, line: string) => {
         const last = groups.at(-1)
         if (last?.kind === kind) last.lines.push(line)
         else groups.push({ kind, lines: [line] })
@@ -56,7 +50,7 @@ export function proposalDiff(
         for (const line of removed.get(index) ?? []) push('removed', line)
         if (index < to) push(added.has(index) ? 'added' : 'same', lines[index])
       }
-      const blocks: ProposalDiffBlock[] = groups.map((group) => ({
+      const blocks: TextDiffBlock[] = groups.map((group) => ({
         kind: group.kind,
         text: `${group.lines.join('\n')}\n`,
       }))

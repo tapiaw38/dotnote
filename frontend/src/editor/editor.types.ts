@@ -1,4 +1,5 @@
 import type { Text } from '@codemirror/state'
+import type { CodeSnippet } from '../types/webpage'
 import type { AutocompleteHooks } from './autocomplete'
 import type { WrapMode } from './wrapping'
 
@@ -20,6 +21,7 @@ export type SuggestionTransport = {
   suggest: (context: SuggestionContext) => Promise<string | null | undefined>
   cancel: (id?: string) => void | Promise<void>
   title?: () => string
+  linkedNoteId?: () => string | null
   delay?: number
 }
 
@@ -29,9 +31,17 @@ export type SuggestionContext = {
   heading?: string
   before: string
   after: string
+  noteId?: string
+  links?: string[]
+}
+
+export type PasteLinks = {
+  title: (url: string) => Promise<string | null>
+  snippet: (url: string) => Promise<CodeSnippet | null>
 }
 
 export type EditorCallbacks = {
+  pasteLinks?: PasteLinks
   change: (id: string, body: string) => void
   suggestions?: SuggestionTransport
   editWithAI?: () => void
@@ -41,7 +51,14 @@ export type EditorCallbacks = {
   openImage?: (src: string, alt: string) => void
 }
 
-export type EditorCommand = 'cut' | 'copy' | 'paste' | 'delete' | 'selectAll'
+export type EditorCommand =
+  | 'cut'
+  | 'copy'
+  | 'paste'
+  | 'delete'
+  | 'selectAll'
+  | 'selectNextOccurrence'
+  | 'selectAllOccurrences'
 
 export type CapturedRange = {
   id: string

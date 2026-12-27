@@ -9,6 +9,7 @@ import type {
   Notebook,
   NotebookTemplateOption,
 } from '../types/library'
+import { countBy, statusCountsOf, tagCountsOf } from '../utils/noteCounts'
 
 const optionalFlags = [
   'deletedAt',
@@ -23,6 +24,7 @@ export const useLibraryStore = (service: LibraryService) =>
   defineStore('library', () => {
     const library = ref<Library | null>(null)
     const loadError = ref('')
+    const revision = ref(0)
     const notebookTemplates = ref<NotebookTemplateOption[]>([])
 
     const notebooks = computed(() => library.value?.notebooks ?? [])
@@ -35,25 +37,11 @@ export const useLibraryStore = (service: LibraryService) =>
         .filter((note) => note.deletedAt !== undefined)
         .sort((a, b) => (b.deletedAt ?? 0) - (a.deletedAt ?? 0)),
     )
-    const statusCounts = computed(() =>
-      countBy(activeNotes.value.map((note) => note.status)),
-    )
+    const statusCounts = computed(() => statusCountsOf(activeNotes.value))
     const notebookCounts = computed(() =>
       countBy(activeNotes.value.map((note) => note.notebookId)),
     )
-    const tagCounts = computed(() =>
-      [
-        ...countBy(
-          activeNotes.value.flatMap((note) => [...new Set(note.tags)]),
-        ),
-      ].sort(([a], [b]) => a.localeCompare(b)),
-    )
-
-    function countBy<Key>(keys: Key[]) {
-      const counts = new Map<Key, number>()
-      for (const key of keys) counts.set(key, (counts.get(key) ?? 0) + 1)
-      return counts
-    }
+    const tagCounts = computed(() => tagCountsOf(activeNotes.value))
 
     const findNote = (id: string | null) =>
       allNotes.value.find((note) => note.id === id) ?? null
@@ -65,7 +53,7 @@ export const useLibraryStore = (service: LibraryService) =>
     const notebookIcon = (id: string | null) =>
       id ? findNotebook(id)?.icon : undefined
 
-    function notebookPath(id: string | null) {
+    function notebookPath(id: string | null, rootId: string | null = null) {
       const names: string[] = []
       const seen = new Set<string>()
       let cursor = id
@@ -74,7 +62,7 @@ export const useLibraryStore = (service: LibraryService) =>
         const book = findNotebook(cursor)
         if (!book) break
         names.unshift(book.name)
-        cursor = book.parentId
+        cursor = book.id === rootId ? null : book.parentId
       }
       return names.length ? names.join(' › ') : 'Unfiled'
     }
@@ -98,10 +86,12 @@ export const useLibraryStore = (service: LibraryService) =>
     function replace(next: Library) {
       library.value = next
       loadError.value = ''
+      revision.value++
     }
 
     async function refresh() {
       library.value = await service.load()
+      revision.value++
     }
 
     function failLoad(message: string) {
@@ -110,11 +100,13 @@ export const useLibraryStore = (service: LibraryService) =>
 
     function prepend(note: Note) {
       library.value?.notes.unshift(note)
+      revision.value++
     }
 
     function adopt(server: Note, keepText: boolean) {
       const note = findNote(server.id)
       if (!note) return false
+      revision.value++
       const { title, body } = note
       const revisions = server.revisions ?? note.revisions
       Object.assign(note, server, { revisions })
@@ -160,6 +152,7 @@ export const useLibraryStore = (service: LibraryService) =>
         library.value.notes = library.value.notes.filter(
           (note) => note.id !== id,
         )
+      revision.value++
     }
 
     async function renameNotebook(id: string, name: string) {
@@ -189,6 +182,7 @@ export const useLibraryStore = (service: LibraryService) =>
     return {
       library,
       loadError,
+      revision,
       notebookTemplates,
       notebooks,
       allNotes,

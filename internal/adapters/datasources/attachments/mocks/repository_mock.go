@@ -55,6 +55,36 @@ func (mr *MockRepositoryMockRecorder) Add(name, data any) *gomock.Call {
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Add", reflect.TypeOf((*MockRepository)(nil).Add), name, data)
 }
 
+// AddWithCommit mocks base method.
+func (m *MockRepository) AddWithCommit(name string, data []byte, commit func(string, string) error) (string, string, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "AddWithCommit", name, data, commit)
+	ret0, _ := ret[0].(string)
+	ret1, _ := ret[1].(string)
+	ret2, _ := ret[2].(error)
+	return ret0, ret1, ret2
+}
+
+// AddWithCommit indicates an expected call of AddWithCommit.
+func (mr *MockRepositoryMockRecorder) AddWithCommit(name, data, commit any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AddWithCommit", reflect.TypeOf((*MockRepository)(nil).AddWithCommit), name, data, commit)
+}
+
+// MatchesImageExtension mocks base method.
+func (m *MockRepository) MatchesImageExtension(name string, data []byte) bool {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "MatchesImageExtension", name, data)
+	ret0, _ := ret[0].(bool)
+	return ret0
+}
+
+// MatchesImageExtension indicates an expected call of MatchesImageExtension.
+func (mr *MockRepositoryMockRecorder) MatchesImageExtension(name, data any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "MatchesImageExtension", reflect.TypeOf((*MockRepository)(nil).MatchesImageExtension), name, data)
+}
+
 // Put mocks base method.
 func (m *MockRepository) Put(id string, data []byte) error {
 	m.ctrl.T.Helper()
@@ -113,6 +143,21 @@ func (m *MockRepository) ReadSource(path string) ([]byte, error) {
 func (mr *MockRepositoryMockRecorder) ReadSource(path any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ReadSource", reflect.TypeOf((*MockRepository)(nil).ReadSource), path)
+}
+
+// ReferenceName mocks base method.
+func (m *MockRepository) ReferenceName(source, id string) (string, bool) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ReferenceName", source, id)
+	ret0, _ := ret[0].(string)
+	ret1, _ := ret[1].(bool)
+	return ret0, ret1
+}
+
+// ReferenceName indicates an expected call of ReferenceName.
+func (mr *MockRepositoryMockRecorder) ReferenceName(source, id any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ReferenceName", reflect.TypeOf((*MockRepository)(nil).ReferenceName), source, id)
 }
 
 // ReferencedIDs mocks base method.

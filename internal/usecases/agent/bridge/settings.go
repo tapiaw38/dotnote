@@ -12,7 +12,7 @@ type SettingsStore interface {
 	Save(Settings) error
 }
 
-func (s *Service) Configure(enabled bool, books []string, writes bool, restore *bool, direct ...bool) (State, error) {
+func (s *Service) Configure(enabled bool, books []string, writes bool, restore *bool, permissions ...bool) (State, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	nextRestore := s.settingsValue.RestoreOnLaunch
@@ -20,8 +20,12 @@ func (s *Service) Configure(enabled bool, books []string, writes bool, restore *
 		nextRestore = *restore
 	}
 	nextDirect := s.settingsValue.DirectWrite
-	if len(direct) > 0 {
-		nextDirect = direct[0]
+	if len(permissions) > 0 {
+		nextDirect = permissions[0]
+	}
+	nextShareTemplates := s.settingsValue.ShareCustomTemplates
+	if len(permissions) > 1 {
+		nextShareTemplates = permissions[1]
 	}
 	if enabled {
 		if len(books) == 0 || len(books) > 100 {
@@ -51,9 +55,9 @@ func (s *Service) Configure(enabled bool, books []string, writes bool, restore *
 		}
 		books = unique
 	}
-	stored := Settings{RestoreOnLaunch: nextRestore, Enabled: enabled, Books: append([]string(nil), books...), Writes: writes, DirectWrite: nextDirect}
+	stored := Settings{RestoreOnLaunch: nextRestore, Enabled: enabled, Books: append([]string(nil), books...), Writes: writes, DirectWrite: nextDirect, ShareCustomTemplates: nextShareTemplates}
 	if !nextRestore {
-		stored = Settings{RestoreOnLaunch: false, DirectWrite: nextDirect}
+		stored = Settings{RestoreOnLaunch: false, DirectWrite: nextDirect, ShareCustomTemplates: nextShareTemplates}
 	}
 	stored.MuteConnectionSound = s.settingsValue.MuteConnectionSound
 	stored.MuteProposalSound = s.settingsValue.MuteProposalSound
@@ -71,6 +75,11 @@ func (s *Service) Configure(enabled bool, books []string, writes bool, restore *
 		s.scope[id] = true
 	}
 	s.writes = writes
+	for _, proposal := range s.pending {
+		if proposal.Kind == notebookProposal && (!s.writes || !s.scope[proposal.NotebookID]) {
+			s.closeLocked(proposal, outcome{status: "failed", message: "The notebook could not be created because agent access changed."}, "failed")
+		}
+	}
 	return s.stateLocked(), nil
 }
 

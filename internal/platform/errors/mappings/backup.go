@@ -3,6 +3,7 @@ package mappings
 var (
 	BackupSizeLimitError          = define("backup:size", KindInvalid, "This library exceeds the 128 MB backup size limit.")
 	BackupPausedError             = define("backup:paused", KindLocked, "Restore your library before overwriting this backup.")
+	BackupLiveLibraryError        = define("backup:library", KindInvalid, "Choose a backup file, not the library Dotnote is using.")
 	BackupNotRegularError         = define("backup:file", KindInvalid, "backup is not a regular file")
 	BackupTooLargeError           = define("backup:file-size", KindInvalid, "backup exceeds size limit")
 	BackupDestinationError        = define("backup:destination", KindInvalid, "backup destination is not a regular file")

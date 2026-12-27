@@ -160,7 +160,9 @@ func searchNotes(ctx context.Context, app *appcontext.Context, filters libraryRe
 		}
 		return notes, nil
 	}
-	app.Integrations.IndexStatus.Report(indexUnavailableMessage)
+	if ctx.Err() == nil {
+		app.Integrations.IndexStatus.Report(indexUnavailableMessage)
+	}
 	lib, loadErr := getLibrary(ctx, app)
 	if loadErr != nil {
 		return nil, loadErr

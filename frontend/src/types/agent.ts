@@ -28,7 +28,7 @@ export type AgentActivity = {
 }
 
 export type AgentProposalKind =
-  'create' | 'patch' | 'status' | 'link' | 'relink'
+  'create' | 'patch' | 'status' | 'link' | 'relink' | 'notebook'
 
 export type AgentFolderLink = {
   folder: string
@@ -54,6 +54,7 @@ export type AgentProposalSummary = {
 export type AgentProposal = AgentProposalSummary & {
   before: string
   after: string
+  linked: boolean
   link: AgentFolderLink | null
 }
 
@@ -63,6 +64,7 @@ export type AgentState = {
   books: string[]
   writes: boolean
   directWrite: boolean
+  shareCustomTemplates: boolean
   restoreOnLaunch: boolean
   connectionSound: boolean
   proposalSound: boolean
@@ -76,6 +78,7 @@ export type AgentConfigureInput = {
   books: string[]
   allowProposals: boolean
   directWrite?: boolean
+  shareCustomTemplates?: boolean
   restoreOnLaunch: boolean
 }
 
@@ -102,15 +105,3 @@ export type AgentSession = {
 }
 
 export type AgentSetup = 'codex' | 'claude' | 'stdio'
-
-export type ProposalDiffKind = 'added' | 'removed' | 'same'
-
-export type ProposalDiffBlock = {
-  kind: ProposalDiffKind
-  text: string
-}
-
-export type ProposalDiffSection = {
-  line: number
-  blocks: ProposalDiffBlock[]
-}

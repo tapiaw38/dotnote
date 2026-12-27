@@ -5,7 +5,7 @@ import { usePreview } from '../../composables/usePreview'
 import { errorMessage } from '../../utils/errors'
 import type { MarkdownViewProps } from './MarkdownView.types'
 
-const { render: renderMarkdown, hydrate } = usePreview()
+const { render: renderMarkdown, hydrate, holdLink } = usePreview()
 const props = defineProps<MarkdownViewProps>()
 const ui = useUiStore()
 const article = ref<HTMLElement | null>(null)
@@ -32,17 +32,20 @@ async function render() {
   }
 }
 
-function block(event: MouseEvent) {
-  if ((event.target as Element).closest('a')) event.preventDefault()
-}
-
 onMounted(render)
 watch(() => props.source, render)
 watch(() => ui.theme, render)
 </script>
 
 <template>
-  <article ref="article" class="markdown" @click="block"></article>
+  <article
+    ref="article"
+    class="markdown"
+    @click="holdLink"
+    @auxclick="holdLink"
+    @dragstart="holdLink"
+    @contextmenu="holdLink"
+  ></article>
   <p v-if="!source && empty" class="dialog-hint">{{ empty }}</p>
   <p v-if="failure" class="error" role="alert">{{ failure }}</p>
 </template>

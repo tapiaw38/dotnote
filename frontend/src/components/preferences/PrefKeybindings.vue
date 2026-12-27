@@ -21,6 +21,8 @@ const options: [string, string][] = [
   ['sidebar', 'Toggle sidebar'],
   ['focus', 'Focus mode'],
   ['search', 'Search notes'],
+  ['selectNextOccurrence', 'Select next occurrence'],
+  ['selectAllOccurrences', 'Select all occurrences'],
 ]
 const defaults: Record<string, ShortcutBinding> = {
   newNote: { context: 'global', keys: 'Ctrl+N' },
@@ -32,6 +34,8 @@ const defaults: Record<string, ShortcutBinding> = {
   sidebar: { context: 'global', keys: 'Ctrl+/' },
   focus: { context: 'global', keys: 'Ctrl+Shift+D' },
   search: { context: 'global', keys: 'Ctrl+F' },
+  selectNextOccurrence: { context: 'editor', keys: 'Ctrl+Shift+J' },
+  selectAllOccurrences: { context: 'editor', keys: 'Ctrl+Shift+L' },
 }
 const contexts: { value: ShortcutContext; label: string }[] = [
   { value: 'global', label: 'Global' },
@@ -45,7 +49,7 @@ const clone = (value: Record<string, ShortcutBinding>) =>
   )
 
 const draft = reactive<Record<string, ShortcutBinding>>(
-  clone(preferences.shortcuts),
+  clone({ ...defaults, ...preferences.shortcuts }),
 )
 watch(
   () => preferences.shortcuts,
@@ -100,7 +104,8 @@ onMounted(async () => {
     <p class="dialog-hint">
       Use Ctrl+letter, Ctrl+Shift+letter, Ctrl+/, or Ctrl+, and sequences
       separated by a space such as Ctrl+K P. Undo and formatting shortcuts
-      remain unchanged. Bindings must be unique within each context.
+      remain unchanged. Bindings must be unique within each context. The
+      occurrence commands can be left empty.
     </p>
     <div id="shortcutFields">
       <label v-for="[id, title] in options" :key="id" class="shortcut-field">

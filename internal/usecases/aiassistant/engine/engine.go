@@ -13,4 +13,5 @@ type Engine interface {
 	Suggest(SuggestInput) string
 	CancelSuggestion(id ...string)
 	SetSuggestions(enabled bool) (State, error)
+	SetLinkedContext(enabled bool) (State, error)
 }

@@ -21,6 +21,8 @@ type LibraryFiles interface {
 	RestoreSnapshotBytes(context.Context, []byte) error
 	SnapshotLibrary(context.Context, []byte) (*domain.Library, error)
 	HasLibrary(context.Context) error
+	DatabaseBytes(context.Context) ([]byte, error)
+	OwnsFile(path string) bool
 }
 type BackupFiles interface {
 	ReadBackup(path string, limit int64) ([]byte, error)
@@ -28,7 +30,6 @@ type BackupFiles interface {
 	WriteRecovery(profile, name string, data []byte) (string, error)
 	Bundle(raw []byte, blobs []backupfiles.Blob) ([]byte, error)
 	Unbundle(raw []byte) ([]backupfiles.Blob, error)
-	ReadDatabase(profile string) ([]byte, error)
 }
 type AttachmentFiles interface {
 	Read(string) ([]byte, error)
@@ -50,6 +51,9 @@ func New(library LibraryFiles, files BackupFiles, attachments AttachmentFiles) *
 func (s *Service) HasLibrary() error { return s.library.HasLibrary(context.Background()) }
 
 func (s *Service) Create(ctx context.Context, path string, replace bool) error {
+	if s.library.OwnsFile(path) {
+		return apperrors.NewApplicationError(mappings.BackupLiveLibraryError, nil)
+	}
 	data, err := s.library.SnapshotBytes(ctx)
 	if err != nil {
 		return err
@@ -64,8 +68,15 @@ func (s *Service) Create(ctx context.Context, path string, replace bool) error {
 	return s.files.WriteBackup(path, data, replace)
 }
 
+func (s *Service) readBackup(path string) ([]byte, error) {
+	if s.library.OwnsFile(path) {
+		return nil, apperrors.NewApplicationError(mappings.BackupLiveLibraryError, nil)
+	}
+	return s.files.ReadBackup(path, Limit)
+}
+
 func (s *Service) Read(ctx context.Context, path string) (*domain.Library, error) {
-	raw, err := s.files.ReadBackup(path, Limit)
+	raw, err := s.readBackup(path)
 	if err != nil {
 		return nil, err
 	}
@@ -83,7 +94,7 @@ func (s *Service) Read(ctx context.Context, path string) (*domain.Library, error
 }
 
 func (s *Service) Restore(ctx context.Context, path, profile string) (string, error) {
-	raw, err := s.files.ReadBackup(path, Limit)
+	raw, err := s.readBackup(path)
 	if err != nil {
 		return "", err
 	}
@@ -110,7 +121,7 @@ func (s *Service) Restore(ctx context.Context, path, profile string) (string, er
 			return "", err
 		}
 	} else {
-		if rawDB, readErr := s.files.ReadDatabase(profile); readErr == nil {
+		if rawDB, readErr := s.library.DatabaseBytes(ctx); readErr == nil {
 			recovery, err = s.files.WriteRecovery(profile, "before-restore.raw", rawDB)
 			if err != nil {
 				return "", err

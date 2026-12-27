@@ -4,14 +4,17 @@ A local-first Markdown notes app for Linux (Wayland and X11) and Windows, built 
 
 ## Features
 
-- **Organization:** nested notebooks, tags, statuses (Active, On hold, Completed, Dropped), pinned notes, trash and revisions.
-- **Editor:** Markdown with edit, split and preview views; focus mode; optional Vim mode; tables, task lists, alerts, `$$…$$` math, Mermaid diagrams and emoji.
-- **Links:** between notes with `dotnote:<id>`, also to a heading or specific lines.
+- **Organization:** nested notebooks with icons, tags, statuses (Active, On hold, Completed, Dropped), pinned notes, trash, and revisions compared with the current note.
+- **Workspaces:** focus the whole window on one notebook and the notebooks inside it.
+- **Note list:** task progress and highlighted search matches.
+- **Editor:** Markdown with edit, split and preview views; focus mode; optional Vim mode; several cursors; list indentation with `Tab`; tables, task lists, alerts, `$$…$$` math, Mermaid diagrams and emoji.
+- **Pasting links:** on request, a link with the page title or the code of a GitHub line range.
+- **Links:** between notes with `dotnote:<id>`, also to a heading or specific lines, with the list of notes that link to the open one.
 - **Templates** for notes and notebooks.
 - **Import and export:** Markdown files or folders, HTML export and publishing as a GitHub Gist.
 - **Folder sync:** keep a notebook and a folder of `.md` files in step, both ways.
 - **Agents over MCP** (Claude Code, Codex and others), with change approval.
-- **Optional AI:** suggestions and editing with Anthropic, OpenAI or an OpenAI-compatible provider.
+- **Optional AI:** suggestions and editing with Anthropic, OpenAI or an OpenAI-compatible provider. Linked notes are only used as context if you turn it on.
 - **Backups**, manual and automatic.
 
 ## Install
@@ -95,6 +98,22 @@ dotnote --user-data-dir /tmp/dotnote-test
 | `Ctrl+Shift+D` | Focus mode |
 | `Ctrl+,` | Preferences |
 
+In the editor:
+
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl+click` | Add a cursor |
+| `Ctrl+Alt+Up` / `Ctrl+Alt+Down` | Add a cursor above or below |
+| `Alt+drag` | Rectangular selection |
+| `Ctrl+Shift+J` | Select the next occurrence |
+| `Ctrl+Shift+L` | Select all occurrences |
+| `Esc` | Back to one cursor |
+| `Tab` / `Shift+Tab` | Nest or move up list items |
+| `Ctrl+M` | Let Tab move the focus, until pressed again |
+| `Alt+Enter` | Choose what to do with a pasted link |
+
+Some desktops keep `Alt+drag` or `Ctrl+Alt` arrows for moving windows; `Ctrl+click` always works. The occurrence shortcuts can be changed in Preferences → Keybindings; a profile that already uses one of those combinations for another command keeps it, and the new command starts without a shortcut.
+
 You can change them in Preferences → Keybindings.
 
 ## Folder sync
@@ -114,7 +133,16 @@ claude mcp add dotnote --scope user -- dotnote mcp --user-data-dir ~/.config/Dot
 codex mcp add dotnote -- dotnote mcp --user-data-dir ~/.config/Dotnote
 ```
 
-Dotnote must be running. Agents propose changes and you approve them; direct write is opt-in. Linking or moving a folder always needs approval. If you edit a note that an agent has just changed, your text is kept separately as a “(conflicted copy)”. The guide for agents is in [`skills/dotnote/SKILL.md`](skills/dotnote/SKILL.md).
+Dotnote must be running. Agents only reach the notebooks you share. They can:
+
+- list and search notes, read them and list the shared notes that link to one (up to 50);
+- read attachments of shared notes: images and text files up to 5 MB;
+- propose new notes, changes, status and checkbox changes, notebooks inside a shared one and folder links;
+- with **Direct write**, also write, move, trash and tag notes, create notebooks and add attachments of up to 350 KB.
+
+With **Share custom templates**, off by default, they can also use your own note templates and their instructions for agents.
+
+Agents propose changes and you approve them; direct write is opt-in. Linking or moving a folder always needs approval. If you edit a note that an agent has just changed, your text is kept separately as a “(conflicted copy)”. The guide for agents is in [`skills/dotnote/SKILL.md`](skills/dotnote/SKILL.md).
 
 # Development, build and install
 
@@ -253,7 +281,7 @@ Dotnote is free and open source. Donations help pay for the domain, development 
 
 Copyright (C) 2026 Walter Tapia.
 
-Dotnote is free software under the [GNU Affero General Public License, version 3](LICENSE) (`AGPL-3.0-only`). It comes with no warranty. The [Lucide](https://lucide.dev) icons keep their own [ISC license](frontend/src/assets/icons/lucide/LICENSE).
+Dotnote is free software under the [GNU Affero General Public License, version 3](LICENSE) (`AGPL-3.0-only`). It comes with no warranty. The [Lucide](https://lucide.dev) icons, including the set offered for notebooks, keep their own [ISC license](frontend/src/assets/icons/lucide/LICENSE), which the app bundles with the icon data.
 
 The license does not cover the Dotnote name or logo: see [TRADEMARKS.md](TRADEMARKS.md). To contribute, read [CONTRIBUTING.md](CONTRIBUTING.md).
 

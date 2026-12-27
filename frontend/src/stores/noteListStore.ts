@@ -1,14 +1,23 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { ref, shallowRef } from 'vue'
 import type { LibraryService } from '../services/library/libraryService'
-import type { Collection, Note, NoteOrder } from '../types/library'
+import type { Collection, Note, NoteOrder, SearchTerm } from '../types/library'
 
 const trailLimit = 100
+
+const sameTerms = (left: SearchTerm[], right: SearchTerm[]) =>
+  left.length === right.length &&
+  left.every(
+    (term, index) =>
+      term.field === right[index].field && term.value === right[index].value,
+  )
 
 export const useNoteListStore = (service: Pick<LibraryService, 'search'>) =>
   defineStore('noteList', () => {
     const visibleIds = ref<string[]>([])
+    const terms = shallowRef<SearchTerm[]>([])
     const notebookId = ref<string | null>(null)
+    const workspaceId = ref<string | null>(null)
     const tag = ref('')
     const status = ref('')
     const pinnedOnly = ref(false)
@@ -28,13 +37,16 @@ export const useNoteListStore = (service: Pick<LibraryService, 'search'>) =>
 
     async function query(order: NoteOrder) {
       const version = ++searchVersion
-      if (collection.value) return true
+      if (collection.value) {
+        terms.value = []
+        return true
+      }
       const text = unreadOnly.value
         ? [search.value, 'is:unread'].filter(Boolean).join(' ')
         : search.value
       try {
-        const ids = await service.search({
-          notebookId: notebookId.value,
+        const result = await service.search({
+          notebookId: notebookId.value ?? workspaceId.value,
           search: text,
           tag: tag.value,
           status: status.value,
@@ -42,7 +54,8 @@ export const useNoteListStore = (service: Pick<LibraryService, 'search'>) =>
           order,
         })
         if (version !== searchVersion) return false
-        visibleIds.value = ids
+        visibleIds.value = result.ids
+        if (!sameTerms(terms.value, result.terms)) terms.value = result.terms
         return true
       } catch (error) {
         if (version === searchVersion) throw error
@@ -125,7 +138,9 @@ export const useNoteListStore = (service: Pick<LibraryService, 'search'>) =>
 
     return {
       visibleIds,
+      terms,
       notebookId,
+      workspaceId,
       tag,
       status,
       pinnedOnly,

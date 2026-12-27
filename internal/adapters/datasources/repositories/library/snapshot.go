@@ -186,14 +186,8 @@ func (r *repository) RestoreSnapshotBytes(ctx context.Context, data []byte) erro
 	_ = os.Remove(target + "-wal")
 	_ = os.Remove(target + "-shm")
 	r.path = target
-	db, err := sql.Open("sqlite", target)
+	db, err := connect(ctx, target)
 	if err != nil {
-		r.err = err
-		return err
-	}
-	db.SetMaxOpenConns(1)
-	if _, err := db.ExecContext(ctx, `PRAGMA busy_timeout = 5000; PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = OFF;`); err != nil {
-		db.Close()
 		r.err = err
 		return err
 	}

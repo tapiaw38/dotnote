@@ -41,6 +41,7 @@ type Usecases struct {
 	CreateExternalNote         CreateExternalNoteUsecase
 	ListNotebooks              ListNotebooksUsecase
 	ListTags                   ListTagsUsecase
+	ListBacklinks              ListBacklinksUsecase
 }
 
 func NewUsecases(contextFactory appcontext.Factory) Usecases {
@@ -83,5 +84,6 @@ func NewUsecases(contextFactory appcontext.Factory) Usecases {
 		CreateExternalNote:         NewCreateExternalNoteUsecase(contextFactory),
 		ListNotebooks:              NewListNotebooksUsecase(contextFactory),
 		ListTags:                   NewListTagsUsecase(contextFactory),
+		ListBacklinks:              NewListBacklinksUsecase(contextFactory),
 	}
 }

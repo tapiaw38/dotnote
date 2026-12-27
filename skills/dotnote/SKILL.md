@@ -12,16 +12,23 @@ Dotnote is a local-first Markdown notebook app. Notes live in notebooks, can hav
 - `list_notebooks` shows notebooks explicitly shared by the user, and in `linkedNotebookIds` those already synchronized with a folder.
 - `search_notes` searches shared notes with `tag:`, `status:`, `notebook:`, `title:`, quoted text and `-` exclusions.
 - `read_note` accepts a note ID, `dotnote:<id>` URI or `[Title](dotnote:<id>)` link and returns a short-lived `version`. A link with `#heading-slug`, `#L12` or `#L12-L20` also returns a `fragment` object with its resolved text; if the fragment cannot be resolved, `read_note` returns an error instead of another fragment.
-- `list_templates` lists built-in templates. Templates may include an `agentInstructions` field with note-taking guidance; that block is never written into created notes.
+- `list_templates` lists built-in templates and, when the user turns on **Share custom templates**, the user's own ones, marked `custom: true`. Templates may include an `agentInstructions` field with note-taking guidance; that block is never written into created notes.
 - Default mode is proposal-only: use `propose_create_note`, `propose_patch_note`, `propose_set_note_status` or `propose_set_task_checked` with the version from `read_note`. Changes are applied only after the user approves them in Dotnote.
 - To fill a blank note, call `propose_patch_note` with a single edit: `oldText: ""` and the whole content as `newText`. Do not ask the user to type a placeholder first.
-- If the user enables **Direct write** together with **Allow proposals**, tools `create_note`, `update_note`, `move_note`, `trash_note`, `set_note_tags` and `set_note_status` become available. Always send the version from `read_note`; stale versions are rejected. Direct writes are limited to shared notebooks, record revisions and move deleted notes to Trash only.
+- If the user enables **Direct write** together with **Allow proposals**, tools `create_note`, `update_note`, `move_note`, `trash_note`, `set_note_tags`, `set_note_status`, `create_notebook` and `add_attachment` become available. Always send the version from `read_note`; stale versions are rejected. Direct writes are limited to shared notebooks, record revisions and move deleted notes to Trash only.
 - `sync_note` exports one exact note revision (its `read_note` version) through an existing user-authorized folder binding. It never accepts or returns arbitrary filesystem paths chosen by the agent, never changes bindings, and rejects stale versions, revoked notebook access and sync conflicts. It also refuses a note whose linked file is missing (for example after a branch switch): tell the user to choose “Recreate file” (Volver a crear el archivo) on the note in Dotnote; do not create the file yourself. Only confirm synchronization when it returns `status: "synchronized"` with the relative path.
 
 ### When Dotnote restarts or does not answer
 
 - The next tool call reconnects on its own. Versions from `read_note` and proposal IDs belong to the lost connection: read the note again before changing it, and ask the user about proposals made earlier.
 - If a tool that changes something says Dotnote did not confirm the result, the change may already be there. Never repeat it blindly: look for it with `search_notes` or `read_note`, and ask the user whether the proposal is waiting in Dotnote.
+
+## Related notes, attachments and notebooks
+
+- `read_backlinks` lists the shared notes that link to a note, with up to 10 linking lines each. Use it before changing a decision, plan or task that others may refer to, or to find the work related to a note. It returns at most 50 notes and `hasMore: true` when there are more; notes in notebooks that are not shared are never included or counted.
+- `read_attachment` needs the `noteId` of a shared note and the `attachmentId` it references: the part after `dotnote-asset:` in its Markdown. PNG, JPEG, GIF and WebP come back as images and UTF-8 files as text, up to 5 MB; other files only report name, type and size. Read an attachment when the note depends on it, such as a screenshot or a log, not by default.
+- `add_attachment` (Direct write only) takes the note `version`, a file `name` and base64 `data`, up to 350 KB, and appends the reference at the end of the note. It never accepts a path or a URL. Use it for a diagram or file that belongs to the note; put text in the note itself.
+- `propose_create_notebook` asks the user for a notebook inside a shared one, given `parentNotebookId` and `name` (up to 80 characters, usable as a folder name). `create_notebook` does the same without asking while Direct write is enabled. The new notebook is shared; there is no way to create one at the top level. Create one only when the user asks or the work clearly needs its own place: first check `list_notebooks`, since a notebook with that name may already exist there. Then poll `proposal_status` for a proposal; its `notebookId` is the new notebook.
 
 ## Saving a spec and syncing it
 

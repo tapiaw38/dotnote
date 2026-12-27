@@ -116,6 +116,21 @@ func (mr *MockEngineMockRecorder) Save(arg0 any) *gomock.Call {
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Save", reflect.TypeOf((*MockEngine)(nil).Save), arg0)
 }
 
+// SetLinkedContext mocks base method.
+func (m *MockEngine) SetLinkedContext(enabled bool) (engine.State, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "SetLinkedContext", enabled)
+	ret0, _ := ret[0].(engine.State)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// SetLinkedContext indicates an expected call of SetLinkedContext.
+func (mr *MockEngineMockRecorder) SetLinkedContext(enabled any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetLinkedContext", reflect.TypeOf((*MockEngine)(nil).SetLinkedContext), enabled)
+}
+
 // SetSuggestions mocks base method.
 func (m *MockEngine) SetSuggestions(enabled bool) (engine.State, error) {
 	m.ctrl.T.Helper()

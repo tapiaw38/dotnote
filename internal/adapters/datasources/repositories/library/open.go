@@ -2,8 +2,8 @@ package library
 
 import (
 	"context"
-	"database/sql"
 	"dotnote/internal/platform/fsutil"
+	"dotnote/internal/platform/libraryfile"
 	"dotnote/internal/platform/search"
 	"errors"
 	"os"
@@ -46,7 +46,7 @@ func BlockedAt(profileDir, notesPath string, err error) Repository {
 	}
 	path := ""
 	if profileDir != "" {
-		path = filepath.Join(profileDir, "library.sqlite")
+		path = libraryfile.Path(profileDir)
 	}
 	return &repository{err: err, profileDir: profileDir, notesPath: notesPath, path: path, states: map[string]noteState{}, seqs: map[string]float64{}}
 }
@@ -73,7 +73,7 @@ func (r *repository) Notice() string {
 }
 
 func OpenRepository(ctx context.Context, profileDir, notesPath string) (Repository, error) {
-	r := &repository{path: filepath.Join(profileDir, "library.sqlite"), profileDir: profileDir, notesPath: notesPath, states: map[string]noteState{}, seqs: map[string]float64{}}
+	r := &repository{path: libraryfile.Path(profileDir), profileDir: profileDir, notesPath: notesPath, states: map[string]noteState{}, seqs: map[string]float64{}}
 	fi, statErr := os.Stat(r.path)
 	exists := statErr == nil && fi.Size() > 0
 	if statErr != nil && !os.IsNotExist(statErr) {
@@ -102,13 +102,8 @@ func OpenRepository(ctx context.Context, profileDir, notesPath string) (Reposito
 			}
 		}
 	}
-	db, err := sql.Open("sqlite", r.path)
+	db, err := connect(ctx, r.path)
 	if err != nil {
-		return nil, err
-	}
-	db.SetMaxOpenConns(1)
-	if _, err := db.ExecContext(ctx, `PRAGMA busy_timeout = 5000; PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = OFF;`); err != nil {
-		db.Close()
 		if !exists {
 			removeSQLiteFiles(r.path)
 		}

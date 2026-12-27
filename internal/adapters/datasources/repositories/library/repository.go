@@ -21,12 +21,15 @@ type (
 		Initialize(context.Context, *domain.Library) error
 		GetNote(context.Context, GetNoteFilterOptions) (*domain.Note, error)
 		ListNotes(context.Context, ListNotesFilterOptions) ([]domain.Note, error)
+		ListLinkCandidates(context.Context, ListLinkCandidatesFilterOptions) ([]domain.Note, error)
 		UpdateNoteText(context.Context, string, time.Time, func(*domain.Note) error) error
 		Counts(context.Context) (Counts, error)
 		HasLibrary(context.Context) error
 		SnapshotBytes(context.Context) ([]byte, error)
 		SnapshotLibrary(context.Context, []byte) (*domain.Library, error)
 		RestoreSnapshotBytes(context.Context, []byte) error
+		DatabaseBytes(context.Context) ([]byte, error)
+		OwnsFile(string) bool
 		ReadRaw(context.Context) ([]byte, error)
 		WriteRaw(context.Context, []byte) error
 		Notice() string
@@ -54,6 +57,10 @@ type (
 
 	GetNoteFilterOptions struct {
 		ID string
+	}
+
+	ListLinkCandidatesFilterOptions struct {
+		TargetID string
 	}
 
 	ListNotesFilterOptions struct {

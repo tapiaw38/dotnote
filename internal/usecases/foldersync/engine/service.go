@@ -720,7 +720,8 @@ func relative(f markdownio.ImportFile) string {
 	}
 	return strings.Join(append(f.Sections, f.Title+".md"), "/")
 }
-func hash(v string) string { x := sha256.Sum256([]byte(v)); return hex.EncodeToString(x[:]) }
+func hash(v string) string                  { x := sha256.Sum256([]byte(v)); return hex.EncodeToString(x[:]) }
+func NotebookFolderName(name string) string { return safe(name) }
 func safe(v string) string {
 	return cleanName(v, func(v string) int {
 		n := 100

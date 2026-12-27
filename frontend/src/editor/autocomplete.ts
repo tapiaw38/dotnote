@@ -17,6 +17,7 @@ import {
   type EditorState,
 } from '@codemirror/state'
 import { EditorView, keymap } from '@codemirror/view'
+import { fenceLanguages } from './fenceCompletion'
 
 export type AutocompleteHooks = {
   noteSuggestions: (query: string) => {
@@ -316,7 +317,7 @@ export function createAutocompleteSources(
     return { from, to: head, options, filter: false }
   }
 
-  return [slash, noteLink, alerts, emoji]
+  return [slash, noteLink, alerts, emoji, fenceLanguages]
 }
 
 const dismissCompletion = StateEffect.define<null>()

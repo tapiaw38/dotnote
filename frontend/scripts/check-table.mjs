@@ -108,6 +108,8 @@ try {
   await page.evaluate(() => window.editor.setVim(false))
 
   await expect('undo a new row', table, 3, ['End', 'Tab', 'Control+z'], table)
+  await expect('a table after a list keeps Tab', `- a\n- b\n\n${table}`, 4, ['Home', 'ArrowRight', 'Tab', '=x'], '- a\n- b\n\n| a | bx |\n| --- | --- |\n| 1 | 2 |')
+  await expect('a list before a table keeps Tab', `- a\n- b\n\n${table}`, 2, ['End', 'Tab'], `- a\n  - b\n\n${table}`)
   await expect('above the table', table, 1, ['Home', 'Enter'], `\n${table}`)
   await load(table, 3)
   await bar.waitFor()
@@ -133,6 +135,79 @@ try {
   assert.equal(await app.evaluate(() => document.activeElement.className.includes('cm-content')), true, 'the keys work without it')
   await app.keyboard.press('Control+Shift+T')
   await shown.waitFor()
+
+  const calls = () => app.evaluate(() => window.duplicated)
+  await app.evaluate(() => {
+    window.duplicated = 0
+    const api = window.go.wailsadapter.LibraryAPI
+    window.go = {
+      wailsadapter: new Proxy({}, {
+        get: () => new Proxy({}, {
+          get: (_, name) =>
+            name === 'DuplicateNote'
+              ? async () => {
+                  window.duplicated++
+                  return new Promise(() => {})
+                }
+              : api[name],
+        }),
+      }),
+    }
+  })
+  await app.locator('.cm-content').click()
+  await app.keyboard.press('Control+Home')
+  await app.keyboard.press('Control+k')
+  await app.keyboard.type('Select next occurrence')
+  await app.getByText('Select next occurrence').last().waitFor()
+  await app.keyboard.press('Enter')
+  await app.keyboard.press('Control+d')
+  await app.waitForTimeout(100)
+  assert.equal(await calls(), 1, 'Ctrl+D still duplicates the note')
+  await app.close()
+
+  const second = await browser.newPage({ viewport: { width: 1300, height: 800 } })
+  second.setDefaultTimeout(5000)
+  await second.addInitScript(stub, 'foo a foo b foo c foo')
+  await second.addInitScript(() => {
+    const api = window.go.wailsadapter.LibraryAPI
+    const settings = window.go.wailsadapter.SettingsAPI
+    const editor = { context: 'editor' }
+    window.go = {
+      wailsadapter: new Proxy({}, {
+        get: () => new Proxy({}, {
+          get: (_, name) =>
+            name === 'GetWorkspaceSettings'
+              ? async () => {
+                  const loaded = await settings.GetWorkspaceSettings()
+                  loaded.data.shortcuts = {
+                    selectNextOccurrence: { ...editor, keys: 'Ctrl+Shift+J' },
+                    selectAllOccurrences: { ...editor, keys: 'Ctrl+Shift+L' },
+                  }
+                  return loaded
+                }
+              : api[name],
+        }),
+      }),
+    }
+  })
+  await second.goto(origin)
+  const written = () => second.locator('.cm-content').innerText()
+  const selectFirst = async () => {
+    await second.locator('.cm-content').click()
+    await second.keyboard.press('Control+Home')
+    for (let i = 0; i < 3; i++) await second.keyboard.press('Shift+ArrowRight')
+  }
+  await selectFirst()
+  await second.keyboard.press('Control+Shift+J')
+  await second.keyboard.type('two')
+  assert.equal(await written(), 'two a two b foo c foo', 'Ctrl+Shift+J adds the next one')
+  await second.keyboard.press('Control+z')
+  await second.keyboard.press('Escape')
+  await selectFirst()
+  await second.keyboard.press('Control+Shift+L')
+  await second.keyboard.type('all')
+  assert.equal(await written(), 'all a all b all c all', 'Ctrl+Shift+L selects all')
+  await second.close()
   console.log('PASS tables')
 } finally {
   await browser?.close()

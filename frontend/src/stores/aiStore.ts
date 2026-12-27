@@ -9,6 +9,7 @@ export const useAiStore = (aiService: AiService) =>
         active: '',
         pending: '',
         suggestions: false,
+        linkedContext: false,
         providers: [],
       } as AiState,
       busy: false,
@@ -21,6 +22,10 @@ export const useAiStore = (aiService: AiService) =>
         ) ?? null,
       suggestionsOn: (state) =>
         Boolean(state.ai.active && state.ai.suggestions),
+      linkedContextOn: (state) =>
+        Boolean(
+          state.ai.active && state.ai.suggestions && state.ai.linkedContext,
+        ),
     },
     actions: {
       async load() {
@@ -59,12 +64,24 @@ export const useAiStore = (aiService: AiService) =>
         })
       },
       setSuggestions(enabled: boolean) {
-        if (!enabled) this.ai.suggestions = false
+        if (!enabled) {
+          this.ai.suggestions = false
+          this.ai.linkedContext = false
+        }
         return this.run(async () => {
           this.ai = await aiService.setSuggestions(enabled)
           this.status = enabled
             ? 'Suggestions enabled for the active provider.'
             : 'Suggestions turned off.'
+        })
+      },
+      setLinkedContext(enabled: boolean) {
+        if (!enabled) this.ai.linkedContext = false
+        return this.run(async () => {
+          this.ai = await aiService.setLinkedContext(enabled)
+          this.status = enabled
+            ? 'Excerpts of linked notes will be sent with suggestions.'
+            : 'Linked notes are no longer sent.'
         })
       },
     },

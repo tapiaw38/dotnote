@@ -5,6 +5,7 @@ import {
   Remove,
   Rewrite,
   Save,
+  SetLinkedContext,
   SetSuggestions,
   Suggest,
   Test,
@@ -20,6 +21,7 @@ const toState = (value: RawState | null | undefined): AiState => {
     active: raw.active ?? '',
     pending: raw.pending ?? '',
     suggestions: raw.suggestions === true,
+    linkedContext: raw.linkedContext === true,
     providers: (raw.providers ?? []).map((provider) => ({
       id: provider.id,
       name: provider.name,
@@ -47,6 +49,9 @@ export const aiService = {
   },
   async setSuggestions(enabled: boolean) {
     return toState((await SetSuggestions({ enabled })).data)
+  },
+  async setLinkedContext(enabled: boolean) {
+    return toState((await SetLinkedContext({ enabled })).data)
   },
   test: (provider: string) => Test({ id: provider }),
   rewrite: async (provider: string, instruction: string, selection: string) =>

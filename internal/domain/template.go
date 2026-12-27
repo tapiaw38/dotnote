@@ -73,7 +73,38 @@ func (t Template) Clone() Template {
 }
 
 func (t Template) SplitAgentInstructions() (string, string) {
-	return splitAgentInstructions(t.Body)
+	body, embedded := splitAgentInstructions(t.Body)
+	explicit := strings.TrimSpace(t.AgentInstructions)
+	switch {
+	case explicit == "" || explicit == embedded:
+		return body, embedded
+	case embedded == "":
+		return body, explicit
+	default:
+		return body, strings.Join([]string{explicit, embedded}, "\n\n")
+	}
+}
+
+func (t Template) EditedFrom(previous Template) Template {
+	if t.Category == "" {
+		t.Category = previous.Category
+	}
+	if t.Status == "" {
+		t.Status = previous.Status
+	}
+	if t.Meta == nil {
+		t.Meta = maps.Clone(previous.Meta)
+	}
+	_, kept := previous.SplitAgentInstructions()
+	if t.AgentInstructions != "" || kept == "" {
+		return t
+	}
+	body, added := splitAgentInstructions(t.Body)
+	if added != "" && !strings.Contains("\n\n"+kept+"\n\n", "\n\n"+added+"\n\n") {
+		kept += "\n\n" + added
+	}
+	t.Body, t.AgentInstructions = body, kept
+	return t
 }
 
 func (t Template) RenderTitle(now time.Time) string {

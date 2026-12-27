@@ -4,6 +4,7 @@ import ActivityModal from './ActivityModal.vue'
 import AgentProposalsModal from './AgentProposalsModal.vue'
 import AgentReviewModal from './AgentReviewModal.vue'
 import AiEditModal from './AiEditModal.vue'
+import BacklinksModal from './BacklinksModal.vue'
 import ConfirmModal from './ConfirmModal.vue'
 import EditTemplateModal from './EditTemplateModal.vue'
 import LinkPickerModal from './LinkPickerModal.vue'
@@ -11,6 +12,7 @@ import GuideModal from './GuideModal.vue'
 import LibraryModal from './LibraryModal.vue'
 import MoveTargetModal from './MoveTargetModal.vue'
 import NotebookContextModal from './NotebookContextModal.vue'
+import NotebookIconModal from './NotebookIconModal.vue'
 import NotebookNameModal from './NotebookNameModal.vue'
 import NoteContextModal from './NoteContextModal.vue'
 import PathModal from './PathModal.vue'
@@ -61,6 +63,10 @@ const modal = useModalStore()
       kind="removeTemplate"
       :target-id="modal.current.templateId"
     />
+    <BacklinksModal
+      v-else-if="modal.current.kind === 'backlinks'"
+      :note-id="modal.current.noteId"
+    />
     <OutlineModal
       v-else-if="modal.current.kind === 'outline'"
       :note-id="modal.current.noteId"
@@ -85,6 +91,10 @@ const modal = useModalStore()
     />
     <NotebookContextModal
       v-else-if="modal.current.kind === 'notebookContext'"
+      :notebook-id="modal.current.notebookId"
+    />
+    <NotebookIconModal
+      v-else-if="modal.current.kind === 'notebookIcon'"
       :notebook-id="modal.current.notebookId"
     />
     <NoteContextModal

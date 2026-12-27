@@ -7,7 +7,7 @@ import { useModalStore } from '../stores/modalStore'
 import { useUiStore } from '../stores/uiStore'
 import type { AgentProposal } from '../types/agent'
 import { errorMessage } from '../utils/errors'
-import { proposalDiff } from '../utils/proposalDiff'
+import { textDiff } from '../utils/textDiff'
 
 export function useAgentReview(id: string) {
   const library = reactive({
@@ -25,14 +25,15 @@ export function useAgentReview(id: string) {
 
   const diff = computed(() => {
     const item = proposal.value
-    if (!item || item.link) return null
-    return proposalDiff(item.before, item.after)
+    if (!item || item.link || item.kind === 'notebook') return null
+    return textDiff(item.before, item.after)
   })
   const kindLabel = computed(() => {
     const kind = proposal.value?.kind
     if (kind === 'link') return 'Link a folder on this computer'
     if (kind === 'relink') return 'Move the folder link of a notebook'
     if (kind === 'status') return 'Note status'
+    if (kind === 'notebook') return 'New notebook'
     if (kind === 'patch') {
       const sections = diff.value ?? []
       return sections.length > 1
@@ -76,7 +77,7 @@ export function useAgentReview(id: string) {
     }
   }
 
-  async function approveLink() {
+  async function approveNotebookOrLink() {
     applying.value = true
     status.value = ''
     try {
@@ -98,7 +99,7 @@ export function useAgentReview(id: string) {
   async function accept() {
     const item = proposal.value
     if (!item || applying.value || finished.value) return
-    if (item.link) return approveLink()
+    if (item.link || item.kind === 'notebook') return approveNotebookOrLink()
     applying.value = true
     status.value = ''
     try {

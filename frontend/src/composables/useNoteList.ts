@@ -7,6 +7,7 @@ import { useNoteListStore } from '../stores/noteListStore'
 import { useSettingsStore } from '../stores/settingsStore'
 import { useUiStore } from '../stores/uiStore'
 import type { Collection, NoteOrder } from '../types/library'
+import { statusCountsOf, tagCountsOf } from '../utils/noteCounts'
 import { useNoteSave } from './useNoteSave'
 import { useNoteScope } from './useNoteScope'
 import { useNotices } from './useNotices'
@@ -18,6 +19,9 @@ export function useNoteList() {
   const list = useNoteListStore(libraryService)()
   const settings = useSettingsStore(settingsService)()
   const {
+    workspaceIds,
+    workspaceNotes,
+    leaveWorkspaceFor,
     scopedNotes,
     collectionItems,
     collectionSelected,
@@ -53,6 +57,9 @@ export function useNoteList() {
     return parts.join(' · ') || 'All Notes'
   })
 
+  const scopeStatusCounts = computed(() => statusCountsOf(workspaceNotes.value))
+  const scopeTagCounts = computed(() => tagCountsOf(workspaceNotes.value))
+
   const selectedNote = computed(() => library.findNote(list.noteId))
 
   async function changeScope(change: () => void) {
@@ -75,7 +82,10 @@ export function useNoteList() {
   }
 
   async function openNote(id: string) {
-    await showScope(() => undefined)
+    await showScope(() => {
+      const note = library.findNote(id)
+      if (note) leaveWorkspaceFor(note.notebookId)
+    })
     list.noteId = id
     focusNote(id)
   }
@@ -137,7 +147,7 @@ export function useNoteList() {
   }
 
   async function markAllRead() {
-    const unread = library.activeNotes.filter((note) => note.agentUnread)
+    const unread = workspaceNotes.value.filter((note) => note.agentUnread)
     for (const note of unread) {
       try {
         applyServerNote(await library.markUnread(note.id, false))
@@ -200,9 +210,26 @@ export function useNoteList() {
     })
   }
 
+  const showNotebook = (id: string) =>
+    showScope(() => {
+      leaveWorkspaceFor(id)
+      list.notebookId = id
+    })
+
   return {
     ...refs,
     order,
+    workspaceIds,
+    workspaceNotes,
+    scopeStatusCounts,
+    scopeTagCounts,
+    leaveWorkspaceFor,
+    enterWorkspace: (id: string) =>
+      changeScope(() => {
+        list.resetScope()
+        list.workspaceId = id
+      }),
+    leaveWorkspace: () => changeScope(() => (list.workspaceId = null)),
     scopedNotes,
     collectionItems,
     collectionSelected,
@@ -216,9 +243,14 @@ export function useNoteList() {
     toggleCollapsed: list.toggleCollapsed,
     changeScope,
     showAllNotes: () => showScope(() => undefined),
-    showNotebook: (id: string) => showScope(() => (list.notebookId = id)),
-    openNotebook: (id: string) => showScope(() => (list.notebookId = id)),
-    openTag: (tag: string) => showScope(() => (list.tag = tag)),
+    showNotebook,
+    openNotebook: showNotebook,
+    openTag: (tag: string) =>
+      showScope(() => {
+        if (!workspaceNotes.value.some((note) => note.tags.includes(tag)))
+          list.workspaceId = null
+        list.tag = tag
+      }),
     showStatus(status: string) {
       const active = list.status === status
       return showScope(() => (list.status = active ? '' : status))
@@ -250,7 +282,10 @@ export function useNoteList() {
         list.tag = tag
       }),
     async navigateTo(notebookId: string | null, noteId: string) {
-      await showScope(() => (list.notebookId = notebookId))
+      await showScope(() => {
+        leaveWorkspaceFor(notebookId)
+        list.notebookId = notebookId
+      })
       list.noteId = noteId
     },
     selectCollectionItem: (id: string) => (list.collectionId = id),

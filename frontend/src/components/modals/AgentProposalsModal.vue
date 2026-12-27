@@ -10,6 +10,7 @@ const kindLabels = {
   status: 'Change status',
   patch: 'Edit',
   create: 'New note',
+  notebook: 'New notebook',
   link: 'Link folder',
   relink: 'Move folder link',
 }

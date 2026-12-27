@@ -36,6 +36,7 @@ type Renderer interface {
 	Render(src string) string
 	RenderPreview(src string, images ImageResolver) string
 	Outline(src string) []Heading
+	NoteLinks(src string) []NoteLink
 }
 
 type Adapter struct {
@@ -47,7 +48,6 @@ func New() *Adapter {
 		goldmark.WithExtensions(
 			extension.Table,
 			extension.Strikethrough,
-			extension.NewFootnote(extension.WithFootnoteIDPrefix([]byte("dn-"))),
 			extension.NewTypographer(extension.WithTypographicSubstitutions(extension.TypographicSubstitutions{
 				extension.LeftDoubleQuote:  []byte("“"),
 				extension.RightDoubleQuote: []byte("”"),
@@ -69,14 +69,16 @@ func New() *Adapter {
 		goldmark.WithParserOptions(
 			parser.WithASTTransformers(
 				util.Prioritized(alertTransformer{}, 40),
+				util.Prioritized(tagTransformer{}, 45),
 				util.Prioritized(mergeTextTransformer{}, 50),
 				util.Prioritized(headingTransformer{}, 100),
 				util.Prioritized(linkTransformer{}, 200),
 				util.Prioritized(taskTransformer{}, 300),
+				util.Prioritized(extension.NewFootnoteASTTransformer(), 999),
 			),
 		),
 		goldmark.WithRendererOptions(
-			renderer.WithNodeRenderers(util.Prioritized(nodeRenderer{}, 1)),
+			renderer.WithNodeRenderers(util.Prioritized(nodeRenderer{}, 1), footnoteRenderer()),
 		),
 	)}
 }
@@ -136,7 +138,14 @@ func (p lineATXParser) Open(parent ast.Node, reader text.Reader, pc parser.Conte
 }
 
 func inlineParsers() []util.PrioritizedValue {
-	out := []util.PrioritizedValue{util.Prioritized(taskParser{}, 0), util.Prioritized(mathParser{}, 0)}
+	out := []util.PrioritizedValue{
+		util.Prioritized(taskParser{}, 0),
+		util.Prioritized(mathParser{}, 0),
+		util.Prioritized(extension.NewFootnoteParser(), 101),
+		util.Prioritized(commentParser{}, 350),
+		util.Prioritized(tagParser{}, 360),
+		util.Prioritized(newBareLinkParser(), 999),
+	}
 	for _, v := range parser.DefaultInlineParsers() {
 		if fmt.Sprintf("%T", v.Value) == "*parser.rawHTMLParser" {
 			continue
@@ -183,7 +192,9 @@ func (n *mathInline) Dump(s []byte, l int) { ast.DumpHelper(n, s, l, nil, nil) }
 
 type mathBlock struct {
 	ast.BaseBlock
-	value string
+	value  string
+	parts  []string
+	closed bool
 }
 
 var kindMathBlock = ast.NewNodeKind("DotnoteMathBlock")
@@ -195,46 +206,52 @@ type mathBlockParser struct{}
 
 func (mathBlockParser) Trigger() []byte { return []byte{'$'} }
 
-func (mathBlockParser) Open(parent ast.Node, reader text.Reader, _ parser.Context) (ast.Node, parser.State) {
+func (mathBlockParser) Open(parent ast.Node, reader text.Reader, pc parser.Context) (ast.Node, parser.State) {
 	line, _ := reader.PeekLine()
-	trimmed := strings.TrimSpace(string(line))
-	if !strings.HasPrefix(trimmed, "$$") {
+	offset := pc.BlockOffset()
+	if offset < 0 || !bytes.HasPrefix(line[offset:], []byte("$$")) {
 		return nil, parser.NoChildren
 	}
-	rest := trimmed[2:]
-	content := ""
-	reader.AdvanceLine()
-	if idx := strings.Index(rest, "$$"); idx >= 0 {
-		content = strings.TrimSpace(rest[:idx])
-	} else {
-		parts := []string{strings.TrimSpace(rest)}
-		for {
-			next, _ := reader.PeekLine()
-			if len(next) == 0 {
-				break
-			}
-			textLine := strings.TrimSpace(string(next))
-			reader.AdvanceLine()
-			if idx := strings.Index(textLine, "$$"); idx >= 0 {
-				if idx > 0 {
-					parts = append(parts, strings.TrimSpace(textLine[:idx]))
-				}
-				break
-			}
-			parts = append(parts, textLine)
-		}
-		content = strings.TrimSpace(strings.Join(parts, "\n"))
-	}
-	return &mathBlock{value: content}, parser.NoChildren
+	node := &mathBlock{}
+	node.consume(reader, offset+2)
+	return node, parser.NoChildren
 }
 
 func (mathBlockParser) Continue(node ast.Node, reader text.Reader, pc parser.Context) parser.State {
-	return parser.Close
+	block := node.(*mathBlock)
+	if block.closed {
+		return parser.Close
+	}
+	block.consume(reader, 0)
+	return parser.Continue | parser.NoChildren
 }
 
-func (mathBlockParser) Close(node ast.Node, reader text.Reader, pc parser.Context) {}
-func (mathBlockParser) CanInterruptParagraph() bool                                { return true }
-func (mathBlockParser) CanAcceptIndentedLine() bool                                { return false }
+func (mathBlockParser) Close(node ast.Node, reader text.Reader, pc parser.Context) {
+	block := node.(*mathBlock)
+	block.value = strings.TrimSpace(strings.Join(block.parts, "\n"))
+}
+
+func (n *mathBlock) consume(reader text.Reader, skip int) {
+	line, segment := reader.PeekLine()
+	content := line[skip:]
+	if end := bytes.Index(content, []byte("$$")); end >= 0 {
+		n.closed = true
+		if end > 0 {
+			n.parts = append(n.parts, strings.TrimSpace(string(content[:end])))
+		}
+		tail := text.NewSegment(segment.Start-segment.Padding+skip+end+2, segment.Stop)
+		tail = tail.TrimLeftSpace(reader.Source())
+		tail = tail.TrimRightSpace(reader.Source())
+		if tail.Len() > 0 {
+			n.Lines().Append(tail)
+		}
+	} else {
+		n.parts = append(n.parts, strings.TrimSpace(string(content)))
+	}
+	reader.AdvanceToEOL()
+}
+func (mathBlockParser) CanInterruptParagraph() bool { return true }
+func (mathBlockParser) CanAcceptIndentedLine() bool { return false }
 
 type mathParser struct{}
 
@@ -263,7 +280,11 @@ func (mathParser) Parse(parent ast.Node, reader text.Reader, _ parser.Context) a
 }
 
 func blockParsers() []util.PrioritizedValue {
-	out := []util.PrioritizedValue{util.Prioritized(mathBlockParser{}, 450)}
+	out := []util.PrioritizedValue{
+		util.Prioritized(mathBlockParser{}, 450),
+		util.Prioritized(commentBlockParser{}, 850),
+		util.Prioritized(flatFootnoteParser{extension.NewFootnoteBlockParser()}, 999),
+	}
 	for _, v := range parser.DefaultBlockParsers() {
 		switch v.Priority {
 		case 900:
@@ -692,6 +713,9 @@ func (nodeRenderer) RegisterFuncs(reg renderer.NodeRendererFuncRegisterer) {
 	reg.Register(kindTaskDone, renderTaskDone)
 	reg.Register(kindMathInline, renderMathInline)
 	reg.Register(kindMathBlock, renderMathBlock)
+	reg.Register(kindCommentBlock, renderCommentBlock)
+	reg.Register(kindCommentInline, renderCommentInline)
+	reg.Register(kindTagSpan, renderTagSpan)
 }
 
 func renderMathInline(w util.BufWriter, source []byte, n ast.Node, entering bool) (ast.WalkStatus, error) {
@@ -704,12 +728,11 @@ func renderMathInline(w util.BufWriter, source []byte, n ast.Node, entering bool
 }
 
 func renderMathBlock(w util.BufWriter, source []byte, n ast.Node, entering bool) (ast.WalkStatus, error) {
-	if !entering {
-		return ast.WalkContinue, nil
+	if entering {
+		value := n.(*mathBlock).value
+		_, _ = w.WriteString(`<div class="math display" data-tex="` + attr([]byte(value)) + `">$$` + attr([]byte(value)) + `$$</div>` + "\n")
 	}
-	value := n.(*mathBlock).value
-	_, _ = w.WriteString(`<div class="math display" data-tex="` + attr([]byte(value)) + `">$$` + attr([]byte(value)) + `$$</div>` + "\n")
-	return ast.WalkSkipChildren, nil
+	return renderTrailingText(w, n, entering), nil
 }
 
 func escape(w util.BufWriter, b []byte) {

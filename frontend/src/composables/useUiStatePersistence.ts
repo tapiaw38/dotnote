@@ -58,6 +58,8 @@ export function useUiStatePersistence() {
       editor.setLineNumbers(state.lineNumbers === true)
       library.collapsed = Array.isArray(state.collapsed) ? state.collapsed : []
       library.notebookId = state.notebookId ?? null
+      library.workspaceId =
+        typeof state.workspaceId === 'string' ? state.workspaceId : null
       library.pinnedOnly = state.pinnedOnly === true
       library.collection = state.collection ?? null
       library.tag = state.tag ?? ''
@@ -135,6 +137,7 @@ export function useUiStatePersistence() {
     watch(
       () => [
         library.notebookId,
+        library.workspaceId,
         library.noteId,
         library.collection,
         library.pinnedOnly,
@@ -144,6 +147,7 @@ export function useUiStatePersistence() {
       () =>
         save({
           notebookId: library.notebookId,
+          workspaceId: library.workspaceId,
           noteId: library.noteId,
           collection: library.collection,
           pinnedOnly: library.pinnedOnly,

@@ -5,11 +5,11 @@ import { useNoteList } from './useNoteList'
 
 export function useCaptureHost() {
   const { reload } = useLibrary()
-  const { notebookId } = useNoteList()
+  const { notebookId, workspaceId } = useNoteList()
   let stop: (() => void) | undefined
 
   watch(
-    notebookId,
+    () => notebookId.value ?? workspaceId.value,
     (id) => void captureHostService.setNotebook(id).catch(() => undefined),
     { immediate: true },
   )

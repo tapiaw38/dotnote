@@ -1,0 +1,164 @@
+[
+ {
+  "name": "plain list",
+  "source": "- [x] a\n- [ ] b\n- [X] c",
+  "done": 2,
+  "total": 3
+ },
+ {
+  "name": "ordered and nested",
+  "source": "1. [x] a\n   - [ ] b\n     * [x] c\n2) [ ] d",
+  "done": 2,
+  "total": 4
+ },
+ {
+  "name": "no tasks",
+  "source": "text [ ] not a task\n\n[x] neither",
+  "done": 0,
+  "total": 0
+ },
+ {
+  "name": "empty task",
+  "source": "- [ ]\n- [ ] \n- [x] real",
+  "done": 1,
+  "total": 1
+ },
+ {
+  "name": "no space",
+  "source": "- [x]done\n- [] x",
+  "done": 0,
+  "total": 0
+ },
+ {
+  "name": "fenced code",
+  "source": "```\n- [x] a\n```\n~~~\n- [ ] b\n~~~\n- [ ] c",
+  "done": 0,
+  "total": 1
+ },
+ {
+  "name": "fence in list",
+  "source": "- item\n\n  ```md\n  - [x] a\n  ```\n- [x] b",
+  "done": 1,
+  "total": 1
+ },
+ {
+  "name": "indented code",
+  "source": "text\n\n    - [x] a\n\n- [ ] b",
+  "done": 0,
+  "total": 1
+ },
+ {
+  "name": "inline code",
+  "source": "- `[x]` a\n- [ ] `b`",
+  "done": 0,
+  "total": 1
+ },
+ {
+  "name": "block comment",
+  "source": "<!--\n- [x] a\n-->\n- [ ] b",
+  "done": 0,
+  "total": 1
+ },
+ {
+  "name": "comment in item",
+  "source": "- <!-- [x] a -->\n- [x] b",
+  "done": 1,
+  "total": 1
+ },
+ {
+  "name": "comment before marker",
+  "source": "- <!-- c --> [x] a",
+  "done": 1,
+  "total": 1
+ },
+ {
+  "name": "comment hides a fence",
+  "source": "<!--\n```\n-->\n- [x] a",
+  "done": 1,
+  "total": 1
+ },
+ {
+  "name": "comment inside code",
+  "source": "```\n<!--\n```\n- [x] a\n-->",
+  "done": 1,
+  "total": 1
+ },
+ {
+  "name": "unclosed comment",
+  "source": "<!--\n- [x] a\n- [ ] b",
+  "done": 1,
+  "total": 2
+ },
+ {
+  "name": "indented comment opener",
+  "source": "    <!--\n\n- [x] a\n\n-->",
+  "done": 1,
+  "total": 1
+ },
+ {
+  "name": "comment after text",
+  "source": "note <!--\n- [x] a\n-->",
+  "done": 1,
+  "total": 1
+ },
+ {
+  "name": "quoted",
+  "source": "> - [x] a\n> - [ ] b",
+  "done": 1,
+  "total": 2
+ },
+ {
+  "name": "quoted comment closed outside",
+  "source": "> <!--\n> - [x] a\n\n-->",
+  "done": 1,
+  "total": 1
+ },
+ {
+  "name": "math block",
+  "source": "$$\n- [x] a\n$$\n\n- [ ] b",
+  "done": 0,
+  "total": 1
+ },
+ {
+  "name": "second paragraph",
+  "source": "- a\n\n  [x] not first",
+  "done": 0,
+  "total": 0
+ },
+ {
+  "name": "raw html",
+  "source": "<div>\n- [x] a\n</div>",
+  "done": 1,
+  "total": 1
+ },
+ {
+  "name": "windows newlines",
+  "source": "- [x] a\r\n- [ ] b",
+  "done": 1,
+  "total": 2
+ },
+ {
+  "name": "unicode",
+  "source": "- [x] café 東京 😀\n- [ ] ﬁn",
+  "done": 1,
+  "total": 2
+ },
+ {
+  "name": "comment ending before marker",
+  "source": "- <!--\n  note --> [ ] a",
+  "done": 0,
+  "total": 1
+ },
+ {
+  "name": "task after math block",
+  "source": "$$x$$\n- [ ] a",
+  "done": 0,
+  "total": 1
+ },
+ {
+  "name": "task on the line after a multiline math block",
+  "source": "$$\nx\n$$\n- [x] a",
+  "done": 1,
+  "total": 1
+ }
+]

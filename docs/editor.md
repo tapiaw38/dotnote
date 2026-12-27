@@ -41,3 +41,25 @@
 - The review compares lines with the same `diffLines` and `changeHunks` as the editor marks. It shows the Markdown source and never renders it, because a rendered note can hide comments, link targets or attributes from the person approving it.
 - Consecutive lines of the same kind share one element, so a note of thousands of lines adds few nodes and does not block the window.
 - Each block ends with a line break, or a blank last line would not be visible.
+
+## Multiple cursors
+
+- Alt+drag must reach the editor as a rectangular selection even when it starts inside a selection. CodeMirror treats a press inside the selection as the start of a text drag before it looks at rectangular selection, so `dragSelection.ts` collapses the selection first.
+- A normal drag of selected text is unchanged.
+- The occurrence commands default to Ctrl+Shift+J and Ctrl+Shift+L, which Vim does not use.
+- Inline suggestions, the selection toolbar and AI editing need a single range and are not offered with several.
+- In the built app, on a compositor with no bindings of its own, Alt+drag, Ctrl+Alt+Up/Down and Ctrl+click work with both the Wayland and the X11 backend of GTK.
+- Desktops may keep these gestures for themselves: several window managers move windows with Alt+drag, and use Ctrl+Alt+arrows for workspaces or resizing. Ctrl+click always adds a cursor.
+
+## Tab in lists
+
+- `listKeys.ts` takes Tab only when the selection is in a list item, after completion, inline suggestions and tables. An item that cannot move still consumes the key, so focus does not jump. Ctrl+M releases Tab, and stays released until it is pressed again.
+- CommonMark does not let a new ordered sublist that starts above 1 interrupt a paragraph, and reads a new empty `- ` under an item as a Setext underline. The command therefore analyses a copy of the note with empty items filled in, and numbers the first item of a new sublist 1 before parsing it.
+- Only the lists an item left or joined are renumbered.
+- A note can be a megabyte, so only the lines around the selection that may belong to its list are parsed, and that parse is not cut short: giving up would let Tab move the focus out of a list. The syntax tree is read once into an index, because sibling and position lookups on a long list are linear and made the command quadratic.
+
+## Pasted links
+
+- Pasting never makes a request. `urlPaste.ts` only offers options, and nothing is fetched until one is chosen. The options do not take focus until Alt+Enter; Tab and the arrows walk them, and choosing one or Escape returns to the editor.
+- The tooltip must survive transactions that do not change the text, or it is rebuilt and loses the focus.
+- The pasted range follows later edits. The replacement is dropped if the address changed or another note is open.

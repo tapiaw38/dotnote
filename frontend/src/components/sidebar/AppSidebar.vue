@@ -43,12 +43,12 @@ const { rows } = useNotebookTree(notebookFilter)
 const statusEntries = computed(() =>
   noteStatuses.map((value) => ({
     value,
-    count: store.statusCounts.get(value) ?? 0,
+    count: store.scopeStatusCounts.get(value) ?? 0,
   })),
 )
 const tagEntries = computed(() => {
   const query = tagFilter.value.trim().toLocaleLowerCase()
-  return store.tagCounts
+  return store.scopeTagCounts
     .filter(([name]) => name.toLocaleLowerCase().includes(query))
     .map(([value, count]) => ({ value, count }))
 })
@@ -78,7 +78,7 @@ function onVimSidebarKey(event: KeyboardEvent) {
   const root = event.currentTarget as HTMLElement
   const items = [
     ...root.querySelectorAll<HTMLButtonElement>(
-      '.all-nav, .side-filter, .book-select',
+      '.all-nav, .side-filter:not(#leaveWorkspace), .book-select',
     ),
   ].filter((item) => item.getClientRects().length && !item.disabled)
   const current = items.findIndex((item) => item === target)
@@ -108,10 +108,10 @@ function startGoal(id: string) {
 }
 
 const pinnedCount = computed(
-  () => store.activeNotes.filter((note) => note.pinned).length,
+  () => store.workspaceNotes.filter((note) => note.pinned).length,
 )
 const unreadCount = computed(
-  () => store.activeNotes.filter((note) => note.agentUnread).length,
+  () => store.workspaceNotes.filter((note) => note.agentUnread).length,
 )
 </script>
 
@@ -144,6 +144,16 @@ const unreadCount = computed(
         @goal="startGoal"
       />
       <button
+        v-if="store.workspaceId"
+        id="leaveWorkspace"
+        type="button"
+        class="side-filter"
+        :title="`Leave the ${store.notebookName(store.workspaceId)} workspace`"
+        @click="store.leaveWorkspace()"
+      >
+        <UiIcon name="chevron-left" /> Leave workspace
+      </button>
+      <button
         id="allNotes"
         class="all-nav"
         :class="{ active: store.isAllNotes }"
@@ -151,7 +161,9 @@ const unreadCount = computed(
         @click="store.showAllNotes()"
       >
         <UiIcon name="file-text" /> All Notes
-        <span id="allCount" class="count">{{ store.activeNotes.length }}</span>
+        <span id="allCount" class="count">{{
+          store.workspaceNotes.length
+        }}</span>
       </button>
       <button
         id="unreadNotes"

@@ -4,7 +4,7 @@ import { isolateHistory } from '@codemirror/commands'
 import { Decoration, EditorView, WidgetType, keymap } from '@codemirror/view'
 import type { ViewUpdate } from '@codemirror/view'
 import type { SuggestionTransport } from './editor.types'
-import { suggestionContext } from './suggestionContext'
+import { nearbyNoteLinks, suggestionContext } from './suggestionContext'
 
 type Ghost = { pos: number; text: string } | null
 const display = StateEffect.define<Ghost>()
@@ -77,6 +77,7 @@ export function createInlineSuggestions({
   suggest,
   cancel,
   title,
+  linkedNoteId,
   delay = 450,
 }: SuggestionTransport = idleTransport) {
   let enabled = false
@@ -149,7 +150,11 @@ export function createInlineSuggestions({
       const id = crypto.randomUUID()
       pending = { version, id }
       try {
-        const text = await suggest({ ...context, id })
+        const noteId = linkedNoteId?.()
+        const linked = noteId
+          ? { noteId, links: nearbyNoteLinks(doc, pos) }
+          : {}
+        const text = await suggest({ ...context, ...linked, id })
         if (text && stillAtCursor())
           view.dispatch({ effects: display.of({ pos, text }) })
       } catch {

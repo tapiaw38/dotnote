@@ -1,3 +1,4 @@
+import type { EditorCommand } from '../editor/editor.types'
 import type { CapturedRange } from '../editor/editor.types'
 export type ActionMenuItem =
   | { type: 'separator' }
@@ -21,7 +22,7 @@ export function isSeparator(
 export type EditorBridge = {
   undo: () => void
   redo: () => void
-  command: (name: 'cut' | 'copy' | 'paste' | 'delete' | 'selectAll') => void
+  command: (name: EditorCommand) => void
   focus: () => void
   goToLine: (line: number) => void
   selectLines: (from: number, to: number) => void

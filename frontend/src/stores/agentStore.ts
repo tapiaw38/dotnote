@@ -18,6 +18,7 @@ const emptyState = (): AgentState => ({
   books: [],
   writes: false,
   directWrite: false,
+  shareCustomTemplates: false,
   restoreOnLaunch: false,
   connectionSound: true,
   proposalSound: true,

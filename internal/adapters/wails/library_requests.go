@@ -3,6 +3,10 @@ package wailsadapter
 import "dotnote/internal/usecases/library"
 
 type (
+	ListBacklinksRequest struct {
+		NoteID string `json:"noteId"`
+	}
+
 	NoteRequest struct {
 		ID               string            `json:"id"`
 		NotebookID       *string           `json:"notebookId"`

@@ -63,3 +63,16 @@ export function suggestionContext(
     after: after + head(suffixRaw, suffixLimit),
   }
 }
+
+const noteAddress = /dotnote:([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})/gi
+const linkLimit = 20
+
+export function nearbyNoteLinks(doc: Text, pos: number) {
+  const cursorLine = doc.lineAt(pos).number
+  const found = Array.from(doc.toString().matchAll(noteAddress), (match) => ({
+    id: match[1].toLowerCase(),
+    distance: Math.abs(doc.lineAt(match.index).number - cursorLine),
+  }))
+  found.sort((left, right) => left.distance - right.distance)
+  return [...new Set(found.map((link) => link.id))].slice(0, linkLimit)
+}

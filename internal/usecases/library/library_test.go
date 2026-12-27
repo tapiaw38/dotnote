@@ -38,6 +38,15 @@ func TestNoteMutationsAndRevisionRestore(t *testing.T) {
 	if repo.Library.Notes[0].Body != "old" {
 		t.Fatal("revision not restored")
 	}
+	if current := repo.Library.Notes[0].Revisions[0]; current.Title != "Edited" || current.Body != "after" {
+		t.Fatalf("previous version was not saved: %+v", current)
+	}
+	if err := s.RestoreRevision("n1", 0); err != nil {
+		t.Fatal(err)
+	}
+	if restored := repo.Library.Notes[0]; restored.Title != "Edited" || restored.Body != "after" {
+		t.Fatalf("previous version was not restored: %+v", restored)
+	}
 	if err := s.SetStatus("n1", "Dropped"); err != nil {
 		t.Fatal(err)
 	}

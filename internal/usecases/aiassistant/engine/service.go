@@ -27,10 +27,11 @@ const suggestionPrompt = "You are an inline autocomplete engine for Markdown not
 
 type Provider = domain.AIProvider
 type State struct {
-	Active      string     `json:"active"`
-	Pending     string     `json:"pending,omitempty"`
-	Suggestions bool       `json:"suggestions"`
-	Providers   []Provider `json:"providers"`
+	Active        string     `json:"active"`
+	Pending       string     `json:"pending,omitempty"`
+	Suggestions   bool       `json:"suggestions"`
+	LinkedContext bool       `json:"linkedContext"`
+	Providers     []Provider `json:"providers"`
 }
 type Config = domain.AIConfig
 type Repository interface {
@@ -53,6 +54,7 @@ type Service struct {
 	suggestSeq    uint64
 	suggestID     string
 	suggestLimit  time.Duration
+	linkedLimit   time.Duration
 }
 type SaveInput struct {
 	Provider  string `json:"provider"`
@@ -69,11 +71,12 @@ type RewriteInput struct {
 	Selection   string `json:"selection"`
 }
 type SuggestInput struct {
-	ID      string `json:"id,omitempty"`
-	Title   string `json:"title,omitempty"`
-	Heading string `json:"heading,omitempty"`
-	Before  string `json:"before"`
-	After   string `json:"after"`
+	ID      string       `json:"id,omitempty"`
+	Title   string       `json:"title,omitempty"`
+	Heading string       `json:"heading,omitempty"`
+	Before  string       `json:"before"`
+	After   string       `json:"after"`
+	Linked  LinkedSource `json:"-"`
 }
 
 func New(repo Repository, secrets Secrets, provider aiprovider.Client) *Service {
@@ -104,6 +107,9 @@ func (s *Service) normalize() {
 		s.config.Active = ""
 		s.config.Suggestions = false
 	}
+	if s.config.Active == "" || !s.config.Suggestions {
+		s.config.LinkedContext = false
+	}
 	if s.config.Pending != "" && (s.provider(s.config.Pending) == nil || s.provider(s.config.Pending).Configured) {
 		s.config.Pending, s.config.PendingSuggestions = "", false
 	}
@@ -118,7 +124,7 @@ func (s *Service) provider(id string) *Provider {
 }
 func (s *Service) Get() State { s.mu.Lock(); defer s.mu.Unlock(); return s.state() }
 func (s *Service) state() State {
-	return State{Active: s.config.Active, Pending: s.config.Pending, Suggestions: s.config.Suggestions, Providers: append([]Provider(nil), s.config.Providers...)}
+	return State{Active: s.config.Active, Pending: s.config.Pending, Suggestions: s.config.Suggestions, LinkedContext: s.config.LinkedContext, Providers: append([]Provider(nil), s.config.Providers...)}
 }
 func (s *Service) Save(in SaveInput) (State, error) {
 	s.mu.Lock()
@@ -179,6 +185,7 @@ func (s *Service) Save(in SaveInput) (State, error) {
 	}
 	s.config.Active = id
 	s.config.Suggestions = false
+	s.config.LinkedContext = false
 	if s.config.Pending == id {
 		s.config.Suggestions = s.config.PendingSuggestions
 	}
@@ -213,6 +220,7 @@ func (s *Service) Remove(id string) (State, error) {
 	if s.config.Active == id {
 		s.config.Active = ""
 		s.config.Suggestions = false
+		s.config.LinkedContext = false
 		s.cancelLocked()
 	}
 	if err := s.repo.Save(s.config); err != nil {
@@ -227,6 +235,22 @@ func (s *Service) SetSuggestions(enabled bool) (State, error) {
 		return s.state(), apperrors.NewApplicationError(mappings.AINoActiveProviderError, nil)
 	}
 	s.config.Suggestions = enabled
+	if !enabled {
+		s.config.LinkedContext = false
+		s.cancelLocked()
+	}
+	if err := s.repo.Save(s.config); err != nil {
+		return s.state(), apperrors.NewApplicationError(mappings.AISuggestionsSaveError, nil)
+	}
+	return s.state(), nil
+}
+func (s *Service) SetLinkedContext(enabled bool) (State, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if enabled && (s.provider(s.config.Active) == nil || !s.config.Suggestions) {
+		return s.state(), apperrors.NewApplicationError(mappings.AILinkedContextUnavailableError, nil)
+	}
+	s.config.LinkedContext = enabled
 	if !enabled {
 		s.cancelLocked()
 	}
@@ -287,6 +311,10 @@ func (s *Service) Suggest(input SuggestInput) string {
 	s.suggestCancel = cancel
 	s.suggestID = input.ID
 	id := s.config.Active
+	source := input.Linked
+	if !s.config.LinkedContext {
+		source = nil
+	}
 	s.mu.Unlock()
 	defer func() {
 		cancel()
@@ -302,8 +330,15 @@ func (s *Service) Suggest(input SuggestInput) string {
 		return ""
 	}
 	p.Model = p.FastModel
-	payload, _ := json.Marshal(map[string]string{"title": input.Title, "heading": input.Heading, "before": input.Before, "after": input.After})
-	text, err := s.requestWith(ctx, *p, key, string(payload), false, true)
+	var linked []LinkedNote
+	if source != nil {
+		linked = s.collectLinked(ctx, source)
+	}
+	if ctx.Err() != nil {
+		return ""
+	}
+	system, payload := suggestionRequest(input, linked)
+	text, err := s.complete(ctx, aiprovider.Request{Provider: *p, Key: key, System: system, Prompt: payload, Purpose: aiprovider.PurposeSuggestion})
 	if err != nil {
 		return ""
 	}
@@ -367,19 +402,15 @@ func (s *Service) requestCredential(id string) (*Provider, string, error) {
 	return &copy, key, nil
 }
 func (s *Service) request(ctx context.Context, p Provider, key, prompt string, test bool) (string, error) {
-	return s.requestWith(ctx, p, key, prompt, test, false)
-}
-func (s *Service) requestWith(ctx context.Context, p Provider, key, prompt string, test, suggest bool) (string, error) {
 	request := aiprovider.Request{Provider: p, Key: key, System: rewritePrompt, Prompt: prompt}
 	if test {
 		request.Purpose = aiprovider.PurposeTest
 		request.Prompt = "Reply with the word OK."
 		request.System = "This is a connection test. Do not use any tools."
 	}
-	if suggest {
-		request.Purpose = aiprovider.PurposeSuggestion
-		request.System = suggestionPrompt
-	}
+	return s.complete(ctx, request)
+}
+func (s *Service) complete(ctx context.Context, request aiprovider.Request) (string, error) {
 	text, err := s.client.Complete(ctx, request)
 	if err != nil {
 		return "", providerError(err)

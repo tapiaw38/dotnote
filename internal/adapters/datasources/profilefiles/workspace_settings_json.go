@@ -224,6 +224,9 @@ func DecodeWorkspaceSettings(raw []byte) domain.WorkspaceSettings {
 		parsedShortcuts := make(map[string]domain.ShortcutBinding, len(loaded))
 		allDecoded := true
 		for name := range domain.NewWorkspaceSettings().Shortcuts {
+			if _, saved := loaded[name]; !saved {
+				continue
+			}
 			binding, ok := decodeShortcutBinding(loaded[name])
 			if !ok {
 				allDecoded = false
@@ -266,12 +269,16 @@ func UpdateWorkspaceSettingsJSON(previous []byte, patch map[string]json.RawMessa
 			}
 			parsed := make(map[string]domain.ShortcutBinding, len(rawShortcuts))
 			for name := range domain.NewWorkspaceSettings().Shortcuts {
+				if _, sent := rawShortcuts[name]; !sent && domain.IsOptionalShortcut(name) {
+					continue
+				}
 				binding, ok := decodeShortcutBinding(rawShortcuts[name])
 				if !ok {
 					return domain.WorkspaceSettings{}, domain.ErrInvalidShortcuts
 				}
 				parsed[name] = binding
 			}
+			parsed = domain.CompleteShortcuts(parsed)
 			domainPatch.Shortcuts = domain.Optional[map[string]domain.ShortcutBinding]{Set: true, Value: &parsed}
 		case "pdfPageSize":
 			page, ok := decodeString(value)
