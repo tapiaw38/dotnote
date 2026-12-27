@@ -45,6 +45,13 @@ export function useCommands() {
         return library.createNote()
       case 'newNotebook':
         return modal.open({ kind: 'notebookName', parentId: null })
+      case 'openWorkspace':
+        if (library.notebookId)
+          return library.enterWorkspace(library.notebookId)
+        ui.notify('Select a notebook to open it as a workspace.', 'info')
+        return
+      case 'leaveWorkspace':
+        return library.leaveWorkspace()
       case 'inlineAi': {
         if (
           !library.selectedNote ||
@@ -75,7 +82,7 @@ export function useCommands() {
         return modal.open({
           kind: 'path',
           purpose: id === 'importMarkdown' ? 'importFile' : 'importFolder',
-          notebookId: library.notebookId,
+          notebookId: library.notebookId ?? library.workspaceId,
         })
       case 'export': {
         const note = library.selectedNote

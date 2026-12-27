@@ -9,10 +9,14 @@ export function useNotebookTree(filter: Ref<string>) {
 
   const rows = computed<NotebookRow[]>(() => {
     const query = filter.value.trim().toLocaleLowerCase()
-    const byId = new Map(store.notebooks.map((book) => [book.id, book]))
+    const books = store.notebooks.filter(
+      (book) => !store.workspaceIds || store.workspaceIds.has(book.id),
+    )
+    const isRoot = (book: Notebook) => book.id === store.workspaceId
+    const byId = new Map(books.map((book) => [book.id, book]))
     const visible = new Set<string>()
     if (query) {
-      for (const match of store.notebooks) {
+      for (const match of books) {
         if (!match.name.toLocaleLowerCase().includes(query)) continue
         for (
           let book: Notebook | undefined = match;
@@ -24,12 +28,10 @@ export function useNotebookTree(filter: Ref<string>) {
       }
     }
     const children = new Map<string | null, Notebook[]>()
-    for (const book of store.notebooks) {
+    for (const book of books) {
       if (query && !visible.has(book.id)) continue
-      children.set(book.parentId, [
-        ...(children.get(book.parentId) ?? []),
-        book,
-      ])
+      const parent = isRoot(book) ? null : book.parentId
+      children.set(parent, [...(children.get(parent) ?? []), book])
     }
     for (const list of children.values()) {
       list.sort((a, b) => {
@@ -43,8 +45,9 @@ export function useNotebookTree(filter: Ref<string>) {
     const result: NotebookRow[] = []
     const walk = (parent: string | null, depth: number) => {
       for (const book of children.get(parent) ?? []) {
-        const nested = (children.get(book.id) ?? []).length > 0
-        const collapsed = !query && store.collapsed.includes(book.id)
+        const nested = !isRoot(book) && (children.get(book.id) ?? []).length > 0
+        const collapsed =
+          !query && !isRoot(book) && store.collapsed.includes(book.id)
         result.push({ book, depth, nested, collapsed })
         if (!collapsed) walk(book.id, depth + 1)
       }

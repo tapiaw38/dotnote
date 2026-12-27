@@ -8,7 +8,7 @@
     "build": "vue-tsc --noEmit && vite build",
     "format": "prettier --write src",
     "format:check": "prettier --check src",
-    "test:modal": "node scripts/check-modals.mjs",
+    "test:modal": "node scripts/check-modals.mjs && node scripts/check-workspace.mjs",
     "test:editor": "node scripts/check-editor.mjs && node scripts/check-editing.mjs",
     "test:table": "node scripts/check-table.mjs",
     "test:slash": "node scripts/check-slash.mjs",

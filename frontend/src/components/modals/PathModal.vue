@@ -141,7 +141,7 @@ async function perform(value: string) {
       const asNotebook = props.purpose === 'importFolderAsNotebook'
       const count = await io.importFolder(
         value,
-        asNotebook ? null : book,
+        asNotebook ? store.workspaceId : book,
         asNotebook,
       )
       if (!count) {

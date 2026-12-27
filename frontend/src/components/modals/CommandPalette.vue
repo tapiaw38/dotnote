@@ -113,16 +113,18 @@ function todoEntries(): PaletteEntry[] {
 }
 
 const providers = computed<Record<string, PaletteEntry[]>>(() => {
-  const commands: PaletteEntry[] = commandRegistry.map((command) => ({
-    label: command.label,
-    kind: 'Command',
-    group: 'Commands',
-    detail: command.shortcut || '',
-    open: () => {
-      modal.closeQuick()
-      void run(command.id)
-    },
-  }))
+  const commands: PaletteEntry[] = commandRegistry
+    .filter((command) => command.id !== 'leaveWorkspace' || store.workspaceId)
+    .map((command) => ({
+      label: command.label,
+      kind: 'Command',
+      group: 'Commands',
+      detail: command.shortcut || '',
+      open: () => {
+        modal.closeQuick()
+        void run(command.id)
+      },
+    }))
   const notes: PaletteEntry[] = store.activeNotes.map((note) => ({
     label: note.title || 'Untitled note',
     kind: 'Note',

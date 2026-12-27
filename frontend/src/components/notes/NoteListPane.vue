@@ -119,7 +119,7 @@ const sortItems = computed(() =>
     check: true,
   })),
 )
-const tagNames = computed(() => store.tagCounts.map(([name]) => name))
+const tagNames = computed(() => store.scopeTagCounts.map(([name]) => name))
 const dateOf = (note: { createdAt?: number; updatedAt: number }) =>
   store.order.startsWith('created-')
     ? (note.createdAt ?? note.updatedAt)

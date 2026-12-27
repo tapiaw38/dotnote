@@ -9,6 +9,7 @@ import type {
   Notebook,
   NotebookTemplateOption,
 } from '../types/library'
+import { countBy, statusCountsOf, tagCountsOf } from '../utils/noteCounts'
 
 const optionalFlags = [
   'deletedAt',
@@ -35,25 +36,11 @@ export const useLibraryStore = (service: LibraryService) =>
         .filter((note) => note.deletedAt !== undefined)
         .sort((a, b) => (b.deletedAt ?? 0) - (a.deletedAt ?? 0)),
     )
-    const statusCounts = computed(() =>
-      countBy(activeNotes.value.map((note) => note.status)),
-    )
+    const statusCounts = computed(() => statusCountsOf(activeNotes.value))
     const notebookCounts = computed(() =>
       countBy(activeNotes.value.map((note) => note.notebookId)),
     )
-    const tagCounts = computed(() =>
-      [
-        ...countBy(
-          activeNotes.value.flatMap((note) => [...new Set(note.tags)]),
-        ),
-      ].sort(([a], [b]) => a.localeCompare(b)),
-    )
-
-    function countBy<Key>(keys: Key[]) {
-      const counts = new Map<Key, number>()
-      for (const key of keys) counts.set(key, (counts.get(key) ?? 0) + 1)
-      return counts
-    }
+    const tagCounts = computed(() => tagCountsOf(activeNotes.value))
 
     const findNote = (id: string | null) =>
       allNotes.value.find((note) => note.id === id) ?? null
@@ -65,7 +52,7 @@ export const useLibraryStore = (service: LibraryService) =>
     const notebookIcon = (id: string | null) =>
       id ? findNotebook(id)?.icon : undefined
 
-    function notebookPath(id: string | null) {
+    function notebookPath(id: string | null, rootId: string | null = null) {
       const names: string[] = []
       const seen = new Set<string>()
       let cursor = id
@@ -74,7 +61,7 @@ export const useLibraryStore = (service: LibraryService) =>
         const book = findNotebook(cursor)
         if (!book) break
         names.unshift(book.name)
-        cursor = book.parentId
+        cursor = book.id === rootId ? null : book.parentId
       }
       return names.length ? names.join(' › ') : 'Unfiled'
     }

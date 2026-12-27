@@ -14,6 +14,7 @@ export type UiStateDocument = {
   collapsed?: string[]
   notebookId?: string | null
   noteId?: string | null
+  workspaceId?: string | null
   collection?: Collection
   pinnedOnly?: boolean
   tag?: string

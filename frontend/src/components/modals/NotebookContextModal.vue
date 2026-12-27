@@ -53,6 +53,14 @@ function go(action: () => void) {
   action()
 }
 
+function toggleWorkspace() {
+  go(() =>
+    store.workspaceId === props.notebookId
+      ? void store.leaveWorkspace()
+      : void store.enterWorkspace(props.notebookId),
+  )
+}
+
 async function exportNotebook() {
   modal.close()
   const ids = store.subtreeIds(props.notebookId)
@@ -125,6 +133,13 @@ async function disableSync() {
     <div class="workspace-row">
       <div><strong>Notebook</strong></div>
       <div class="workspace-actions">
+        <button id="toggleWorkspace" type="button" @click="toggleWorkspace">
+          {{
+            store.workspaceId === book.id
+              ? 'Leave workspace'
+              : 'Open as workspace'
+          }}
+        </button>
         <button type="button" @click="copyID">Copy ID</button>
         <button
           type="button"

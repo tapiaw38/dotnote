@@ -8,6 +8,8 @@ export const commandRegistry: CommandDefinition[] = [
   { id: 'newNote', label: 'New note', shortcut: 'Ctrl+N' },
   { id: 'templates', label: 'New note from template', shortcut: 'Ctrl+T' },
   { id: 'newNotebook', label: 'New notebook' },
+  { id: 'openWorkspace', label: 'Open notebook as workspace' },
+  { id: 'leaveWorkspace', label: 'Leave workspace' },
   { id: 'importMarkdown', label: 'Import Markdown files' },
   { id: 'importMarkdownFolder', label: 'Import Markdown folder' },
   { id: 'library', label: 'Library & backups' },

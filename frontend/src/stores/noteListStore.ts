@@ -9,6 +9,7 @@ export const useNoteListStore = (service: Pick<LibraryService, 'search'>) =>
   defineStore('noteList', () => {
     const visibleIds = ref<string[]>([])
     const notebookId = ref<string | null>(null)
+    const workspaceId = ref<string | null>(null)
     const tag = ref('')
     const status = ref('')
     const pinnedOnly = ref(false)
@@ -34,7 +35,7 @@ export const useNoteListStore = (service: Pick<LibraryService, 'search'>) =>
         : search.value
       try {
         const ids = await service.search({
-          notebookId: notebookId.value,
+          notebookId: notebookId.value ?? workspaceId.value,
           search: text,
           tag: tag.value,
           status: status.value,
@@ -126,6 +127,7 @@ export const useNoteListStore = (service: Pick<LibraryService, 'search'>) =>
     return {
       visibleIds,
       notebookId,
+      workspaceId,
       tag,
       status,
       pinnedOnly,
