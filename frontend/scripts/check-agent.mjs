@@ -275,9 +275,11 @@ try {
   await hideProposal()
 
   await showProposal({ kind: 'create', before: '', after: 'one\n\nthree\n' })
+  assert.equal(await page.locator('.text-diff h3').count(), 0, 'a single region keeps the previous appearance')
   assert.deepEqual(await blocks(), [['added', 'one\n\nthree\n\n']])
   await hideProposal()
   await showProposal({ kind: 'status', before: 'Active', after: 'Completed' })
+  assert.equal(await page.locator('.text-diff h3').count(), 0, 'a single status change has no line heading')
   assert.deepEqual(await blocks(), [['removed', 'Active\n'], ['added', 'Completed\n']])
   await hideProposal()
 

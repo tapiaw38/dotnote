@@ -1,7 +1,11 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import type { TextDiffProps } from './TextDiff.types'
 
-defineProps<TextDiffProps>()
+const props = defineProps<TextDiffProps>()
+const numbered = computed(
+  () => props.showLineNumbers || props.sections.length > 1,
+)
 const labels = { added: 'Added', removed: 'Removed', same: 'Unchanged' }
 </script>
 
@@ -9,7 +13,7 @@ const labels = { added: 'Added', removed: 'Removed', same: 'Unchanged' }
   <div class="text-diff">
     <p v-if="!sections.length" class="dialog-hint">(Empty)</p>
     <section v-for="(section, sectionIndex) in sections" :key="sectionIndex">
-      <h3>Line {{ section.line }}</h3>
+      <h3 v-if="numbered">Line {{ section.line }}</h3>
       <pre
         v-for="(block, index) in section.blocks"
         :key="index"

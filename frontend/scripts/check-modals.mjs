@@ -347,7 +347,7 @@ async function checkRevisions(page, theme) {
   await openRevision()
   await dialog.getByText('Unsaved final line').waitFor()
   const details = await dialog.evaluate((root) => ({
-    headings: [...root.querySelectorAll('.text-diff h3')].map((item) => item.textContent),
+    headings: [...root.querySelectorAll('.text-diff h3')].map((item) => item.textContent.trim()),
     removed: [...root.querySelectorAll('.text-diff-removed')].map((item) => item.textContent),
     added: [...root.querySelectorAll('.text-diff-added')].map((item) => item.textContent),
     accessible: [...root.querySelectorAll('.text-diff [role=group]')].map((item) => item.getAttribute('aria-label')),
@@ -355,8 +355,8 @@ async function checkRevisions(page, theme) {
   }))
   report(details.removed.some((text) => text.includes('Old title')) && details.added.some((text) => text.includes('Unsaved title')) &&
     details.removed.some((text) => text.includes('line 500')) && details.added.some((text) => text.includes('Unsaved final line')) &&
-    details.headings.includes('Line 498') && !details.removed.some((text) => text.includes('line 1\n')),
-    `[${theme}] diff shows unsaved title and body, with context and line numbers`, JSON.stringify(details.headings))
+    details.headings.length === 1 && details.headings[0] === 'Line 498' && !details.removed.some((text) => text.includes('line 1\n')),
+    `[${theme}] diff shows unsaved title and body, numbering only the body`, JSON.stringify(details.headings))
   report(details.accessible.includes('Added') && details.accessible.includes('Removed') && details.colors[0] !== details.colors[1],
     `[${theme}] diff has accessible labels and distinct colors`, details.colors.join(' / '))
   await dialog.getByRole('button', { name: 'Show full text' }).click()

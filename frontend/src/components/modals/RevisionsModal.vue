@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, reactive, ref, shallowRef, watch } from 'vue'
+import { computed, reactive } from 'vue'
 import { useLibrary } from '../../composables/useLibrary'
+import { useRevisionDiff } from '../../composables/useRevisionDiff'
 import { useModalStore } from '../../stores/modalStore'
-import type { RevisionDiffRequest, RevisionDiffResult } from '../../types/diff'
 import { uiLocale } from '../../utils/noteDisplay'
 import ModalForm from './ModalForm.vue'
 import TextDiff from './TextDiff.vue'
@@ -19,63 +19,16 @@ const revisions = computed(() => note.value?.revisions ?? [])
 const revision = computed(() =>
   props.index === undefined ? undefined : revisions.value[props.index],
 )
-const comparison = shallowRef<RevisionDiffResult | null>(null)
-const comparisonError = ref('')
-const fullText = ref(false)
-const page = ref(0)
-const pageCount = computed(() =>
-  fullText.value
-    ? (comparison.value?.fullPages.length ?? 0)
-    : (comparison.value?.pages.length ?? 0),
-)
-
-watch(
-  () =>
-    [
-      revision.value?.title,
-      revision.value?.body,
-      note.value?.title,
-      note.value?.body,
-    ] as const,
-  ([beforeTitle, beforeBody, afterTitle, afterBody], _previous, onCleanup) => {
-    comparison.value = null
-    comparisonError.value = ''
-    page.value = 0
-    if (
-      beforeTitle === undefined ||
-      beforeBody === undefined ||
-      afterTitle === undefined ||
-      afterBody === undefined
-    )
-      return
-    const worker = new Worker(
-      new URL('../../workers/revisionDiff.ts', import.meta.url),
-      { type: 'module' },
-    )
-    onCleanup(() => worker.terminate())
-    worker.onmessage = (event: MessageEvent<RevisionDiffResult>) => {
-      comparison.value = event.data
-      worker.terminate()
-    }
-    worker.onerror = () => {
-      comparisonError.value = 'Could not compare this revision.'
-      worker.terminate()
-    }
-    const request: RevisionDiffRequest = {
-      beforeTitle,
-      beforeBody,
-      afterTitle,
-      afterBody,
-    }
-    worker.postMessage(request)
-  },
-  { immediate: true },
-)
-
-function toggleText() {
-  fullText.value = !fullText.value
-  page.value = 0
-}
+const {
+  comparison,
+  comparisonError,
+  fullText,
+  page,
+  pageCount,
+  toggleText,
+  previousPage,
+  nextPage,
+} = useRevisionDiff(note, revision)
 
 async function restore() {
   if (props.index === undefined) return
@@ -124,15 +77,15 @@ async function restore() {
         <p v-if="comparison.coarse" class="dialog-hint">
           Large changes are shown as whole text rather than line-by-line.
         </p>
-        <TextDiff :sections="comparison.pages[page]" />
+        <TextDiff :sections="comparison.pages[page]" show-line-numbers />
       </template>
     </template>
     <div v-if="pageCount > 1" class="workspace-actions">
-      <button type="button" :disabled="page === 0" @click="page--">
+      <button type="button" :disabled="page === 0" @click="previousPage">
         Previous page
       </button>
       <span aria-live="polite">Page {{ page + 1 }} of {{ pageCount }}</span>
-      <button type="button" :disabled="page + 1 >= pageCount" @click="page++">
+      <button type="button" :disabled="page + 1 >= pageCount" @click="nextPage">
         Next page
       </button>
     </div>
