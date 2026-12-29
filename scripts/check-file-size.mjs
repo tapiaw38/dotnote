@@ -17,7 +17,6 @@ const oversizedFiles = [
   'editor/autocomplete.ts',
   'editor/imageWidgets.ts',
   'editor/listKeys.ts',
-  'editor/markdownEditor.ts',
   'editor/suggestions.ts',
   'editor/table.ts',
   'editor/urlPaste.ts',
