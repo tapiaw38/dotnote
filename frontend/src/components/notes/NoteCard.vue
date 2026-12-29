@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 import { useCardDetails } from '../../composables/useCardDetails'
 import { noteLinkText } from '../../utils/noteLinks'
 import { listDate, uiLocale } from '../../utils/noteDisplay'
@@ -28,9 +28,6 @@ function onKey(event: KeyboardEvent) {
   }
 }
 
-const flashDelay = computed(() =>
-  props.agentMark ? `-${Math.max(0, Date.now() - props.agentMark.at)}ms` : '',
-)
 const card = ref<HTMLElement | null>(null)
 const { progress, titleParts, excerptParts } = useCardDetails(
   card,
@@ -68,7 +65,6 @@ const { progress, titleParts, excerptParts } = useCardDetails(
       v-if="agentMark"
       :key="`${agentMark.kind}-${agentMark.at}`"
       class="note-agent-flash"
-      :style="{ animationDelay: flashDelay }"
       aria-hidden="true"
     ></span>
     <span

@@ -248,7 +248,7 @@ try {
   assert.deepEqual(await flash.evaluate((element) => {
     const style = getComputedStyle(element)
     return [style.width, style.animationDuration, style.animationName]
-  }), ['5px', '1.6s', 'note-agent-flash'])
+  }), ['5px', '9s', 'note-agent-flash'])
   await page.emulateMedia({ reducedMotion: 'reduce' })
   assert.equal(await flash.evaluate((element) => getComputedStyle(element).animationName), 'note-agent-flash-fade')
   await page.emulateMedia({ reducedMotion: null })
@@ -258,6 +258,61 @@ try {
   await page.locator('#openTrash:not(.active)').waitFor()
   await page.locator('#agentToggle').click()
   console.log('PASS direct writes are listed in the agent activity')
+
+  const marks = await browser.newPage({ viewport: { width: 1200, height: 800 } })
+  await marks.addInitScript(stub)
+  await marks.goto(server.resolvedUrls.local[0])
+  await marks.locator('.note-item', { hasText: 'beta' }).waitFor()
+  await marks.evaluate(() => {
+    const answer = window.answers['LibraryAPI.LoadLibrary']
+    answer.notes = [...answer.notes, { ...answer.notes[0], id: 'late', title: 'late note' }]
+    window.answers['LibraryAPI.SearchNotes'] = answer.notes
+    for (const listener of window.listeners['library:changed']) listener()
+  })
+  await marks.locator('.note-item', { hasText: 'late note' }).waitFor()
+  const bar = (title) => marks.locator('.note-item', { hasText: title }).locator('.note-agent-flash')
+  const barState = (title) =>
+    bar(title).evaluate((element) => ({
+      opacity: Number(getComputedStyle(element).opacity),
+      progress: element.getAnimations()[0]?.effect?.getComputedTiming().progress ?? null,
+    }))
+  await marks.evaluate(() => {
+    const entry = (type, noteId, at) => ({ name: 'claude-code', type, noteId, sessionId: 's', at })
+    const now = Date.now()
+    for (const listener of window.listeners['agent:state'])
+      listener({ ...window.answers['AgentAPI.Get'], activity: [entry('read', 'n', now), entry('write', 'late', now - 1000)] })
+  })
+  await bar('beta').waitFor()
+  await bar('late note').waitFor()
+  const shownAt = Date.now()
+  assert.ok((await barState('late note')).progress < 0.05, 'a state that arrives late starts the bar from the beginning')
+  const at = (milliseconds) => marks.waitForTimeout(Math.max(0, shownAt + milliseconds - Date.now()))
+  await at(400)
+  for (const title of ['beta', 'late note'])
+    assert.equal((await barState(title)).opacity, 1, `${title}: the bar is whole once it appears`)
+  await at(5000)
+  for (const title of ['beta', 'late note'])
+    assert.equal((await barState(title)).opacity, 1, `${title}: the bar is still whole after five seconds`)
+  await at(8000)
+  assert.equal((await barState('late note')).opacity, 1, 'a state one second late still shows the whole bar for eight seconds')
+  await at(9500)
+  assert.equal(await marks.locator('.note-agent-flash').count(), 0, 'the bar is gone after about nine seconds')
+  await marks.emulateMedia({ reducedMotion: 'reduce' })
+  await marks.evaluate(() => {
+    for (const listener of window.listeners['agent:state'])
+      listener({ ...window.answers['AgentAPI.Get'], activity: [{ name: 'claude-code', type: 'read', noteId: 'n', sessionId: 's', at: Date.now() }] })
+  })
+  await bar('beta').waitFor()
+  assert.deepEqual(
+    await bar('beta').evaluate((element) => {
+      const style = getComputedStyle(element)
+      return [style.animationName, style.opacity, style.transform]
+    }),
+    ['note-agent-flash-fade', '1', 'none'],
+    'with reduced motion the bar appears whole without an entrance',
+  )
+  await marks.close()
+  console.log('PASS the note list bar stays whole for about nine seconds from when it appears')
 
   const wrongDiffs = await page.evaluate(async () => {
     const { textDiff } = await import('/src/utils/textDiff.ts')
