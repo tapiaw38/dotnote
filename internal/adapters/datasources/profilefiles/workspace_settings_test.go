@@ -9,6 +9,10 @@ import (
 
 	"dotnote/internal/adapters/datasources/profilefiles"
 	"dotnote/internal/domain"
+
+	"github.com/stretchr/testify/require"
+
+	"github.com/stretchr/testify/assert"
 )
 
 type settingsGolden struct {
@@ -88,6 +92,9 @@ func TestShortcutPersistenceLegacyAndRoundTrip(t *testing.T) {
 		t.Fatal(err)
 	}
 	for key, value := range shortcuts {
+		if domain.NewWorkspaceSettings().Shortcuts[key].Keys == "" {
+			continue
+		}
 		if domain.NewWorkspaceSettings().Shortcuts[key].Context == domain.ShortcutContextEditor {
 			if !strings.Contains(string(value), `"context":"editor"`) {
 				t.Fatalf("%s lost its context: %s", key, value)
@@ -126,6 +133,7 @@ func TestProfileWithCustomShortcutsKeepsThemWhenNewOnesArrive(t *testing.T) {
 		"selectNextOccurrence": {Context: domain.ShortcutContextEditor, Keys: ""},
 		"selectAllOccurrences": {Context: domain.ShortcutContextEditor, Keys: "Ctrl+Shift+L"},
 		"reviewProposals":      {Context: domain.ShortcutContextGlobal, Keys: "Ctrl+Shift+A"},
+		"goToNotebook":         {Context: domain.ShortcutContextGlobal},
 	}
 	opened := profilefiles.DecodeWorkspaceSettings(saved)
 	stored, err := profilefiles.MarshalWorkspaceSettings(opened)
@@ -159,6 +167,30 @@ func TestProfileUsingTheProposalShortcutKeepsIt(t *testing.T) {
 	if got := reopened.Shortcuts["reviewProposals"]; got != (domain.ShortcutBinding{Context: domain.ShortcutContextGlobal}) {
 		t.Fatalf("reviewProposals = %+v", got)
 	}
+}
+
+func TestGoToNotebookShortcutSurvivesAnUpdateAndAReopen(t *testing.T) {
+	updated, err := profilefiles.UpdateWorkspaceSettingsJSON([]byte(`{}`), map[string]json.RawMessage{"shortcuts": shortcutsWith(t, "goToNotebook", "Ctrl+Shift+O")})
+	require.NoError(t, err)
+	stored, err := profilefiles.MarshalWorkspaceSettings(updated)
+	require.NoError(t, err)
+
+	reopened := profilefiles.DecodeWorkspaceSettings(stored)
+
+	assert.Equal(t, domain.ShortcutBinding{Context: domain.ShortcutContextGlobal, Keys: "Ctrl+Shift+O"}, reopened.Shortcuts["goToNotebook"])
+	assert.Equal(t, "Ctrl+K", reopened.Shortcuts["quick"].Keys)
+}
+
+func shortcutsWith(t *testing.T, command, keys string) json.RawMessage {
+	t.Helper()
+	bindings := map[string]map[string]string{}
+	for name, binding := range domain.NewWorkspaceSettings().Shortcuts {
+		bindings[name] = map[string]string{"context": string(binding.Context), "keys": binding.Keys}
+	}
+	bindings[command]["keys"] = keys
+	encoded, err := json.Marshal(bindings)
+	require.NoError(t, err)
+	return encoded
 }
 
 func jsonEqual(a, b []byte) bool {

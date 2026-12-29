@@ -2,10 +2,13 @@ package domain_test
 
 import (
 	"errors"
+	"maps"
 	"strings"
 	"testing"
 
 	"dotnote/internal/domain"
+
+	"github.com/stretchr/testify/assert"
 )
 
 func TestWorkspaceSettingsApplyPatchAndNormalize(t *testing.T) {
@@ -115,6 +118,39 @@ func TestProposalShortcutIsAddedOnlyWhenItsDefaultIsFree(t *testing.T) {
 	}
 }
 
+func TestGoToNotebookShortcutStartsEmptyAndFollowsTheSharedRules(t *testing.T) {
+	tests := map[string]struct {
+		saved    map[string]string
+		assigned string
+		want     string
+		wantErr  error
+	}{
+		"when a saved profile does not have it": {saved: map[string]string{"newNote": "Ctrl+G"}},
+		"when a free shortcut is assigned":      {assigned: "Ctrl+Shift+O", want: "Ctrl+Shift+O"},
+		"when the shortcut is already used":     {assigned: "Ctrl+K", wantErr: domain.ErrInvalidShortcuts},
+	}
+	for name, tc := range tests {
+		t.Run(name, func(t *testing.T) {
+			settings := domain.NewWorkspaceSettings()
+			saved := legacyShortcuts(tc.saved)
+			settings.Shortcuts = saved
+			settings.Normalize()
+			for command, binding := range saved {
+				assert.Equal(t, binding.Keys, settings.Shortcuts[command].Keys, command)
+			}
+			assert.Contains(t, settings.Shortcuts, "goToNotebook")
+			if tc.assigned != "" {
+				next := maps.Clone(settings.Shortcuts)
+				next["goToNotebook"] = domain.ShortcutBinding{Context: domain.ShortcutContextGlobal, Keys: tc.assigned}
+				err := settings.ApplyPatch(domain.WorkspaceSettingsPatch{Shortcuts: domain.Optional[map[string]domain.ShortcutBinding]{Set: true, Value: &next}})
+				assert.ErrorIs(t, err, tc.wantErr)
+			}
+			settings.Normalize()
+			assert.Equal(t, domain.ShortcutBinding{Context: domain.ShortcutContextGlobal, Keys: tc.want}, settings.Shortcuts["goToNotebook"])
+		})
+	}
+}
+
 func TestOnlyOptionalShortcutsCanBeLeftEmpty(t *testing.T) {
 	apply := func(command string) error {
 		settings := domain.NewWorkspaceSettings()
@@ -127,6 +163,9 @@ func TestOnlyOptionalShortcutsCanBeLeftEmpty(t *testing.T) {
 	}
 	if err := apply("reviewProposals"); err != nil {
 		t.Fatalf("empty proposal shortcut rejected: %v", err)
+	}
+	if err := apply("goToNotebook"); err != nil {
+		t.Fatalf("empty notebook shortcut rejected: %v", err)
 	}
 	if err := apply("newNote"); !errors.Is(err, domain.ErrInvalidShortcuts) {
 		t.Fatalf("empty shortcut accepted: %v", err)

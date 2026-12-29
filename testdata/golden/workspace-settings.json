@@ -29,7 +29,11 @@
         "context": "editor",
         "keys": "Ctrl+Shift+L"
       },
-      "reviewProposals": "Ctrl+Shift+A"
+      "reviewProposals": "Ctrl+Shift+A",
+      "goToNotebook": {
+        "context": "global",
+        "keys": ""
+      }
     }
   },
   "orderOptions": [
@@ -149,7 +153,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -187,7 +195,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -225,7 +237,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -263,7 +279,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -301,7 +321,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -341,7 +365,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -381,7 +409,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -421,7 +453,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -461,7 +497,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -501,7 +541,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -541,7 +585,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -581,7 +629,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -621,7 +673,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -661,7 +717,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -701,7 +761,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -741,7 +805,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -781,7 +849,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -821,7 +893,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -861,7 +937,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -901,7 +981,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -941,7 +1025,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -981,7 +1069,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -1021,7 +1113,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -1061,7 +1157,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -1101,7 +1201,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -1141,7 +1245,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -1181,7 +1289,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -1222,7 +1334,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -1263,7 +1379,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -1303,7 +1423,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -1343,7 +1467,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -1383,7 +1511,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -1423,7 +1555,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -1463,7 +1599,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -1503,7 +1643,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -1543,7 +1687,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -1583,7 +1731,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -1623,7 +1775,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -1663,7 +1819,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -1703,7 +1863,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -1743,7 +1907,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -1783,7 +1951,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -1823,7 +1995,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -1863,7 +2039,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -1903,7 +2083,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -1943,7 +2127,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -1983,7 +2171,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -2023,7 +2215,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -2063,7 +2259,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -2103,7 +2303,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -2153,7 +2357,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -2195,7 +2403,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -2237,7 +2449,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -2279,7 +2495,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -2321,7 +2541,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -2363,7 +2587,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -2405,7 +2633,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -2448,7 +2680,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -2490,7 +2726,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -2532,7 +2772,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -2582,7 +2826,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -2622,7 +2870,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -2662,7 +2914,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -2703,7 +2959,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -2765,7 +3025,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     }
@@ -2807,7 +3071,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -2850,7 +3118,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -2893,7 +3165,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -2933,7 +3209,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -2973,7 +3253,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -3037,7 +3321,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -3145,7 +3433,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     },
@@ -3198,7 +3490,11 @@
             "context": "editor",
             "keys": "Ctrl+Shift+L"
           },
-          "reviewProposals": "Ctrl+Shift+A"
+          "reviewProposals": "Ctrl+Shift+A",
+          "goToNotebook": {
+            "context": "global",
+            "keys": ""
+          }
         }
       }
     }
