@@ -3,9 +3,6 @@ import { sourceFiles } from './frontend-sources.mjs'
 const maxLines = 200
 
 const oversizedFiles = [
-  'testing/agentHooks.ts',
-  'testing/captureHooks.ts',
-  'testing/parityHooks.ts',
 ]
 
 const sizes = new Map(sourceFiles().map((file) => [file.name, file.text.split('\n').length - 1]))
