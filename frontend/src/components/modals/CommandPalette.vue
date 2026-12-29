@@ -8,7 +8,7 @@ const modal = useModalStore()
 
 const dialog = ref<HTMLDialogElement | null>(null)
 const input = ref<HTMLInputElement | null>(null)
-const query = ref('')
+const query = ref(modal.quickQuery)
 const index = ref(0)
 const { visible, completeGoal } = useCommandPaletteEntries(query)
 
@@ -16,6 +16,21 @@ watch(
   () => query.value,
   () => {
     index.value = 0
+  },
+)
+
+function focusAtEnd() {
+  const field = input.value
+  if (!field) return
+  field.focus()
+  field.setSelectionRange(field.value.length, field.value.length)
+}
+
+watch(
+  () => modal.quickSerial,
+  () => {
+    query.value = modal.quickQuery
+    void nextTick(focusAtEnd)
   },
 )
 
@@ -55,7 +70,7 @@ function onKeyDown(event: KeyboardEvent) {
 
 onMounted(() => {
   dialog.value?.showModal()
-  input.value?.focus()
+  focusAtEnd()
 })
 onBeforeUnmount(() => dialog.value?.close())
 </script>

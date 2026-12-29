@@ -539,6 +539,144 @@ async function inspect(page) {
   })
 }
 
+const notebookStub = `
+const now=Date.now();
+const note=(id,notebookId,title,extra={})=>({id,notebookId,title,body:'text of '+title,tags:[],status:'Active',updatedAt:now,...extra});
+const lib={
+ notebooks:[{id:'inbox',name:'Inbox'},{id:'projects',name:'Projects'},{id:'website',name:'Website',parentId:'projects',icon:'🌐'},{id:'empty',name:'Archive'}],
+ notes:[note('a','inbox','Draft idea'),note('b','website','Landing'),note('c','website','Pricing',{updatedAt:now-1}),note('d','website','Old',{deletedAt:now}),note('e','projects','Roadmap')],
+ templates:[]};
+const keys={newNote:'Ctrl+N',templates:'Ctrl+T',quick:'Ctrl+K',settings:'Ctrl+,',preview:'Ctrl+E',split:'Ctrl+P',sidebar:'Ctrl+/',focus:'Ctrl+Shift+D',search:'Ctrl+F'};
+const settings={order:'updated-desc',fontSize:14,previewFontSize:14,fontFamily:'mono',fontWeight:'400',lineHeight:1.6,wrap:true,statusBars:true,
+ shortcuts:{...Object.fromEntries(Object.entries(keys).map(([id,k])=>[id,{context:'global',keys:k}])),goToNotebook:{context:'global',keys:''}}};
+window.noteCalls=[];
+const inBook=(id)=>id==='projects'?['projects','website']:[id];
+window.go=new Proxy({},{get:()=>new Proxy({},{get:(_,api)=>new Proxy({},{get:(_,m)=>async(...args)=>{
+  if(api==='LibraryAPI') window.noteCalls.push({method:m,args});
+  if(m==='LoadLibrary') return {data:structuredClone(lib)};
+  if(m==='SearchNotes') return {data:lib.notes.filter((n)=>!n.deletedAt&&(!args[0].notebookId||inBook(args[0].notebookId).includes(n.notebookId)))};
+  if(m==='MoveNote'){const found=lib.notes.find((n)=>n.id===args[0].id);found.notebookId=args[0].notebookId;return {data:structuredClone(found)}}
+  if(m==='GetWorkspaceSettings') return {data:structuredClone(settings)};
+  if(m==='UpdateWorkspaceSettings'){
+    const next=args[0].patch.shortcuts;
+    if(next){
+      const used=Object.values(next).filter((b)=>b.keys).map((b)=>b.context+'|'+b.keys);
+      if(new Set(used).size!==used.length) throw JSON.stringify({code:'settings:shortcuts:invalid',message:'Use unique Ctrl shortcuts. Standard editing shortcuts are reserved.'});
+      settings.shortcuts=structuredClone(next);
+    }
+    return {data:structuredClone(settings)};
+  }
+  if(m==='ListTemplates'||m==='ListNotebookTemplates'||m==='Status'||m==='ListBacklinks') return {data:[]};
+  if(m==='IndexStatus'||m==='RenderNote') return {data:''};
+  if(m==='GetOnboarding'||m==='UpdateOnboarding') return {data:{hidden:true,completed:[]}};
+  if(m==='GetUIState') return {data:{}};
+  if(m==='Get'||m==='Load'||m==='State') return {};
+  return {data:{}}}})})});
+window.runtime=new Proxy({},{get:()=>()=>{}});
+`
+
+const paletteState = (page) =>
+  page.evaluate(() => ({
+    open: Boolean(document.querySelector('#quickDialog[open]')),
+    query: document.querySelector('#quickQuery')?.value ?? null,
+    caret: document.querySelector('#quickQuery')?.selectionStart ?? null,
+    focused: document.activeElement?.id === 'quickQuery',
+    kinds: [...new Set([...document.querySelectorAll('#quickResults .quick-kind')].map((item) => item.textContent))],
+    labels: [...document.querySelectorAll('#quickResults .quick-label')].map((item) => item.textContent.trim()),
+    selected: document.querySelector('#quickResults [aria-selected="true"] .quick-label')?.textContent.trim() ?? null,
+    title: document.querySelector('#scopeTitle')?.textContent.trim(),
+  }))
+
+const onlyNotebooks = (state) =>
+  state.open && state.query === '/' && state.caret === 1 && state.focused && state.kinds.join() === 'Notebook'
+
+async function openNotebookPage(browser, theme) {
+  const context = await browser.newContext({ viewport: normalViewport, colorScheme: theme })
+  await context.addInitScript(notebookStub)
+  const page = await context.newPage()
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.goto(url)
+  await page.locator('.note-item').first().waitFor()
+  return { context, page, errors }
+}
+
+async function saveNotebookShortcut(page, keys) {
+  await page.evaluate(async () =>
+    (await import('/src/stores/modalStore.ts')).useModalStore().open({ kind: 'preferences', tab: 'keyboard' }),
+  )
+  const field = page.locator('.shortcut-field', { hasText: 'Go to Notebook…' }).locator('input')
+  const before = await field.inputValue()
+  await field.fill(keys)
+  await page.locator('#saveShortcuts').click()
+  await page.waitForTimeout(250)
+  const message = await page.locator('#themeMessage').innerText()
+  const after = await field.inputValue()
+  await page.locator('#closeSettings').click()
+  await page.locator('#settingsDialog').waitFor({ state: 'detached' })
+  return { before, after, message }
+}
+
+async function checkGoToNotebook(browser, theme) {
+  const { context, page, errors } = await openNotebookPage(browser, theme)
+  const start = await paletteState(page)
+
+  await page.keyboard.press('Control+/')
+  await page.waitForTimeout(300)
+  await page.locator('#openAppMenuFromList').click()
+  await page.getByRole('menuitem', { name: 'Navigate' }).hover()
+  const entries = await page.getByRole('menuitem').allInnerTexts()
+  const order = entries.map((text) => text.trim())
+  await page.getByRole('menuitem', { name: 'Go to Notebook…' }).click()
+  await page.waitForTimeout(150)
+  const fromMenu = await paletteState(page)
+  report(
+    onlyNotebooks(fromMenu) && order.indexOf('Go to Notebook…') === order.indexOf('Quick Open…') + 1,
+    `[${theme}] Navigate > Go to Notebook opens the notebooks with the sidebar hidden`,
+    JSON.stringify(fromMenu),
+  )
+
+  await page.keyboard.press('Escape')
+  const closed = await paletteState(page)
+  report(
+    !closed.open && closed.title === start.title,
+    `[${theme}] Esc closes the notebook search and keeps the list`,
+    closed.title,
+  )
+
+  await page.keyboard.press('Control+k')
+  const reopened = await paletteState(page)
+  await page.locator('#quickQuery').fill('>go to notebook')
+  await page.keyboard.press('Enter')
+  await page.waitForTimeout(150)
+  const fromPalette = await paletteState(page)
+  await page.keyboard.press('Escape')
+  report(
+    reopened.query === '' && onlyNotebooks(fromPalette),
+    `[${theme}] the command in the palette switches it to notebooks`,
+    JSON.stringify(fromPalette),
+  )
+
+  const unused = await saveNotebookShortcut(page, 'Ctrl+K')
+  report(
+    unused.before === '' && unused.message.includes('Use unique Ctrl shortcuts') && unused.after === '',
+    `[${theme}] a saved profile has no notebook shortcut and a used one is rejected`,
+    JSON.stringify(unused),
+  )
+  const assigned = await saveNotebookShortcut(page, 'Ctrl+Shift+O')
+  await page.keyboard.press('Control+Shift+O')
+  await page.waitForTimeout(150)
+  const byShortcut = await paletteState(page)
+  await page.keyboard.press('Escape')
+  report(
+    assigned.message === 'Shortcuts saved.' && onlyNotebooks(byShortcut),
+    `[${theme}] an assigned shortcut opens the notebooks`,
+    `${assigned.message} ${JSON.stringify(byShortcut)}`,
+  )
+  report(errors.length === 0, `[${theme}] go to notebook has no page errors`, errors.slice(0, 2).join('; '))
+  await context.close()
+}
+
 async function main() {
   const vite = spawn(process.execPath, [viteBin, '--port', port, '--strictPort'], {
     stdio: 'ignore',
@@ -958,6 +1096,7 @@ async function main() {
         errors.slice(0, 2).join('; '),
       )
       await context.close()
+      await checkGoToNotebook(browser, theme)
     }
     await browser.close()
   } finally {

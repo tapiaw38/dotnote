@@ -73,6 +73,7 @@ export const appMenuItems: ActionMenuItem[] = [
     label: 'Navigate',
     items: [
       { id: 'quick', label: 'Quick Open…' },
+      { id: 'goToNotebook', label: 'Go to Notebook…' },
       { id: 'back', label: 'Previous Note' },
       { id: 'forward', label: 'Next Note' },
       separator,

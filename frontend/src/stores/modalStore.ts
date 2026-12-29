@@ -6,6 +6,8 @@ export const useModalStore = defineStore('modal', {
     current: null as ModalState | null,
     serial: 0,
     quickOpen: false,
+    quickQuery: '',
+    quickSerial: 0,
   }),
   actions: {
     open(modal: ModalState) {
@@ -16,9 +18,11 @@ export const useModalStore = defineStore('modal', {
     close() {
       this.current = null
     },
-    openQuick() {
+    openQuick(initialQuery = '') {
       this.current = null
+      this.quickQuery = initialQuery
       this.quickOpen = true
+      if (initialQuery) this.quickSerial++
     },
     closeQuick() {
       this.quickOpen = false
