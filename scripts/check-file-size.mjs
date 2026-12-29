@@ -2,18 +2,10 @@ import { sourceFiles } from './frontend-sources.mjs'
 
 const maxLines = 200
 
-const oversizedFiles = [
-]
-
-const sizes = new Map(sourceFiles().map((file) => [file.name, file.text.split('\n').length - 1]))
-const violations = []
-
-for (const [name, lines] of sizes) {
-  if (lines > maxLines && !oversizedFiles.includes(name)) violations.push(`${name} has ${lines} lines`)
-}
-for (const name of oversizedFiles) {
-  if (!(sizes.get(name) > maxLines)) violations.push(`remove ${name} from oversizedFiles`)
-}
+const violations = sourceFiles()
+  .map((file) => ({ name: file.name, lines: file.text.split('\n').length - 1 }))
+  .filter((file) => file.lines > maxLines)
+  .map((file) => `${file.name} has ${file.lines} lines`)
 
 for (const violation of violations) console.log(violation)
 console.log(`frontend files over ${maxLines} lines: ${violations.length}`)
