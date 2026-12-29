@@ -1,5 +1,5 @@
 import { Prec } from '@codemirror/state'
-import type { Extension } from '@codemirror/state'
+import type { EditorState, Extension } from '@codemirror/state'
 import { EditorView, keymap } from '@codemirror/view'
 import type { ViewUpdate } from '@codemirror/view'
 import type { SuggestionTransport } from './editor.types'
@@ -11,6 +11,33 @@ import { suggestionKeys } from './suggestionKeys'
 const idleTransport: SuggestionTransport = {
   suggest: async () => null,
   cancel: () => undefined,
+}
+
+function writingContext(state: EditorState, title: string | undefined) {
+  const { main, ranges } = state.selection
+  if (!main.empty || ranges.length !== 1) return null
+  const pos = main.head
+  const context = suggestionContext(state.doc, pos, title)
+  if (
+    context.before.trim().length < 2 ||
+    new TextEncoder().encode(context.before + context.after).length > 4 * 1024
+  )
+    return null
+  return { pos, context }
+}
+
+function discard(
+  cancel: SuggestionTransport['cancel'],
+  id: string,
+  failed: () => void,
+) {
+  try {
+    const result = cancel(id)
+    if (result && typeof (result as Promise<void>).catch === 'function')
+      void (result as Promise<void>).catch(() => {})
+  } catch {
+    failed()
+  }
 }
 
 export function createInlineSuggestions({
@@ -32,13 +59,7 @@ export function createInlineSuggestions({
     if (pending) {
       const { id } = pending
       pending = null
-      try {
-        const result = cancel(id)
-        if (result && typeof (result as Promise<void>).catch === 'function')
-          void (result as Promise<void>).catch(() => {})
-      } catch {
-        pending = null
-      }
+      discard(cancel, id, () => (pending = null))
     }
   }
   function hide(view: EditorView) {
@@ -64,15 +85,9 @@ export function createInlineSuggestions({
       !change.transactions.some(changesWritingContext)
     )
       return
-    const { main, ranges } = state.selection
-    if (!main.empty || ranges.length !== 1) return
-    const pos = main.head
-    const context = suggestionContext(state.doc, pos, title?.())
-    if (
-      context.before.trim().length < 2 ||
-      new TextEncoder().encode(context.before + context.after).length > 4 * 1024
-    )
-      return
+    const at = writingContext(state, title?.())
+    if (!at) return
+    const { pos, context } = at
     const doc = state.doc
     const version = generation
     const stillAtCursor = () =>
