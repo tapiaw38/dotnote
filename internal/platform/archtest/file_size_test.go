@@ -16,8 +16,6 @@ import (
 const maxProductionFileLines = 200
 
 var oversizedFiles = []string{
-	"internal/adapters/globalshortcuts/service_linux.go",
-	"internal/adapters/globalshortcuts/service_windows.go",
 	"internal/usecases/library/librarytest/service.go",
 }
 
