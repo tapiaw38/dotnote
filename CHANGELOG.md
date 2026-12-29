@@ -4,6 +4,16 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Added
+
+- Agent activity and pending proposals move to the note list when the sidebar is hidden. In focus and distraction-free modes, the editor toolbar shows the pending count and new proposals appear in a dismissible notice.
+- Review agent proposals from Quick Open or with `Ctrl+Shift+A`. The shortcut is configurable.
+
+### Fixed
+
+- Clicking the open note clears its unread agent-change indicator without switching notes.
+- The expanded agent panel leaves room for the note list when the window shrinks.
+
 ## [0.6.1] - 2026-12-27
 
 ### Changed

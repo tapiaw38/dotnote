@@ -18,6 +18,7 @@ import { useModalStore } from '../../stores/modalStore'
 import { useUiStore } from '../../stores/uiStore'
 import { sortSummary } from '../../utils/noteDisplay'
 import AppMenuButton from '../common/AppMenuButton.vue'
+import AgentActivityPanel from '../sidebar/AgentActivityPanel.vue'
 import DnMenu from '../common/DnMenu.vue'
 import PaneSplitter from '../common/PaneSplitter.vue'
 import UiIcon from '../common/UiIcon.vue'
@@ -422,6 +423,7 @@ function pickSort(value: string) {
         Undo {{ store.bulkUndo.label }}
       </button>
     </div>
+    <AgentActivityPanel v-if="ui.sidebarHidden" />
     <DnMenu
       v-if="sortOpen"
       :anchor="sortButton"

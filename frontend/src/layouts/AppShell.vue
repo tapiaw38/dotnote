@@ -2,6 +2,7 @@
 import { useEditorSettings } from '../composables/useEditorSettings'
 import { onMounted, ref, watch, reactive } from 'vue'
 import { useShortcuts } from '../composables/useShortcuts'
+import { useAgentPanelFocus } from '../composables/useAgentPanel'
 import AppSidebar from '../components/sidebar/AppSidebar.vue'
 import NoteListPane from '../components/notes/NoteListPane.vue'
 import EditorPane from '../components/editor/EditorPane.vue'
@@ -20,6 +21,7 @@ const store = reactive(useNoteList())
 useLibrarySync()
 useCaptureHost()
 useShortcuts()
+useAgentPanelFocus()
 
 watch(
   () => store.noteId,

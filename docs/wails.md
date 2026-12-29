@@ -14,6 +14,7 @@
 - For notices, neither a higher `z-index` nor a popover outside the dialog works: the first stays underneath and the second is visible but inert. `NoticeToast` is teleported into the open dialog and back when it closes.
 - `useOpenDialogHost` watches only the direct children of `body`, so every dialog must be teleported to `body` and call `showModal()` in the same flush that inserts it. With more than one, the last in the DOM wins.
 - A dialog with `transform`, `filter` or `contain` would become the containing block of the notices and move or clip them.
+- The proposal notice shares the notice stack but never appears inside a dialog. It waits for the dialog to close and then announces only proposals that are still pending and not already visible in a pane.
 - WebKitGTK paints wide GTK overlay scrollbars over narrow panes by default; `styles/app.css` normalizes scrollbar width and colors to match the active theme.
 
 ## Cgo preambles

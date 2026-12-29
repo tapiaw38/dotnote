@@ -88,7 +88,7 @@ func TestShortcutPersistenceLegacyAndRoundTrip(t *testing.T) {
 		t.Fatal(err)
 	}
 	for key, value := range shortcuts {
-		if domain.IsOptionalShortcut(key) {
+		if domain.NewWorkspaceSettings().Shortcuts[key].Context == domain.ShortcutContextEditor {
 			if !strings.Contains(string(value), `"context":"editor"`) {
 				t.Fatalf("%s lost its context: %s", key, value)
 			}
@@ -125,6 +125,7 @@ func TestProfileWithCustomShortcutsKeepsThemWhenNewOnesArrive(t *testing.T) {
 		"preview":              {Context: domain.ShortcutContextEditor, Keys: "Ctrl+K P"},
 		"selectNextOccurrence": {Context: domain.ShortcutContextEditor, Keys: ""},
 		"selectAllOccurrences": {Context: domain.ShortcutContextEditor, Keys: "Ctrl+Shift+L"},
+		"reviewProposals":      {Context: domain.ShortcutContextGlobal, Keys: "Ctrl+Shift+A"},
 	}
 	opened := profilefiles.DecodeWorkspaceSettings(saved)
 	stored, err := profilefiles.MarshalWorkspaceSettings(opened)
@@ -142,6 +143,21 @@ func TestProfileWithCustomShortcutsKeepsThemWhenNewOnesArrive(t *testing.T) {
 				t.Fatalf("%s: %s = %+v, want %+v", stage, name, settings.Shortcuts[name], binding)
 			}
 		}
+	}
+}
+
+func TestProfileUsingTheProposalShortcutKeepsIt(t *testing.T) {
+	saved := []byte(`{"shortcuts":{"newNote":"Ctrl+Shift+A","templates":"Ctrl+T","quick":"Ctrl+K","settings":"Ctrl+,","preview":"Ctrl+E","split":"Ctrl+P","sidebar":"Ctrl+/","focus":"Ctrl+Shift+D","search":"Ctrl+F","selectNextOccurrence":{"context":"editor","keys":"Ctrl+Shift+J"},"selectAllOccurrences":{"context":"editor","keys":"Ctrl+Shift+L"}}}`)
+	stored, err := profilefiles.MarshalWorkspaceSettings(profilefiles.DecodeWorkspaceSettings(saved))
+	if err != nil {
+		t.Fatal(err)
+	}
+	reopened := profilefiles.DecodeWorkspaceSettings(stored)
+	if got := reopened.Shortcuts["newNote"].Keys; got != "Ctrl+Shift+A" {
+		t.Fatalf("newNote = %q", got)
+	}
+	if got := reopened.Shortcuts["reviewProposals"]; got != (domain.ShortcutBinding{Context: domain.ShortcutContextGlobal}) {
+		t.Fatalf("reviewProposals = %+v", got)
 	}
 }
 

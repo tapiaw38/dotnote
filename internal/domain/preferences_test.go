@@ -86,7 +86,36 @@ func TestMissingShortcutsAreCompletedWithoutResetting(t *testing.T) {
 	}
 }
 
-func TestOnlyTheOccurrenceShortcutsCanBeLeftEmpty(t *testing.T) {
+func TestProposalShortcutIsAddedOnlyWhenItsDefaultIsFree(t *testing.T) {
+	tests := map[string]struct {
+		saved map[string]string
+		want  string
+	}{
+		"when the default is free":        {saved: map[string]string{"newNote": "Ctrl+G"}, want: "Ctrl+Shift+A"},
+		"when a command uses it":          {saved: map[string]string{"newNote": "Ctrl+Shift+A"}},
+		"when a sequence starts with it":  {saved: map[string]string{"quick": "Ctrl+Shift+A P"}},
+		"when a sequence only ends on it": {saved: map[string]string{"quick": "Ctrl+K Ctrl+Shift+A"}, want: "Ctrl+Shift+A"},
+	}
+	for name, tc := range tests {
+		t.Run(name, func(t *testing.T) {
+			settings := domain.NewWorkspaceSettings()
+			saved := legacyShortcuts(tc.saved)
+			settings.Shortcuts = saved
+			settings.Normalize()
+			for command, binding := range saved {
+				if settings.Shortcuts[command].Keys != binding.Keys {
+					t.Fatalf("%s was changed to %q", command, settings.Shortcuts[command].Keys)
+				}
+			}
+			got := settings.Shortcuts["reviewProposals"]
+			if got.Keys != tc.want || got.Context != domain.ShortcutContextGlobal {
+				t.Fatalf("reviewProposals = %+v, want %q", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestOnlyOptionalShortcutsCanBeLeftEmpty(t *testing.T) {
 	apply := func(command string) error {
 		settings := domain.NewWorkspaceSettings()
 		next := domain.NewWorkspaceSettings().Shortcuts
@@ -95,6 +124,9 @@ func TestOnlyTheOccurrenceShortcutsCanBeLeftEmpty(t *testing.T) {
 	}
 	if err := apply("selectAllOccurrences"); err != nil {
 		t.Fatalf("empty occurrence shortcut rejected: %v", err)
+	}
+	if err := apply("reviewProposals"); err != nil {
+		t.Fatalf("empty proposal shortcut rejected: %v", err)
 	}
 	if err := apply("newNote"); !errors.Is(err, domain.ErrInvalidShortcuts) {
 		t.Fatalf("empty shortcut accepted: %v", err)

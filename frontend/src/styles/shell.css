@@ -164,6 +164,52 @@
   cursor: pointer;
 }
 
+.proposal-notice {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  width: 420px;
+  background: color-mix(in srgb, var(--info-bg) 80%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .proposal-notice {
+    animation: proposal-notice-slide 400ms ease-out;
+  }
+}
+
+@keyframes proposal-notice-slide {
+  from {
+    opacity: 0;
+    transform: translateX(120px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.proposal-notice span {
+  min-width: 0;
+}
+
+.proposal-notice button {
+  flex: none;
+  padding: 2px 8px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.proposal-notice .proposal-dismiss {
+  padding: 2px 4px;
+  border: 0;
+}
+
 .dn-select-search input {
   width: 178px;
 }

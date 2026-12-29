@@ -23,6 +23,7 @@ const options: [string, string][] = [
   ['search', 'Search notes'],
   ['selectNextOccurrence', 'Select next occurrence'],
   ['selectAllOccurrences', 'Select all occurrences'],
+  ['reviewProposals', 'Review agent proposals'],
 ]
 const defaults: Record<string, ShortcutBinding> = {
   newNote: { context: 'global', keys: 'Ctrl+N' },
@@ -36,6 +37,7 @@ const defaults: Record<string, ShortcutBinding> = {
   search: { context: 'global', keys: 'Ctrl+F' },
   selectNextOccurrence: { context: 'editor', keys: 'Ctrl+Shift+J' },
   selectAllOccurrences: { context: 'editor', keys: 'Ctrl+Shift+L' },
+  reviewProposals: { context: 'global', keys: 'Ctrl+Shift+A' },
 }
 const contexts: { value: ShortcutContext; label: string }[] = [
   { value: 'global', label: 'Global' },
@@ -105,7 +107,7 @@ onMounted(async () => {
       Use Ctrl+letter, Ctrl+Shift+letter, Ctrl+/, or Ctrl+, and sequences
       separated by a space such as Ctrl+K P. Undo and formatting shortcuts
       remain unchanged. Bindings must be unique within each context. The
-      occurrence commands can be left empty.
+      occurrence and agent proposal commands can be left empty.
     </p>
     <div id="shortcutFields">
       <label v-for="[id, title] in options" :key="id" class="shortcut-field">

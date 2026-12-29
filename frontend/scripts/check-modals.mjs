@@ -46,6 +46,7 @@ window.noteCalls=[];
 window.go=new Proxy({},{get:(_,ns)=>new Proxy({},{get:(_,api)=>new Proxy({},{get:(_,m)=>async(...args)=>{
   if(api==='LibraryAPI') window.noteCalls.push({method:m,args});
   if(m==='SaveNoteEdit') return new Promise(()=>{});
+  if(m==='CreateNote') return {data:args[0]};
   if(api==='AIAPI'&&m==='Get') return {data:ai};
   if(m==='GetWorkspaceSettings') return {data:{order:'updated-desc',fontSize:14,previewFontSize:14,fontFamily:'mono',fontWeight:400,lineHeight:1.6,spellcheck:false,wrap:true,highlightActiveLine:true,statusBars:true,shortcuts:{}}};
   if(m==='LoadLibrary') return {data:lib};
@@ -779,6 +780,60 @@ async function main() {
         )
         await page.waitForTimeout(100)
       }
+
+      for (const [profile, keys, newNote] of [
+        ['free', 'Ctrl+Shift+A', 'Ctrl+N'],
+        ['taken', '', 'Ctrl+Shift+A'],
+      ]) {
+        await page.evaluate(
+          async ([keys, newNote]) => {
+            const { useSettings } = await import('/src/composables/useSettings.ts')
+            const { useUiStore } = await import('/src/stores/uiStore.ts')
+            useUiStore().focus = false
+            document.activeElement?.blur()
+            window.noteCalls = []
+            useSettings().shortcuts.value = {
+              newNote: { context: 'global', keys: newNote },
+              reviewProposals: { context: 'global', keys },
+            }
+          },
+          [keys, newNote],
+        )
+        await page.keyboard.press('Control+Shift+A')
+        await page.waitForTimeout(200)
+        const title = await page.evaluate(
+          () => document.querySelector('dialog[open] h2')?.textContent ?? '',
+        )
+        const creates = await page.evaluate(
+          () => window.noteCalls.filter(({ method }) => method === 'CreateNote').length,
+        )
+        report(
+          profile === 'free' ? title === 'Agent proposals' && creates === 0 : !title && creates === 1,
+          `[${theme}] proposal shortcut on a profile with the combination ${profile}`,
+          title,
+        )
+        await page.evaluate(async () =>
+          (await import('/src/stores/modalStore.ts')).useModalStore().close(),
+        )
+        await page.waitForTimeout(100)
+        await open(page, ['keys', { kind: 'preferences', tab: 'keyboard' }])
+        const field = page
+          .locator('.shortcut-field', { hasText: 'Review agent proposals' })
+          .locator('input')
+        report(
+          (await field.inputValue()) === keys,
+          `[${theme}] Preferences shows the proposal shortcut, ${profile}`,
+          await field.inputValue(),
+        )
+        await page.evaluate(async () =>
+          (await import('/src/stores/modalStore.ts')).useModalStore().close(),
+        )
+        await page.waitForTimeout(100)
+      }
+      await page.evaluate(async () => {
+        const { useSettings } = await import('/src/composables/useSettings.ts')
+        useSettings().shortcuts.value = {}
+      })
 
       await page.evaluate(async () => {
         const { createApp, h, ref } =
