@@ -1,11 +1,9 @@
 <script setup lang="ts">
 import { useLibrary } from '../../composables/useLibrary'
 import { useNoteList } from '../../composables/useNoteList'
-import { useEditorSettings } from '../../composables/useEditorSettings'
 import { useFolderSync } from '../../composables/useFolderSync'
-import { useSettings } from '../../composables/useSettings'
+import { useSidebarKeys } from '../../composables/useSidebarKeys'
 import { computed, ref, reactive } from 'vue'
-import { noteStatuses } from '../../types/library'
 import { useModalStore } from '../../stores/modalStore'
 import { useUiStore } from '../../stores/uiStore'
 import { useNotebookTree } from '../../composables/useNotebookTree'
@@ -13,99 +11,22 @@ import AppMenuButton from '../common/AppMenuButton.vue'
 import UiIcon from '../common/UiIcon.vue'
 import { useCommands } from '../../composables/useCommands'
 import AgentActivityPanel from './AgentActivityPanel.vue'
-import GetStartedCard from './GetStartedCard.vue'
+import SidebarGuide from './SidebarGuide.vue'
+import SidebarFilters from './SidebarFilters.vue'
 import NotebookTree from './NotebookTree.vue'
-import SidebarFilterList from './SidebarFilterList.vue'
 import SidebarMenu from './SidebarMenu.vue'
 import brandMark from '../../assets/icons/dotnote-orbit.svg'
 
 const store = reactive({ ...useLibrary(), ...useNoteList() })
-const editorSettings = reactive(useEditorSettings())
 const sync = reactive(useFolderSync())
 const ui = useUiStore()
-const preferences = reactive(useSettings())
-
-const goals = [
-  { id: 'note', title: 'Create a note' },
-  { id: 'notebook', title: 'Create a notebook' },
-  { id: 'template', title: 'Try a template' },
-  { id: 'quick', title: 'Try Quick Open' },
-]
 
 const { run } = useCommands()
+const { onVimSidebarKey } = useSidebarKeys()
 const modal = useModalStore()
 const notebookFilter = ref('')
-const tagFilter = ref('')
 const notebookSearch = ref(false)
-const tagSearch = ref(false)
 const { rows } = useNotebookTree(notebookFilter)
-
-const statusEntries = computed(() =>
-  noteStatuses.map((value) => ({
-    value,
-    count: store.scopeStatusCounts.get(value) ?? 0,
-  })),
-)
-const tagEntries = computed(() => {
-  const query = tagFilter.value.trim().toLocaleLowerCase()
-  return store.scopeTagCounts
-    .filter(([name]) => name.toLocaleLowerCase().includes(query))
-    .map(([value, count]) => ({ value, count }))
-})
-const goalCommands: Record<string, string> = {
-  note: 'newNote',
-  notebook: 'newNotebook',
-  template: 'templates',
-  quick: 'quick',
-}
-
-function onVimSidebarKey(event: KeyboardEvent) {
-  const target = event.target as HTMLElement | null
-  if (
-    !editorSettings.settings.vimMode ||
-    !target ||
-    document.querySelector('dialog[open], [role="dialog"], [role="menu"]') ||
-    event.ctrlKey ||
-    event.altKey ||
-    event.metaKey ||
-    event.isComposing ||
-    target.closest(
-      'input,textarea,select,[contenteditable=true],[role=menu],dialog',
-    ) ||
-    !['h', 'j', 'k', 'l'].includes(event.key)
-  )
-    return
-  const root = event.currentTarget as HTMLElement
-  const items = [
-    ...root.querySelectorAll<HTMLButtonElement>(
-      '.all-nav, .side-filter:not(#leaveWorkspace), .book-select',
-    ),
-  ].filter((item) => item.getClientRects().length && !item.disabled)
-  const current = items.findIndex((item) => item === target)
-  if (current < 0) return
-  if (event.key === 'j' || event.key === 'k') {
-    const next = items[current + (event.key === 'j' ? 1 : -1)]
-    if (next) {
-      next.focus()
-      next.click()
-    }
-  } else {
-    const caret = target
-      .closest('.book-row')
-      ?.querySelector<HTMLButtonElement>('button.book-caret')
-    const expanded = caret?.getAttribute('aria-expanded') === 'true'
-    if (
-      caret &&
-      ((event.key === 'h' && expanded) || (event.key === 'l' && !expanded))
-    )
-      caret.click()
-  }
-  event.preventDefault()
-}
-
-function startGoal(id: string) {
-  void run(goalCommands[id])
-}
 
 const pinnedCount = computed(
   () => store.workspaceNotes.filter((note) => note.pinned).length,
@@ -135,14 +56,7 @@ const unreadCount = computed(
       </button>
     </div>
     <div class="sidebar-navigation">
-      <GetStartedCard
-        v-if="!preferences.guideHidden"
-        :goals="goals"
-        :completed="preferences.guideCompleted"
-        @hide="preferences.setGuideHidden(true)"
-        @open="run('gettingStarted')"
-        @goal="startGoal"
-      />
+      <SidebarGuide />
       <button
         v-if="store.workspaceId"
         id="leaveWorkspace"
@@ -244,70 +158,7 @@ const unreadCount = computed(
           })
         "
       />
-      <div class="section-head">
-        <button
-          id="toggleStatuses"
-          class="sidebar-section-toggle"
-          type="button"
-          :aria-expanded="ui.statusesOpen"
-          aria-controls="statuses"
-          @click="ui.statusesOpen = !ui.statusesOpen"
-        >
-          Status <span class="sidebar-chevron" aria-hidden="true"></span>
-        </button>
-      </div>
-      <SidebarFilterList
-        v-show="ui.statusesOpen"
-        id="statuses"
-        kind="status"
-        :entries="statusEntries"
-        :active-value="store.status"
-        @select="store.showStatus"
-      />
-      <div class="section-head">
-        <button
-          id="toggleTags"
-          class="sidebar-section-toggle"
-          type="button"
-          :aria-expanded="ui.tagsOpen"
-          aria-controls="tagSection"
-          @click="ui.tagsOpen = !ui.tagsOpen"
-        >
-          Tags <span class="sidebar-chevron" aria-hidden="true"></span>
-        </button>
-        <div class="sidebar-head-actions">
-          <button
-            id="searchTags"
-            type="button"
-            aria-controls="filterTags"
-            :aria-expanded="tagSearch"
-            aria-label="Search tags"
-            title="Search tags"
-            @click="tagSearch = !tagSearch"
-          >
-            <UiIcon name="search" />
-          </button>
-        </div>
-      </div>
-      <div v-show="ui.tagsOpen" id="tagSection">
-        <input
-          v-show="tagSearch"
-          id="filterTags"
-          v-model="tagFilter"
-          class="sidebar-search"
-          type="search"
-          placeholder="Filter tags"
-          aria-label="Filter tags"
-        />
-        <SidebarFilterList
-          id="tags"
-          kind="tag"
-          :entries="tagEntries"
-          :active-value="store.tag"
-          :empty-text="tagFilter.trim() ? 'No matching tags' : undefined"
-          @select="store.showTag"
-        />
-      </div>
+      <SidebarFilters />
       <button
         id="openTrash"
         class="side-filter"
