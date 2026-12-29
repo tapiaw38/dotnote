@@ -28,8 +28,6 @@ var oversizedFiles = []string{
 	"internal/adapters/datasources/repositories/library/snapshot.go",
 	"internal/adapters/globalshortcuts/service_linux.go",
 	"internal/adapters/globalshortcuts/service_windows.go",
-	"internal/adapters/markdown/comments.go",
-	"internal/adapters/markdown/markdown.go",
 	"internal/adapters/wails/app.go",
 	"internal/adapters/wails/library_api.go",
 	"internal/adapters/wails/library_requests.go",
