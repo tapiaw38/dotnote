@@ -4,6 +4,12 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [0.6.3] - 2026-12-29
+
+### Changed
+
+- Internal reorganization: large source files are split by responsibility. The app works as in 0.6.2.
+
 ## [0.6.2] - 2026-12-28
 
 ### Added
