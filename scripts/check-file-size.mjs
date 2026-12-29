@@ -25,8 +25,6 @@ const oversizedFiles = [
   'editor/suggestions.ts',
   'editor/table.ts',
   'editor/urlPaste.ts',
-  'services/library/libraryService.ts',
-  'stores/libraryStore.ts',
   'testing/agentHooks.ts',
   'testing/captureHooks.ts',
   'testing/parityHooks.ts',
