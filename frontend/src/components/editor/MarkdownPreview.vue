@@ -7,8 +7,6 @@ import { ref, reactive } from 'vue'
 import { usePreviewFind } from '../../composables/usePreviewFind'
 import { usePreviewNavigation } from '../../composables/usePreviewNavigation'
 import { useNotePreview } from '../../composables/useNotePreview'
-import { useUiStore } from '../../stores/uiStore'
-import { errorMessage } from '../../utils/errors'
 import { noteLinkText } from '../../utils/noteLinks'
 import { copyMenu } from '../../editor/copyLink'
 import ZoomViewer from '../common/ZoomViewer.vue'
@@ -20,7 +18,6 @@ const article = ref<HTMLElement | null>(null)
 useNotePreview(article)
 
 const library = reactive({ ...useLibrary(), ...useNoteList() })
-const ui = useUiStore()
 
 const zoom = ref<{
   kind: 'image' | 'diagram'
