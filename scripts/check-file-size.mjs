@@ -3,9 +3,6 @@ import { sourceFiles } from './frontend-sources.mjs'
 const maxLines = 200
 
 const oversizedFiles = [
-  'components/preferences/PrefAgentBridge.vue',
-  'components/preferences/PrefEditing.vue',
-  'components/preferences/PrefIntegrations.vue',
   'testing/agentHooks.ts',
   'testing/captureHooks.ts',
   'testing/parityHooks.ts',
