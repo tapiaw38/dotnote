@@ -5,61 +5,10 @@ import (
 	"database/sql"
 	"dotnote/internal/adapters/datasources/libraryformat"
 	"dotnote/internal/domain"
-	"encoding/json"
 	"errors"
-	"strings"
 
 	_ "modernc.org/sqlite"
 )
-
-func validateChangedNote(note domain.Note, bookIDs map[string]bool) error {
-	if strings.TrimSpace(note.ID) == "" {
-		return errors.New("Invalid note")
-	}
-	if !note.Status.Valid() {
-		return errors.New("Invalid note status")
-	}
-	if len(note.Revisions) > domain.RevisionLimit {
-		return errors.New("Invalid note revision")
-	}
-	if note.NotebookID != nil && !bookIDs[*note.NotebookID] {
-		return errors.New("Invalid note notebook")
-	}
-	for _, tag := range note.Tags {
-		if strings.HasPrefix(tag, "__invalid__") {
-			return errors.New("Invalid note tags")
-		}
-	}
-	return nil
-}
-
-func readIfPresent(row *sql.Row, values ...any) (bool, error) {
-	err := row.Scan(values...)
-	if errors.Is(err, sql.ErrNoRows) {
-		return false, nil
-	}
-	return err == nil, err
-}
-
-func uncountNote(ctx context.Context, tx *sql.Tx, id string) error {
-	var status string
-	var notebook sql.NullString
-	var deleted sql.NullFloat64
-	found, err := readIfPresent(tx.QueryRowContext(ctx, `SELECT status_raw, notebook_id, deleted_at FROM notes WHERE id = ?`, id), &status, &notebook, &deleted)
-	if err != nil || !found || deleted.Valid {
-		return err
-	}
-	_ = adjustCount(ctx, tx, "status", status, -1)
-	_ = adjustCount(ctx, tx, "notebook", notebook.String, -1)
-	return eachRow(ctx, tx, func(rows *sql.Rows) error {
-		var tag string
-		if err := rows.Scan(&tag); err != nil {
-			return err
-		}
-		_ = adjustCount(ctx, tx, "tag", tag, -1)
-		return nil
-	}, `SELECT tag FROM tags WHERE note_id = ?`, id)
-}
 
 func (r *repository) save(ctx context.Context, lib *domain.Library) error {
 	if err := ctx.Err(); err != nil {
@@ -82,25 +31,9 @@ func (r *repository) save(ctx context.Context, lib *domain.Library) error {
 			return err
 		}
 	}
-	derivedOK := true
-	var marker int
-	if err := r.db.QueryRowContext(ctx, `SELECT 1 FROM notes_fts LIMIT 1`).Scan(&marker); err != nil && err != sql.ErrNoRows {
-		if rebuildErr := r.rebuildDerived(ctx); rebuildErr != nil {
-			if err := ctx.Err(); err != nil {
-				return err
-			}
-			derivedOK = false
-			r.derivedNote = "Search index unavailable; using canonical scan."
-		}
-	}
-	if err := r.db.QueryRowContext(ctx, `SELECT 1 FROM counts LIMIT 1`).Scan(&marker); err != nil && err != sql.ErrNoRows {
-		if rebuildErr := r.rebuildDerived(ctx); rebuildErr != nil {
-			if err := ctx.Err(); err != nil {
-				return err
-			}
-			derivedOK = false
-			r.derivedNote = "Search index and counts unavailable; using canonical scan."
-		}
+	derivedOK, err := r.checkDerivedLocked(ctx)
+	if err != nil {
+		return err
 	}
 	tx, err := r.db.BeginTx(ctx, nil)
 	if err != nil {
@@ -112,231 +45,81 @@ func (r *repository) save(ctx context.Context, lib *domain.Library) error {
 	for _, book := range lib.Notebooks {
 		bookIDs[book.ID] = true
 	}
-	oldBookExtras := map[string]json.RawMessage{}
-	err = eachRow(ctx, tx, func(rows *sql.Rows) error {
-		var id, extra string
-		if err := rows.Scan(&id, &extra); err != nil {
-			return err
-		}
-		oldBookExtras[id] = json.RawMessage(extra)
-		return nil
-	}, `SELECT id, extra_json FROM notebooks`)
-	if err != nil {
+	if err := saveNotebooksTx(ctx, tx, lib.Notebooks); err != nil {
 		return err
 	}
-	if _, err := tx.ExecContext(ctx, `DELETE FROM notebooks`); err != nil {
+	if err := saveTemplatesTx(ctx, tx, lib.Templates); err != nil {
 		return err
-	}
-	for i, book := range lib.Notebooks {
-		extra := oldBookExtras[book.ID]
-		if len(extra) == 0 {
-			extra = json.RawMessage(`{}`)
-		}
-		rawDoc := mergeNotebookRaw(book, extra)
-		if _, err := tx.ExecContext(ctx, `INSERT INTO notebooks(id,seq,name,name_fold,parent_id,icon,ord,extra_json,notebook_json) VALUES(?,?,?,?,?,?,?,?,?)`, book.ID, i, book.Name, fold(book.Name), book.ParentID, book.Icon, book.Order, string(extra), string(rawDoc)); err != nil {
-			return err
-		}
-	}
-	oldTemplateExtras := map[string]json.RawMessage{}
-	err = eachRow(ctx, tx, func(rows *sql.Rows) error {
-		var id, extra string
-		if err := rows.Scan(&id, &extra); err != nil {
-			return err
-		}
-		oldTemplateExtras[id] = json.RawMessage(extra)
-		return nil
-	}, `SELECT id, extra_json FROM templates`)
-	if err != nil {
-		return err
-	}
-	if _, err := tx.ExecContext(ctx, `DELETE FROM templates`); err != nil {
-		return err
-	}
-	for i, tmpl := range lib.Templates {
-		extra := oldTemplateExtras[tmpl.ID]
-		if len(extra) == 0 {
-			extra = json.RawMessage(`{}`)
-		}
-		if err := insertTemplateTx(ctx, tx, tmpl, i, extra, mergeTemplateRaw(tmpl, extra)); err != nil {
-			return err
-		}
 	}
 	if _, err := tx.ExecContext(ctx, `INSERT OR IGNORE INTO library_meta(id,extra_json) VALUES(1,'{}')`); err != nil {
 		return err
 	}
-	pendingState := map[string]noteState{}
-	pendingSeq := map[string]float64{}
-	var pendingDelete []string
-	added := false
-	usedSeq := func(id string) (float64, bool) {
-		if seq, ok := pendingSeq[id]; ok {
-			return seq, true
-		}
-		seq, ok := r.seqs[id]
-		return seq, ok
-	}
-	nextSeqFor := func(index int) float64 {
-		if index > 0 {
-			if prevSeq, ok := usedSeq(lib.Notes[index-1].ID); ok {
-				if index+1 < len(lib.Notes) {
-					if nextSeq, ok2 := usedSeq(lib.Notes[index+1].ID); ok2 && nextSeq > prevSeq {
-						return (prevSeq + nextSeq) / 2
-					}
-				}
-				return prevSeq + 1
-			}
-		}
-		if len(r.seqs) == 0 {
-			return 1
-		}
-		minSeq := 0.0
-		first := true
-		for _, seq := range r.seqs {
-			if first || seq < minSeq {
-				minSeq = seq
-				first = false
-			}
-		}
-		return minSeq - 1
-	}
-	for i := range lib.Notes {
-		note := &lib.Notes[i]
-		nb := notebookNameOf(names, note.NotebookID)
-		st, exists := r.states[note.ID]
-		if exists && sameState(st, *note, nb) {
-			continue
-		}
-		if err := validateChangedNote(*note, bookIDs); err != nil {
-			return err
-		}
-		var seq float64
-		if exists {
-			if s, ok := r.seqs[note.ID]; ok {
-				seq = s
-			} else {
-				seq = nextSeqFor(i)
-			}
-		} else {
-			added = true
-			seq = nextSeqFor(i)
-		}
-		var oldExtra json.RawMessage = json.RawMessage(`{}`)
-		var oldRowID int64
-		if exists {
-			var extra string
-			found, err := readIfPresent(tx.QueryRowContext(ctx, `SELECT extra_json FROM notes WHERE id = ?`, note.ID), &extra)
-			if err != nil {
-				return err
-			}
-			if found {
-				oldExtra = json.RawMessage(extra)
-			}
-			if _, err := readIfPresent(tx.QueryRowContext(ctx, `SELECT rowid FROM notes WHERE id = ?`, note.ID), &oldRowID); err != nil {
-				return err
-			}
-			if derivedOK {
-				if err := uncountNote(ctx, tx, note.ID); err != nil {
-					return err
-				}
-			}
-			if _, err := tx.ExecContext(ctx, `DELETE FROM notes_fts WHERE rowid = ?`, oldRowID); err != nil && derivedOK {
-				return err
-			}
-			if _, err := tx.ExecContext(ctx, `DELETE FROM notes WHERE id = ?`, note.ID); err != nil {
-				return err
-			}
-		}
-		rawDoc := mergeNoteRaw(*note, oldExtra)
-		if err := insertNoteTx(ctx, tx, *note, seq, names, oldExtra, rawDoc); err != nil {
-			return err
-		}
-		if derivedOK && note.DeletedAt == nil {
-			_ = adjustCount(ctx, tx, "status", string(note.Status), 1)
-			_ = adjustCount(ctx, tx, "notebook", notebookIDString(note.NotebookID), 1)
-			for _, tag := range note.Tags {
-				_ = adjustCount(ctx, tx, "tag", tag, 1)
-			}
-		}
-		pendingState[note.ID] = stateOf(*note, nb)
-		pendingSeq[note.ID] = seq
-	}
-	if added || len(lib.Notes) != len(r.states) {
-		seen := make(map[string]struct{}, len(lib.Notes))
-		for i := range lib.Notes {
-			seen[lib.Notes[i].ID] = struct{}{}
-		}
-		for id := range r.states {
-			if _, ok := seen[id]; ok {
-				continue
-			}
-			if derivedOK {
-				if err := uncountNote(ctx, tx, id); err != nil {
-					return err
-				}
-			}
-			var rowID int64
-			if _, err := readIfPresent(tx.QueryRowContext(ctx, `SELECT rowid FROM notes WHERE id = ?`, id), &rowID); err != nil {
-				return err
-			}
-			if _, err := tx.ExecContext(ctx, `DELETE FROM notes WHERE id = ?`, id); err != nil {
-				return err
-			}
-			if _, err := tx.ExecContext(ctx, `DELETE FROM tags WHERE note_id = ?`, id); err != nil {
-				return err
-			}
-			if _, err := tx.ExecContext(ctx, `DELETE FROM revisions WHERE note_id = ?`, id); err != nil {
-				return err
-			}
-			if rowID != 0 {
-				if _, err := tx.ExecContext(ctx, `DELETE FROM notes_fts WHERE rowid = ?`, rowID); err != nil && derivedOK {
-					return err
-				}
-			}
-			pendingDelete = append(pendingDelete, id)
-		}
-	}
-	if _, err := tx.ExecContext(ctx, `DELETE FROM activity`); err != nil {
+	save := &noteSave{tx: tx, lib: lib, names: names, bookIDs: bookIDs, derivedOK: derivedOK, states: map[string]noteState{}, seqs: map[string]float64{}}
+	if err := r.saveNotesLocked(ctx, save); err != nil {
 		return err
 	}
-	for day, activity := range lib.Activity {
-		if _, err := tx.ExecContext(ctx, `INSERT INTO activity(day,created,edited) VALUES(?,?,?)`, day, activity.Created, activity.Edited); err != nil {
-			return err
-		}
-	}
-	if _, err := tx.ExecContext(ctx, `DELETE FROM activity_dedupe`); err != nil {
+	if err := r.deleteMissingNotesLocked(ctx, save); err != nil {
 		return err
 	}
-	if lib.ActivityDay != "" {
-		for i, id := range lib.ActivityIDs {
-			if _, err := tx.ExecContext(ctx, `INSERT OR IGNORE INTO activity_dedupe(day,note_id,position) VALUES(?,?,?)`, lib.ActivityDay, id, i); err != nil {
-				return err
-			}
-		}
+	if err := saveActivityTx(ctx, tx, lib); err != nil {
+		return err
 	}
 	if !derivedOK {
-
-		if _, err := tx.ExecContext(ctx, `DROP TABLE IF EXISTS notes_fts`); err != nil {
-			return err
-		}
-		if _, err := tx.ExecContext(ctx, `DELETE FROM counts`); err != nil {
+		if err := dropDerivedTx(ctx, tx); err != nil {
 			return err
 		}
 	}
 	if err := tx.Commit(); err != nil {
 		return err
 	}
-	for id, st := range pendingState {
-		r.states[id] = st
-	}
-	for id, seq := range pendingSeq {
-		r.seqs[id] = seq
-	}
-	for _, id := range pendingDelete {
-		delete(r.states, id)
-		delete(r.seqs, id)
-	}
+	r.applySavedLocked(save)
 	if !derivedOK {
 		_ = r.rebuildDerived(ctx)
 	}
 	return nil
+}
+
+func (r *repository) checkDerivedLocked(ctx context.Context) (bool, error) {
+	derivedOK := true
+	var marker int
+	if err := r.db.QueryRowContext(ctx, `SELECT 1 FROM notes_fts LIMIT 1`).Scan(&marker); err != nil && err != sql.ErrNoRows {
+		if rebuildErr := r.rebuildDerived(ctx); rebuildErr != nil {
+			if err := ctx.Err(); err != nil {
+				return false, err
+			}
+			derivedOK = false
+			r.derivedNote = "Search index unavailable; using canonical scan."
+		}
+	}
+	if err := r.db.QueryRowContext(ctx, `SELECT 1 FROM counts LIMIT 1`).Scan(&marker); err != nil && err != sql.ErrNoRows {
+		if rebuildErr := r.rebuildDerived(ctx); rebuildErr != nil {
+			if err := ctx.Err(); err != nil {
+				return false, err
+			}
+			derivedOK = false
+			r.derivedNote = "Search index and counts unavailable; using canonical scan."
+		}
+	}
+	return derivedOK, nil
+}
+
+func dropDerivedTx(ctx context.Context, tx *sql.Tx) error {
+	if _, err := tx.ExecContext(ctx, `DROP TABLE IF EXISTS notes_fts`); err != nil {
+		return err
+	}
+	_, err := tx.ExecContext(ctx, `DELETE FROM counts`)
+	return err
+}
+
+func (r *repository) applySavedLocked(save *noteSave) {
+	for id, st := range save.states {
+		r.states[id] = st
+	}
+	for id, seq := range save.seqs {
+		r.seqs[id] = seq
+	}
+	for _, id := range save.deleted {
+		delete(r.states, id)
+		delete(r.seqs, id)
+	}
 }

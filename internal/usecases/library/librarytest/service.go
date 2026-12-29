@@ -2,10 +2,8 @@ package librarytest
 
 import (
 	"context"
-	"encoding/json"
 	"time"
 
-	"dotnote/internal/adapters/datasources/libraryformat"
 	"dotnote/internal/adapters/datasources/repositories"
 	libraryRepo "dotnote/internal/adapters/datasources/repositories/library"
 	"dotnote/internal/adapters/datasources/templates"
@@ -13,7 +11,6 @@ import (
 	"dotnote/internal/adapters/integrations/indexstatus"
 	"dotnote/internal/domain"
 	"dotnote/internal/platform/appcontext"
-	apperrors "dotnote/internal/platform/errors"
 	"dotnote/internal/usecases/library"
 )
 
@@ -39,108 +36,6 @@ func Wrap(repository libraryRepo.Repository, usecases library.Usecases) *Service
 }
 
 func (s *Service) WithClock(now func() time.Time) { s.now = now }
-
-func decodeNote(value any) domain.Note {
-	raw, err := json.Marshal(value)
-	if err != nil {
-		panic(err)
-	}
-	var parsed domain.Note
-	if err := libraryformat.UnmarshalNote(raw, &parsed); err != nil {
-		panic(err)
-	}
-	return parsed
-}
-
-func decodeLibrary(value any) domain.Library {
-	raw, err := json.Marshal(value)
-	if err != nil {
-		panic(err)
-	}
-	var parsed domain.Library
-	if err := libraryformat.UnmarshalLibrary(raw, &parsed); err != nil {
-		panic(err)
-	}
-	return parsed
-}
-
-func decodeTemplates(value any) []domain.Template {
-	raw, err := json.Marshal(value)
-	if err != nil {
-		panic(err)
-	}
-	var rows []json.RawMessage
-	if err := json.Unmarshal(raw, &rows); err != nil {
-		panic(err)
-	}
-	out := make([]domain.Template, len(rows))
-	for i, row := range rows {
-		if err := libraryformat.UnmarshalTemplate(row, &out[i]); err != nil {
-			panic(err)
-		}
-	}
-	return out
-}
-
-func decodeNotes(value any) []domain.Note {
-	raw, err := json.Marshal(value)
-	if err != nil {
-		panic(err)
-	}
-	var rows []json.RawMessage
-	if err := json.Unmarshal(raw, &rows); err != nil {
-		panic(err)
-	}
-	out := make([]domain.Note, len(rows))
-	for i, row := range rows {
-		if err := libraryformat.UnmarshalNote(row, &out[i]); err != nil {
-			panic(err)
-		}
-	}
-	return out
-}
-
-func failure(err apperrors.ApplicationError) error {
-	if err == nil {
-		return nil
-	}
-	return err
-}
-
-func note(data *library.NoteOutputData) *domain.Note {
-	converted := decodeNote(data)
-	return &converted
-}
-
-func fields(value domain.Note) library.NoteFields {
-	data := library.ToNoteOutputData(value)
-	result := library.NoteFields{ID: data.ID, NotebookID: data.NotebookID, Title: data.Title, Body: data.Body, Tags: data.Tags, Status: data.Status, UpdatedAt: data.UpdatedAt, Pinned: data.Pinned, SourceTemplateID: data.SourceTemplateID, CreatedAt: data.CreatedAt, DeletedAt: data.DeletedAt, AgentUnread: data.AgentUnread, Order: data.Order, ConflictCopy: data.ConflictCopy}
-	if data.Published != nil {
-		published := library.PublishedFields(*data.Published)
-		result.Published = &published
-	}
-	for _, revision := range data.Revisions {
-		result.Revisions = append(result.Revisions, library.RevisionFields(revision))
-	}
-	return result
-}
-
-func (s *Service) LoadLibrary() (*domain.Library, error) {
-	output, err := s.Usecases.LoadLibrary.Execute(context.Background(), library.LoadLibraryInput{})
-	if err != nil {
-		return nil, err
-	}
-	lib := decodeLibrary(output.Data)
-	return &lib, nil
-}
-
-func (s *Service) LoadNote(id string) (*domain.Note, error) {
-	output, err := s.Usecases.GetNote.Execute(context.Background(), library.GetNoteInput{NoteID: id})
-	if err != nil {
-		return nil, err
-	}
-	return note(&output.Data), nil
-}
 
 func (s *Service) UpdateLibrary(change func(*domain.Library) error) error {
 	return s.Repository.UpdateLibrary(context.Background(), func(lib *domain.Library) (bool, error) {
@@ -252,87 +147,15 @@ func (s *Service) BulkRestore(undo library.BulkUndoOutputData) error {
 	return failure(err)
 }
 
-func (s *Service) AddNotebook(book domain.Notebook) error {
-	_, err := s.Usecases.AddNotebook.Execute(context.Background(), library.AddNotebookInput{Notebook: library.NotebookFields(book)})
-	return failure(err)
-}
-
-func (s *Service) RenameNotebook(id, name string) error {
-	_, err := s.Usecases.RenameNotebook.Execute(context.Background(), library.RenameNotebookInput{NotebookID: id, Name: name})
-	return failure(err)
-}
-
-func (s *Service) MoveNotebook(id string, parentID *string) error {
-	_, err := s.Usecases.MoveNotebook.Execute(context.Background(), library.MoveNotebookInput{NotebookID: id, ParentID: parentID})
-	return failure(err)
-}
-
-func (s *Service) SetNotebookIcon(id string, icon *string) error {
-	_, err := s.Usecases.SetNotebookIcon.Execute(context.Background(), library.SetNotebookIconInput{NotebookID: id, Icon: icon})
-	return failure(err)
-}
-
-func (s *Service) DeleteNotebook(id string) error {
-	_, err := s.Usecases.DeleteNotebook.Execute(context.Background(), library.DeleteNotebookInput{NotebookID: id})
-	return failure(err)
-}
-
-func (s *Service) ReorderNotebook(id string, parentID, beforeID, afterID *string) (float64, error) {
-	output, err := s.Usecases.ReorderNotebook.Execute(context.Background(), library.ReorderNotebookInput{NotebookID: id, ParentID: parentID, BeforeID: beforeID, AfterID: afterID})
-	if err != nil {
-		return 0, err
-	}
-	return output.Data, nil
-}
-
 func (s *Service) ReorderNotes(ids []string) error {
 	_, err := s.Usecases.ReorderNotes.Execute(context.Background(), library.ReorderNotesInput{NoteIDs: ids})
 	return failure(err)
-}
-
-func (s *Service) CreateNotebookFromTemplate(templateID string) (*domain.Notebook, error) {
-	output, err := s.Usecases.CreateNotebookFromTemplate.Execute(context.Background(), library.CreateNotebookFromTemplateInput{TemplateID: templateID})
-	if err != nil {
-		return nil, err
-	}
-	book := domain.Notebook(output.Data)
-	return &book, nil
-}
-
-func (s *Service) SaveTemplate(template domain.Template) error {
-	_, err := s.Usecases.SaveTemplate.Execute(context.Background(), library.SaveTemplateInput{Template: library.TemplateFields(template)})
-	return failure(err)
-}
-
-func (s *Service) DeleteTemplate(id string) error {
-	_, err := s.Usecases.DeleteTemplate.Execute(context.Background(), library.DeleteTemplateInput{TemplateID: id})
-	return failure(err)
-}
-
-func (s *Service) ListTemplates() ([]domain.Template, error) {
-	output, err := s.Usecases.ListTemplates.Execute(context.Background(), library.ListTemplatesInput{})
-	if err != nil {
-		return nil, err
-	}
-	return decodeTemplates(output.Data), nil
-}
-
-func (s *Service) SearchNotes(input library.SearchNotesInput) ([]domain.Note, error) {
-	output, err := s.Usecases.SearchNotes.Execute(context.Background(), input)
-	if err != nil {
-		return nil, err
-	}
-	return decodeNotes(output.Data), nil
 }
 
 func (s *Service) UpdateLibraryIfChanged(change func(*domain.Library) (bool, error)) error {
 	return s.Repository.UpdateLibrary(context.Background(), func(lib *domain.Library) (bool, error) {
 		return lib.Apply(s.now(), change)
 	})
-}
-
-func (s *Service) SearchNotesOptions(query string) ([]domain.Note, error) {
-	return s.SearchNotes(library.SearchNotesInput{Search: query, Order: "updated-desc"})
 }
 
 func (s *Service) PatchNote(id string, patch library.NotePatch) (*domain.Note, error) {
@@ -351,14 +174,4 @@ func (s *Service) SetNotePublished(id string, published *domain.Published) error
 	}
 	_, err := s.Usecases.SetNotePublished.Execute(context.Background(), input)
 	return failure(err)
-}
-
-func (s *Service) OnIndexError(listener func(string)) { s.monitor.SetListener(listener) }
-
-func (s *Service) IndexStatus() string {
-	output, err := s.Usecases.IndexStatus.Execute(context.Background(), library.IndexStatusInput{})
-	if err != nil {
-		return ""
-	}
-	return output.Data
 }

@@ -4,7 +4,6 @@ import (
 	"context"
 	"dotnote/internal/platform/fsutil"
 	"dotnote/internal/platform/libraryfile"
-	"dotnote/internal/platform/search"
 	"errors"
 	"os"
 	"path/filepath"
@@ -12,65 +11,6 @@ import (
 
 	_ "modernc.org/sqlite"
 )
-
-type noteState struct {
-	updatedAt  float64
-	createdAt  float64
-	titleHash  uint64
-	bodyHash   uint64
-	bodyLen    int
-	tagHash    uint64
-	tagCount   int
-	status     string
-	notebook   string
-	notebookID string
-	pinned     bool
-	unread     bool
-	deleted    float64
-	order      float64
-	sourceTmpl string
-	published  string
-	revCount   int
-	revSig     string
-}
-
-func fold(value string) string { return search.Fold(value) }
-
-func Blocked(err error) Repository {
-	return BlockedAt("", "", err)
-}
-
-func BlockedAt(profileDir, notesPath string, err error) Repository {
-	if err == nil {
-		err = errors.New("canonical library database is unavailable")
-	}
-	path := ""
-	if profileDir != "" {
-		path = libraryfile.Path(profileDir)
-	}
-	return &repository{err: err, profileDir: profileDir, notesPath: notesPath, path: path, states: map[string]noteState{}, seqs: map[string]float64{}}
-}
-
-func (r *repository) check() error {
-	if r == nil {
-		return errors.New("canonical library database is unavailable")
-	}
-	if r.err != nil {
-		return r.err
-	}
-	if r.db == nil {
-		return errors.New("canonical library database is unavailable")
-	}
-	return nil
-}
-
-func (r *repository) DBPath() string { return r.path }
-
-func (r *repository) Notice() string {
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	return r.derivedNote
-}
 
 func OpenRepository(ctx context.Context, profileDir, notesPath string) (Repository, error) {
 	r := &repository{path: libraryfile.Path(profileDir), profileDir: profileDir, notesPath: notesPath, states: map[string]noteState{}, seqs: map[string]float64{}}
@@ -81,33 +21,51 @@ func OpenRepository(ctx context.Context, profileDir, notesPath string) (Reposito
 	}
 	var source []byte
 	if !exists {
-		if _, err := os.Stat(filepath.Join(profileDir, ".library-migrated")); err == nil {
-			return nil, errors.New("canonical library database missing; restore a SQLite backup")
-		} else if !os.IsNotExist(err) {
-			return nil, err
-		}
 		var err error
-		source, err = readMigrationSource(notesPath)
-		if err != nil {
+		if source, err = prepareNewProfile(profileDir, notesPath); err != nil {
 			return nil, err
 		}
 	}
-	if !exists {
-		if err := os.MkdirAll(profileDir, 0o700); err != nil {
+	if err := r.openDatabase(ctx, exists, source); err != nil {
+		return nil, err
+	}
+	if err := r.migrateIfEmpty(ctx, exists, source); err != nil {
+		return nil, err
+	}
+	if err := r.loadOpened(ctx); err != nil {
+		return nil, err
+	}
+	return r, nil
+}
+
+func prepareNewProfile(profileDir, notesPath string) ([]byte, error) {
+	if _, err := os.Stat(filepath.Join(profileDir, ".library-migrated")); err == nil {
+		return nil, errors.New("canonical library database missing; restore a SQLite backup")
+	} else if !os.IsNotExist(err) {
+		return nil, err
+	}
+	source, err := readMigrationSource(notesPath)
+	if err != nil {
+		return nil, err
+	}
+	if err := os.MkdirAll(profileDir, 0o700); err != nil {
+		return nil, err
+	}
+	if source != nil {
+		if _, err := createMigrationBackup(profileDir, source, time.Now()); err != nil {
 			return nil, err
 		}
-		if source != nil {
-			if _, err := createMigrationBackup(profileDir, source, time.Now()); err != nil {
-				return nil, err
-			}
-		}
 	}
+	return source, nil
+}
+
+func (r *repository) openDatabase(ctx context.Context, exists bool, source []byte) error {
 	db, err := connect(ctx, r.path)
 	if err != nil {
 		if !exists {
 			removeSQLiteFiles(r.path)
 		}
-		return nil, err
+		return err
 	}
 	r.db = db
 	if err := r.prepareSchema(ctx, exists); err != nil {
@@ -116,98 +74,80 @@ func OpenRepository(ctx context.Context, profileDir, notesPath string) (Reposito
 		if !exists {
 			removeSQLiteFiles(r.path)
 		}
-		return nil, err
+		return err
 	}
 	if !exists && source == nil {
 		if err := r.writeMeta(ctx, "schema_version", SchemaVersion); err != nil {
 			db.Close()
 			removeSQLiteFiles(r.path)
-			return nil, err
+			return err
 		}
 	}
+	return nil
+}
 
+func (r *repository) migrateIfEmpty(ctx context.Context, exists bool, source []byte) error {
+	db := r.db
 	hasData, err := r.hasCanonicalData(ctx)
 	if err != nil {
 		db.Close()
-		return nil, err
+		return err
 	}
 	if exists && !hasData {
-
-		source, err = readMigrationSource(notesPath)
+		source, err = readMigrationSource(r.notesPath)
 		if err != nil {
 			db.Close()
-			return nil, err
+			return err
 		}
 	}
 	if !hasData && source != nil {
-		backup, err := findOrCreateMigrationBackup(profileDir, source, time.Now())
+		backup, err := findOrCreateMigrationBackup(r.profileDir, source, time.Now())
 		if err != nil {
 			db.Close()
-			return nil, err
+			return err
 		}
 		if err := r.migrateSource(ctx, source, backup); err != nil {
 			db.Close()
 			if !exists {
 				removeSQLiteFiles(r.path)
 			}
-			return nil, err
+			return err
 		}
 	} else if !hasData {
-
 		if err := r.writeMeta(ctx, "schema_version", SchemaVersion); err != nil {
 			db.Close()
-			return nil, err
+			return err
 		}
 	}
+	return nil
+}
+
+func (r *repository) loadOpened(ctx context.Context) error {
+	db := r.db
 	if err := r.loadStateCaches(ctx); err != nil {
 		db.Close()
-		return nil, err
+		return err
 	}
 	if _, migrated := r.readMeta(ctx, "migrated_from_json"); migrated {
-		marker := filepath.Join(profileDir, ".library-migrated")
+		marker := filepath.Join(r.profileDir, ".library-migrated")
 		if _, err := os.Stat(marker); os.IsNotExist(err) {
 			if err := fsutil.WriteFile(marker, []byte("SQLite migration completed\n")); err != nil {
 				db.Close()
-				return nil, err
+				return err
 			}
 		} else if err != nil {
 			db.Close()
-			return nil, err
+			return err
 		}
 	}
 	if err := r.verifyDerived(ctx); err != nil {
-
 		r.derivedNote = "Search index was rebuilt from canonical records."
 	}
-	return r, nil
+	return nil
 }
 
 func removeSQLiteFiles(path string) {
 	_ = os.Remove(path)
 	_ = os.Remove(path + "-wal")
 	_ = os.Remove(path + "-shm")
-}
-
-func (r *repository) Close() error {
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	if r.db != nil {
-		err := r.db.Close()
-		r.db = nil
-		return err
-	}
-	return nil
-}
-
-func (r *repository) HasLibrary(ctx context.Context) error {
-	if err := ctx.Err(); err != nil {
-		return err
-	}
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	if err := r.check(); err != nil {
-		return err
-	}
-	var one int
-	return r.db.QueryRowContext(ctx, `SELECT 1 FROM meta LIMIT 1`).Scan(&one)
 }

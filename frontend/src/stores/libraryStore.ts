@@ -9,16 +9,13 @@ import type {
   Notebook,
   NotebookTemplateOption,
 } from '../types/library'
+import {
+  mergeServerNote,
+  notebookPathOf,
+  subtreeIdsOf,
+  trashedNotesOf,
+} from '../utils/libraryLists'
 import { countBy, statusCountsOf, tagCountsOf } from '../utils/noteCounts'
-
-const optionalFlags = [
-  'deletedAt',
-  'pinned',
-  'agentUnread',
-  'conflictCopy',
-  'published',
-  'sourceTemplateId',
-] as const
 
 export const useLibraryStore = (service: LibraryService) =>
   defineStore('library', () => {
@@ -32,11 +29,7 @@ export const useLibraryStore = (service: LibraryService) =>
     const activeNotes = computed(() =>
       allNotes.value.filter((note) => note.deletedAt === undefined),
     )
-    const trashedNotes = computed(() =>
-      allNotes.value
-        .filter((note) => note.deletedAt !== undefined)
-        .sort((a, b) => (b.deletedAt ?? 0) - (a.deletedAt ?? 0)),
-    )
+    const trashedNotes = computed(() => trashedNotesOf(allNotes.value))
     const statusCounts = computed(() => statusCountsOf(activeNotes.value))
     const notebookCounts = computed(() =>
       countBy(activeNotes.value.map((note) => note.notebookId)),
@@ -53,33 +46,9 @@ export const useLibraryStore = (service: LibraryService) =>
     const notebookIcon = (id: string | null) =>
       id ? findNotebook(id)?.icon : undefined
 
-    function notebookPath(id: string | null, rootId: string | null = null) {
-      const names: string[] = []
-      const seen = new Set<string>()
-      let cursor = id
-      while (cursor && !seen.has(cursor)) {
-        seen.add(cursor)
-        const book = findNotebook(cursor)
-        if (!book) break
-        names.unshift(book.name)
-        cursor = book.id === rootId ? null : book.parentId
-      }
-      return names.length ? names.join(' › ') : 'Unfiled'
-    }
-
-    function subtreeIds(id: string) {
-      const ids = new Set([id])
-      for (let added = true; added;) {
-        added = false
-        for (const book of notebooks.value) {
-          if (book.parentId && ids.has(book.parentId) && !ids.has(book.id)) {
-            ids.add(book.id)
-            added = true
-          }
-        }
-      }
-      return ids
-    }
+    const notebookPath = (id: string | null, rootId: string | null = null) =>
+      notebookPathOf(notebooks.value, id, rootId)
+    const subtreeIds = (id: string) => subtreeIdsOf(notebooks.value, id)
 
     const fetch = () => service.load()
 
@@ -107,18 +76,7 @@ export const useLibraryStore = (service: LibraryService) =>
       const note = findNote(server.id)
       if (!note) return false
       revision.value++
-      const { title, body } = note
-      const revisions = server.revisions ?? note.revisions
-      Object.assign(note, server, { revisions })
-      for (const flag of optionalFlags) {
-        if (!server[flag]) delete note[flag]
-      }
-      if (keepText) {
-        note.title = title
-        note.body = body
-        return false
-      }
-      return note.body !== body
+      return mergeServerNote(note, server, keepText)
     }
 
     function editText(id: string, patch: { title?: string; body?: string }) {

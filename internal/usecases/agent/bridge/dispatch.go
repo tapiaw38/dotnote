@@ -6,14 +6,20 @@ import (
 	"dotnote/internal/domain"
 	apperrors "dotnote/internal/platform/errors"
 	"dotnote/internal/platform/errors/mappings"
-
-	"github.com/google/uuid"
 )
 
 type NotebookOutputData struct {
 	ID       string  `json:"id"`
 	Name     string  `json:"name"`
 	ParentID *string `json:"parentId"`
+}
+
+type toolCall struct {
+	sessionID string
+	tool      string
+	input     map[string]any
+	client    *session
+	lib       *domain.Library
 }
 
 func (s *Service) Dispatch(sessionID, tool string, input map[string]any) (any, error) {
@@ -38,6 +44,52 @@ func (s *Service) Dispatch(sessionID, tool string, input map[string]any) (any, e
 	}()
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	client, err := s.sessionLocked(sessionID)
+	if err != nil {
+		return nil, err
+	}
+	call := toolCall{sessionID: sessionID, tool: tool, input: input, client: client}
+	if tool == "hello" {
+		return s.helloLocked(call)
+	}
+	if client.Client.Name == "" {
+		return nil, apperrors.NewApplicationError(mappings.AgentSessionInvalidError, nil)
+	}
+	switch tool {
+	case "capabilities":
+		return map[string]any{"directWrite": s.directWriteLocked()}, nil
+	case "list_templates":
+		return s.listTemplatesLocked()
+	case "proposal_status":
+		return s.proposalStatusLocked(sessionID, input)
+	}
+	call.lib, err = s.library.Load()
+	if err != nil {
+		return nil, err
+	}
+	switch tool {
+	case "list_notebooks":
+		return s.listNotebooksLocked(call.lib, bound), nil
+	case "search_notes":
+		return s.searchNotesLocked(call)
+	case "read_note":
+		return s.readNoteLocked(call)
+	case "read_attachment":
+		return s.readAttachmentToolLocked(call)
+	case "add_attachment", "create_notebook", "create_note", "update_note", "move_note", "trash_note", "set_note_tags", "set_note_status":
+		result, err := s.writeToolLocked(call)
+		if err == nil {
+			wrote = s.onLibrary
+		}
+		return result, err
+	case "propose_create_note", "propose_patch_note", "propose_set_note_status", "propose_set_task_checked", "propose_create_notebook":
+		return s.proposeToolLocked(call)
+	default:
+		return nil, apperrors.NewApplicationError(mappings.AgentToolInvalidError, nil)
+	}
+}
+
+func (s *Service) sessionLocked(sessionID string) (*session, error) {
 	if !s.enabledLocked() {
 		return nil, apperrors.NewApplicationError(mappings.AgentAccessForbiddenError, nil)
 	}
@@ -45,145 +97,7 @@ func (s *Service) Dispatch(sessionID, tool string, input map[string]any) (any, e
 	if client == nil {
 		return nil, apperrors.NewApplicationError(mappings.AgentSessionInvalidError, nil)
 	}
-	if tool == "hello" {
-		if client.Client.Name != "" {
-			return nil, apperrors.NewApplicationError(mappings.AgentSessionConflictError, nil)
-		}
-		client.Client.Name = clean(input["name"])
-		if client.Client.Name == "" {
-			client.Client.Name = "MCP client"
-		}
-		client.Client.Project = clean(input["project"])
-		client.Client.ConnectedAt = s.now().UnixMilli()
-		s.recordLocked(client.Client.Name, "connected", "", sessionID)
-		s.connectedLocked(sessionID, client.Client)
-		return map[string]any{"ready": true, "directWrite": s.directWriteLocked()}, nil
-	}
-	if client.Client.Name == "" {
-		return nil, apperrors.NewApplicationError(mappings.AgentSessionInvalidError, nil)
-	}
-	if tool == "capabilities" {
-		return map[string]any{"directWrite": s.directWriteLocked()}, nil
-	}
-	if tool == "list_templates" {
-		var lib *domain.Library
-		if s.settingsValue.ShareCustomTemplates {
-			var err error
-			lib, err = s.library.Load()
-			if err != nil {
-				return nil, err
-			}
-		}
-		catalog := s.templateCatalogLocked(lib)
-		out := make([]TemplateOutputData, len(catalog))
-		for i, t := range catalog {
-			out[i] = toTemplateOutputData(t)
-		}
-		return map[string]any{"templates": out}, nil
-	}
-	if tool == "proposal_status" {
-		return s.proposalStatusLocked(sessionID, input)
-	}
-	lib, err := s.library.Load()
-	if err != nil {
-		return nil, err
-	}
-	switch tool {
-	case "list_notebooks":
-		books := []NotebookOutputData{}
-		for _, b := range lib.Notebooks {
-			if s.scope[b.ID] {
-				parent := b.ParentID
-				if parent != nil && !s.scope[*parent] {
-					parent = nil
-				}
-				books = append(books, NotebookOutputData{ID: b.ID, Name: b.Name, ParentID: parent})
-			}
-		}
-		return map[string]any{"notebooks": books, "proposalsEnabled": s.writes, "linkedNotebookIds": s.linkedLocked(lib, bound)}, nil
-	case "search_notes":
-		result, err := s.search(lib, input)
-		if err != nil {
-			return nil, err
-		}
-		s.recordLocked(client.Client.Name, "searched", "", sessionID)
-		return map[string]any{"notes": result}, nil
-	case "read_note":
-		result, err := s.read(lib, client, input)
-		if err != nil {
-			return nil, err
-		}
-		s.recordLocked(client.Client.Name, "read", result["id"].(string), sessionID)
-		return result, nil
-	case "read_attachment":
-		result, noteID, err := s.readAttachment(lib, input)
-		if err != nil {
-			return nil, err
-		}
-		s.recordLocked(client.Client.Name, "read", noteID, sessionID)
-		return result, nil
-	case "add_attachment":
-		if !s.directWriteLocked() {
-			return nil, apperrors.NewApplicationError(mappings.AgentDirectWriteForbiddenError, nil)
-		}
-		result, err := s.addAttachment(lib, client, input)
-		if err != nil {
-			return nil, err
-		}
-		s.recordLocked(client.Client.Name, "write", directNoteID(result), sessionID)
-		wrote = s.onLibrary
-		return result, nil
-	case "create_notebook":
-		if !s.directWriteLocked() {
-			return nil, apperrors.NewApplicationError(mappings.AgentDirectWriteForbiddenError, nil)
-		}
-		parent, name, err := notebookArguments(input)
-		if err != nil {
-			return nil, err
-		}
-		if err := s.checkNotebookLocked(lib, parent, name); err != nil {
-			return nil, err
-		}
-		book, err := s.createNotebookLocked(parent, name)
-		if err != nil {
-			return nil, err
-		}
-		s.recordLocked(client.Client.Name, "write", "", sessionID)
-		wrote = s.onLibrary
-		return map[string]any{"id": book.ID, "notebookId": book.ID, "status": "saved", "notebook": NotebookOutputData{ID: book.ID, Name: book.Name, ParentID: book.ParentID}}, nil
-	case "create_note", "update_note", "move_note", "trash_note", "set_note_tags", "set_note_status":
-		if !s.directWriteLocked() {
-			return nil, apperrors.NewApplicationError(mappings.AgentDirectWriteForbiddenError, nil)
-		}
-		result, err := s.directWriteTool(lib, client, tool, input)
-		if err != nil {
-			return nil, err
-		}
-		s.recordLocked(client.Client.Name, "write", directNoteID(result), sessionID)
-		wrote = s.onLibrary
-		return result, nil
-	case "propose_create_note", "propose_patch_note", "propose_set_note_status", "propose_set_task_checked", "propose_create_notebook":
-		if !s.writes {
-			return nil, apperrors.NewApplicationError(mappings.AgentAccessLockedError, nil)
-		}
-		if len(s.pending) >= maxPending {
-			return nil, apperrors.NewApplicationError(mappings.AgentQueueConflictError, nil)
-		}
-		proposal, err := s.propose(lib, client, tool, input)
-		if err != nil {
-			return nil, err
-		}
-		proposal.ID = uuid.NewString()
-		proposal.Name = client.Client.Name
-		proposal.SessionID = sessionID
-		proposal.CreatedAt = s.now().UnixMilli()
-		s.pending[proposal.ID] = proposal
-		s.proposedLocked()
-		s.recordLocked(client.Client.Name, "proposed", proposal.NoteID, sessionID)
-		return map[string]any{"proposalId": proposal.ID, "status": "pending", "message": "The user must review and accept this proposal in Dotnote. Nothing was changed."}, nil
-	default:
-		return nil, apperrors.NewApplicationError(mappings.AgentToolInvalidError, nil)
-	}
+	return client, nil
 }
 
 func clean(v any) string {

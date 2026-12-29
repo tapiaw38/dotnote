@@ -13,6 +13,7 @@ Dotnote is a local-first Markdown notes app for Linux and Windows, built with Go
   - the cgo preamble before `import "C"`, which is C source;
   - `Code generated ... DO NOT EDIT` markers;
   - required legal notices.
+- **Production Go files stay within 200 lines**, enforced by `make check-arch`. Test files, `mocks/` and generated files are exempt. Keep functions under about 100 lines; this is a guide, not a check. Split a file into siblings of the same package named after one responsibility. Parts of `output_types.go`, `<domain>_api.go` and `<domain>_requests.go` keep that prefix and add a suffix (`output_types_search.go`, `library_api_notebooks.go`), and in operating system pairs the suffix goes before the system (`portal_linux.go`). Interfaces with `//go:generate mockgen -source=` stay in their file.
 - The current UI is the visual reference: do not redesign it unless a change asks for it.
 - Never read or write `~/.config/Dotnote` in tests or manual verification; always pass a temporary profile (`--user-data-dir <tempdir>`).
 - `library.sqlite` is the canonical source: do not change its schema without a backwards-compatible migration.
@@ -266,6 +267,12 @@ service -> Pinia store -> composable -> component/view
 
 `scripts/check-arch.mjs` enforces every boundary below:
 
+- **File size:**
+  - A `.ts`, `.vue` or `.css` file in `frontend/src` has at most 200 lines, enforced by `scripts/check-file-size.mjs` in `make check-arch`. Keep functions under about 100 lines; this is a guide, not a check.
+  - A large stylesheet becomes an index of `@import` over contiguous slices of the original, numbered in import order, so rules never change place in the cascade.
+  - A template section moves to a child component in the same folder without new wrapper elements, keeping ids, classes, `aria-*` and texts. The child uses composables and UI stores itself; state shared with the parent goes through props and emits declared in its `.types.ts`.
+  - Splitting keeps the contract: services, stores and composables are assembled from parts and expose the same keys. Helpers receive the store or refs as parameters, keep no module state and never return a store.
+
 - **Types (`src/types/<domain>.ts` & `Component.types.ts`):**
   - All shared frontend types live in `src/types/<domain>.ts`. `services/`, `stores/`, `composables/`, and `utils/` never export shared types (only `export type XService = typeof xService` in services).
   - Every component using `defineProps`, `defineEmits`, or `defineExpose` declares `Props`, `Emits`, and `Expose` in a sibling `Component.types.ts` imported with `import type`—never inline type literals or runtime array arguments.
@@ -425,7 +432,7 @@ async function move(notebookId: string) {
 ```sh
 make test                         # go test ./...
 make gen-mocks                    # go generate ./... (must leave no git diff)
-make check-arch                   # frontend & Go layer rules, 0 comments in TS/Vue/CSS/Go, go vet, archtest
+make check-arch                   # frontend & Go layer rules, file size, 0 comments in TS/Vue/CSS/Go, go vet, archtest
 make check-windows                # go vet for the Windows build
 cd frontend && npm run build      # vue-tsc --noEmit && vite build
 cd frontend && npm run format:check

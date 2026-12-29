@@ -1,0 +1,49 @@
+@container (max-width: 620px) {
+  .toolbar-nav .icon-button, .toolbar-actions .icon-button { width: 31px; }
+  .view-switch button { width: 32px; }
+  .window-controls button { width: 34px; }
+}
+@container (max-width: 620px) {
+  .note-toolbar { grid-template-columns: minmax(0, 1fr) auto auto; min-width: 0; }
+  .toolbar-nav { min-width: 0; overflow: hidden; }
+}
+@container (max-width: 480px) {
+  .note-toolbar :is(#backNote, #forwardNote) { display: none; }
+}
+@container (max-width: 400px) {
+  .note-toolbar #settingsCompact { display: none; }
+}
+@container (max-width: 410px) {
+  .toolbar-nav .icon-button, .toolbar-actions .icon-button { width: 27px; }
+  .view-switch button { width: 28px; }
+  .window-controls button { width: 29px; }
+}
+@container (max-width: 260px) {
+  .note-toolbar .view-switch { display: none; }
+}
+@container (max-width: 150px) {
+  .note-toolbar .toolbar-nav { visibility: hidden; }
+  .window-controls button { width: 21px; }
+  .editor { min-width: 0; overflow: hidden; }
+}
+
+
+.mermaid-diagram { margin: 12px 0; overflow: auto; text-align: center; }
+.mermaid-diagram svg, .mermaid-diagram iframe { max-width: 100%; height: auto; }
+.mermaid-diagram iframe { display: inline-block; }
+.mermaid-error { color: var(--danger, #d65a5a); font-size: 12px; margin: 8px 0 2px; }
+
+:root {
+  --select-bg: #fff; --select-border: #d6d7db; --select-separator: #ececef; --select-open: #6f9fcf;
+  --select-ink: #2b2c30; --select-strong: #111214; --select-hover: #f2f3f5;
+  --menu-bg: rgb(255 255 255 / .88); --menu-border: rgb(0 0 0 / .1); --menu-shadow: 0 8px 26px rgb(0 0 0 / .16);
+  --action-menu-surface: #fff; --action-menu-ink: #2e3436; --action-menu-muted: #747879; --action-menu-active: #3584e4; --action-menu-active-ink: #fff; --action-menu-line: #e6e6e6; --action-menu-shadow: 0 0 0 1px rgb(0 0 0 / 0.14), 0 8px 24px rgb(0 0 0 / 0.28);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --select-bg: #171717; --select-border: #2e2e2e; --select-separator: #262626; --select-open: #406373;
+    --select-ink: #dcdcdc; --select-strong: #eeeeee; --select-hover: #1e1e1e;
+    --menu-bg: rgb(22 20 21 / .86); --menu-border: rgb(255 255 255 / .14); --menu-shadow: 0 10px 30px rgb(0 0 0 / .55);
+    --action-menu-surface: #2f2f2f; --action-menu-ink: #eeeeec; --action-menu-muted: #9a9a99; --action-menu-active: #15539e; --action-menu-active-ink: #fff; --action-menu-line: #2a2a2a; --action-menu-shadow: 0 0 0 1px rgb(0 0 0 / 0.5), 0 8px 24px rgb(0 0 0 / 0.5);
+  }
+}

@@ -125,3 +125,8 @@ export type MarkdownEditor = {
   applyRange: (target: CapturedRange | null, text: string) => boolean
   destroy: () => void
 }
+
+export type EditorSession = {
+  activeId: string | null
+  applyingRemote: boolean
+}

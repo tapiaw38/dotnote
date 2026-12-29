@@ -2,86 +2,10 @@ package libraryformat
 
 import (
 	"encoding/json"
-	"maps"
 	"slices"
 
 	"dotnote/internal/domain"
 	"dotnote/internal/platform/utils"
-)
-
-type (
-	DayActivityJSON struct {
-		Created int `json:"created"`
-		Edited  int `json:"edited"`
-	}
-
-	PublishedJSON struct {
-		GistID    string  `json:"gistId"`
-		URL       string  `json:"url"`
-		UpdatedAt float64 `json:"updatedAt"`
-	}
-
-	NotebookJSON struct {
-		ID       string   `json:"id"`
-		Name     string   `json:"name"`
-		ParentID *string  `json:"parentId"`
-		Icon     *string  `json:"icon,omitempty"`
-		Order    *float64 `json:"order,omitempty"`
-	}
-
-	RevisionJSON struct {
-		Title     string  `json:"title"`
-		Body      string  `json:"body"`
-		UpdatedAt float64 `json:"updatedAt"`
-		SavedAt   float64 `json:"savedAt"`
-	}
-
-	NoteJSON struct {
-		ID               string         `json:"id"`
-		NotebookID       *string        `json:"notebookId"`
-		Title            string         `json:"title"`
-		Body             string         `json:"body"`
-		Tags             []string       `json:"tags"`
-		Status           string         `json:"status"`
-		UpdatedAt        float64        `json:"updatedAt"`
-		Pinned           *bool          `json:"pinned,omitempty"`
-		SourceTemplateID *string        `json:"sourceTemplateId,omitempty"`
-		CreatedAt        *float64       `json:"createdAt,omitempty"`
-		DeletedAt        *float64       `json:"deletedAt,omitempty"`
-		AgentUnread      *bool          `json:"agentUnread,omitempty"`
-		Published        *PublishedJSON `json:"published,omitempty"`
-		Order            *float64       `json:"order,omitempty"`
-		Revisions        []RevisionJSON `json:"revisions,omitempty"`
-		ConflictCopy     bool           `json:"conflictCopy,omitempty"`
-	}
-
-	TemplateJSON struct {
-		ID                string         `json:"id"`
-		Title             string         `json:"title"`
-		Body              string         `json:"body"`
-		Category          string         `json:"category,omitempty"`
-		Status            string         `json:"status,omitempty"`
-		Meta              map[string]any `json:"meta,omitempty"`
-		AgentInstructions string         `json:"agentInstructions,omitempty"`
-	}
-
-	libraryEncoded struct {
-		Notebooks   []NotebookJSON             `json:"notebooks"`
-		Notes       []NoteJSON                 `json:"notes"`
-		Templates   *[]TemplateJSON            `json:"templates,omitempty"`
-		Activity    map[string]DayActivityJSON `json:"activity,omitempty"`
-		ActivityDay string                     `json:"activityDay,omitempty"`
-		ActivityIDs []string                   `json:"activityIds,omitempty"`
-	}
-
-	libraryDecoded struct {
-		Notebooks   []NotebookJSON             `json:"notebooks"`
-		Notes       []NoteJSON                 `json:"notes"`
-		Templates   []TemplateJSON             `json:"templates,omitempty"`
-		Activity    map[string]DayActivityJSON `json:"activity,omitempty"`
-		ActivityDay string                     `json:"activityDay,omitempty"`
-		ActivityIDs []string                   `json:"activityIds,omitempty"`
-	}
 )
 
 func ToNotebookJSON(book domain.Notebook) NotebookJSON {
@@ -104,108 +28,6 @@ func FromNotebookJSON(book NotebookJSON) domain.Notebook {
 	}
 }
 
-func ToPublishedJSON(published *domain.Published) *PublishedJSON {
-	if published == nil {
-		return nil
-	}
-	return &PublishedJSON{GistID: published.GistID, URL: published.URL, UpdatedAt: published.UpdatedAt}
-}
-
-func FromPublishedJSON(published *PublishedJSON) *domain.Published {
-	if published == nil {
-		return nil
-	}
-	return &domain.Published{GistID: published.GistID, URL: published.URL, UpdatedAt: published.UpdatedAt}
-}
-
-func ToNoteJSON(note domain.Note) NoteJSON {
-	var revisions []RevisionJSON
-	if note.Revisions != nil {
-		revisions = make([]RevisionJSON, len(note.Revisions))
-		for i, rev := range note.Revisions {
-			revisions[i] = RevisionJSON{Title: rev.Title, Body: rev.Body, UpdatedAt: rev.UpdatedAt, SavedAt: rev.SavedAt}
-		}
-	}
-	var tags []string
-	if note.Tags != nil {
-		tags = slices.Clone(note.Tags)
-	}
-	return NoteJSON{
-		ID:               note.ID,
-		NotebookID:       utils.ClonePointer(note.NotebookID),
-		Title:            note.Title,
-		Body:             note.Body,
-		Tags:             tags,
-		Status:           string(note.Status),
-		UpdatedAt:        note.UpdatedAt,
-		Pinned:           utils.ClonePointer(note.Pinned),
-		SourceTemplateID: utils.ClonePointer(note.SourceTemplateID),
-		CreatedAt:        utils.ClonePointer(note.CreatedAt),
-		DeletedAt:        utils.ClonePointer(note.DeletedAt),
-		AgentUnread:      utils.ClonePointer(note.AgentUnread),
-		Published:        ToPublishedJSON(note.Published),
-		Order:            utils.ClonePointer(note.Order),
-		Revisions:        revisions,
-		ConflictCopy:     note.ConflictCopy,
-	}
-}
-
-func FromNoteJSON(note NoteJSON) domain.Note {
-	var revisions []domain.Revision
-	if note.Revisions != nil {
-		revisions = make([]domain.Revision, len(note.Revisions))
-		for i, rev := range note.Revisions {
-			revisions[i] = domain.Revision{Title: rev.Title, Body: rev.Body, UpdatedAt: rev.UpdatedAt, SavedAt: rev.SavedAt}
-		}
-	}
-	var tags []string
-	if note.Tags != nil {
-		tags = slices.Clone(note.Tags)
-	}
-	return domain.Note{
-		ID:               note.ID,
-		NotebookID:       utils.ClonePointer(note.NotebookID),
-		Title:            note.Title,
-		Body:             note.Body,
-		Tags:             tags,
-		Status:           domain.NoteStatus(note.Status),
-		UpdatedAt:        note.UpdatedAt,
-		Pinned:           utils.ClonePointer(note.Pinned),
-		SourceTemplateID: utils.ClonePointer(note.SourceTemplateID),
-		CreatedAt:        utils.ClonePointer(note.CreatedAt),
-		DeletedAt:        utils.ClonePointer(note.DeletedAt),
-		AgentUnread:      utils.ClonePointer(note.AgentUnread),
-		Published:        FromPublishedJSON(note.Published),
-		Order:            utils.ClonePointer(note.Order),
-		Revisions:        revisions,
-		ConflictCopy:     note.ConflictCopy,
-	}
-}
-
-func ToTemplateJSON(tmpl domain.Template) TemplateJSON {
-	return TemplateJSON{
-		ID:                tmpl.ID,
-		Title:             tmpl.Title,
-		Body:              tmpl.Body,
-		Category:          tmpl.Category,
-		Status:            tmpl.Status,
-		Meta:              maps.Clone(tmpl.Meta),
-		AgentInstructions: tmpl.AgentInstructions,
-	}
-}
-
-func FromTemplateJSON(tmpl TemplateJSON) domain.Template {
-	return domain.Template{
-		ID:                tmpl.ID,
-		Title:             tmpl.Title,
-		Body:              tmpl.Body,
-		Category:          tmpl.Category,
-		Status:            tmpl.Status,
-		Meta:              maps.Clone(tmpl.Meta),
-		AgentInstructions: tmpl.AgentInstructions,
-	}
-}
-
 func MarshalNotebook(book domain.Notebook) ([]byte, error) {
 	return json.Marshal(ToNotebookJSON(book))
 }
@@ -217,36 +39,6 @@ func UnmarshalNotebook(data []byte, target *domain.Notebook) error {
 	}
 	*target = FromNotebookJSON(raw)
 	return nil
-}
-
-func MarshalNote(note domain.Note) ([]byte, error) {
-	return json.Marshal(ToNoteJSON(note))
-}
-
-func UnmarshalNote(data []byte, target *domain.Note) error {
-	var raw NoteJSON
-	if err := json.Unmarshal(data, &raw); err != nil {
-		return err
-	}
-	*target = FromNoteJSON(raw)
-	return nil
-}
-
-func MarshalTemplate(tmpl domain.Template) ([]byte, error) {
-	return json.Marshal(ToTemplateJSON(tmpl))
-}
-
-func UnmarshalTemplate(data []byte, target *domain.Template) error {
-	var raw TemplateJSON
-	if err := json.Unmarshal(data, &raw); err != nil {
-		return err
-	}
-	*target = FromTemplateJSON(raw)
-	return nil
-}
-
-func MarshalPublished(published *domain.Published) ([]byte, error) {
-	return json.Marshal(ToPublishedJSON(published))
 }
 
 func MarshalLibrary(lib *domain.Library) ([]byte, error) {

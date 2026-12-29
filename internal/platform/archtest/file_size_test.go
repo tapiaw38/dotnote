@@ -1,0 +1,63 @@
+package archtest
+
+import (
+	"bytes"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+const maxProductionFileLines = 200
+
+func TestProductionGoFilesStayWithin200Lines(t *testing.T) {
+	sizes := productionFileSizes(t, "../../..")
+	for path, lines := range sizes {
+		assert.LessOrEqual(t, lines, maxProductionFileLines, "%s has %d lines", path, lines)
+	}
+}
+
+func productionFileSizes(t *testing.T, root string) map[string]int {
+	t.Helper()
+	skipped := []string{".git", "build", "frontend", "mocks", "node_modules", "openspec"}
+	sizes := map[string]int{}
+	err := filepath.WalkDir(root, func(path string, entry fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if entry.IsDir() {
+			if slices.Contains(skipped, entry.Name()) {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") {
+			return nil
+		}
+		content, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		if generated(content) {
+			return nil
+		}
+		relative, err := filepath.Rel(root, path)
+		if err != nil {
+			return err
+		}
+		sizes[filepath.ToSlash(relative)] = bytes.Count(content, []byte("\n"))
+		return nil
+	})
+	require.NoError(t, err)
+	return sizes
+}
+
+func generated(content []byte) bool {
+	first, _, _ := bytes.Cut(content, []byte("\n"))
+	return bytes.HasPrefix(first, []byte("// Code generated")) && bytes.Contains(first, []byte("DO NOT EDIT"))
+}

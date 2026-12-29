@@ -7,6 +7,7 @@ import {
 import { useEditorSettings } from '../../composables/useEditorSettings'
 import type { AgentSetup } from '../../types/agent'
 import DnDropdown from '../common/DnDropdown.vue'
+import PrefAgentNotebooks from './PrefAgentNotebooks.vue'
 
 const {
   agent,
@@ -33,29 +34,11 @@ const editor = reactive(useEditorSettings())
       notebooks separately. A connected agent may send the notes it reads to its
       model provider.
     </p>
-    <fieldset class="agent-scope">
-      <legend>Allowed notebooks</legend>
-      <div id="agentBooks">
-        <label
-          v-for="book in notebooks"
-          :key="book.id"
-          class="preference-check"
-        >
-          <input
-            type="checkbox"
-            :value="book.id"
-            :checked="books.includes(book.id)"
-            @change="
-              toggleBook(book.id, ($event.target as HTMLInputElement).checked)
-            "
-          />
-          {{ book.name }}
-        </label>
-        <p v-if="!notebooks.length" class="dialog-hint">
-          Create a notebook before enabling agent access.
-        </p>
-      </div>
-    </fieldset>
+    <PrefAgentNotebooks
+      :notebooks="notebooks"
+      :books="books"
+      @toggle="toggleBook"
+    />
     <label class="preference-check">
       <input id="agentWrites" v-model="form.writes" type="checkbox" />
       Allow proposals for manual review

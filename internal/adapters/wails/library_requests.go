@@ -55,24 +55,6 @@ type (
 		IDs        []string `json:"ids,omitempty"`
 	}
 
-	AddNotebookRequest struct {
-		ID       string   `json:"id"`
-		Name     string   `json:"name"`
-		ParentID *string  `json:"parentId"`
-		Icon     *string  `json:"icon,omitempty"`
-		Order    *float64 `json:"order,omitempty"`
-	}
-
-	SaveTemplateRequest struct {
-		ID                string         `json:"id"`
-		Title             string         `json:"title"`
-		Body              string         `json:"body"`
-		Category          string         `json:"category,omitempty"`
-		Status            string         `json:"status,omitempty"`
-		Meta              map[string]any `json:"meta,omitempty"`
-		AgentInstructions string         `json:"agentInstructions,omitempty"`
-	}
-
 	SearchNotesRequest struct {
 		NotebookID *string `json:"notebookId"`
 		Search     string  `json:"search"`
@@ -156,42 +138,8 @@ type (
 		Notes []NoteRequest `json:"notes"`
 	}
 
-	RenameNotebookRequest struct {
-		NotebookID string `json:"id"`
-		Name       string `json:"name"`
-	}
-
-	MoveNotebookRequest struct {
-		NotebookID string  `json:"id"`
-		ParentID   *string `json:"parentId"`
-	}
-
-	DeleteNotebookRequest struct {
-		NotebookID string `json:"id"`
-	}
-
-	SetNotebookIconRequest struct {
-		NotebookID string  `json:"id"`
-		Icon       *string `json:"icon"`
-	}
-
-	ReorderNotebookRequest struct {
-		NotebookID string  `json:"id"`
-		ParentID   *string `json:"parentId"`
-		BeforeID   *string `json:"beforeId"`
-		AfterID    *string `json:"afterId"`
-	}
-
 	ReorderNotesRequest struct {
 		NoteIDs []string `json:"ids"`
-	}
-
-	CreateNotebookFromTemplateRequest struct {
-		TemplateID string `json:"templateId"`
-	}
-
-	DeleteTemplateRequest struct {
-		TemplateID string `json:"id"`
 	}
 
 	RestoreRevisionRequest struct {

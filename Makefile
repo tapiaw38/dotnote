@@ -13,6 +13,7 @@ gen-mocks:
 check-arch:
 	node scripts/check-arch.mjs
 	node scripts/check-comments.mjs
+	node scripts/check-file-size.mjs
 	go run ./scripts/commentscan -strict
 	go vet ./...
 	go test ./internal/platform/archtest/...
