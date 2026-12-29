@@ -18,9 +18,6 @@ const maxProductionFileLines = 200
 var oversizedFiles = []string{
 	"internal/adapters/globalshortcuts/service_linux.go",
 	"internal/adapters/globalshortcuts/service_windows.go",
-	"internal/adapters/wails/app.go",
-	"internal/adapters/wails/library_api.go",
-	"internal/adapters/wails/library_requests.go",
 	"internal/usecases/library/librarytest/service.go",
 }
 

@@ -32,18 +32,6 @@ func (a *LibraryAPI) LoadLibrary() (*library.LoadLibraryOutput, error) {
 	})
 }
 
-func (a *LibraryAPI) ListTemplates() (*library.ListTemplatesOutput, error) {
-	return respond(a.access, func(ctx context.Context) (*library.ListTemplatesOutput, apperrors.ApplicationError) {
-		return a.usecases.ListTemplates.Execute(ctx, library.ListTemplatesInput{})
-	})
-}
-
-func (a *LibraryAPI) ListNotebookTemplates() (*library.ListNotebookTemplatesOutput, error) {
-	return respond(a.access, func(ctx context.Context) (*library.ListNotebookTemplatesOutput, apperrors.ApplicationError) {
-		return a.usecases.ListNotebookTemplates.Execute(ctx, library.ListNotebookTemplatesInput{})
-	})
-}
-
 func (a *LibraryAPI) SearchNotes(request SearchNotesRequest) (*library.SearchNotesOutput, error) {
 	return respond(a.access, func(ctx context.Context) (*library.SearchNotesOutput, apperrors.ApplicationError) {
 		return a.usecases.SearchNotes.Execute(ctx, library.SearchNotesInput{NotebookID: request.NotebookID, Search: request.Search, Tag: request.Tag, Status: request.Status, PinnedOnly: request.PinnedOnly, Order: request.Order})
@@ -154,70 +142,9 @@ func (a *LibraryAPI) BulkRestore(request BulkRestoreRequest) error {
 	return err
 }
 
-func (a *LibraryAPI) AddNotebook(request AddNotebookRequest) error {
-	_, err := respond(a.access, func(ctx context.Context) (*library.AddNotebookOutput, apperrors.ApplicationError) {
-		return a.usecases.AddNotebook.Execute(ctx, library.AddNotebookInput{Notebook: library.NotebookFields(request)})
-	})
-	return err
-}
-
-func (a *LibraryAPI) RenameNotebook(request RenameNotebookRequest) error {
-	_, err := respond(a.access, func(ctx context.Context) (*library.RenameNotebookOutput, apperrors.ApplicationError) {
-		return a.usecases.RenameNotebook.Execute(ctx, library.RenameNotebookInput{NotebookID: request.NotebookID, Name: request.Name})
-	})
-	return err
-}
-
-func (a *LibraryAPI) MoveNotebook(request MoveNotebookRequest) error {
-	_, err := respond(a.access, func(ctx context.Context) (*library.MoveNotebookOutput, apperrors.ApplicationError) {
-		return a.usecases.MoveNotebook.Execute(ctx, library.MoveNotebookInput{NotebookID: request.NotebookID, ParentID: request.ParentID})
-	})
-	return err
-}
-
-func (a *LibraryAPI) DeleteNotebook(request DeleteNotebookRequest) error {
-	_, err := respond(a.access, func(ctx context.Context) (*library.DeleteNotebookOutput, apperrors.ApplicationError) {
-		return a.usecases.DeleteNotebook.Execute(ctx, library.DeleteNotebookInput{NotebookID: request.NotebookID})
-	})
-	return err
-}
-
-func (a *LibraryAPI) SetNotebookIcon(request SetNotebookIconRequest) error {
-	_, err := respond(a.access, func(ctx context.Context) (*library.SetNotebookIconOutput, apperrors.ApplicationError) {
-		return a.usecases.SetNotebookIcon.Execute(ctx, library.SetNotebookIconInput{NotebookID: request.NotebookID, Icon: request.Icon})
-	})
-	return err
-}
-
-func (a *LibraryAPI) ReorderNotebook(request ReorderNotebookRequest) (*library.ReorderNotebookOutput, error) {
-	return respond(a.access, func(ctx context.Context) (*library.ReorderNotebookOutput, apperrors.ApplicationError) {
-		return a.usecases.ReorderNotebook.Execute(ctx, library.ReorderNotebookInput{NotebookID: request.NotebookID, ParentID: request.ParentID, BeforeID: request.BeforeID, AfterID: request.AfterID})
-	})
-}
-
 func (a *LibraryAPI) ReorderNotes(request ReorderNotesRequest) error {
 	_, err := respond(a.access, func(ctx context.Context) (*library.ReorderNotesOutput, apperrors.ApplicationError) {
 		return a.usecases.ReorderNotes.Execute(ctx, library.ReorderNotesInput{NoteIDs: request.NoteIDs})
-	})
-	return err
-}
-
-func (a *LibraryAPI) CreateNotebookFromTemplate(request CreateNotebookFromTemplateRequest) (*library.CreateNotebookFromTemplateOutput, error) {
-	return respond(a.access, func(ctx context.Context) (*library.CreateNotebookFromTemplateOutput, apperrors.ApplicationError) {
-		return a.usecases.CreateNotebookFromTemplate.Execute(ctx, library.CreateNotebookFromTemplateInput{TemplateID: request.TemplateID})
-	})
-}
-
-func (a *LibraryAPI) SaveTemplate(request SaveTemplateRequest) error {
-	_, err := respond(a.access, func(ctx context.Context) (*library.SaveTemplateOutput, apperrors.ApplicationError) {
-		return a.usecases.SaveTemplate.Execute(ctx, library.SaveTemplateInput{Template: library.TemplateFields(request)})
-	})
-	return err
-}
-
-func (a *LibraryAPI) DeleteTemplate(request DeleteTemplateRequest) error {
-	_, err := respond(a.access, func(ctx context.Context) (*library.DeleteTemplateOutput, apperrors.ApplicationError) {
-		return a.usecases.DeleteTemplate.Execute(ctx, library.DeleteTemplateInput{TemplateID: request.TemplateID})
 	})
 	return err
 }
