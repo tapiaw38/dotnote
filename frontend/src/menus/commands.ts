@@ -15,6 +15,11 @@ export const commandRegistry: CommandDefinition[] = [
   { id: 'library', label: 'Library & backups' },
   { id: 'settings', label: 'Open preferences', shortcut: 'Ctrl+,' },
   { id: 'integrations', label: 'Agent integrations' },
+  {
+    id: 'reviewProposals',
+    label: 'Review agent proposals',
+    shortcut: 'Ctrl+Shift+A',
+  },
   { id: 'shortcuts', label: 'Keyboard shortcuts' },
   { id: 'quit', label: 'Quit', shortcut: 'Ctrl+Q' },
   { id: 'undo', label: 'Undo', shortcut: 'Ctrl+Z' },

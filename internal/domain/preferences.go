@@ -35,8 +35,9 @@ const (
 )
 
 var (
-	shortcutDefaults  = map[string]string{"newNote": "Ctrl+N", "templates": "Ctrl+T", "quick": "Ctrl+K", "settings": "Ctrl+,", "preview": "Ctrl+E", "split": "Ctrl+P", "sidebar": "Ctrl+/", "focus": "Ctrl+Shift+D", "search": "Ctrl+F", "selectNextOccurrence": "Ctrl+Shift+J", "selectAllOccurrences": "Ctrl+Shift+L"}
-	optionalShortcuts = map[string]bool{"selectNextOccurrence": true, "selectAllOccurrences": true}
+	shortcutDefaults  = map[string]string{"newNote": "Ctrl+N", "templates": "Ctrl+T", "quick": "Ctrl+K", "settings": "Ctrl+,", "preview": "Ctrl+E", "split": "Ctrl+P", "sidebar": "Ctrl+/", "focus": "Ctrl+Shift+D", "search": "Ctrl+F", "selectNextOccurrence": "Ctrl+Shift+J", "selectAllOccurrences": "Ctrl+Shift+L", "reviewProposals": "Ctrl+Shift+A"}
+	optionalShortcuts = map[string]bool{"selectNextOccurrence": true, "selectAllOccurrences": true, "reviewProposals": true}
+	editorShortcuts   = map[string]bool{"selectNextOccurrence": true, "selectAllOccurrences": true}
 	shortcutPattern   = regexp.MustCompile(`(?i)^ctrl\s*\+\s*(?:(shift)\s*\+\s*)?([a-z,/])$`)
 	weightPattern     = regexp.MustCompile(`^(?:normal|bold|[1-9][0-9]{0,2}|1000)$`)
 	familyControl     = regexp.MustCompile(`[\x00-\x1f\x7f]`)
@@ -366,7 +367,7 @@ func defaultShortcutBindings() map[string]ShortcutBinding {
 
 func defaultShortcutBinding(name string) ShortcutBinding {
 	context := ShortcutContextGlobal
-	if optionalShortcuts[name] {
+	if editorShortcuts[name] {
 		context = ShortcutContextEditor
 	}
 	return ShortcutBinding{Context: context, Keys: normalizeSingleShortcut(shortcutDefaults[name])}

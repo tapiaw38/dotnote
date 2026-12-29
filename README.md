@@ -96,6 +96,7 @@ dotnote --user-data-dir /tmp/dotnote-test
 | `Ctrl+P` | Split view |
 | `Ctrl+/` | Show or hide the sidebar |
 | `Ctrl+Shift+D` | Focus mode |
+| `Ctrl+Shift+A` | Review agent proposals (configurable; unassigned if already used) |
 | `Ctrl+,` | Preferences |
 
 In the editor:

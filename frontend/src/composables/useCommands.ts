@@ -6,6 +6,7 @@ import { useCommandStore } from '../stores/commandStore'
 import { useModalStore } from '../stores/modalStore'
 import { useUiStore } from '../stores/uiStore'
 import { commandRegistry } from '../menus/commands'
+import { useAgent } from './useAgent'
 import { useEditorSettings } from './useEditorSettings'
 import { useLibrary } from './useLibrary'
 import { useNoteList } from './useNoteList'
@@ -30,11 +31,12 @@ export function useCommands() {
   const editor = reactive(useEditorSettings())
   const { setGuideHidden } = useSettings()
   const commands = useCommandStore()
+  const { agent } = useAgent()
   const ui = useUiStore()
   const modal = useModalStore()
 
   async function run(id: string) {
-    ui.notice = ''
+    if (id !== 'reviewProposals') ui.notice = ''
     if (commandRegistry.some((command) => command.id === id))
       ui.rememberCommand(id)
     switch (id) {
@@ -73,6 +75,12 @@ export function useCommands() {
         return modal.open({ kind: 'preferences', tab: 'integrations' })
       case 'shortcuts':
         return modal.open({ kind: 'preferences', tab: 'keyboard' })
+      case 'reviewProposals':
+        if (modal.current || modal.quickOpen) return
+        if (agent.value.pending.length)
+          return modal.open({ kind: 'agentProposals' })
+        ui.notify('No agent proposals are waiting.', 'info')
+        return
       case 'library':
         return modal.open({ kind: 'library' })
       case 'activity':

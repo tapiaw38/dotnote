@@ -17,6 +17,7 @@ const commandOf: Record<string, string> = {
   search: 'search',
   selectNextOccurrence: 'selectNextOccurrence',
   selectAllOccurrences: 'selectAllOccurrences',
+  reviewProposals: 'reviewProposals',
 }
 
 const sequenceTimeout = 1000

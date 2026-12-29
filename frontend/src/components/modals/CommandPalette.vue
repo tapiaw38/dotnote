@@ -113,6 +113,9 @@ function todoEntries(): PaletteEntry[] {
   })
 }
 
+const commandShortcut = (command: (typeof commandRegistry)[number]) =>
+  preferences.shortcuts[command.id]?.keys ?? command.shortcut ?? ''
+
 const providers = computed<Record<string, PaletteEntry[]>>(() => {
   const commands: PaletteEntry[] = commandRegistry
     .filter((command) => command.id !== 'leaveWorkspace' || store.workspaceId)
@@ -120,7 +123,7 @@ const providers = computed<Record<string, PaletteEntry[]>>(() => {
       label: command.label,
       kind: 'Command',
       group: 'Commands',
-      detail: command.shortcut || '',
+      detail: commandShortcut(command),
       open: () => {
         modal.closeQuick()
         void run(command.id)
@@ -222,7 +225,7 @@ const visible = computed<PaletteEntry[]>(() => {
         label: command.label,
         kind: 'Command',
         group: 'Recent commands',
-        detail: command.shortcut || '',
+        detail: commandShortcut(command),
         open: () => {
           modal.closeQuick()
           void run(command.id)

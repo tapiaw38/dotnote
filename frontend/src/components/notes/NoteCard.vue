@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useCardDetails } from '../../composables/useCardDetails'
 import { noteLinkText } from '../../utils/noteLinks'
 import { listDate, uiLocale } from '../../utils/noteDisplay'
@@ -28,6 +28,9 @@ function onKey(event: KeyboardEvent) {
   }
 }
 
+const flashDelay = computed(() =>
+  props.agentMark ? `-${Math.max(0, Date.now() - props.agentMark.at)}ms` : '',
+)
 const card = ref<HTMLElement | null>(null)
 const { progress, titleParts, excerptParts } = useCardDetails(
   card,
@@ -47,8 +50,8 @@ const { progress, titleParts, excerptParts } = useCardDetails(
       'bulk-selected': bulkSelected,
       dragging,
       unread: note.agentUnread,
-      'agent-read': agentMark === 'read',
-      'agent-write': agentMark === 'write',
+      'agent-read': agentMark?.kind === 'read',
+      'agent-write': agentMark?.kind === 'write',
       'drop-before': dropMark === 'before',
       'drop-after': dropMark === 'after',
     }"
@@ -61,6 +64,13 @@ const { progress, titleParts, excerptParts } = useCardDetails(
     @contextmenu.prevent="emit('context', note.id)"
     @keydown="onKey"
   >
+    <span
+      v-if="agentMark"
+      :key="`${agentMark.kind}-${agentMark.at}`"
+      class="note-agent-flash"
+      :style="{ animationDelay: flashDelay }"
+      aria-hidden="true"
+    ></span>
     <span
       class="note-item-book"
       role="link"
@@ -81,13 +91,14 @@ const { progress, titleParts, excerptParts } = useCardDetails(
           ><template v-else>{{ part.text }}</template></template
         ></span
       >
-      <span
-        v-if="note.agentUnread"
-        class="note-unread-dot"
-        title="Changed by an agent"
-        aria-label="Unread agent change"
-      ></span>
     </span>
+    <span
+      v-if="note.agentUnread"
+      class="note-unread-dot"
+      role="img"
+      title="Changed by an agent"
+      aria-label="Unread agent change"
+    ></span>
     <span class="note-chips">
       <span
         class="note-time"

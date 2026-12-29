@@ -59,6 +59,7 @@ const db={notebooks:[{id:'b1',name:'Work'},{id:'b2',name:'Home'}],notes:[
  {id:'n1',notebookId:'b1',title:'A rather long note title that does not fit',body:${JSON.stringify(body)},tags:['one','two','three'],status:'Active',updatedAt:2},
  {id:'n2',notebookId:'b2',title:'Second',body:'short',tags:[],status:'Active',updatedAt:1}]};
 window.saved=[];
+window.addNotes=()=>db.notes.push(...Array.from({length:18},(_,i)=>({...db.notes[0],id:'extra'+i,title:'Additional note '+i,body:'short'})));
 const clone=(v)=>JSON.parse(JSON.stringify(v));
 window.go=new Proxy({},{get:()=>new Proxy({},{get:()=>new Proxy({},{get:(_,m)=>async(...a)=>{
   if(m==='ListTemplates'||m==='ListNotebookTemplates') return {data:[]};
@@ -192,6 +193,82 @@ async function run(page) {
     workspace,
   )
   if (shots) await page.screenshot({ path: `${shots}/workspace-600.png` })
+  await page.setViewportSize({ width: 1000, height: 420 })
+  await page.evaluate(async () => {
+    const { useLibrary } = await import('/src/composables/useLibrary.ts')
+    const { useUiStore } = await import('/src/stores/uiStore.ts')
+    window.addNotes()
+    await useLibrary().reload()
+    const ui = useUiStore()
+    ui.setWidth('list', 180)
+    ui.sidebarHidden = true
+  })
+  const client = { id: 's', name: 'claude-code', project: 'a-project-with-a-very-long-name', connectedAt: 1 }
+  const proposal = { id: 'p', notebookId: 'b1', noteId: 'n1', title: 'A', kind: 'patch', name: 'Claude', sessionId: 's', createdAt: 1, busy: false }
+  for (const [name, expanded, pending] of [
+    ['collapsed', false, 0],
+    ['expanded', true, 0],
+    ['collapsed with proposals', false, 12],
+    ['expanded with proposals', true, 12],
+  ]) {
+    await page.evaluate(
+      async ({ client, proposal, expanded, pending }) => {
+        const { useAgent } = await import('/src/composables/useAgent.ts')
+        const agent = useAgent()
+        agent.apply({
+          enabled: true, books: [], clients: [client], connectionSound: true, proposalSound: true,
+          pending: Array.from({ length: pending }, (_, i) => ({ ...proposal, id: `p${i}` })),
+          activity: [{ name: 'claude-code', type: 'read', noteId: 'n1', sessionId: 's', at: Date.now() }],
+        })
+        agent.panel.value.expanded = expanded
+      },
+      { client, proposal, expanded, pending },
+    )
+    await settle(page)
+    const got = await page.evaluate(() => {
+      const pane = document.querySelector('.list-pane').getBoundingClientRect()
+      const panel = document.querySelector('.list-pane #agentActivity')
+      const list = document.querySelector('#noteList')
+      list.scrollTop = 1000
+      const summary = document.querySelector('#agentSummary')
+      return {
+        width: pane.width,
+        outside: [...panel.querySelectorAll('*')]
+          .filter((el) => el.getBoundingClientRect().width > 0)
+          .filter((el) => {
+            const r = el.getBoundingClientRect()
+            return r.left < pane.left - 0.5 || r.right > pane.right + 0.5
+          })
+          .filter((el) => !el.closest('.agent-event-title, .agent-session-title'))
+          .map((el) => el.id || el.className),
+        bottom: panel.getBoundingClientRect().bottom <= innerHeight + 0.5,
+        scrolls: list.clientHeight > 0 && list.scrollTop > 0,
+        ellipsis: [summary, document.querySelector('#agentReviewLabel'), document.querySelector('.agent-event-title')]
+          .filter(Boolean)
+          .every((el) => getComputedStyle(el).textOverflow === 'ellipsis'),
+      }
+    })
+    check(
+      `list at 180px, panel ${name}`,
+      got.width === 180 && !got.outside.length && got.bottom && got.scrolls && got.ellipsis,
+      got,
+    )
+    if (shots) await page.screenshot({ path: `${shots}/list-180-${name.replaceAll(' ', '-')}.png` })
+  }
+  await page.setViewportSize({ width: 1000, height: 1200 })
+  await page.evaluate(async () => (await import('/src/composables/useAgent.ts')).useAgent().resize(500))
+  await page.setViewportSize({ width: 1000, height: 420 })
+  await settle(page)
+  const short = await page.evaluate(() => {
+    const panel = document.querySelector('#agentActivity').getBoundingClientRect()
+    const list = document.querySelector('#noteList')
+    list.scrollTop = 1000
+    return { height: panel.height, fits: panel.bottom <= innerHeight, scrolls: list.scrollTop > 0 }
+  })
+  check('shrinking the window caps the expanded agent panel', short.height === 210 && short.fits && short.scrolls, short)
+  await page.setViewportSize({ width: 1000, height: 1200 })
+  const restored = await page.locator('#agentSessions').evaluate((element) => element.getBoundingClientRect().height)
+  check('growing the window restores the preferred panel height', restored === 500, restored)
 }
 
 async function waitForServer() {

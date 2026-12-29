@@ -1,11 +1,35 @@
-import { onBeforeUnmount, reactive } from 'vue'
+import { nextTick, onBeforeUnmount, reactive, watch } from 'vue'
 import { useModalStore } from '../stores/modalStore'
+import { useUiStore } from '../stores/uiStore'
 
 import { useAgent } from './useAgent'
 import { useLibrary } from './useLibrary'
 import { useNoteList } from './useNoteList'
 
 const keyStep = 16
+const panelControls = '#agentActivity [data-agent-control]'
+
+export function useAgentPanelFocus() {
+  const ui = useUiStore()
+
+  watch(
+    () => ui.sidebarHidden,
+    async () => {
+      const focused =
+        document.activeElement?.closest<HTMLElement>(panelControls)
+      if (!focused) return
+      const control = focused.dataset.agentControl
+      await nextTick()
+      const equivalent = [
+        ...document.querySelectorAll<HTMLElement>(panelControls),
+      ].find((item) => item.dataset.agentControl === control)
+      const fallback =
+        document.querySelector<HTMLElement>('#noteList .note-item.selected') ??
+        document.querySelector<HTMLElement>('#search')
+      ;(equivalent ?? fallback)?.focus()
+    },
+  )
+}
 
 export function useAgentPanel() {
   const agent = reactive(useAgent())

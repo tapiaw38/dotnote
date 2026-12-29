@@ -82,6 +82,11 @@ export type AgentConfigureInput = {
   restoreOnLaunch: boolean
 }
 
+export type AgentMark = {
+  kind: 'read' | 'write'
+  at: number
+}
+
 export type AgentPanelLayout = {
   expanded: boolean
   height: number

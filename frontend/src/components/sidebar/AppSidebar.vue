@@ -321,7 +321,7 @@ const unreadCount = computed(
         }}</span>
       </button>
     </div>
-    <AgentActivityPanel />
+    <AgentActivityPanel v-if="!ui.sidebarHidden" />
     <SidebarMenu
       :pinned-count="pinnedCount"
       :pinned-active="store.pinnedOnly"

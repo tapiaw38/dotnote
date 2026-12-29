@@ -36,6 +36,27 @@ const stub = () => {
     'DialogAPI.ChooseSaveFile': '',
     'MarkdownAPI.RenderNote': '',
   }
+  if (location.search.startsWith('?visibility=')) {
+    answers['LibraryAPI.ListBacklinks'] = []
+    answers['LibraryAPI.SaveNoteEdit'] = ({ edit }) => ({ note: { ...note, ...edit } })
+    answers['SettingsAPI.GetWorkspaceSettings'] = { shortcuts: { sidebar: 'Ctrl+/', quick: 'Ctrl+K', reviewProposals: 'Ctrl+Shift+A' } }
+  }
+  if (location.search === '?visibility=arrival') {
+    const initial = answers['AgentAPI.Get']
+    answers['AgentAPI.Get'] = () => new Promise((resolve) => {
+      window.finishInitialAgentLoad = () => {
+        answers['AgentAPI.Get'] = initial
+        resolve(initial)
+      }
+    })
+  }
+  if (location.search === '?visibility=shots') {
+    const release = { ...note, title: 'Release checklist', body: '# Release\n\n- [ ] Changelog', updatedAt: Date.now() }
+    const unread = { ...note, id: 'unread', title: 'Unread note', agentUnread: true, updatedAt: Date.now() - 3600000 }
+    answers['LibraryAPI.LoadLibrary'].notes = [release, unread]
+    answers['LibraryAPI.SearchNotes'] = [release, unread]
+    answers['UIStateAPI.GetUIState'] = { noteId: 'n' }
+  }
   window.calls = []
   window.go = new Proxy({}, { get: () => new Proxy({}, { get: (_, api) => new Proxy({}, { get: (_, method) => async (...args) => {
     window.calls.push({ name: `${api}.${method}`, args })
@@ -223,7 +244,14 @@ try {
   })
   await page.locator('#agentToggle').click()
   await page.locator('.agent-event.agent-write', { hasText: 'beta' }).waitFor()
-  await page.locator('.note-item.agent-write', { hasText: 'beta' }).waitFor()
+  const flash = page.locator('.note-item.agent-write', { hasText: 'beta' }).locator('.note-agent-flash')
+  assert.deepEqual(await flash.evaluate((element) => {
+    const style = getComputedStyle(element)
+    return [style.width, style.animationDuration, style.animationName]
+  }), ['5px', '1.6s', 'note-agent-flash'])
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  assert.equal(await flash.evaluate((element) => getComputedStyle(element).animationName), 'note-agent-flash-fade')
+  await page.emulateMedia({ reducedMotion: null })
   await page.locator('.agent-event.agent-write', { hasText: 'trashed note' }).click()
   await page.locator('#openTrash.active').waitFor()
   await page.locator('.agent-event.agent-write', { hasText: 'beta' }).click()
@@ -396,6 +424,415 @@ try {
   await page.locator('.cm-content', { hasText: 'rewritten while hidden' }).waitFor()
   assert.equal(await page.locator('.cm-agent-added, .cm-agent-removed').count(), 0, 'turned off, nothing is highlighted')
   console.log('PASS agent highlighting can be turned off')
+
+  const view = await browser.newPage({ viewport: { width: 1200, height: 800 } })
+  const pageErrors = []
+  view.on('pageerror', (error) => pageErrors.push(error.message))
+  await view.clock.install()
+  await view.addInitScript(stub)
+  const visibilityURL = (scenario) => new URL(`?visibility=${scenario}`, server.resolvedUrls.local[0]).href
+  await view.goto(visibilityURL('arrival'))
+  const entry = (id, extra) => ({ id, notebookId: 'b', noteId: 'n', title: `title ${id}`, kind: 'patch', name: 'Claude', sessionId: 's', createdAt: 1, busy: false, ...extra })
+  const push = (ids) =>
+    view.evaluate(
+      (pending) => {
+        for (const listener of window.listeners['agent:state']) listener({ ...window.answers['AgentAPI.Get'], pending })
+      },
+      ids.map((id) => entry(id)),
+    )
+  const ui = (change) =>
+    view.evaluate(async (change) => {
+      const store = (await import('/src/stores/uiStore.ts')).useUiStore()
+      Object.assign(store, change)
+    }, change)
+  const open = (modal) =>
+    view.evaluate(async (modal) => (await import('/src/stores/modalStore.ts')).useModalStore().open(modal), modal)
+  const panel = view.locator('#agentActivity')
+  const pendingButton = view.locator('#openPendingProposals')
+  const notice = view.locator('#proposalNotice')
+  const openDialog = view.locator('dialog[open]')
+  const closeDialog = async () => {
+    await view.locator('#closeWorkspace').click()
+    await openDialog.waitFor({ state: 'detached' })
+  }
+  const place = () =>
+    view.evaluate(() => {
+      const panels = document.querySelectorAll('#agentActivity')
+      return {
+        panels: panels.length,
+        pane: panels[0]?.closest('.sidebar, .list-pane')?.classList[0],
+        expanded: document.querySelector('#agentToggle')?.getAttribute('aria-expanded'),
+        height: document.querySelector('#agentSessions')?.getBoundingClientRect().height,
+        focused: document.activeElement?.id,
+      }
+    })
+  const settled = () => view.waitForTimeout(150)
+
+  await view.waitForFunction(() => Boolean(window.finishInitialAgentLoad))
+  await ui({ focus: true })
+  await view.evaluate(() => window.finishInitialAgentLoad())
+  await pendingButton.getByText('1', { exact: true }).waitFor()
+  assert.equal(await notice.count(), 0, 'the initial snapshot is silent even with the panel hidden')
+  await ui({ focus: false })
+  await view.locator('#agentReview').waitFor()
+  await push(['a', 'b'])
+  await view.locator('#agentToggle').click()
+  await view.waitForFunction(() => document.querySelector('#agentSessions').getBoundingClientRect().height === 199)
+  await view.locator('#agentResize').focus()
+  await view.keyboard.press('ArrowUp')
+  const before = await place()
+  assert.deepEqual([before.panels, before.pane, before.expanded, before.height], [1, 'sidebar', 'true', 215])
+  for (const control of ['agentResize', 'agentToggle', 'agentReview']) {
+    await view.locator(`#${control}`).focus()
+    await view.keyboard.press('Control+/')
+    await settled()
+    assert.deepEqual(await place(), { panels: 1, pane: 'list-pane', expanded: 'true', height: 215, focused: control })
+    assert.equal(await view.locator('#agentReviewLabel').innerText(), 'Review 2 proposals')
+    await view.keyboard.press('Control+/')
+    await settled()
+    assert.deepEqual(await place(), { panels: 1, pane: 'sidebar', expanded: 'true', height: 215, focused: control })
+  }
+  await view.keyboard.press('Control+/')
+  await settled()
+  await push([])
+  await view.locator('#agentReview').waitFor({ state: 'detached' })
+  await view.evaluate(() => {
+    const entry = { name: 'Claude', type: 'read', noteId: 'n', sessionId: 's', at: Date.now() }
+    for (const listener of window.listeners['agent:state']) listener({ ...window.answers['AgentAPI.Get'], pending: [], activity: [entry] })
+  })
+  await view.locator('.agent-event').focus()
+  await view.keyboard.press('Control+/')
+  await settled()
+  assert.equal(await view.evaluate(() => document.activeElement.matches('.sidebar .agent-event')), true, 'focus follows an activity row')
+  await push([])
+  await view.evaluate(() => {
+    for (const listener of window.listeners['agent:state']) listener({ ...window.answers['AgentAPI.Get'], enabled: false, clients: [], pending: [] })
+  })
+  await view.keyboard.press('Control+/')
+  await settled()
+  assert.equal(await panel.count(), 0, 'no bridge and no proposals: the list has no panel')
+  await view.keyboard.press('Control+/')
+  console.log('PASS the panel follows the visible pane with its state, height and focus')
+
+  await push(['a', 'b', 'c'])
+  await settled()
+  assert.equal(await notice.count(), 0, 'arrivals with the panel in view are not announced')
+  assert.equal(await pendingButton.count(), 0)
+  for (const noNote of [true, false]) {
+    if (noNote) {
+      await view.evaluate(async () => ((await import('/src/composables/useNoteList.ts')).useNoteList().noteId.value = null))
+      await view.locator('#empty').waitFor()
+    } else await view.locator('.note-item').first().click()
+    for (const mode of [{ focus: true }, { distractionFree: true }]) {
+      await ui(mode)
+      await pendingButton.waitFor()
+      assert.equal(await pendingButton.isVisible(), true)
+      assert.equal(await pendingButton.innerText(), '3')
+      assert.equal(await pendingButton.getAttribute('aria-label'), 'Review 3 proposals')
+      assert.equal(await view.locator('#openNoteTools').isVisible(), !noNote)
+      const box = await pendingButton.boundingBox()
+      if (mode.focus) assert.ok(box.x > 900, `the button stays at the end of the toolbar, x=${box.x}`)
+      assert.equal(await notice.count(), 0, 'proposals that were already waiting are not announced')
+      await pendingButton.click()
+      await openDialog.getByRole('heading', { name: 'Agent proposals' }).waitFor()
+      await closeDialog()
+      await ui({ focus: false, distractionFree: false })
+      await pendingButton.waitFor({ state: 'detached' })
+    }
+  }
+  await view.keyboard.press('Control+/')
+  await settled()
+  assert.equal(await notice.count(), 0, 'hiding the sidebar announces nothing')
+  assert.equal(await pendingButton.count(), 0, 'the panel is in the list')
+  await view.keyboard.press('Control+/')
+  await push([])
+  console.log('PASS a toolbar button shows the pending count when the panel is hidden')
+
+  await ui({ focus: true, view: 'edit' })
+  await view.locator('.cm-content').click()
+  await view.keyboard.press('Control+End')
+  const editorFocused = () => view.evaluate(() => Boolean(document.activeElement.closest('.cm-editor')))
+  await view.evaluate(async () => (await import('/src/stores/uiStore.ts')).useUiStore().warn('Keep this warning'))
+  await push(['d'])
+  await notice.waitFor()
+  assert.match(await notice.innerText(), /Claude is waiting for your review: “title d”/)
+  assert.deepEqual(await notice.evaluate((element) => {
+    const style = getComputedStyle(element)
+    return [style.width, style.animationDuration, style.backdropFilter]
+  }), ['420px', '0.4s', 'blur(10px)'])
+  assert.equal(await notice.getAttribute('role'), 'status')
+  assert.equal(await editorFocused(), true, 'the notice takes no focus')
+  assert.equal(await openDialog.count(), 0, 'nothing opens by itself')
+  await view.keyboard.type(' still typing')
+  await view.locator('.cm-content', { hasText: 'still typing' }).waitFor()
+  await view.evaluate(async () => (await import('/src/stores/uiStore.ts')).useUiStore().notify('A normal notice'))
+  await view.getByText('A normal notice').waitFor()
+  assert.equal(await notice.count(), 1)
+  assert.equal(await view.getByRole('alert').getByText('Keep this warning').count(), 1)
+  await view.getByRole('button', { name: 'Dismiss proposal notice' }).click()
+  await notice.waitFor({ state: 'detached' })
+  assert.equal(await editorFocused(), true, 'dismissing keeps the cursor in the editor')
+  assert.equal(await view.getByText('Keep this warning').count(), 1)
+  await view.getByRole('button', { name: 'Dismiss warning' }).click()
+
+  await push(['d', 'e'])
+  await notice.waitFor()
+  await push(['d', 'e', 'f', 'g', 'h'])
+  await notice.getByText('5 proposals are waiting for your review.').waitFor()
+  assert.equal(await notice.count(), 1)
+  await notice.getByRole('button', { name: 'Review' }).click()
+  await openDialog.getByRole('heading', { name: 'Agent proposals' }).waitFor()
+  await closeDialog()
+  assert.equal(await notice.count(), 0, 'a followed notice does not return')
+
+  await push([])
+  await push(['i'])
+  await view.evaluate((proposal) => (window.answers['AgentAPI.Review'] = { ...proposal, before: 'a', after: 'b' }), entry('i'))
+  await notice.getByRole('button', { name: 'Review' }).click()
+  await openDialog.getByRole('button', { name: 'Accept change' }).waitFor()
+  assert.deepEqual(await view.evaluate(() => window.calls.filter((call) => call.name === 'AgentAPI.Review').at(-1).args), [{ id: 'i' }])
+  await closeDialog()
+
+  await push(['j'])
+  await notice.waitFor()
+  await push([])
+  await notice.waitFor({ state: 'detached' })
+  await push(['k'])
+  await notice.waitFor()
+  await view.evaluate(() => {
+    for (const listener of window.listeners['agent:state']) listener({ ...window.answers['AgentAPI.Get'], pending: [] })
+    document.querySelector('#proposalNotice .proposal-review').click()
+  })
+  await settled()
+  assert.equal(await openDialog.count(), 0, 'Review on a resolved proposal opens nothing')
+  assert.equal(await notice.count(), 0)
+  console.log('PASS a new proposal is announced without taking focus or replacing notices')
+
+  await open({ kind: 'notebookName', parentId: null })
+  const draft = openDialog.locator('input').first()
+  await draft.fill('unsaved draft')
+  await push(['l'])
+  await settled()
+  assert.equal(await notice.count(), 0, 'held while a dialog is open')
+  assert.equal(await draft.inputValue(), 'unsaved draft')
+  await view.clock.runFor(60000)
+  await closeDialog()
+  await notice.getByText('title l').waitFor()
+  await open({ kind: 'notebookName', parentId: null })
+  await notice.waitFor({ state: 'detached' })
+  assert.equal(await openDialog.locator('#proposalNotice').count(), 0, 'a visible notice stays out of dialogs')
+  await push(['l', 'm'])
+  await push(['l'])
+  await closeDialog()
+  await notice.getByText('title l').waitFor()
+  await push([])
+  await open({ kind: 'notebookName', parentId: null })
+  await push(['n'])
+  await push([])
+  await closeDialog()
+  await settled()
+  assert.equal(await notice.count(), 0, 'resolved while held: never announced')
+  await view.keyboard.press('Control+k')
+  await view.locator('#quickDialog[open]').waitFor()
+  await push(['o'])
+  await settled()
+  assert.equal(await notice.count(), 0)
+  await view.keyboard.press('Escape')
+  await notice.waitFor()
+  await ui({ focus: false })
+  await notice.waitFor({ state: 'detached' })
+  await ui({ focus: true })
+  await settled()
+  assert.equal(await notice.count(), 0, 'showing the panel retires the notice')
+  console.log('PASS dialogs keep their drafts and hold the notice until they close')
+
+  const pointAway = () => view.mouse.move(5, 5)
+  const wait = async (milliseconds) => {
+    await view.clock.runFor(milliseconds)
+    await view.waitForTimeout(30)
+    return notice.count()
+  }
+  await pointAway()
+  await push(['t1'])
+  await notice.waitFor()
+  assert.equal(await wait(9000), 1)
+  assert.equal(await wait(1500), 0, 'ten seconds')
+  await push(['t2'])
+  await notice.waitFor()
+  assert.equal(await wait(8000), 1)
+  await push(['t2', 't3'])
+  assert.equal(await wait(8000), 1, 'ten seconds from the last arrival')
+  await push(['t2', 't3', 't4'])
+  assert.equal(await wait(8000), 1)
+  await push(['t2', 't3', 't4', 't5'])
+  assert.equal(await wait(4500), 1)
+  assert.equal(await wait(2500), 0, 'thirty seconds at most')
+  await push(['u1'])
+  await notice.hover()
+  assert.equal(await wait(40000), 1, 'pointing at it stops the countdown')
+  await pointAway()
+  assert.equal(await wait(11000), 0)
+  await push(['u2'])
+  await notice.getByRole('button', { name: 'Review' }).focus()
+  await view.keyboard.press('Tab')
+  assert.equal(await wait(40000), 1, 'focusing it stops the countdown')
+  await view.locator('.cm-content').focus()
+  assert.equal(await wait(11000), 0)
+  console.log('PASS the notice lasts ten seconds, thirty at most, and waits while used')
+
+  await view.emulateMedia({ reducedMotion: 'reduce' })
+  await push(['r'])
+  await notice.waitFor()
+  const motion = await view.evaluate(() =>
+    ['#proposalNotice', '#openPendingProposals', '#agentActivity', '.notice-stack'].map((selector) => {
+      const element = document.querySelector(selector)
+      const style = element && getComputedStyle(element)
+      return style ? [style.animationName, style.transitionDuration] : null
+    }),
+  )
+  for (const value of motion) if (value) assert.deepEqual(value, ['none', '0s'])
+  await ui({ focus: false, sidebarHidden: true })
+  await view.locator('.list-pane #agentActivity').waitFor()
+  assert.equal(await view.locator('.app').evaluate((element) => getComputedStyle(element).transitionDuration), '0s')
+  await view.emulateMedia({ reducedMotion: null })
+  console.log('PASS with reduced motion nothing slides in or moves between panes')
+
+  await push([])
+  await ui({ sidebarHidden: false })
+  const palette = async () => {
+    await view.keyboard.press('Control+k')
+    await view.locator('#quickQuery').fill('>review agent')
+    await view.keyboard.press('Enter')
+  }
+  for (const run of [palette, () => view.keyboard.press('Control+Shift+A')]) {
+    await run()
+    await view.getByText('No agent proposals are waiting.').waitFor()
+    assert.equal(await openDialog.count(), 0)
+    await push(['s'])
+    await run()
+    await openDialog.getByRole('heading', { name: 'Agent proposals' }).waitFor()
+    await closeDialog()
+    await push([])
+  }
+  console.log('PASS Review agent proposals opens the list or says there are none')
+
+  const contrast = () =>
+    view.evaluate(() => {
+      const light = (value) => {
+        const [r, g, b] = value.match(/[\d.]+/g).slice(0, 3).map((part) => part / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+      }
+      const probe = document.body.appendChild(document.createElement('div'))
+      const color = (name) => {
+        probe.style.color = `var(${name})`
+        return getComputedStyle(probe).color
+      }
+      const ratios = []
+      for (const ink of ['--agent-read-ink', '--agent-write-ink'])
+        for (const background of ['--paper', '--list', '--sidebar', '--hover', '--nav-hover', '--selected']) {
+          const [a, b] = [light(color(ink)), light(color(background))]
+          ratios.push([ink, background, (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)])
+        }
+      probe.remove()
+      return ratios
+    })
+  await view.goto(visibilityURL('shots'))
+  await view.locator('#agentReview').waitFor()
+  const dot = view.getByRole('img', { name: 'Unread agent change' })
+  await dot.waitFor()
+  for (const colorScheme of ['light', 'dark']) {
+    await view.emulateMedia({ colorScheme })
+    for (const theme of ['system', colorScheme]) {
+      await view.evaluate(async (theme) => (await import('/src/composables/useTheme.ts')).useTheme().setTheme(theme), theme)
+      for (const [ink, background, ratio] of await contrast())
+        assert.ok(ratio >= 3, `${colorScheme}/${theme} ${ink} on ${background} is ${ratio.toFixed(2)}`)
+    }
+    await ui({ focus: false, sidebarHidden: false })
+    await push([])
+    await push([`${colorScheme}1`, `${colorScheme}2`])
+    const color = await dot.evaluate((element) => getComputedStyle(element).backgroundColor)
+    const capture = async (name) => {
+      await view.waitForTimeout(450)
+      if (process.env.SHOTS) await view.screenshot({ path: `${process.env.SHOTS}/${name}-${colorScheme}.png` })
+    }
+    await capture('sidebar')
+    await ui({ sidebarHidden: true })
+    await capture('hidden-sidebar')
+    await push([])
+    await ui({ focus: true })
+    await push([`${colorScheme}3`, `${colorScheme}4`])
+    await notice.waitFor()
+    assert.equal(await pendingButton.evaluate((element) => getComputedStyle(element).color), color, 'dot and button share the color')
+    await capture('focus')
+    await ui({ focus: false, distractionFree: true })
+    await capture('distraction-free')
+    await ui({ distractionFree: false, sidebarHidden: false })
+  }
+  assert.deepEqual(pageErrors, [])
+  console.log('PASS agent colors keep 3:1 contrast in both themes')
+
+  const current = view.locator('.note-item[data-note="n"]')
+  await current.click()
+  await view.locator('.cm-content', { hasText: 'Changelog' }).waitFor()
+  await view.evaluate(() => {
+    const notes = window.answers['LibraryAPI.LoadLibrary'].notes
+    const active = notes.find((note) => note.id === 'n')
+    Object.assign(active, { body: active.body + '\n\nAgent addition', agentUnread: true, updatedAt: Date.now() })
+    window.answers['LibraryAPI.MarkNoteAgentUnread'] = ({ unread }) => {
+      active.agentUnread = unread
+      return active
+    }
+    window.answers['LibraryAPI.SaveNoteEdit'] = ({ edit }) => new Promise((resolve) => {
+      window.finishSavingActiveNote = () => {
+        Object.assign(active, edit)
+        resolve({ note: active })
+      }
+    })
+    for (const listener of window.listeners['library:changed']) listener()
+  })
+  await view.locator('.cm-content', { hasText: 'Agent addition' }).waitFor()
+  const activeDot = current.locator('.note-unread-dot')
+  await activeDot.waitFor()
+  assert.deepEqual(await activeDot.evaluate((element) => {
+    const style = getComputedStyle(element)
+    return [style.width, style.height, style.top, style.right]
+  }), ['8px', '8px', '14px', '12px'])
+  await view.locator('.cm-content').click()
+  await view.keyboard.press('Control+End')
+  await view.keyboard.type(' with my edit')
+  await current.click()
+  await view.waitForFunction(() => Boolean(window.finishSavingActiveNote))
+  assert.equal(await activeDot.count(), 1, 'the marker waits for the draft save')
+  await view.evaluate(() => window.finishSavingActiveNote())
+  await activeDot.waitFor({ state: 'detached' })
+  assert.equal(await current.getAttribute('aria-pressed'), 'true')
+  assert.equal(await view.locator('.cm-content', { hasText: 'Agent addition with my edit' }).count(), 1)
+  console.log('PASS clicking the open note acknowledges agent changes without switching notes')
+
+  await view.evaluate(() => {
+    const schedule = window.setTimeout
+    const cancel = window.clearTimeout
+    window.noticeTimers = new Set()
+    window.setTimeout = (callback, delay, ...args) => {
+      const id = schedule(callback, delay, ...args)
+      if (delay === 10000) window.noticeTimers.add(id)
+      return id
+    }
+    window.clearTimeout = (id) => {
+      window.noticeTimers.delete(id)
+      cancel(id)
+    }
+  })
+  await ui({ focus: true })
+  await push(['unmount'])
+  await notice.waitFor()
+  const timers = await view.evaluate(() => {
+    const before = window.noticeTimers.size
+    document.querySelector('#app').__vue_app__.unmount()
+    return [before, window.noticeTimers.size]
+  })
+  assert.deepEqual(timers, [1, 0], 'unmount cancels the live proposal timer')
+  console.log('PASS the proposal timer is canceled on unmount')
 } finally {
   await browser?.close()
   await server.close()

@@ -28,7 +28,7 @@ export function useNoteList() {
     syncCollection,
     refreshVisible,
   } = useNoteScope()
-  const { flushSave, applyServerNote } = useNoteSave()
+  const { flushSave, applyServerNote, saveStatus } = useNoteSave()
   const { fail, attempt } = useNotices()
   const ui = useUiStore()
   const refs = storeToRefs(list)
@@ -106,10 +106,18 @@ export function useNoteList() {
   }
 
   function selectNote(id: string) {
-    void flushSave()
+    const acknowledge = list.noteId === id && library.findNote(id)?.agentUnread
+    const saved = flushSave()
     list.clearSelection()
     list.noteId = id
     ui.rememberNote(id)
+    if (acknowledge)
+      void saved
+        .then(() => {
+          if (list.noteId === id && saveStatus.value !== 'failed')
+            return markRead(id)
+        })
+        .catch(() => undefined)
   }
 
   function handleNoteSelect(id: string, event: MouseEvent) {

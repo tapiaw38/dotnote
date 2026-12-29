@@ -3,6 +3,7 @@ import { useLibrary } from '../../composables/useLibrary'
 import { useNoteList } from '../../composables/useNoteList'
 import { useNoteSave } from '../../composables/useNoteSave'
 import { useEditorSettings } from '../../composables/useEditorSettings'
+import { useAgent } from '../../composables/useAgent'
 import { useFolderSync } from '../../composables/useFolderSync'
 import { useSettings } from '../../composables/useSettings'
 import { computed, nextTick, ref, reactive } from 'vue'
@@ -28,6 +29,7 @@ import WindowControls from './WindowControls.vue'
 
 const store = reactive({ ...useLibrary(), ...useNoteList(), ...useNoteSave() })
 const ui = useUiStore()
+const agent = reactive(useAgent())
 const preferences = reactive(useSettings())
 const settings = reactive(useEditorSettings())
 const sync = reactive(useFolderSync())
@@ -192,6 +194,18 @@ const views: { id: EditorView; label: string; title: string; icon: string }[] =
           </button>
         </div>
         <div class="toolbar-actions">
+          <button
+            v-if="agent.agent.pending.length && !agent.panelInView"
+            id="openPendingProposals"
+            type="button"
+            class="icon-button pending-proposals"
+            :title="agent.reviewLabel"
+            :aria-label="agent.reviewLabel"
+            @click="run('reviewProposals')"
+          >
+            <UiIcon name="agent" />
+            <span aria-hidden="true">{{ agent.agent.pending.length }}</span>
+          </button>
           <button
             id="openNoteTools"
             ref="toolsButton"

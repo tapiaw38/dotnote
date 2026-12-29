@@ -1,3 +1,4 @@
+import type { AgentMark } from '../../types/agent'
 import type { Note, SearchTerm } from '../../types/library'
 
 export type NoteCardProps = {
@@ -10,7 +11,7 @@ export type NoteCardProps = {
   selected: boolean
   bulkSelected?: boolean
   dateValue: number
-  agentMark?: 'read' | 'write'
+  agentMark?: AgentMark
   dragging?: boolean
   dropMark?: 'before' | 'after'
 }

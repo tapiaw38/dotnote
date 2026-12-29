@@ -2,11 +2,12 @@ import { defineStore } from 'pinia'
 import type { AgentService } from '../services/agent/agentService'
 import type {
   AgentConfigureInput,
+  AgentMark,
   AgentPanelLayout,
   AgentState,
 } from '../types/agent'
 
-const highlightWindow = 9000
+const highlightWindow = 1600
 const minHeight = 72
 let unsubscribe: (() => void) | undefined
 let highlightTimer: ReturnType<typeof setTimeout> | undefined
@@ -31,10 +32,12 @@ export const useAgentStore = (agentService: AgentService) =>
   defineStore('agent', {
     state: () => ({
       agent: emptyState(),
-      panel: { expanded: false, height: 180 } as AgentPanelLayout,
+      panel: { expanded: false, height: 199 } as AgentPanelLayout,
       now: Date.now(),
       busy: false,
       message: '',
+      knownProposals: null as string[] | null,
+      arrivals: [] as string[],
     }),
     getters: {
       visible: (state) => state.agent.enabled || state.agent.pending.length > 0,
@@ -49,8 +52,8 @@ export const useAgentStore = (agentService: AgentService) =>
         const count = state.agent.pending.length
         return `Review ${count} ${count === 1 ? 'proposal' : 'proposals'}`
       },
-      highlights: (state): Map<string, 'read' | 'write'> => {
-        const marks = new Map<string, 'read' | 'write'>()
+      highlights: (state): Map<string, AgentMark> => {
+        const marks = new Map<string, AgentMark>()
         for (const entry of state.agent.activity) {
           if (
             entry.noteId &&
@@ -58,20 +61,35 @@ export const useAgentStore = (agentService: AgentService) =>
             state.now - entry.at < highlightWindow &&
             !marks.has(entry.noteId)
           )
-            marks.set(entry.noteId, entry.type === 'read' ? 'read' : 'write')
+            marks.set(entry.noteId, {
+              kind: entry.type === 'read' ? 'read' : 'write',
+              at: entry.at,
+            })
         }
         return marks
       },
     },
     actions: {
       apply(state: AgentState) {
+        const ids = state.pending.map((proposal) => proposal.id)
+        const known = this.knownProposals && new Set(this.knownProposals)
+        const held = new Set(this.arrivals)
+        this.knownProposals = ids
         this.agent = state
+        this.arrivals = ids.filter(
+          (id) => held.has(id) || (known && !known.has(id)),
+        )
         this.now = Date.now()
         clearTimeout(highlightTimer)
         highlightTimer = setTimeout(
           () => (this.now = Date.now()),
           highlightWindow + 100,
         )
+      },
+      takeArrivals() {
+        const arrivals = this.arrivals
+        this.arrivals = []
+        return arrivals
       },
       async load() {
         this.apply(await agentService.state())

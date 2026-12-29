@@ -50,6 +50,8 @@
   --error-ink: #ffb7c8;
   --agent-added-bg: #1b4632;
   --agent-removed-bg: #4d232c;
+  --agent-read-ink: #65cfb2;
+  --agent-write-ink: #ec9f11;
   --success-bg: #1f3a2b;
   --success-ink: #a9e6c3;
   --info-bg: #22344a;
@@ -128,6 +130,8 @@
   --error-ink: #8c1f36;
   --agent-added-bg: #d3f0dd;
   --agent-removed-bg: #fbdcde;
+  --agent-read-ink: #0f7a66;
+  --agent-write-ink: #a35d00;
   --success-bg: #e2f5e9;
   --success-ink: #17603a;
   --info-bg: #e3eefb;

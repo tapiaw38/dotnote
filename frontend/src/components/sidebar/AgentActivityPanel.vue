@@ -25,6 +25,7 @@ const {
     <div
       v-show="agent.expanded"
       id="agentResize"
+      data-agent-control="resize"
       class="agent-resize"
       role="separator"
       aria-orientation="horizontal"
@@ -39,6 +40,7 @@ const {
     ></div>
     <button
       id="agentToggle"
+      data-agent-control="toggle"
       class="agent-head"
       type="button"
       :aria-expanded="agent.expanded"
@@ -58,51 +60,60 @@ const {
       <span class="sidebar-chevron" aria-hidden="true"></span>
     </button>
     <div v-if="agent.agent.pending.length" id="agentQueue" class="agent-queue">
-      <button id="agentReview" type="button" @click="review">
+      <button
+        id="agentReview"
+        data-agent-control="review"
+        type="button"
+        @click="review"
+      >
         <UiIcon name="file-text" />
         <span id="agentReviewLabel" aria-live="polite">{{
           agent.reviewLabel
         }}</span>
       </button>
     </div>
-    <div
-      v-show="agent.expanded"
-      id="agentSessions"
-      class="agent-sessions"
-      :style="{ height: `${agent.panel.height}px` }"
-    >
+    <Transition name="agent-history">
       <div
-        v-for="session in agent.sessions"
-        :key="session.id"
-        class="agent-session"
+        v-show="agent.expanded"
+        id="agentSessions"
+        class="agent-sessions"
+        :inert="!agent.expanded"
+        :style="{ '--agent-history-height': `${agent.panel.height}px` }"
       >
-        <div class="agent-session-title" :title="session.title">
-          <UiIcon
-            name="agent"
-            class="agent-client-icon"
-            :style="{ color: agentClientColor(session.clientName) }"
-          />
-          <span>{{ session.title }}</span>
-        </div>
-        <button
-          v-for="row in session.rows"
-          :key="row.key"
-          type="button"
-          class="agent-event"
-          :class="`agent-${row.type}`"
-          :title="`${row.label}: ${row.title}`"
-          @click="openNote(row.noteId)"
+        <div
+          v-for="session in agent.sessions"
+          :key="session.id"
+          class="agent-session"
         >
-          <UiIcon :name="row.icon" />
-          <span class="agent-event-title">{{ row.title }}</span>
-          <time
-            class="agent-event-time"
-            :datetime="new Date(row.at).toISOString()"
-            >{{ agentAgo(row.at, agent.now) }}</time
+          <div class="agent-session-title" :title="session.title">
+            <UiIcon
+              name="agent"
+              class="agent-client-icon"
+              :style="{ color: agentClientColor(session.clientName) }"
+            />
+            <span>{{ session.title }}</span>
+          </div>
+          <button
+            v-for="row in session.rows"
+            :key="row.key"
+            type="button"
+            class="agent-event"
+            :data-agent-control="row.key"
+            :class="`agent-${row.type}`"
+            :title="`${row.label}: ${row.title}`"
+            @click="openNote(row.noteId)"
           >
-        </button>
-        <p v-if="!session.rows.length" class="agent-empty">No activity yet</p>
+            <UiIcon :name="row.icon" />
+            <span class="agent-event-title">{{ row.title }}</span>
+            <time
+              class="agent-event-time"
+              :datetime="new Date(row.at).toISOString()"
+              >{{ agentAgo(row.at, agent.now) }}</time
+            >
+          </button>
+          <p v-if="!session.rows.length" class="agent-empty">No activity yet</p>
+        </div>
       </div>
-    </div>
+    </Transition>
   </section>
 </template>
