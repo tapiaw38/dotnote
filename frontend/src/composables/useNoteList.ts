@@ -37,6 +37,7 @@ export function useNoteList() {
 
   function setSearch(value: string) {
     list.search = value
+    list.keptNoteId = null
     clearTimeout(searchTimer)
     searchTimer = setTimeout(
       () => void scope.refreshVisible().catch(notices.fail),

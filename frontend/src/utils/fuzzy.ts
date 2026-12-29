@@ -8,6 +8,8 @@ function foldAccents(text: string) {
     .toLocaleLowerCase()
 }
 
+const fallbackPenalty = 1_000_000
+
 export function fuzzyMatch(text: string, query: string): FuzzyMatch | null {
   const target = [...text.toLocaleLowerCase()]
   const needle = [...query.toLocaleLowerCase().replace(/\s+/g, '')]
@@ -38,6 +40,7 @@ export function quickMatch<T extends QuickEntry>(
   entries: T[],
   query: string,
   limit = 20,
+  fallback?: (entry: T) => string | undefined,
 ): T[] {
   const words = foldAccents(query.trim()).split(/\s+/).filter(Boolean)
 
@@ -56,8 +59,14 @@ export function quickMatch<T extends QuickEntry>(
     return total
   }
 
+  function rank(entry: T) {
+    const own = score(entry.label)
+    const other = Number.isFinite(own) ? undefined : fallback?.(entry)
+    return other ? fallbackPenalty + score(other) : own
+  }
+
   return entries
-    .map((entry) => ({ entry, score: score(entry.label) }))
+    .map((entry) => ({ entry, score: rank(entry) }))
     .filter((match) => Number.isFinite(match.score))
     .sort((a, b) => a.score - b.score)
     .slice(0, limit)

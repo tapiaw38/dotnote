@@ -544,7 +544,7 @@ const now=Date.now();
 const note=(id,notebookId,title,extra={})=>({id,notebookId,title,body:'text of '+title,tags:[],status:'Active',updatedAt:now,...extra});
 const lib={
  notebooks:[{id:'inbox',name:'Inbox'},{id:'projects',name:'Projects'},{id:'website',name:'Website',parentId:'projects',icon:'🌐'},{id:'empty',name:'Archive'}],
- notes:[note('a','inbox','Draft idea'),note('b','website','Landing'),note('c','website','Pricing',{updatedAt:now-1}),note('d','website','Old',{deletedAt:now}),note('e','projects','Roadmap')],
+ notes:[note('a','inbox','Draft idea'),note('z','inbox','Unread by agent',{updatedAt:now-5,agentUnread:true}),note('b','website','Landing'),note('c','website','Pricing',{updatedAt:now-1}),note('d','website','Old',{deletedAt:now}),note('e','projects','Roadmap')],
  templates:[]};
 const keys={newNote:'Ctrl+N',templates:'Ctrl+T',quick:'Ctrl+K',settings:'Ctrl+,',preview:'Ctrl+E',split:'Ctrl+P',sidebar:'Ctrl+/',focus:'Ctrl+Shift+D',search:'Ctrl+F'};
 const settings={order:'updated-desc',fontSize:14,previewFontSize:14,fontFamily:'mono',fontWeight:'400',lineHeight:1.6,wrap:true,statusBars:true,
@@ -555,6 +555,7 @@ window.go=new Proxy({},{get:()=>new Proxy({},{get:(_,api)=>new Proxy({},{get:(_,
   if(api==='LibraryAPI') window.noteCalls.push({method:m,args});
   if(m==='LoadLibrary') return {data:structuredClone(lib)};
   if(m==='SearchNotes') return {data:lib.notes.filter((n)=>!n.deletedAt&&(!args[0].notebookId||inBook(args[0].notebookId).includes(n.notebookId)))};
+  if(m==='SaveNoteEdit'){const found=lib.notes.find((n)=>n.id===args[0].id);Object.assign(found,args[0].edit,{updatedAt:found.updatedAt+1});return {data:{note:structuredClone(found)}}}
   if(m==='MoveNote'){const found=lib.notes.find((n)=>n.id===args[0].id);found.notebookId=args[0].notebookId;return {data:structuredClone(found)}}
   if(m==='GetWorkspaceSettings') return {data:structuredClone(settings)};
   if(m==='UpdateWorkspaceSettings'){
@@ -674,6 +675,157 @@ async function checkGoToNotebook(browser, theme) {
     `${assigned.message} ${JSON.stringify(byShortcut)}`,
   )
   report(errors.length === 0, `[${theme}] go to notebook has no page errors`, errors.slice(0, 2).join('; '))
+  await context.close()
+}
+
+const notebookRows = (page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll('#quickResults .quick-result')].map((row) => ({
+      name: row.querySelector('.quick-label').textContent.trim(),
+      path: row.querySelector('.quick-detail')?.textContent.trim(),
+      count: row.querySelector('.quick-count')?.textContent.trim(),
+      icon: Boolean(row.querySelector('.quick-label .lucide-icon, .quick-label .book-icon, .quick-label .ui-icon')),
+    })),
+  )
+
+async function pickNotebook(page, name, key = 'Enter') {
+  await page.keyboard.press('Control+Shift+O')
+  await page.locator('#quickQuery').fill(`/${name}`)
+  await page.keyboard.press(key)
+  await page.waitForTimeout(350)
+}
+
+const listState = (page) =>
+  page.evaluate(async () => {
+    const list = (await import('/src/composables/useNoteList.ts')).useNoteList()
+    return {
+      title: document.querySelector('#scopeTitle')?.textContent.trim(),
+      editor: document.querySelector('#title')?.value ?? null,
+      cards: [...document.querySelectorAll('.note-item-title')].map((item) => item.textContent.trim()),
+      workspace: list.workspaceId.value,
+      paletteOpen: Boolean(document.querySelector('#quickDialog[open]')),
+      moves: window.noteCalls.filter((call) => call.method === 'MoveNote').map((call) => call.args[0]),
+      read: window.noteCalls.filter((call) => call.method === 'MarkNoteAgentUnread').length,
+      unread: document.querySelector('#unreadCount')?.textContent.trim(),
+    }
+  })
+
+async function checkNotebookRows(browser, theme) {
+  const { context, page, errors } = await openNotebookPage(browser, theme)
+  await saveNotebookShortcut(page, 'Ctrl+Shift+O')
+  await page.keyboard.press('Control+/')
+  await page.keyboard.press('Control+Shift+O')
+  const rows = await notebookRows(page)
+  const website = rows.find((row) => row.name.endsWith('Website'))
+  const archive = rows.find((row) => row.name === 'Archive')
+  report(
+    website?.path === 'Projects › Website' && website.count === '2' && website.icon && archive?.count === '0' && archive.icon,
+    `[${theme}] notebook rows show icon, path and note count`,
+    JSON.stringify(rows),
+  )
+  const hint = await page.locator('#quickDialog .dialog-hint').last().innerText()
+  report(
+    ['Enter Open', 'Ctrl+Enter Workspace', 'Shift+Enter Move note'].every((part) => hint.includes(part)),
+    `[${theme}] the footer lists the notebook keys`,
+    hint,
+  )
+
+  await page.locator('#quickQuery').fill('/proj')
+  const filtered = await paletteState(page)
+  report(
+    filtered.labels.join('|') === 'Projects|🌐 Website' && filtered.selected === 'Projects',
+    `[${theme}] notebooks filter by name first and then by path`,
+    JSON.stringify(filtered.labels),
+  )
+  await page.locator('#quickQuery').fill('proj')
+  const general = await paletteState(page)
+  report(
+    general.labels.includes('Projects') && !general.labels.includes('🌐 Website'),
+    `[${theme}] the general search does not match notebook paths`,
+    JSON.stringify(general.labels),
+  )
+  await page.locator('#quickQuery').fill('draft')
+  await page.keyboard.press('Shift+Enter')
+  await page.waitForTimeout(350)
+  const note = await listState(page)
+  report(
+    !note.paletteOpen && note.editor === 'Draft idea' && note.moves.length === 0,
+    `[${theme}] Shift+Enter on a note opens it like Enter`,
+    JSON.stringify(note),
+  )
+
+  await pickNotebook(page, 'website')
+  const opened = await listState(page)
+  report(
+    !opened.paletteOpen && opened.title === 'Website' && opened.cards.join('|') === 'Landing|Pricing',
+    `[${theme}] Enter opens the notebook in the list`,
+    JSON.stringify(opened),
+  )
+  await pickNotebook(page, 'projects', 'Control+Enter')
+  const workspace = await listState(page)
+  report(
+    !workspace.paletteOpen && workspace.workspace === 'projects',
+    `[${theme}] Ctrl+Enter opens the notebook as a workspace`,
+    JSON.stringify(workspace),
+  )
+  report(errors.length === 0, `[${theme}] notebook rows have no page errors`, errors.slice(0, 2).join('; '))
+  await context.close()
+}
+
+async function checkMoveFromSearch(browser, theme) {
+  const { context, page, errors } = await openNotebookPage(browser, theme)
+  await saveNotebookShortcut(page, 'Ctrl+Shift+O')
+  await pickNotebook(page, 'inbox')
+  await page.locator('.note-item', { hasText: 'Draft idea' }).click()
+  await page.waitForTimeout(200)
+  const before = await listState(page)
+  await pickNotebook(page, 'website', 'Shift+Enter')
+  const moved = await listState(page)
+  report(
+    !moved.paletteOpen && moved.title === 'Inbox' && moved.editor === 'Draft idea' &&
+      JSON.stringify(moved.moves) === JSON.stringify([{ id: 'a', notebookId: 'website' }]) &&
+      moved.cards.join('|') === 'Unread by agent',
+    `[${theme}] Shift+Enter moves the open note and keeps it open`,
+    JSON.stringify(moved),
+  )
+  report(
+    moved.read === before.read && moved.unread === before.unread && moved.unread === '1',
+    `[${theme}] moving from the search marks no unread note as read`,
+    JSON.stringify({ before: before.unread, after: moved.unread, calls: moved.read }),
+  )
+  await page.locator('.cm-content').click()
+  await page.keyboard.type('still here ')
+  await page.waitForTimeout(1500)
+  const saved = await listState(page)
+  const saves = await page.evaluate(() => window.noteCalls.filter((call) => call.method === 'SaveNoteEdit').length)
+  report(
+    saves > 0 && saved.editor === 'Draft idea' && saved.read === 0,
+    `[${theme}] the moved note stays open after it is edited and saved`,
+    JSON.stringify({ saves, editor: saved.editor, read: saved.read }),
+  )
+
+  await pickNotebook(page, 'archive')
+  await pickNotebook(page, 'website', 'Shift+Enter')
+  const none = await listState(page)
+  report(
+    none.paletteOpen && none.editor === null && none.moves.length === 1,
+    `[${theme}] Shift+Enter without an open note does nothing`,
+    JSON.stringify(none),
+  )
+  await page.keyboard.press('Escape')
+  for (const collection of ['#openTrash', '#openTemplates']) {
+    await page.locator(collection).click()
+    await page.waitForTimeout(250)
+    await pickNotebook(page, 'website', 'Shift+Enter')
+    const inside = await listState(page)
+    report(
+      inside.paletteOpen && inside.moves.length === 1,
+      `[${theme}] Shift+Enter does nothing from ${collection}`,
+      JSON.stringify(inside.moves),
+    )
+    await page.keyboard.press('Escape')
+  }
+  report(errors.length === 0, `[${theme}] moving from the search has no page errors`, errors.slice(0, 2).join('; '))
   await context.close()
 }
 
@@ -1097,6 +1249,8 @@ async function main() {
       )
       await context.close()
       await checkGoToNotebook(browser, theme)
+      await checkNotebookRows(browser, theme)
+      await checkMoveFromSearch(browser, theme)
     }
     await browser.close()
   } finally {

@@ -25,6 +25,7 @@ export const useNoteListStore = (service: Pick<LibraryService, 'search'>) =>
     const collection = ref<Collection>(null)
     const collectionId = ref<string | null>(null)
     const noteId = ref<string | null>(null)
+    const keptNoteId = ref<string | null>(null)
     const selection = ref<string[]>([])
     const selectionAnchor = ref<string | null>(null)
     const bulkUndo = ref<{ label: string; notes: Note[] } | null>(null)
@@ -148,6 +149,7 @@ export const useNoteListStore = (service: Pick<LibraryService, 'search'>) =>
       collection,
       collectionId,
       noteId,
+      keptNoteId,
       selection,
       selectionAnchor,
       bulkUndo,

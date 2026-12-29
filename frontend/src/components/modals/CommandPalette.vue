@@ -10,7 +10,8 @@ const dialog = ref<HTMLDialogElement | null>(null)
 const input = ref<HTMLInputElement | null>(null)
 const query = ref(modal.quickQuery)
 const index = ref(0)
-const { visible, completeGoal } = useCommandPaletteEntries(query)
+const { visible, showsNotebooks, completeGoal } =
+  useCommandPaletteEntries(query)
 
 watch(
   () => query.value,
@@ -34,11 +35,13 @@ watch(
   },
 )
 
-function choose(at: number, alternate = false) {
+function choose(at: number, alternate = false, secondary = false) {
   const entry = visible.value[at]
   if (!entry) return
   if (alternate && entry.alternative) entry.alternative()
-  else entry.open()
+  else if (secondary && entry.secondary) {
+    if (!entry.secondary()) return
+  } else entry.open()
   void completeGoal('quick')
 }
 
@@ -46,7 +49,7 @@ function onKeyDown(event: KeyboardEvent) {
   if (event.isComposing) return
   if (event.key === 'Enter') {
     event.preventDefault()
-    choose(index.value, event.ctrlKey || event.metaKey)
+    choose(index.value, event.ctrlKey || event.metaKey, event.shiftKey)
   } else if (event.key === 'Escape') {
     event.preventDefault()
     modal.closeQuick()
@@ -117,7 +120,10 @@ onBeforeUnmount(() => dialog.value?.close())
           >
             <span>
               <span class="quick-label">
-                <NotebookIcon v-if="entry.icon" :icon="entry.icon" />
+                <NotebookIcon
+                  v-if="entry.icon || entry.count !== undefined"
+                  :icon="entry.icon"
+                />
                 {{ entry.label }}
               </span>
               <small v-if="entry.detail" class="quick-detail">{{
@@ -127,12 +133,19 @@ onBeforeUnmount(() => dialog.value?.close())
                 {{ entry.altHint }}
               </small>
             </span>
+            <span v-if="entry.count !== undefined" class="quick-count">{{
+              entry.count
+            }}</span>
             <span class="quick-kind">{{ entry.kind }}</span>
           </div>
         </template>
         <p v-if="!visible.length" class="dialog-hint">No matches.</p>
       </div>
-      <p class="dialog-hint">
+      <p v-if="showsNotebooks" class="dialog-hint">
+        ↑ ↓ Navigate · Enter Open · Ctrl+Enter Workspace · Shift+Enter Move note
+        · Esc Close
+      </p>
+      <p v-else class="dialog-hint">
         Try `&gt;` commands · `#` tags · `@` headings · `[]` to-dos · `/`
         notebooks · ↑ ↓ Navigate · Enter Open · Esc Close
       </p>

@@ -60,6 +60,7 @@
 .quick-result:hover { background: var(--hover); }
 .quick-result[aria-selected='true'] { background: var(--selected); }
 .quick-kind { color: var(--muted); flex-shrink: 0; font-size: 11px; }
+.quick-count { margin-inline-start: auto; color: var(--muted); flex-shrink: 0; font-size: 11px; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 6px; }
 .dialog-actions button, .primary { padding: 4px 9px; border: 1px solid var(--line); border-radius: 4px; background: var(--list); }
 .dialog-actions .primary, .primary { background: var(--accent); color: var(--primary-ink); border-color: var(--accent); }

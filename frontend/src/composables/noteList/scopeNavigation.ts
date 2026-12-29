@@ -20,6 +20,7 @@ export function useScopeNavigation(deps: Deps) {
   async function changeScope(change: () => void) {
     await flushSave()
     list.clearSelection()
+    list.keptNoteId = null
     change()
     await attempt(refreshVisible)
   }

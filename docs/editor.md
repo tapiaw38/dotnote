@@ -63,3 +63,7 @@
 - Pasting never makes a request. `urlPaste.ts` only offers options, and nothing is fetched until one is chosen. The options do not take focus until Alt+Enter; Tab and the arrows walk them, and choosing one or Escape returns to the editor.
 - The tooltip must survive transactions that do not change the text, or it is rebuilt and loses the focus.
 - The pasted range follows later edits. The replacement is dropped if the address changed or another note is open.
+
+## Moving the open note from the search
+
+- Shift+Enter on a notebook moves the open note and keeps it open, although it leaves the note list. The list is refreshed again after every autosave and would open its first note, marking it as read, so the moved note is retained until the scope or the search changes. The note's notebook dropdown does not retain it.
