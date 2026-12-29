@@ -4,6 +4,10 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Fixed
+
+- When an agent reads or writes a note, its colored bar in the note list, teal for reading and amber for writing, stays whole for about nine seconds again and then fades out quickly. Since 0.6.2 it lasted under two seconds, and when the agent's update arrived late it showed up half faded or not at all. The nine seconds now count from when the bar appears. With reduced motion the bar appears without its entrance animation.
+
 ## [0.6.4] - 2026-12-29
 
 ### Added

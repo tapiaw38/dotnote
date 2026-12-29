@@ -73,19 +73,19 @@
 .agent-event-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .agent-event-time { flex: 0 0 auto; font-variant-numeric: tabular-nums; opacity: .6; }
 .agent-empty { margin: 0; padding: 2px 14px 0; color: var(--panel-muted); opacity: .7; }
-.note-agent-flash { position: absolute; inset: 0 auto 0 0; width: 5px; opacity: 0; pointer-events: none; animation: note-agent-flash 1600ms ease-out both; }
+.note-agent-flash { position: absolute; inset: 0 auto 0 0; width: 5px; opacity: 0; pointer-events: none; animation: note-agent-flash 9000ms ease-out both; }
 .note-item.agent-read .note-agent-flash { background: var(--agent-read-ink); }
 .note-item.agent-write .note-agent-flash { background: var(--agent-write-ink); }
 @keyframes note-agent-flash {
   from { opacity: 0; transform: scaleY(.4); }
-  15% { opacity: 1; transform: scaleY(1); }
-  65% { opacity: 1; }
+  2% { opacity: 1; transform: scaleY(1); }
+  94% { opacity: 1; }
   to { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .note-agent-flash { animation-name: note-agent-flash-fade; }
 }
-@keyframes note-agent-flash-fade { 0%, 65% { opacity: 1; } to { opacity: 0; } }
+@keyframes note-agent-flash-fade { 0%, 94% { opacity: 1; } to { opacity: 0; } }
 .text-diff { max-height: 42vh; }
 .text-diff section + section { margin-top: 8px; padding-top: 4px; border-top: 1px solid var(--line); }
 .text-diff h3 { margin: 4px 0; color: var(--muted); font: 600 12px var(--ui-font); }

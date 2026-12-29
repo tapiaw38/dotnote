@@ -1,13 +1,15 @@
 import { defineStore } from 'pinia'
 import type { AgentService } from '../services/agent/agentService'
 import type {
+  AgentActivity,
   AgentConfigureInput,
   AgentMark,
   AgentPanelLayout,
   AgentState,
 } from '../types/agent'
 
-const highlightWindow = 1600
+const highlightWindow = 9000
+const highlightTypes = ['read', 'write', 'accepted']
 const minHeight = 72
 let unsubscribe: (() => void) | undefined
 let highlightTimer: ReturnType<typeof setTimeout> | undefined
@@ -28,6 +30,34 @@ const emptyState = (): AgentState => ({
   activity: [],
 })
 
+const highlightKey = (entry: AgentActivity) =>
+  `${entry.noteId}|${entry.type}|${entry.at}`
+
+const highlightable = (entry: AgentActivity) =>
+  Boolean(entry.noteId) && highlightTypes.includes(entry.type)
+
+function trackShownHighlights(
+  activity: AgentActivity[],
+  previous: Record<string, number>,
+  now: number,
+) {
+  const shown: Record<string, number> = {}
+  for (const entry of activity.filter(highlightable)) {
+    const key = highlightKey(entry)
+    const since =
+      previous[key] ?? (now - entry.at < highlightWindow ? now : undefined)
+    if (since !== undefined) shown[key] = since
+  }
+  return shown
+}
+
+function nextHighlightExpiry(shown: Record<string, number>, now: number) {
+  const expiries = Object.values(shown)
+    .map((since) => since + highlightWindow)
+    .filter((expiry) => expiry > now)
+  return expiries.length ? Math.min(...expiries) : undefined
+}
+
 export const useAgentStore = (agentService: AgentService) =>
   defineStore('agent', {
     state: () => ({
@@ -38,6 +68,7 @@ export const useAgentStore = (agentService: AgentService) =>
       message: '',
       knownProposals: null as string[] | null,
       arrivals: [] as string[],
+      shownHighlights: {} as Record<string, number>,
     }),
     getters: {
       visible: (state) => state.agent.enabled || state.agent.pending.length > 0,
@@ -55,10 +86,11 @@ export const useAgentStore = (agentService: AgentService) =>
       highlights: (state): Map<string, AgentMark> => {
         const marks = new Map<string, AgentMark>()
         for (const entry of state.agent.activity) {
+          const since = state.shownHighlights[highlightKey(entry)]
           if (
             entry.noteId &&
-            ['read', 'write', 'accepted'].includes(entry.type) &&
-            state.now - entry.at < highlightWindow &&
+            since !== undefined &&
+            state.now - since < highlightWindow &&
             !marks.has(entry.noteId)
           )
             marks.set(entry.noteId, {
@@ -80,10 +112,23 @@ export const useAgentStore = (agentService: AgentService) =>
           (id) => held.has(id) || (known && !known.has(id)),
         )
         this.now = Date.now()
+        this.shownHighlights = trackShownHighlights(
+          state.activity,
+          this.shownHighlights,
+          this.now,
+        )
+        this.scheduleHighlightExpiry()
+      },
+      scheduleHighlightExpiry() {
         clearTimeout(highlightTimer)
+        const expiry = nextHighlightExpiry(this.shownHighlights, Date.now())
+        if (expiry === undefined) return
         highlightTimer = setTimeout(
-          () => (this.now = Date.now()),
-          highlightWindow + 100,
+          () => {
+            this.now = Date.now()
+            this.scheduleHighlightExpiry()
+          },
+          expiry - Date.now() + 50,
         )
       },
       takeArrivals() {
