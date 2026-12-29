@@ -1,0 +1,57 @@
+.list-pane { position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--list); border-right: 1px solid var(--line); }
+.list-pane > [role="separator"] { position: absolute; z-index: 3; inset-block: 0; width: 9px; cursor: col-resize; touch-action: none; }
+#resizeSidebar { left: -5px; }
+#resizeList { right: -5px; }
+.hide-sidebar #resizeSidebar, .focus-mode .list-pane > [role="separator"], .app:not(.hide-sidebar) #settingsCompact, .focus-mode #settingsCompact { display: none; }
+.list-pane > [role="separator"]::after { content: ''; position: absolute; inset-block: 0; left: 4px; width: 2px; }
+.list-pane > [role="separator"]:is(:hover, :focus-visible, .dragging)::after { background: var(--focus-ring); }
+.app.resizing-panes, .app.resizing-panes * { cursor: col-resize !important; user-select: none !important; }
+.list-top { height: var(--top-height); flex: 0 0 var(--top-height); display: grid; grid-template-columns: 33px minmax(0, 1fr) 33px; align-items: center; padding: 0 7px; }
+.list-top:has(.app-menu-trigger) { grid-template-columns: 33px 33px minmax(0, 1fr) 33px; }
+.list-top .icon-button { width: 33px; height: 31px; }
+.list-top .ui-icon { width: 22px; height: 22px; }
+.list-top h1 { text-align: center; margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; font-weight: 400; color: var(--scope-ink, var(--ink)); }
+.search-box { display: flex; align-items: center; padding: 0 10px; gap: 8px; margin: 2px 12px 0; height: 30px; flex: 0 0 30px; border: 1px solid var(--line); border-radius: 9px; background: var(--sidebar); color: var(--muted); }
+.list-filters { display: flex; align-items: flex-start; justify-content: space-between; gap: 5px; height: 46px; flex: 0 0 46px; padding: 11px 11px 0; }
+.sort-pill { display: inline-flex; flex: 0 0 auto; align-items: center; background: none; border: 1px solid var(--line); border-radius: 999px; height: 22px; min-width: 96px; justify-content: center; padding: 0 7px; color: var(--ink); font-size: 11px; white-space: nowrap; }
+#openListFilters { width: 24px; height: 22px; anchor-name: --list-filter-trigger; }
+@media (hover: hover) {
+  .list-filters:not(:hover, :focus-within, :has(:popover-open)) #openListFilters:not(.has-filters) { opacity: 0; }
+}
+#openListFilters.has-filters { color: var(--accent); background: var(--selected); }
+#listFilterMenu { position-anchor: --list-filter-trigger; inset: auto; top: anchor(bottom); right: anchor(right); margin: 4px 0 0; padding: 10px; width: 170px; border: 1px solid var(--line); border-radius: 6px; background: var(--list); color: var(--ink); box-shadow: 0 5px 18px #0004; }
+#listFilterMenu label { display: block; color: var(--muted); font-size: 12px; }
+#listFilterMenu select { width: 100%; margin: 2px 0 6px; border: 1px solid var(--line); border-radius: 4px; padding: 3px; background: var(--sidebar); }
+#listFilterMenu select:last-child { margin-bottom: 0; }
+.sort-pill:hover { background: var(--hover); }
+.search-box input { flex: 1; width: 0; border: 0; outline: none; background: transparent; font-size: 13px; }
+.search-box input::placeholder { color: var(--search-placeholder, var(--muted)); }
+.search-box:focus-within { border-color: var(--focus-ring); }
+kbd { color: var(--muted); border: 1px solid var(--line); padding: 0 3px; border-radius: 3px; white-space: nowrap; font-size: 10px; }
+.note-list { flex: 1; overflow: auto; border-top: 1px solid var(--line); }
+.note-item { display: flex; flex-direction: column; justify-content: flex-start; width: 100%; min-height: 106px; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; padding: 8px 14px 8px; contain: content; }
+.note-list .collection-item { min-height: 72px; }
+.note-item { user-select: none; }
+.note-item.dragging, .book-row.dragging { opacity: .45; }
+.drag-label { position: fixed; top: 0; left: -9999px; padding: 14px 0 0 14px; }
+.drag-label span { display: block; max-width: 220px; padding: 5px 10px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; border: 1px solid var(--accent); border-radius: 6px; background: var(--paper); color: var(--ink); font-size: 13px; }
+.note-item:hover { background: var(--hover); }
+.note-item.selected { background: var(--selected); }
+.note-item-book { display: flex; align-items: center; align-self: stretch; gap: 5px; min-width: 0; min-height: 19px; overflow: hidden; white-space: nowrap; color: var(--muted); font-size: 12px; }
+.note-item-book .ui-icon { width: 12px; height: 12px; }
+.note-item-top { display: flex; align-self: stretch; align-items: center; min-height: 23px; gap: 6px; }
+.status-mark { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: var(--label-color, var(--muted)); }
+.note-item-top .status-mark, #statusMark { width: 14px; height: 14px; display: grid; place-items: center; }
+#statusMark { width: 12px; height: 12px; }
+.note-chips .note-time { color: var(--list-date, var(--accent)); font-size: 12px; margin-inline-end: 2px; }
+.note-item-title { min-width: 0; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; font-size: 14px; }
+.note-time, .list-foot { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.note-chips { display: flex; align-self: stretch; align-items: center; gap: 3px; margin-top: 5px; min-height: 17px; overflow: hidden; }
+.note-chips .note-tag { border: 1px solid color-mix(in srgb, currentColor 28%, transparent); border-radius: 999px; line-height: 16px; }
+.chip { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--tag-ink); background: var(--tag-bg); font-size: 10px; padding: 0 5px; border-radius: 4px; white-space: nowrap; }
+.chip.note-tag { background: color-mix(in srgb, var(--label-color) 17%, var(--list)); color: color-mix(in srgb, var(--ink) 72%, var(--label-color)); }
+.note-excerpt { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); margin-top: 3px; font-size: 14px; line-height: 1.35; }
+.note-item mark { padding: 0; border-radius: 2px; background: color-mix(in srgb, var(--accent) 30%, transparent); color: inherit; }
+.note-progress { flex: 0 0 auto; color: var(--muted); font-size: 11px; line-height: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.list-foot { border-top: 1px solid var(--line); padding: 6px 12px; display: flex; justify-content: space-between; }
+.list-empty { color: var(--muted); padding: 0 12px; font-size: 12px; }

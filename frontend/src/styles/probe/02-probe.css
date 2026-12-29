@@ -1,0 +1,124 @@
+.probe-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+
+.probe-heading h1 {
+  margin: 5px 0;
+  font-size: 26px;
+  font-weight: 500;
+}
+
+.eyebrow {
+  margin: 0;
+  color: #9f9eae;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.subheading,
+.probe-card p,
+.probe-card label {
+  color: #aaaab4;
+  font-size: 13px;
+}
+
+.orbit-mark {
+  width: 58px;
+  height: 58px;
+}
+
+.probe-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.probe-card {
+  min-height: 190px;
+  padding: 18px;
+  border: 1px solid #3b3a45;
+  border-radius: 9px;
+  background: rgb(29 29 34 / 90%);
+}
+
+.probe-card h2 {
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.probe-card label {
+  display: block;
+  margin-bottom: 7px;
+}
+
+.probe-card textarea {
+  width: 100%;
+  height: 80px;
+  resize: vertical;
+  border: 1px solid #4b4a55;
+  border-radius: 5px;
+  outline: none;
+  padding: 9px;
+  background: #202025;
+  color: #eeeef2;
+  font-size: 13px;
+}
+
+.probe-card textarea:focus {
+  border-color: #7782dc;
+}
+
+.drop-target {
+  border-style: dashed;
+}
+
+.drop-target.wails-drop-target-active {
+  border-color: #8c8ff1;
+  background: #28273a;
+}
+
+.drop-status {
+  margin-top: 24px;
+  color: #d3caff !important;
+}
+
+.drop-target ul {
+  max-height: 66px;
+  overflow: auto;
+  color: #e0d9ff;
+  font:
+    11px/1.6 'DM Mono',
+    monospace;
+  overflow-wrap: anywhere;
+}
+
+.backdrop-test {
+  background: rgb(46 43 68 / 40%);
+  backdrop-filter: blur(16px) saturate(1.5);
+}
+
+.image-result {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 8px;
+  color: #a9dcca;
+  font-size: 12px;
+}
+
+.image-result img {
+  max-width: 100px;
+  max-height: 80px;
+  object-fit: contain;
+}
+
+@media (max-width: 760px) {
+  .probe-grid {
+    grid-template-columns: 1fr;
+  }
+}

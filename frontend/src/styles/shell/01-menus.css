@@ -1,0 +1,109 @@
+#sidebarMenu.sidebar-menu-open {
+  position: fixed;
+  z-index: 20;
+}
+
+#listFilterMenu.list-filter-open {
+  position: fixed;
+  z-index: 20;
+  inset: auto;
+}
+
+.dn-select-panel {
+  z-index: 30;
+}
+
+.dn-action-root {
+  position: fixed;
+  z-index: 40;
+  --menu-surface: var(--action-menu-surface);
+  --menu-ink: var(--action-menu-ink);
+  --menu-muted: var(--action-menu-muted);
+  --menu-active: var(--action-menu-active);
+  --menu-active-ink: var(--action-menu-active-ink);
+  --menu-line: var(--action-menu-line);
+  --menu-shadow: var(--action-menu-shadow);
+}
+
+.dn-action-menu {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  min-width: 131px;
+  padding: 12px 0;
+  border-radius: 12px;
+  background: var(--menu-surface);
+  color: var(--menu-ink);
+  box-shadow: var(--menu-shadow);
+  font:
+    14.6px/1 'Open Sans',
+    'Noto Sans',
+    system-ui,
+    sans-serif;
+  user-select: none;
+}
+
+.dn-action-submenu {
+  position: absolute;
+  top: 0;
+  left: 100%;
+  z-index: 1;
+  width: max-content;
+}
+
+.dn-action-submenu.flip {
+  left: auto;
+  right: 100%;
+}
+
+.dn-action-item {
+  position: relative;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  height: 34px;
+  padding: 0 20px;
+  white-space: nowrap;
+  cursor: default;
+}
+
+.dn-action-item.active {
+  background: var(--menu-active);
+  color: var(--menu-active-ink);
+}
+
+.dn-action-item.disabled {
+  opacity: 0.45;
+}
+
+.dn-action-shortcut {
+  margin-left: 19px;
+  color: var(--menu-muted);
+}
+
+.dn-action-item.active > .dn-action-shortcut,
+.dn-action-item.active > .dn-action-chevron {
+  color: var(--menu-active-ink);
+}
+
+.dn-action-chevron {
+  width: 7px;
+  height: 7px;
+  margin: 0 8px 0 19px;
+  border-top: 1.5px solid var(--menu-muted);
+  border-right: 1.5px solid var(--menu-muted);
+  rotate: 45deg;
+}
+
+.dn-action-item.active > .dn-action-chevron {
+  border-color: var(--menu-active-ink);
+}
+
+.dn-action-separator {
+  grid-column: 1 / -1;
+  height: 1px;
+  margin: 8px 0 9px;
+  background: var(--menu-line);
+}
+

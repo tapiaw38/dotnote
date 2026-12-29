@@ -1,0 +1,24 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink); }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+[hidden] { display: none !important; }
+.app {
+  --sidebar-size: clamp(150px, var(--sidebar-preferred, var(--sidebar-width)), min(420px, calc(100vw - 520px)));
+  --list-size: clamp(180px, var(--list-preferred, var(--list-width)), min(480px, calc(100vw - var(--sidebar-size) - 340px)));
+  --sidebar-track: var(--sidebar-size);
+  --list-track: var(--list-size);
+  display: grid; grid-template-columns: var(--sidebar-track) var(--list-track) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); height: 100vh;
+}
+.app.hide-sidebar { --sidebar-size: 0px; }
+.app.focus-mode { --sidebar-track: 0px; --list-track: 0px; }
+@media (prefers-reduced-motion: no-preference) {
+  .app.layout-motion:not(.resizing-panes) { transition: grid-template-columns 200ms cubic-bezier(.25, .1, .25, 1); }
+  .app.layout-motion > :is(.sidebar, .list-pane) {
+    clip-path: inset(0);
+    transition: opacity 140ms ease-out;
+  }
+}
+.app:is(.hide-sidebar, .focus-mode) > .sidebar, .app.focus-mode > .list-pane { opacity: 0; pointer-events: none; border-right-width: 0; }
+.app:is(.hide-sidebar, .focus-mode):not(.layout-motion) > .sidebar, .app.focus-mode:not(.layout-motion) > .list-pane { visibility: hidden; }

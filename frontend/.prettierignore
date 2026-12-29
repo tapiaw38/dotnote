@@ -1,3 +1,6 @@
 src/styles/app.css
 src/styles/icons.css
 src/styles/themes.css
+src/styles/app/
+src/styles/probe/
+src/styles/shell/
