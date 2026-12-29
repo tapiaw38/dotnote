@@ -276,6 +276,8 @@ The full rules and the order for building a feature are in [`AGENTS.md`](AGENTS.
 
 Dotnote is free and open source. Donations help pay for the domain, development and the sync service we plan to build.
 
+**[♥ Sponsor on GitHub](https://github.com/sponsors/tapiaw38)** (monthly or one-time, in US dollars)
+
 **[☕ Buy me a coffee](https://cafecito.app/dotnote)** (on Cafecito, in Argentine pesos)
 
 ## License
