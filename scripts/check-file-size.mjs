@@ -3,8 +3,6 @@ import { sourceFiles } from './frontend-sources.mjs'
 const maxLines = 200
 
 const oversizedFiles = [
-  'components/editor/EditorPane.vue',
-  'components/editor/MarkdownPreview.vue',
   'components/modals/CommandPalette.vue',
   'components/modals/NotebookContextModal.vue',
   'components/modals/PathModal.vue',
