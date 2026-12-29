@@ -5,6 +5,12 @@
 - `platform/appcontext` holds the dependencies of one profile; `platform/bootstrap` builds them.
 - Use cases with state that outlives a call (folder sync, agent bridge, AI assistant, automatic backup) wrap an `engine` package. The engine holds the state; each public operation is its own use case.
 
+## File size
+
+- A production Go file has at most 200 lines. `TestProductionGoFilesStayWithin200Lines` fails otherwise; test files, `mocks/` and generated files are exempt. A function over about 100 lines is split into named phases, keeping the order of its operations and the reach of its locks and transactions. Helpers that expect the lock to be held end in `Locked`.
+- A file is split into siblings of the same package, each named after one responsibility. `output_types.go` keeps the shared types and `library_api.go` and `library_requests.go` keep the notes; the other parts add a suffix (`output_types_templates.go`, `library_api_notebooks.go`, `library_requests_templates.go`). In operating system pairs the suffix goes before the system (`portal_linux.go`, `hotkeys_windows.go`).
+- A file with `//go:generate mockgen -source=` keeps its interface, so the mocks do not move.
+
 ## Library writes
 
 - Every read-modify-write goes through `Repository.UpdateLibrary` or `UpdateNoteText`, which serialize writers.

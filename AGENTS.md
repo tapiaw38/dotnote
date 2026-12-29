@@ -13,6 +13,7 @@ Dotnote is a local-first Markdown notes app for Linux and Windows, built with Go
   - the cgo preamble before `import "C"`, which is C source;
   - `Code generated ... DO NOT EDIT` markers;
   - required legal notices.
+- **Production Go files stay within 200 lines**, enforced by `make check-arch`. Test files, `mocks/` and generated files are exempt. Keep functions under about 100 lines; this is a guide, not a check. Split a file into siblings of the same package named after one responsibility. Parts of `output_types.go`, `<domain>_api.go` and `<domain>_requests.go` keep that prefix and add a suffix (`output_types_search.go`, `library_api_notebooks.go`), and in operating system pairs the suffix goes before the system (`portal_linux.go`). Interfaces with `//go:generate mockgen -source=` stay in their file.
 - The current UI is the visual reference: do not redesign it unless a change asks for it.
 - Never read or write `~/.config/Dotnote` in tests or manual verification; always pass a temporary profile (`--user-data-dir <tempdir>`).
 - `library.sqlite` is the canonical source: do not change its schema without a backwards-compatible migration.
