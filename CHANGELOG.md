@@ -4,6 +4,8 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-28
+
 ### Added
 
 - Agent activity and pending proposals move to the note list when the sidebar is hidden. In focus and distraction-free modes, the editor toolbar shows the pending count and new proposals appear in a dismissible notice.
