@@ -90,8 +90,14 @@ export function useNoteScope() {
         : (collectionItems.value[0]?.id ?? null)
   }
 
+  const keepsOpenNote = () =>
+    list.noteId !== null &&
+    list.noteId === list.keptNoteId &&
+    library.activeNotes.some((note) => note.id === list.noteId)
+
   function syncSelection() {
     if (list.collection) return syncCollection()
+    if (keepsOpenNote()) return
     if (!scopedNotes.value.some((note) => note.id === list.noteId))
       list.noteId = scopedNotes.value[0]?.id ?? null
   }

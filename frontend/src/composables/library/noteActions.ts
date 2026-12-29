@@ -167,6 +167,11 @@ export function useNoteActions(deps: Deps) {
     },
     moveNote: (id: string, notebookId: string | null) =>
       change(() => library.move(id, notebookId)),
+    moveNoteKeepingItOpen: (id: string, notebookId: string) =>
+      change(() => {
+        list.keptNoteId = id
+        return library.move(id, notebookId)
+      }),
     setTags: (id: string, tags: string[]) =>
       change(() => library.setTags(id, tags)),
   }

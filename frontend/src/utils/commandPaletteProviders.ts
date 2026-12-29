@@ -75,10 +75,17 @@ export function noteEntries(
   }))
 }
 
+type NotebookActions = {
+  open: (id: string) => void
+  openAsWorkspace: (id: string) => void
+  moveOpenNote: (id: string) => boolean
+}
+
 export function notebookEntries(
   notebooks: Notebook[],
   notebookPath: (id: string) => string,
-  open: (id: string) => void,
+  counts: Map<string | null, number>,
+  actions: NotebookActions,
 ): PaletteEntry[] {
   return notebooks.map((book) => ({
     label: book.name,
@@ -86,7 +93,11 @@ export function notebookEntries(
     kind: 'Notebook',
     group: 'Notebooks',
     detail: notebookPath(book.id),
-    open: () => open(book.id),
+    path: notebookPath(book.id),
+    count: counts.get(book.id) ?? 0,
+    open: () => actions.open(book.id),
+    alternative: () => actions.openAsWorkspace(book.id),
+    secondary: () => actions.moveOpenNote(book.id),
   }))
 }
 

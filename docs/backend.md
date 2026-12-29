@@ -77,7 +77,7 @@ On Linux the SQLite locks are POSIX locks, which belong to the process and not t
 
 ## Shortcuts
 
-- A saved set missing some commands is completed with their defaults, without resetting the rest. A default already used by another command is left empty; the occurrence commands and Review agent proposals may be saved empty from Preferences.
+- A saved set missing some commands is completed with their defaults, without resetting the rest. A default already used by another command is left empty; the occurrence commands, Review agent proposals and Go to Notebook may be saved empty from Preferences. Go to Notebook has no default, so it is stored as an empty binding until the user assigns one.
 - 0.5.0 opens such a profile and keeps the other shortcuts, but drops the two occurrence commands the next time it saves any preference.
 
 ## Web requests

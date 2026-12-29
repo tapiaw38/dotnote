@@ -69,6 +69,26 @@ export function useCommandPaletteEntries(query: Ref<string>) {
     action()
   }
 
+  function moveOpenNote(notebookId: string) {
+    const note = store.selectedNote
+    if (!note || note.deletedAt !== undefined) return false
+    if (store.collection || store.selection.length > 1) return false
+    closeThen(
+      () =>
+        void store
+          .moveNoteKeepingItOpen(note.id, notebookId)
+          .catch(() => undefined),
+    )
+    return true
+  }
+
+  const notebookActions = {
+    open: (id: string) => closeThen(() => void store.openNotebook(id)),
+    openAsWorkspace: (id: string) =>
+      closeThen(() => void store.enterWorkspace(id)),
+    moveOpenNote,
+  }
+
   const openNote = (id: string) => closeThen(() => void store.openNote(id))
   const runCommand = (id: string) => closeThen(() => void run(id))
 
@@ -89,8 +109,11 @@ export function useCommandPaletteEntries(query: Ref<string>) {
         store.notebookName,
         openNote,
       ),
-      notebooks: notebookEntries(store.notebooks, store.notebookPath, (id) =>
-        closeThen(() => void store.openNotebook(id)),
+      notebooks: notebookEntries(
+        store.notebooks,
+        store.notebookPath,
+        store.notebookCounts,
+        notebookActions,
       ),
       tags: tagEntries(store.activeNotes, (tag) =>
         closeThen(() => void store.openTag(tag)),
@@ -133,5 +156,7 @@ export function useCommandPaletteEntries(query: Ref<string>) {
     return rankAllSources(providers.value, text)
   })
 
-  return { visible, completeGoal: preferences.completeGoal }
+  const showsNotebooks = computed(() => prefix.value.source === 'notebooks')
+
+  return { visible, showsNotebooks, completeGoal: preferences.completeGoal }
 }

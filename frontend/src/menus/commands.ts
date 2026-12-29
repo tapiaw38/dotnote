@@ -66,6 +66,7 @@ export const commandRegistry: CommandDefinition[] = [
   },
   { id: 'fullscreen', label: 'Toggle full screen', shortcut: 'F11' },
   { id: 'quick', label: 'Quick Open', shortcut: 'Ctrl+K' },
+  { id: 'goToNotebook', label: 'Go to Notebook…' },
   { id: 'back', label: 'Previous note' },
   { id: 'forward', label: 'Next note' },
   { id: 'all', label: 'All notes' },

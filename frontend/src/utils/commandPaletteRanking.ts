@@ -14,7 +14,7 @@ const groupOrder: [string, string][] = [
 
 export function rankSource(entries: PaletteEntry[], text: string) {
   return text
-    ? (quickMatch(entries, text, 40) as PaletteEntry[])
+    ? quickMatch(entries, text, 40, (entry) => entry.path)
     : entries.slice(0, 40)
 }
 

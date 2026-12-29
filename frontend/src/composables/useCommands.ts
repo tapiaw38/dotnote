@@ -102,6 +102,8 @@ export function useCommands() {
         return modal.open({ kind: 'templatePicker' })
       case 'quick':
         return modal.openQuick()
+      case 'goToNotebook':
+        return modal.openQuick('/')
       case 'back':
         return library.stepNote(-1)
       case 'forward':

@@ -9,6 +9,7 @@ const commandOf: Record<string, string> = {
   newNote: 'newNote',
   templates: 'templates',
   quick: 'quick',
+  goToNotebook: 'goToNotebook',
   settings: 'settings',
   preview: 'preview',
   split: 'split',

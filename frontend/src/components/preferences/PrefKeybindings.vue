@@ -15,6 +15,7 @@ const options: [string, string][] = [
   ['newNote', 'New note'],
   ['templates', 'New from template'],
   ['quick', 'Quick Open'],
+  ['goToNotebook', 'Go to Notebook…'],
   ['settings', 'Preferences'],
   ['preview', 'Toggle preview'],
   ['split', 'Toggle split view'],
@@ -29,6 +30,7 @@ const defaults: Record<string, ShortcutBinding> = {
   newNote: { context: 'global', keys: 'Ctrl+N' },
   templates: { context: 'global', keys: 'Ctrl+T' },
   quick: { context: 'global', keys: 'Ctrl+K' },
+  goToNotebook: { context: 'global', keys: '' },
   settings: { context: 'global', keys: 'Ctrl+,' },
   preview: { context: 'global', keys: 'Ctrl+E' },
   split: { context: 'global', keys: 'Ctrl+P' },
@@ -107,7 +109,7 @@ onMounted(async () => {
       Use Ctrl+letter, Ctrl+Shift+letter, Ctrl+/, or Ctrl+, and sequences
       separated by a space such as Ctrl+K P. Undo and formatting shortcuts
       remain unchanged. Bindings must be unique within each context. The
-      occurrence and agent proposal commands can be left empty.
+      occurrence, agent proposal and Go to Notebook commands can be left empty.
     </p>
     <div id="shortcutFields">
       <label v-for="[id, title] in options" :key="id" class="shortcut-field">

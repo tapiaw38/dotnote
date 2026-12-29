@@ -14,8 +14,8 @@ const (
 )
 
 var (
-	shortcutDefaults  = map[string]string{"newNote": "Ctrl+N", "templates": "Ctrl+T", "quick": "Ctrl+K", "settings": "Ctrl+,", "preview": "Ctrl+E", "split": "Ctrl+P", "sidebar": "Ctrl+/", "focus": "Ctrl+Shift+D", "search": "Ctrl+F", "selectNextOccurrence": "Ctrl+Shift+J", "selectAllOccurrences": "Ctrl+Shift+L", "reviewProposals": "Ctrl+Shift+A"}
-	optionalShortcuts = map[string]bool{"selectNextOccurrence": true, "selectAllOccurrences": true, "reviewProposals": true}
+	shortcutDefaults  = map[string]string{"newNote": "Ctrl+N", "templates": "Ctrl+T", "quick": "Ctrl+K", "settings": "Ctrl+,", "preview": "Ctrl+E", "split": "Ctrl+P", "sidebar": "Ctrl+/", "focus": "Ctrl+Shift+D", "search": "Ctrl+F", "selectNextOccurrence": "Ctrl+Shift+J", "selectAllOccurrences": "Ctrl+Shift+L", "reviewProposals": "Ctrl+Shift+A", "goToNotebook": ""}
+	optionalShortcuts = map[string]bool{"selectNextOccurrence": true, "selectAllOccurrences": true, "reviewProposals": true, "goToNotebook": true}
 	editorShortcuts   = map[string]bool{"selectNextOccurrence": true, "selectAllOccurrences": true}
 	shortcutPattern   = regexp.MustCompile(`(?i)^ctrl\s*\+\s*(?:(shift)\s*\+\s*)?([a-z,/])$`)
 	reservedShortcuts = map[string]bool{"Ctrl+A": true, "Ctrl+B": true, "Ctrl+C": true, "Ctrl+I": true, "Ctrl+V": true, "Ctrl+X": true, "Ctrl+Y": true, "Ctrl+Z": true, "Ctrl+Shift+Z": true, "Ctrl+Q": true, "Ctrl+W": true}

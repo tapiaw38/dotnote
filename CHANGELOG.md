@@ -4,6 +4,10 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Added
+
+- “Go to Notebook…”, in the Navigate menu and in Quick Open, shows only the notebooks, with their path, icon and note count. Enter opens the notebook in the note list, Ctrl+Enter opens it as a workspace and Shift+Enter moves the open note there. It works with the sidebar hidden and has a configurable shortcut, empty by default.
+
 ## [0.6.3] - 2026-12-29
 
 ### Changed
