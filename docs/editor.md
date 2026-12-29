@@ -64,6 +64,6 @@
 - The tooltip must survive transactions that do not change the text, or it is rebuilt and loses the focus.
 - The pasted range follows later edits. The replacement is dropped if the address changed or another note is open.
 
-## Moving the open note from the search
+## Moving the open note
 
-- Shift+Enter on a notebook moves the open note and keeps it open, although it leaves the note list. The list is refreshed again after every autosave and would open its first note, marking it as read, so the moved note is retained until the scope or the search changes. The note's notebook dropdown does not retain it.
+- Shift+Enter on a notebook in the search, and the note's notebook dropdown, move the open note and keep it open, although it leaves the note list. The list is refreshed again after every autosave and would open its first note, marking it as read; with the dropdown, the next change would then move that other note. The moved note is retained until the scope or the search changes.

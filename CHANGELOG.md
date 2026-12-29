@@ -4,9 +4,19 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [0.6.4] - 2026-12-29
+
 ### Added
 
 - “Go to Notebook…”, in the Navigate menu and in Quick Open, shows only the notebooks, with their path, icon and note count. Enter opens the notebook in the note list, Ctrl+Enter opens it as a workspace and Shift+Enter moves the open note there. It works with the sidebar hidden and has a configurable shortcut, empty by default.
+
+### Changed
+
+- The note search box tooltip now shows only “Search notes”, or “Filter notes” inside a notebook, instead of a long list of search examples.
+
+### Fixed
+
+- Moving the open note with its notebook dropdown, for example to Unfiled, no longer opens another note of the same notebook. The note stays open, so changing the notebook again moves that same note instead of the next one in the list.
 
 ## [0.6.3] - 2026-12-29
 

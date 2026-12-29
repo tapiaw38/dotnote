@@ -98,7 +98,7 @@ defineExpose<NoteListHeaderExpose>({ sortButton, filterButton })
       :value="store.search"
       :placeholder="searchLabel.placeholder"
       :aria-label="searchLabel.label"
-      title='Examples: tag:ideas status:"On hold" notebook:Projects -draft'
+      :title="searchLabel.label"
       @input="store.setSearch(($event.target as HTMLInputElement).value)"
     />
   </div>
