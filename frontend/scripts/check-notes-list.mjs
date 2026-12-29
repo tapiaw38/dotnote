@@ -42,7 +42,7 @@ const library = {
 
 const stub = `
 const db=${JSON.stringify(library)};
-window.queries=0;window.backlinkRequests=[];window.delays={};
+window.queries=0;window.moves=[];window.backlinkRequests=[];window.delays={};
 const clone=(v)=>JSON.parse(JSON.stringify(v));
 const wait=(ms)=>new Promise(r=>setTimeout(r,ms));
 const fold=(s)=>s.normalize('NFKC').toLowerCase();
@@ -56,6 +56,7 @@ const api={
   ListBacklinks:async(r)=>{window.backlinkRequests.push(r.noteId);const data=backlinks(r.noteId);await wait(window.delays[r.noteId]??0);return {data}},
   SaveNoteEdit:(r)=>{const n=db.notes.find(n=>n.id===r.id);Object.assign(n,r.edit);return {data:{note:clone(n)}}},
   SetNoteTags:(r)=>{const n=db.notes.find(n=>n.id===r.id);n.tags=r.tags;return {data:clone(n)}},
+  MoveNote:(r)=>{const w=JSON.parse(JSON.stringify(r));window.moves.push(w);const n=db.notes.find(n=>n.id===w.id);n.notebookId=w.notebookId??null;return {data:clone(n)}},
   TrashNote:(r)=>{const n=db.notes.find(n=>n.id===r.id);n.deletedAt=Date.now();return {data:clone(n)}},
   RestoreNote:(r)=>{const n=db.notes.find(n=>n.id===r.id);delete n.deletedAt;return {data:clone(n)}},
   GetUIState:()=>({data:{}}),
@@ -290,6 +291,43 @@ const layout = (page) =>
     }
   })
 
+async function editorMove(page, theme) {
+  const pick = async (name) => {
+    await page.locator('[aria-label="Note notebook"]').click()
+    await page.locator('[role="option"]', { hasText: name }).first().click()
+    await settle(page)
+  }
+  const seen = () =>
+    page.evaluate(() => ({
+      title: document.querySelector('#title')?.value,
+      select: document.querySelector('[aria-label="Note notebook"]')?.textContent?.trim(),
+      listed: [...document.querySelectorAll('#noteList [data-note]')].map((element) => element.dataset.note),
+      moves: window.moves.splice(0),
+    }))
+  await page.locator('.book-row', { hasText: 'Work' }).first().click()
+  await settle(page)
+  await page.locator(`#noteList [data-note="${target}"]`).click()
+  await settle(page)
+  await pick('Unfiled')
+  const unfiled = await seen()
+  report(
+    unfiled.title === 'Plan route' && unfiled.select === 'Unfiled' && !unfiled.listed.includes(target) &&
+      unfiled.moves.length === 1 && unfiled.moves[0].id === target && unfiled.moves[0].notebookId == null,
+    `[${theme}] moving the open note to Unfiled keeps it open`,
+    unfiled,
+  )
+  await pick('Home')
+  const home = await seen()
+  report(
+    home.title === 'Plan route' && home.select === 'Home' &&
+      home.moves.length === 1 && home.moves[0].id === target && home.moves[0].notebookId === 'h',
+    `[${theme}] the next notebook change moves the same note, not the next one in the list`,
+    home,
+  )
+  await pick('Work')
+  await seen()
+}
+
 async function header(page, theme) {
   await list(page, 'openNote', target)
   await settle(page)
@@ -353,6 +391,7 @@ try {
     await cards(page, theme)
     await backlinks(page, theme)
     await header(page, theme)
+    await editorMove(page, theme)
     report(errors.length === 0, `[${theme}] no page errors`, errors.slice(0, 3))
     await context.close()
   }

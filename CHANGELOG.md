@@ -14,6 +14,10 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 
 - The note search box tooltip now shows only “Search notes”, or “Filter notes” inside a notebook, instead of a long list of search examples.
 
+### Fixed
+
+- Moving the open note with its notebook dropdown, for example to Unfiled, no longer opens another note of the same notebook. The note stays open, so changing the notebook again moves that same note instead of the next one in the list.
+
 ## [0.6.3] - 2026-12-29
 
 ### Changed

@@ -23,7 +23,7 @@ const { run } = useCommands()
     :backlink-count="backlinkCount"
     @backlinks="run('backlinks')"
     @title="store.editTitle(note.id, $event)"
-    @notebook="store.moveNote(note.id, $event)"
+    @notebook="store.moveNoteKeepingItOpen(note.id, $event)"
     @status="store.setStatusOf(note.id, $event as NoteStatus)"
     @tags="store.setTags(note.id, $event)"
   />

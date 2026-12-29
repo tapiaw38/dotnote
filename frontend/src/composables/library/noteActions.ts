@@ -167,7 +167,7 @@ export function useNoteActions(deps: Deps) {
     },
     moveNote: (id: string, notebookId: string | null) =>
       change(() => library.move(id, notebookId)),
-    moveNoteKeepingItOpen: (id: string, notebookId: string) =>
+    moveNoteKeepingItOpen: (id: string, notebookId: string | null) =>
       change(() => {
         list.keptNoteId = id
         return library.move(id, notebookId)
