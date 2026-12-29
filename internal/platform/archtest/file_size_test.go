@@ -22,8 +22,6 @@ var oversizedFiles = []string{
 	"internal/adapters/wails/library_api.go",
 	"internal/adapters/wails/library_requests.go",
 	"internal/usecases/library/librarytest/service.go",
-	"internal/usecases/library/operations.go",
-	"internal/usecases/library/output_types.go",
 }
 
 func TestProductionGoFilesStayWithin200Lines(t *testing.T) {
