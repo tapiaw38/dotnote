@@ -10,11 +10,8 @@ import {
   showAgentChanges,
   unseenBaseline,
 } from './agentChanges'
-import {
-  autocompleteExtension,
-  createAutocompleteSources,
-  type AutocompleteHooks,
-} from './autocomplete'
+import { autocompleteExtension, type AutocompleteHooks } from './autocomplete'
+import { createAutocompleteSources } from './autocompleteSources'
 import { enableSelectionDrag } from './dragSelection'
 import { createEditorCommands } from './editorCommands'
 import { createEditorState } from './editorExtensions'
