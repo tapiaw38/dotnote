@@ -21,8 +21,6 @@ var oversizedFiles = []string{
 	"internal/adapters/wails/app.go",
 	"internal/adapters/wails/library_api.go",
 	"internal/adapters/wails/library_requests.go",
-	"internal/usecases/agent/bridge/dispatch.go",
-	"internal/usecases/agent/bridge/link.go",
 	"internal/usecases/aiassistant/engine/service.go",
 	"internal/usecases/backups/engine/automatic.go",
 	"internal/usecases/htmlexport/render.go",
