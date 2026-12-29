@@ -16,10 +16,6 @@ import (
 const maxProductionFileLines = 200
 
 var oversizedFiles = []string{
-	"internal/adapters/datasources/foldersync/store.go",
-	"internal/adapters/datasources/libraryformat/codec.go",
-	"internal/adapters/datasources/markdownio/exporter.go",
-	"internal/adapters/datasources/profilefiles/workspace_settings_json.go",
 	"internal/adapters/globalshortcuts/service_linux.go",
 	"internal/adapters/globalshortcuts/service_windows.go",
 	"internal/adapters/wails/app.go",
