@@ -15,19 +15,10 @@ import (
 
 const maxProductionFileLines = 200
 
-var oversizedFiles = []string{
-	"internal/usecases/library/librarytest/service.go",
-}
-
 func TestProductionGoFilesStayWithin200Lines(t *testing.T) {
 	sizes := productionFileSizes(t, "../../..")
 	for path, lines := range sizes {
-		if !slices.Contains(oversizedFiles, path) {
-			assert.LessOrEqual(t, lines, maxProductionFileLines, "%s has %d lines", path, lines)
-		}
-	}
-	for _, path := range oversizedFiles {
-		assert.Greater(t, sizes[path], maxProductionFileLines, "remove %s from oversizedFiles", path)
+		assert.LessOrEqual(t, lines, maxProductionFileLines, "%s has %d lines", path, lines)
 	}
 }
 
