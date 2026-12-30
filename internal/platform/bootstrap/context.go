@@ -18,6 +18,7 @@ import (
 	"dotnote/internal/adapters/datasources/repositories"
 	libraryrepo "dotnote/internal/adapters/datasources/repositories/library"
 	"dotnote/internal/adapters/datasources/templates"
+	"dotnote/internal/adapters/datasources/terminalsettings"
 	"dotnote/internal/adapters/globalshortcuts"
 	"dotnote/internal/adapters/httpapi"
 	"dotnote/internal/adapters/integrations"
@@ -61,6 +62,7 @@ func build(profile config.Profile, library libraryrepo.Repository) *Context {
 		Exporter:    markdownio.NewExporter(attachmentsRepo.New(profile.Dir)),
 		LocalAPI:    localapisettings.New(profile.Dir),
 		Templates:   templates.NewRepository(),
+		Terminal:    terminalsettings.New(profile.Dir),
 	}
 	localAPI := httpapi.NewServer()
 	shortcutsService := globalshortcuts.New(profile.Dir)

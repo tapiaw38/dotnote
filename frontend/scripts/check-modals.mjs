@@ -43,7 +43,10 @@ const lib={
  templates:Array.from({length:8},(_,i)=>({id:'t'+i,title:'Custom template '+i,body:'# T'+i+'\\n\\nbody'}))};
 const catalog=Array.from({length:24},(_,i)=>({id:'c'+i,title:'Built-in '+i,body:'# Heading\\n\\ntext',category:'Cat '+(i%3)}));
 window.noteCalls=[];
+let terminalEnabled=false;
 window.go=new Proxy({},{get:(_,ns)=>new Proxy({},{get:(_,api)=>new Proxy({},{get:(_,m)=>async(...args)=>{
+  if(api==='TerminalAPI'&&m==='State') return {data:{enabled:terminalEnabled}};
+  if(api==='TerminalAPI'&&m==='Configure') { terminalEnabled=args[0].enabled; return {data:{enabled:terminalEnabled}}; }
   if(api==='LibraryAPI') window.noteCalls.push({method:m,args});
   if(m==='SaveNoteEdit') return new Promise(()=>{});
   if(m==='CreateNote') return {data:args[0]};
@@ -1070,6 +1073,17 @@ async function main() {
         )
         await page.waitForTimeout(100)
       }
+
+      await open(page, ['terminal', { kind: 'preferences', tab: 'integrations' }])
+      const terminalCheck = page.locator('#terminalEnabled')
+      report(!(await terminalCheck.isChecked()), `[${theme}] terminal commands start disabled`)
+      await terminalCheck.check()
+      report(await terminalCheck.isChecked(), `[${theme}] terminal commands can be enabled`)
+      await terminalCheck.uncheck()
+      report(!(await terminalCheck.isChecked()), `[${theme}] terminal commands can be disabled`)
+      await page.evaluate(async () =>
+        (await import('/src/stores/modalStore.ts')).useModalStore().close(),
+      )
 
       for (const [profile, keys, newNote] of [
         ['free', 'Ctrl+Shift+A', 'Ctrl+N'],
