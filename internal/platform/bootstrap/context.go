@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"dotnote/internal/adapters/agentunix"
+	"dotnote/internal/adapters/datasources/agentproposals"
 	"dotnote/internal/adapters/datasources/agentsettings"
 	"dotnote/internal/adapters/datasources/aisettings"
 	attachmentsRepo "dotnote/internal/adapters/datasources/attachments"
@@ -77,6 +78,7 @@ func build(profile config.Profile, library libraryrepo.Repository) *Context {
 	}
 	folderSyncService := engine.New(library, markdownio.NewScanner(), foldersyncstore.New(profile.Dir))
 	agentBridge := bridge.New(bridge.NewLibrary(library), agentsettings.New(profile.Dir), agentunix.SocketPath(profile.Dir))
+	agentBridge.SetProposalStore(agentproposals.New(profile.Dir))
 	agentSocket := agentunix.New(profile.Dir)
 	clients.AgentSocket = agentSocket
 	backupService := backups.New(library, backupfiles.New(), stores.Attachments)
