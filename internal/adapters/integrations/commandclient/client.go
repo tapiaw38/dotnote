@@ -1,0 +1,40 @@
+package commandclient
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"net"
+	"time"
+
+	"dotnote/internal/platform/unixsocket"
+)
+
+type client struct{ path string }
+
+func New(profile string) Client {
+	return &client{path: unixsocket.ProfilePath(profile, "commands.sock")}
+}
+
+func (c *client) Call(ctx context.Context, request Request) (Response, error) {
+	var response Response
+	connection, err := (&net.Dialer{Timeout: time.Second}).DialContext(ctx, "unix", c.path)
+	if err != nil {
+		return response, fmt.Errorf("%w: %v", ErrUnavailable, err)
+	}
+	defer connection.Close()
+	deadline, ok := ctx.Deadline()
+	if !ok {
+		deadline = time.Now().Add(30 * time.Second)
+	}
+	if err := connection.SetDeadline(deadline); err != nil {
+		return response, err
+	}
+	if err := json.NewEncoder(connection).Encode(request); err != nil {
+		return response, err
+	}
+	if err := json.NewDecoder(connection).Decode(&response); err != nil {
+		return response, err
+	}
+	return response, nil
+}

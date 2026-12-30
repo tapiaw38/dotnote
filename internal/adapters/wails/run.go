@@ -10,6 +10,8 @@ import (
 
 	assetsadapter "dotnote/internal/adapters/assets"
 	"dotnote/internal/adapters/capturesocket"
+	"dotnote/internal/adapters/commandhandler"
+	"dotnote/internal/adapters/commandsocket"
 	"dotnote/internal/platform/bootstrap"
 	"dotnote/internal/platform/config"
 	"dotnote/internal/usecases/capture"
@@ -64,6 +66,18 @@ func Run(assets fs.FS, icon []byte, profile config.Profile) error {
 		defer lock.Close()
 	}
 	defer func() { _ = application.Close() }()
+	if lock != nil && session.LockError == nil && session.RecoveryError == nil {
+		handler := commandhandler.Handler{Library: application.Usecases.Library, Terminal: application.Usecases.Terminal, OnChange: func() {
+			if app.ctx != nil {
+				runtime.EventsEmit(app.ctx, "library:changed")
+			}
+		}}
+		host := commandsocket.NewHost(profile.Dir, handler)
+		if err := host.Start(); err != nil {
+			return err
+		}
+		defer host.Stop()
+	}
 	if lock != nil {
 		app.captureHost = capturesocket.NewHost(profile.Dir, application.Usecases.Capture, app.captureNotebookGet, func(saved capture.SaveQuickNoteOutput) {
 			if app.ctx != nil {
