@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 
 	"dotnote/internal/adapters/commandhandler"
+	"dotnote/internal/adapters/datasources/profilefiles"
 	"dotnote/internal/adapters/datasources/repositories"
 	libraryrepo "dotnote/internal/adapters/datasources/repositories/library"
 	"dotnote/internal/adapters/datasources/terminalsettings"
@@ -40,7 +41,7 @@ func OpenCommand(ctx context.Context, profile config.Profile) (commandhandler.Ha
 	if err != nil {
 		return commandhandler.Handler{}, nil, err
 	}
-	stores := &repositories.Repositories{Library: repo, Terminal: settings}
+	stores := &repositories.Repositories{Library: repo, Terminal: settings, Profile: profilefiles.New(profile.Dir)}
 	clients := &integrations.Integrations{IndexStatus: indexstatus.NewMonitor()}
 	factory := appcontext.NewFactory(stores, clients, appcontext.Config{ProfileDir: profile.Dir})
 	return commandhandler.Handler{Library: library.NewUsecases(factory), Terminal: terminal.NewUsecases(factory)}, repo.Close, nil

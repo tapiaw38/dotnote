@@ -22,13 +22,17 @@ type commandError struct {
 func (e commandError) Error() string { return e.message }
 
 type runner struct {
-	backend  Backend
-	out      io.Writer
-	errOut   io.Writer
-	terminal bool
+	backend       Backend
+	out           io.Writer
+	errOut        io.Writer
+	terminal      bool
+	stdinTerminal bool
+	stdin         *os.File
+	stdout        *os.File
+	stderr        *os.File
 }
 
-func Run(ctx context.Context, args []string, stdout, stderr *os.File) int {
+func Run(ctx context.Context, args []string, stdin, stdout, stderr *os.File) int {
 	parsed, err := parse(args)
 	if err != nil {
 		fmt.Fprintln(stderr, err)
@@ -47,7 +51,7 @@ func Run(ctx context.Context, args []string, stdout, stderr *os.File) int {
 		fmt.Fprintln(stderr, err)
 		return 2
 	}
-	r := runner{backend: NewExecutor(profile), out: stdout, errOut: stderr, terminal: isatty.IsTerminal(stdout.Fd())}
+	r := runner{backend: NewExecutor(profile), out: stdout, errOut: stderr, terminal: isatty.IsTerminal(stdout.Fd()), stdinTerminal: isatty.IsTerminal(stdin.Fd()), stdin: stdin, stdout: stdout, stderr: stderr}
 	err = r.execute(ctx, parsed)
 	if err == nil || brokenPipe(err) {
 		return 0
@@ -62,11 +66,23 @@ func Run(ctx context.Context, args []string, stdout, stderr *os.File) int {
 }
 
 func (r runner) execute(ctx context.Context, args arguments) error {
+	if args.command != "new" && (args.notebook != nil || len(args.tags) > 0) {
+		return commandError{message: "Options --notebook and --tag are only valid for new.", code: 2}
+	}
+	if args.json && args.command != "ls" && args.command != "cat" && args.command != "new" {
+		return commandError{message: "--json is not supported for this command.", code: 2}
+	}
 	switch args.command {
 	case "ls":
 		return r.list(ctx, args)
 	case "cat":
 		return r.cat(ctx, args)
+	case "new":
+		return r.create(ctx, args)
+	case "append":
+		return r.append(ctx, args)
+	case "edit":
+		return r.edit(ctx, args)
 	default:
 		return commandError{message: "Unknown command: " + args.command, code: 2}
 	}
@@ -87,8 +103,20 @@ func decodeResponse(response commandclient.Response, err error, output any) erro
 }
 
 func printHelp(out io.Writer, command string) {
+	usage := map[string]string{
+		"ls":     "ls [search] [--json]",
+		"cat":    "cat <note> [--json]",
+		"new":    "new <title> [--notebook NAME] [--tag TAG] [--json]",
+		"append": "append <note>",
+		"edit":   "edit <note>",
+		"show":   "show <note>",
+	}
 	if command != "" {
-		fmt.Fprintf(out, "Usage: dotnote %s [options]\n", command)
+		if text, ok := usage[command]; ok {
+			fmt.Fprintf(out, "Usage: dotnote [--user-data-dir DIR] %s\n", text)
+		} else {
+			fmt.Fprintf(out, "Unknown command: %s\n", command)
+		}
 		return
 	}
 	fmt.Fprintln(out, "Usage: dotnote [--user-data-dir DIR] <command> [options]")

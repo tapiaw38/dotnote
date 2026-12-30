@@ -37,10 +37,19 @@ func (c *client) Call(ctx context.Context, request Request) (Response, error) {
 		if json.NewDecoder(connection).Decode(&rejected) == nil && rejected.Error != "" {
 			return rejected, nil
 		}
-		return response, err
+		return response, requestError(request, err)
 	}
 	if err := json.NewDecoder(connection).Decode(&response); err != nil {
-		return response, err
+		return response, requestError(request, err)
 	}
 	return response, nil
+}
+
+func requestError(request Request, cause error) error {
+	switch request.Action {
+	case "create", "save", "append":
+		return ErrOutcomeUnknown
+	default:
+		return cause
+	}
 }

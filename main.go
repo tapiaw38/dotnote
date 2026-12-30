@@ -59,7 +59,7 @@ func main() {
 		return
 	}
 	if cli.Wants(args) {
-		os.Exit(cli.Run(context.Background(), args, os.Stdout, os.Stderr))
+		os.Exit(cli.Run(context.Background(), args, os.Stdin, os.Stdout, os.Stderr))
 	}
 	remaining, captureMode := parseLaunchArgs(args)
 	profile, err := config.Resolve(remaining)

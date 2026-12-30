@@ -7,18 +7,20 @@ import (
 )
 
 var ErrUnavailable = errors.New("command socket unavailable")
+var ErrOutcomeUnknown = errors.New("The result is unknown because the app disconnected. Check the note before retrying.")
 
 type Request struct {
-	Action     string   `json:"action"`
-	Reference  string   `json:"reference,omitempty"`
-	Search     string   `json:"search,omitempty"`
-	ID         string   `json:"id,omitempty"`
-	Title      string   `json:"title,omitempty"`
-	Body       string   `json:"body,omitempty"`
-	NotebookID *string  `json:"notebookId,omitempty"`
-	Tags       []string `json:"tags,omitempty"`
-	BaseTitle  string   `json:"baseTitle,omitempty"`
-	BaseBody   string   `json:"baseBody,omitempty"`
+	Action      string   `json:"action"`
+	Reference   string   `json:"reference,omitempty"`
+	Search      string   `json:"search,omitempty"`
+	ID          string   `json:"id,omitempty"`
+	Title       string   `json:"title,omitempty"`
+	Body        string   `json:"body,omitempty"`
+	NotebookID  *string  `json:"notebookId,omitempty"`
+	NotebookRef *string  `json:"notebookRef,omitempty"`
+	Tags        []string `json:"tags,omitempty"`
+	BaseTitle   string   `json:"baseTitle,omitempty"`
+	BaseBody    string   `json:"baseBody,omitempty"`
 }
 
 type Response struct {

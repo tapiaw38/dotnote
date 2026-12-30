@@ -35,7 +35,7 @@ func (e *Executor) Read(ctx context.Context, id string) (commandclient.Response,
 }
 
 func (e *Executor) Create(ctx context.Context, title, body string, notebookID *string, tags []string) (commandclient.Response, error) {
-	return e.Call(ctx, commandclient.Request{Action: "create", Title: title, Body: body, NotebookID: notebookID, Tags: tags})
+	return e.Call(ctx, commandclient.Request{Action: "create", Title: title, Body: body, NotebookRef: notebookID, Tags: tags})
 }
 
 func (e *Executor) Save(ctx context.Context, id, baseTitle, baseBody, title, body string) (commandclient.Response, error) {

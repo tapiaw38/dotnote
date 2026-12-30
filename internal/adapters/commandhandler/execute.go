@@ -25,7 +25,7 @@ func (h Handler) execute(ctx context.Context, request commandclient.Request) (an
 		result, err := h.Library.GetNote.Execute(ctx, library.GetNoteInput{NoteID: request.ID})
 		return result, false, err
 	case "create":
-		result, err := h.Terminal.CreateNote.Execute(ctx, terminal.CreateNoteInput{Title: request.Title, Body: request.Body, NotebookID: request.NotebookID, Tags: request.Tags})
+		result, err := h.Terminal.CreateNote.Execute(ctx, terminal.CreateNoteInput{Title: request.Title, Body: request.Body, NotebookID: request.NotebookID, NotebookReference: request.NotebookRef, Tags: request.Tags})
 		return result, err == nil, err
 	case "append":
 		result, err := h.Library.AppendNote.Execute(ctx, library.AppendNoteInput{NoteID: request.ID, Body: request.Body})
