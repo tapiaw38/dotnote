@@ -49,11 +49,7 @@ func resolveWindowsProgram(name string, lookup func(string) (string, error)) (st
 	if launcherErr != nil {
 		return "", err
 	}
-	program = filepath.Join(filepath.Dir(filepath.Dir(launcher)), strings.TrimSuffix(name, filepath.Ext(name))+".exe")
-	if nativeErr := validateNativeExecutable(program); nativeErr != nil {
-		return "", nativeErr
-	}
-	return program, nil
+	return verifiedWindowsFallback(name, launcher)
 }
 
 func terminalCommandArgs(terminal string, line int, file string) []string {
