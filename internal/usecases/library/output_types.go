@@ -5,6 +5,17 @@ import (
 )
 
 type (
+	ResolveNoteOutputData struct {
+		ID         string                    `json:"id,omitempty"`
+		Candidates []NoteCandidateOutputData `json:"candidates"`
+	}
+
+	NoteCandidateOutputData struct {
+		ID         string  `json:"id"`
+		Title      string  `json:"title"`
+		NotebookID *string `json:"notebookId"`
+	}
+
 	NoteOutputData struct {
 		ID               string               `json:"id"`
 		NotebookID       *string              `json:"notebookId"`
