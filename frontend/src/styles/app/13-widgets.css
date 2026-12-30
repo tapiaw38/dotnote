@@ -107,6 +107,7 @@
 
 .published-badge, .note-published { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 10px; background: var(--status-bg); color: var(--status-ink); font-size: 10px; }
 .book-paused { display: inline-flex; flex: 0 0 auto; color: hsl(38deg 92% 50%); }
+.book-branch { flex: 0 1 72px; overflow: hidden; color: var(--sidebar-muted); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
 .note-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 4px var(--note-inset) 6px; padding: 6px 10px; border: 1px solid var(--line); border-left: 3px solid hsl(38deg 92% 50%); border-radius: 6px; font-size: 12px; }
 .note-notice p { flex: 1 1 240px; margin: 0; overflow-wrap: anywhere; }
 .note-notice-actions { display: flex; flex-wrap: wrap; gap: 6px; }

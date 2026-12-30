@@ -138,6 +138,14 @@ const unreadCount = computed(
         :active-id="store.notebookId"
         :filtering="Boolean(notebookFilter.trim())"
         :paused="sync.paused"
+        :branches="
+          new Map(
+            sync.bindings.map((binding) => [
+              binding.notebookId,
+              binding.branch,
+            ]),
+          )
+        "
         @select="store.showNotebook"
         @toggle="store.toggleCollapsed"
         @move="
