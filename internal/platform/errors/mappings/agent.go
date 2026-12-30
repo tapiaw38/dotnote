@@ -40,6 +40,7 @@ var (
 	AgentDirectWriteForbiddenError     = define("agent:direct-write", KindForbidden, "Direct write is disabled in Dotnote. The user has to allow both proposals and direct write.")
 	AgentToolInvalidError              = define("agent:tool", KindInvalid, "Unknown Dotnote agent tool.")
 	AgentQueryInvalidError             = define("agent:query", KindInvalid, "Search query is too long.")
+	AgentOriginInvalidError            = define("agent:origin", KindInvalid, "Invalid agent repository context.")
 	AgentLimitInvalidError             = define("agent:limit", KindInvalid, "Search limit must be from 1 to 40.")
 	AgentNoteSizeInvalidError          = define("agent:note-size", KindInvalid, "This note is too long for the current agent integration.")
 	AgentProposalVersionConflictError  = define("agent:proposal-version", KindConflict, "The note version is stale. Read the note again before proposing changes.")

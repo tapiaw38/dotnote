@@ -10,21 +10,22 @@ import (
 const maxPending = 30
 
 type Proposal struct {
-	ID         string        `json:"id"`
-	NotebookID string        `json:"notebookId"`
-	NoteID     string        `json:"noteId,omitempty"`
-	Title      string        `json:"title"`
-	Kind       string        `json:"kind"`
-	Before     string        `json:"before"`
-	After      string        `json:"after"`
-	TemplateID string        `json:"templateId,omitempty"`
-	Expected   *NoteSnapshot `json:"expected,omitempty"`
-	Name       string        `json:"name"`
-	SessionID  string        `json:"sessionId"`
-	CreatedAt  int64         `json:"createdAt"`
-	Busy       bool          `json:"busy"`
-	Link       *FolderLink   `json:"link,omitempty"`
-	Linked     bool          `json:"linked,omitempty"`
+	ID         string             `json:"id"`
+	NotebookID string             `json:"notebookId"`
+	NoteID     string             `json:"noteId,omitempty"`
+	Title      string             `json:"title"`
+	Kind       string             `json:"kind"`
+	Before     string             `json:"before"`
+	After      string             `json:"after"`
+	TemplateID string             `json:"templateId,omitempty"`
+	Expected   *NoteSnapshot      `json:"expected,omitempty"`
+	Name       string             `json:"name"`
+	SessionID  string             `json:"sessionId"`
+	CreatedAt  int64              `json:"createdAt"`
+	Busy       bool               `json:"busy"`
+	Link       *FolderLink        `json:"link,omitempty"`
+	Linked     bool               `json:"linked,omitempty"`
+	Origin     *domain.NoteOrigin `json:"origin,omitempty"`
 }
 
 func (s *Service) propose(lib *domain.Library, c *session, tool string, input map[string]any) (*Proposal, error) {

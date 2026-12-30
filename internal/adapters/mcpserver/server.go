@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"sync/atomic"
 
+	"dotnote/internal/adapters/datasources/gitrepo"
 	"dotnote/internal/platform/version"
 	"dotnote/internal/usecases/agent/core"
 
@@ -55,6 +56,12 @@ func New(bridgePath, project string) *Server {
 					return toolError(err), nil
 				}
 			}
+			if writesNoteOrigin(t.name) {
+				if input == nil {
+					input = map[string]any{}
+				}
+				input["origin"] = s.repositoryContext()
+			}
 			result, err := s.bridge.call(ctx, s.hello(req.ClientInfo()), t.name, input)
 			if err != nil {
 				return toolError(err), nil
@@ -82,6 +89,27 @@ func (s *Server) hello(info *mcp.Implementation) map[string]any {
 		project = filepath.Base(mustGetwd())
 	}
 	return map[string]any{"name": name, "project": project}
+}
+
+func writesNoteOrigin(tool string) bool {
+	switch tool {
+	case "create_note", "update_note", "propose_create_note", "propose_patch_note", "propose_set_task_checked":
+		return true
+	default:
+		return false
+	}
+}
+
+func (s *Server) repositoryContext() map[string]any {
+	directory, err := os.Getwd()
+	if err != nil {
+		return map[string]any{"project": "", "branch": "", "commit": ""}
+	}
+	info, found := gitrepo.Read(directory)
+	if !found {
+		info.Project = filepath.Base(directory)
+	}
+	return map[string]any{"project": info.Project, "branch": info.Branch, "commit": info.Commit}
 }
 
 func (s *Server) welcomed(welcome map[string]any) {

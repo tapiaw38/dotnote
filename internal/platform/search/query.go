@@ -13,7 +13,7 @@ import (
 
 var queryPattern = regexp.MustCompile(`(?i)(-?)(?:([a-z]+):)?(?:"([^"]*)"|(\S+))`)
 
-var fields = map[string]bool{"tag": true, "status": true, "book": true, "notebook": true, "title": true, "is": true}
+var fields = map[string]bool{"tag": true, "status": true, "book": true, "notebook": true, "title": true, "is": true, "repo": true, "branch": true}
 
 var foldCase = cases.Lower(language.AmericanEnglish)
 
@@ -73,6 +73,10 @@ func matches(note domain.Note, terms []Term, books map[string]string) bool {
 			}
 		case "title":
 			found = strings.Contains(title, t.Value)
+		case "repo":
+			found = note.Origin != nil && strings.Contains(fold(note.Origin.Project), t.Value)
+		case "branch":
+			found = note.Origin != nil && strings.Contains(fold(note.Origin.Branch), t.Value)
 		case "is":
 			switch t.Value {
 			case "pinned":

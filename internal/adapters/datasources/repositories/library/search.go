@@ -47,6 +47,12 @@ func termCondition(t search.Term, args *[]any) string {
 		cond = `notes.notebook_id IN (SELECT id FROM notebooks WHERE name_fold = ?)`
 	case "title":
 		cond = textCondition("title", t.Value, args)
+	case "repo":
+		*args = append(*args, t.Value)
+		cond = `instr(lower(COALESCE(json_extract(notes.note_json, '$.origin.project'), '')), ?) > 0`
+	case "branch":
+		*args = append(*args, t.Value)
+		cond = `instr(lower(COALESCE(json_extract(notes.note_json, '$.origin.branch'), '')), ?) > 0`
 	case "is":
 		switch t.Value {
 		case "pinned":

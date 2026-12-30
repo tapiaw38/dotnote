@@ -26,6 +26,14 @@ type Revision struct {
 	SavedAt   float64
 }
 
+type NoteOrigin struct {
+	Client  string
+	Project string
+	Branch  string
+	Commit  string
+	At      int64
+}
+
 type Note struct {
 	ID               string
 	NotebookID       *string
@@ -43,6 +51,7 @@ type Note struct {
 	Order            *float64
 	Revisions        []Revision
 	ConflictCopy     bool
+	Origin           *NoteOrigin
 }
 
 func (n *Note) MoveTo(notebookID *string) {
@@ -73,6 +82,7 @@ func (n Note) Clone() Note {
 	clone.Pinned = cloneValue(n.Pinned)
 	clone.SourceTemplateID = cloneValue(n.SourceTemplateID)
 	clone.Order = cloneValue(n.Order)
+	clone.Origin = cloneValue(n.Origin)
 	if n.Published != nil {
 		published := *n.Published
 		clone.Published = &published
