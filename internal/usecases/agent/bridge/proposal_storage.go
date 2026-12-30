@@ -3,6 +3,10 @@ package bridge
 import (
 	"cmp"
 	"encoding/json"
+	"errors"
+	"fmt"
+	"log/slog"
+	"os"
 	"slices"
 )
 
@@ -24,13 +28,16 @@ func (s *Service) restorePendingLocked() {
 	}
 	s.pending = links
 	data, err := s.proposalStore.Load()
+	if errors.Is(err, os.ErrNotExist) {
+		return
+	}
 	if err != nil {
-		_ = s.proposalStore.Clear()
+		reportProposalStorageError("load", err)
 		return
 	}
 	var proposals []Proposal
-	if json.Unmarshal(data, &proposals) != nil {
-		_ = s.proposalStore.Clear()
+	if err := json.Unmarshal(data, &proposals); err != nil {
+		clearProposalStore(s.proposalStore)
 		return
 	}
 	valid := make([]Proposal, 0, len(proposals))
@@ -79,18 +86,32 @@ func (s *Service) persistPendingLocked() {
 		}
 	}
 	if len(proposals) == 0 {
-		_ = s.proposalStore.Clear()
+		clearProposalStore(s.proposalStore)
 		return
 	}
 	data, err := json.Marshal(proposals)
-	if err == nil {
-		_ = s.proposalStore.Save(data)
+	if err != nil {
+		reportProposalStorageError("encode", err)
+		return
+	}
+	if err := s.proposalStore.Save(data); err != nil {
+		reportProposalStorageError("save", err)
 	}
 }
 
 func (s *Service) clearPendingLocked() {
 	s.pending = map[string]*Proposal{}
 	if s.proposalStore != nil {
-		_ = s.proposalStore.Clear()
+		clearProposalStore(s.proposalStore)
 	}
+}
+
+func clearProposalStore(store ProposalStore) {
+	if err := store.Clear(); err != nil {
+		reportProposalStorageError("clear", err)
+	}
+}
+
+func reportProposalStorageError(operation string, err error) {
+	slog.Error("agent proposal storage operation failed", "operation", operation, "errorType", fmt.Sprintf("%T", err))
 }
