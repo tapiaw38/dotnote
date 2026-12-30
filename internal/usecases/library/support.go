@@ -133,8 +133,15 @@ func updateNoteText(ctx context.Context, app *appcontext.Context, id string, cha
 }
 
 func createNote(ctx context.Context, app *appcontext.Context, note *domain.Note) apperrors.ApplicationError {
+	return createNoteWithFallback(ctx, app, note, false)
+}
+
+func createNoteWithFallback(ctx context.Context, app *appcontext.Context, note *domain.Note, fallback bool) apperrors.ApplicationError {
 	now := app.Config.Now()
 	return updateLibrary(ctx, app, mappings.LibrarySaveError, func(lib *domain.Library) apperrors.ApplicationError {
+		if fallback && note.NotebookID != nil && !lib.HasNotebook(*note.NotebookID) {
+			note.NotebookID = nil
+		}
 		if lib.NoteByID(note.ID) != nil {
 			return apperrors.NewApplicationError(mappings.NoteCreateConflictError, nil)
 		}

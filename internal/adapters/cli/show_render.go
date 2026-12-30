@@ -1,0 +1,97 @@
+package cli
+
+import (
+	"fmt"
+	"strings"
+
+	"dotnote/internal/adapters/markdown"
+	"github.com/yuin/goldmark/ast"
+	extast "github.com/yuin/goldmark/extension/ast"
+)
+
+func renderShow(title, metadata, body string, width int, style showStyle) string {
+	source := []byte(body)
+	doc := markdown.New().ParseTerminal(source)
+	var out strings.Builder
+	if title != "" {
+		out.WriteString(style.apply("1", wrapText(singleLine(title), width)) + "\n")
+	}
+	if metadata != "" {
+		out.WriteString(style.apply("2", wrapText(singleLine(metadata), width)) + "\n")
+	}
+	if title != "" || metadata != "" {
+		out.WriteByte('\n')
+	}
+	renderBlocks(&out, doc, source, width, style)
+	return strings.TrimRight(out.String(), "\n") + "\n"
+}
+
+func renderBlocks(out *strings.Builder, parent ast.Node, source []byte, width int, style showStyle) {
+	for node := parent.FirstChild(); node != nil; node = node.NextSibling() {
+		switch value := node.(type) {
+		case *ast.Heading:
+			out.WriteString(style.apply("1", wrapText(inlineChildren(node, source, style), width)) + "\n\n")
+		case *ast.Paragraph, *ast.TextBlock:
+			out.WriteString(wrapText(inlineChildren(node, source, style), width) + "\n\n")
+		case *ast.FencedCodeBlock:
+			if language := value.Language(source); len(language) > 0 {
+				fmt.Fprintf(out, "[%s]\n", decodedText(language))
+			}
+			renderCode(out, node, source, style)
+		case *ast.CodeBlock:
+			renderCode(out, node, source, style)
+		case *ast.List:
+			renderList(out, value, source, width, style)
+		case *extast.Table:
+			out.WriteString(renderTable(node, source, style) + "\n")
+		case *ast.ThematicBreak:
+			out.WriteString("----\n\n")
+		case *ast.Blockquote:
+			var inner strings.Builder
+			renderBlocks(&inner, node, source, width-2, style)
+			for _, line := range strings.Split(strings.TrimRight(inner.String(), "\n"), "\n") {
+				out.WriteString("> " + line + "\n")
+			}
+			out.WriteByte('\n')
+		case *ast.HTMLBlock:
+			renderCode(out, node, source, style)
+		default:
+			if text, ok := node.(terminalText); ok {
+				out.WriteString(safeOutput(text.TerminalText()) + "\n\n")
+			} else {
+				renderBlocks(out, node, source, width, style)
+			}
+		}
+	}
+}
+
+func renderCode(out *strings.Builder, node ast.Node, source []byte, style showStyle) {
+	for i := 0; i < node.Lines().Len(); i++ {
+		line := node.Lines().At(i)
+		out.WriteString(style.apply("36", safeOutput(string(line.Value(source)))))
+	}
+	out.WriteString("\n\n")
+}
+
+func renderList(out *strings.Builder, list *ast.List, source []byte, width int, style showStyle) {
+	index := list.Start
+	for item := list.FirstChild(); item != nil; item = item.NextSibling() {
+		prefix := "- "
+		if list.IsOrdered() {
+			prefix = fmt.Sprintf("%d. ", index)
+			index++
+		}
+		var inner strings.Builder
+		renderBlocks(&inner, item, source, width-len(prefix), style)
+		lines := strings.Split(strings.TrimSpace(inner.String()), "\n")
+		for i, line := range lines {
+			if i == 0 {
+				out.WriteString(prefix)
+			} else {
+				out.WriteString(strings.Repeat(" ", len(prefix)))
+			}
+			out.WriteString(line + "\n")
+		}
+	}
+	out.WriteByte('\n')
+}

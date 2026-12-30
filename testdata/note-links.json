@@ -1,0 +1,13 @@
+[
+  {"input":"dotnote:01234567-89ab-cdef-0123-456789abcdef","canonical":"dotnote:01234567-89ab-cdef-0123-456789abcdef"},
+  {"input":"DOTNOTE://01234567-89AB-CDEF-0123-456789ABCDEF/","canonical":"dotnote:01234567-89ab-cdef-0123-456789abcdef"},
+  {"input":"dotnote://01234567-89ab-cdef-0123-456789abcdef/#L12-L20","canonical":"dotnote:01234567-89ab-cdef-0123-456789abcdef#L12-L20"},
+  {"input":"dotnote:01234567-89ab-cdef-0123-456789abcdef#Caf%C3%A9","canonical":"dotnote:01234567-89ab-cdef-0123-456789abcdef#Café"},
+  {"input":"dotnote:01234567-89ab-cdef-0123-456789abcdef#L12","canonical":"dotnote:01234567-89ab-cdef-0123-456789abcdef#L12"},
+  {"input":"dotnote:bad","canonical":""},
+  {"input":"dotnote://01234567-89ab-cdef-0123-456789abcdef//","canonical":""},
+  {"input":"dotnote:01234567-89ab-cdef-0123-456789abcdef#","canonical":""},
+  {"input":"dotnote:01234567-89ab-cdef-0123-456789abcdef#bad%ZZ","canonical":""},
+  {"input":"dotnote:01234567-89ab-cdef-0123-456789abcdef?x=1","canonical":""},
+  {"input":"dotnote:01234567-89ab-cdef-0123-456789abcdef#not%20valid","canonical":""}
+]

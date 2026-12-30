@@ -1,8 +1,9 @@
 import type { NoteLinkTarget } from '../types/noteLinks'
 const noteLink =
-  /^dotnote:([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?:#([\p{L}\p{N}_-]+))?$/iu
+  /^dotnote:(?:\/\/)?([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\/?(?:#([\p{L}\p{N}_-]+))?$/iu
 
 export function parseNoteLink(url: string): NoteLinkTarget | null {
+  if (new TextEncoder().encode(url).length > 8192) return null
   let decoded: string
   try {
     decoded = decodeURIComponent(url)

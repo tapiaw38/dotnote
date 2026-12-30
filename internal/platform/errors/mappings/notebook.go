@@ -1,6 +1,7 @@
 package mappings
 
 var (
+	NotebookResolveNotFoundError     = define("notebook:resolve", KindNotFound, "Notebook not found or ambiguous.")
 	NotebookGetNotFoundError         = define("notebook:get", KindNotFound, "Notebook not found.")
 	NotebookParentNotFoundError      = define("notebook:parent", KindNotFound, "Parent notebook not found.")
 	NotebookTargetNotFoundError      = define("notebook:target", KindNotFound, "Target notebook not found.")

@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"errors"
 	"regexp"
 	"slices"
 	"strings"
@@ -10,6 +11,8 @@ const (
 	RevisionLimit = 20
 	MaxNoteBytes  = 4 << 20
 )
+
+var ErrNoteSizeLimit = errors.New("note size limit exceeded")
 
 var agentInstructionsBlock = regexp.MustCompile(`(?s)<!--\s*agent\s*-->(.*?)<!--\s*/agent\s*-->`)
 
@@ -85,6 +88,22 @@ func (n Note) Trashed() bool { return n.DeletedAt != nil }
 func (n Note) IsPinned() bool { return n.Pinned != nil && *n.Pinned }
 
 func (n Note) WithinSizeLimit() bool { return len(n.Body) <= MaxNoteBytes }
+
+func (n *Note) AppendBody(body string, now float64) error {
+	separator := ""
+	if body != "" && n.Body != "" && !strings.HasSuffix(n.Body, "\n") {
+		separator = "\n"
+	}
+	if len(n.Body)+len(separator)+len(body) > MaxNoteBytes {
+		return ErrNoteSizeLimit
+	}
+	if body != "" {
+		n.Remember(now)
+		n.Body += separator + body
+		n.UpdatedAt = now
+	}
+	return nil
+}
 
 func (n Note) SameTrackedFields(other Note) bool {
 	return n.Title == other.Title &&

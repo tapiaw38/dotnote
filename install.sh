@@ -12,18 +12,34 @@ need() {
   missing=1
 }
 
+owns_launcher() {
+  grep -qxF "Exec=$bin_dir/dotnote" "$1" ||
+    grep -qxF "Exec=$bin_dir/dotnote %u" "$1" ||
+    grep -qxF "Exec=$desktop_exe %u" "$1" ||
+    grep -qxF "Exec=\"$desktop_quoted\" %u" "$1"
+}
+
 install_app() {
   bin_dir="${HOME:?HOME is not set}/.local/bin"
-  icon_dir="${HOME}/.local/share/icons/hicolor/512x512/apps"
-  apps_dir="${HOME}/.local/share/applications"
+  data_dir="${XDG_DATA_HOME:-${HOME}/.local/share}"
+  icon_dir="$data_dir/icons/hicolor/512x512/apps"
+  apps_dir="$data_dir/applications"
   mkdir -p "$bin_dir" "$icon_dir" "$apps_dir"
-  install -m 0755 "$1" "$bin_dir/dotnote.new"
-  mv -f "$bin_dir/dotnote.new" "$bin_dir/dotnote"
+  desktop_quoted="$(printf '%s' "$bin_dir/dotnote" | sed 's/%/%%/g;s/[\\"`$]/\\&/g')"
+  desktop_exe="$(printf '%s' "$bin_dir/dotnote" | sed 's/%/%%/g;s/[ \\"`$]/\\&/g')"
 
   launcher=dotnote
-  if [ -f "$apps_dir/dotnote.desktop" ] && ! grep -qxF "Exec=$bin_dir/dotnote" "$apps_dir/dotnote.desktop"; then
+  if [ -f "$apps_dir/dotnote.desktop" ] && ! owns_launcher "$apps_dir/dotnote.desktop"; then
     launcher=dotnote-wails
     say 'Existing dotnote.desktop detected; preserving it and installing dotnote-wails.desktop.'
+  fi
+  if [ -f "$apps_dir/$launcher.desktop" ] && ! owns_launcher "$apps_dir/$launcher.desktop"; then
+    fail 'Existing launcher belongs to another application. Nothing was installed.'
+  fi
+  install -m 0755 "$1" "$bin_dir/dotnote.new"
+  mv -f "$bin_dir/dotnote.new" "$bin_dir/dotnote"
+  if [ "$launcher" = dotnote ] && [ -f "$apps_dir/dotnote-wails.desktop" ] && owns_launcher "$apps_dir/dotnote-wails.desktop"; then
+    rm -f "$apps_dir/dotnote-wails.desktop"
   fi
   name=Dotnote
   [ "$launcher" = dotnote ] || name="Dotnote (Wails)"
@@ -33,13 +49,17 @@ install_app() {
 Type=Application
 Name=$name
 Comment=Markdown notes
-Exec=$bin_dir/dotnote
+Exec=$desktop_exe %u
+MimeType=x-scheme-handler/dotnote;
 Icon=$icon_dir/$launcher.png
 Terminal=false
 Categories=Utility;TextEditor;
 StartupWMClass=dotnote
 DESKTOP
   chmod 0644 "$apps_dir/$launcher.desktop"
+  if command -v update-desktop-database >/dev/null 2>&1; then
+    update-desktop-database "$apps_dir" || say 'Could not refresh the desktop application database.'
+  fi
   say "Installed: $bin_dir/dotnote"
   say "Launcher: $apps_dir/$launcher.desktop"
   case ":$PATH:" in

@@ -33,3 +33,15 @@ Tests create symlinks through `fsutiltest.Symlink`. It skips the test only when 
 - On Linux the PDF is printed on the GTK thread: `pdf_linux.go` queues the work with `g_idle_add` and waits. GTK calls from the goroutine of the binding crash the app. Without a running GTK loop, as in tests, the caller runs the loop itself.
 - System-wide shortcuts use `RegisterHotKey` on Windows and the XDG portal on Linux. The Windows defaults are `<Ctrl><Alt>d` and `<Ctrl><Alt>n`, because Windows reserves most combinations with its own key.
 - The Windows build has no console. `dotnote --version` attaches to the terminal that launched it; PowerShell does not wait for it unless the output is piped or assigned.
+
+## External-link manual verification
+
+No real terminal, editor or Wayland focus checks were performed for this change. The launcher and `xdg-open` were exercised only with temporary data directories and a fake executable. The terminal's linked short IDs are not implemented yet.
+
+| Environment | Status | Manual steps |
+| --- | --- | --- |
+| Ghostty | Not verified | Once linked IDs are implemented, run `dotnote ls` with a temporary profile and click an ID; confirm the intended note opens. |
+| Zed | Not verified | Place a `dotnote:<id>` address for a temporary profile in a document, open it and confirm the target. |
+| Cursor | Not verified | Place a `dotnote:<id>` address for a temporary profile in a document, open it and confirm the target. |
+| VS Code | Not verified | Place a `dotnote:<id>` address for a temporary profile in a document, open it and confirm the target. |
+| Wayland focus | Not verified | With an isolated profile and another window focused, open a note address and observe whether the compositor brings Dotnote forward. Do not force activation. |

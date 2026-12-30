@@ -27,6 +27,7 @@ type App struct {
 	httpAPI         *HTTPAPI
 	localAPIServer  interface{ Stop() error }
 	captureHost     *capturesocket.Host
+	noteLinks       noteLinkQueue
 	captureMu       sync.Mutex
 	captureNotebook *string
 	windowHidden    bool

@@ -37,6 +37,7 @@ func main() {
 			&wailsadapter.ExportAPI{},
 			&wailsadapter.PublishAPI{},
 			&wailsadapter.HTTPAPI{},
+			&wailsadapter.TerminalAPI{},
 			&wailsadapter.CaptureAPI{},
 		},
 	}); err != nil {
