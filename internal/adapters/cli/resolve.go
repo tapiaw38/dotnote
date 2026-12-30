@@ -20,7 +20,7 @@ func (r runner) resolve(ctx context.Context, reference string) (string, error) {
 	var message strings.Builder
 	message.WriteString("Note not found or ambiguous.")
 	for _, candidate := range result.Data.Candidates {
-		fmt.Fprintf(&message, "\n%s  %s", safeOutput(candidate.ID), safeOutput(candidate.Title))
+		fmt.Fprintf(&message, "\n%s  %s", singleLine(candidate.ID), singleLine(candidate.Title))
 	}
 	return "", commandError{message: message.String(), code: 3}
 }

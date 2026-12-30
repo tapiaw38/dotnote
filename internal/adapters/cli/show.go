@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 
 	"dotnote/internal/usecases/library"
-	"github.com/rivo/uniseg"
 )
 
 func (r runner) show(ctx context.Context, args arguments) error {
@@ -28,7 +28,22 @@ func (r runner) show(ctx context.Context, args arguments) error {
 	if r.terminal {
 		width, height = terminalSize(r.stdout.Fd())
 	}
-	rendered := renderShow(note.Data.Title, note.Data.Body, width)
+	book := "Unfiled"
+	if note.Data.NotebookID != nil {
+		var notebooks library.ListNotebooksOutput
+		response, err = r.backend.Notebooks(ctx)
+		if err = decodeResponse(response, err, &notebooks); err != nil {
+			return err
+		}
+		for _, notebook := range notebooks.Data {
+			if notebook.ID == *note.Data.NotebookID {
+				book = notebook.Name
+				break
+			}
+		}
+	}
+	metadata := fmt.Sprintf("%s · %s · %s", singleLine(book), singleLine(note.Data.Status), age(note.Data.UpdatedAt))
+	rendered := renderShow(note.Data.Title, metadata, note.Data.Body, width, terminalStyle(r.terminal))
 	if r.terminal && screenLines(rendered, width) > height {
 		return r.page(ctx, rendered)
 	}
@@ -42,7 +57,7 @@ func screenLines(value string, width int) int {
 	}
 	count := 0
 	for _, line := range strings.Split(strings.TrimSuffix(value, "\n"), "\n") {
-		columns := uniseg.StringWidth(line)
+		columns := displayWidth(line)
 		if columns == 0 {
 			count++
 		} else {
@@ -67,5 +82,8 @@ func (r runner) page(ctx context.Context, rendered string) error {
 	cmd := exec.CommandContext(ctx, args[0], args[1:]...)
 	cmd.Stdin = strings.NewReader(rendered)
 	cmd.Stdout, cmd.Stderr = r.stdout, r.stderr
-	return cmd.Run()
+	if _, exists := os.LookupEnv("LESS"); !exists && filepath.Base(args[0]) == "less" {
+		cmd.Env = append(os.Environ(), "LESS=FRX")
+	}
+	return runChild(cmd)
 }

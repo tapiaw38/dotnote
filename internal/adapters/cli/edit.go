@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"strings"
 
 	"dotnote/internal/domain"
 	"dotnote/internal/usecases/library"
@@ -49,15 +50,18 @@ func (r runner) edit(ctx context.Context, args arguments) error {
 	}
 	process := exec.CommandContext(ctx, command[0], append(command[1:], path)...)
 	process.Stdin, process.Stdout, process.Stderr = r.stdin, r.stdout, r.stderr
-	if err = process.Run(); err != nil {
+	if err = runChild(process); err != nil {
 		return retained(path, err)
 	}
 	edited, err := readEdit(path)
 	if err != nil {
 		return retained(path, err)
 	}
-	if edited == current.Data.Body {
-		_, err = fmt.Fprintf(r.out, "No changes. Temporary file retained at %s\n", path)
+	if edited == current.Data.Body || (!strings.HasSuffix(current.Data.Body, "\n") && edited == current.Data.Body+"\n") {
+		if err = os.Remove(path); err != nil {
+			return err
+		}
+		_, err = fmt.Fprintln(r.out, "No changes.")
 		return err
 	}
 	var saved library.SaveNoteEditOutput
@@ -69,7 +73,12 @@ func (r runner) edit(ctx context.Context, args arguments) error {
 		return err
 	}
 	if saved.Data.Copy != nil {
-		return commandError{message: "The edit was saved as a conflict copy.", code: 4}
+		copy := saved.Data.Copy
+		id := copy.ID
+		if len(id) > 8 {
+			id = id[:8]
+		}
+		return commandError{message: fmt.Sprintf("The edit was saved as a conflict copy: %s (%s).", singleLine(copy.Title), singleLine(id)), code: 4}
 	}
 	added, removed := changedLines(current.Data.Body, edited)
 	_, err = fmt.Fprintf(r.out, "Saved: %d lines added, %d removed.\n", added, removed)

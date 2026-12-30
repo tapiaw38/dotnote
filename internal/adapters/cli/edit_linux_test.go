@@ -89,11 +89,11 @@ func TestCreateAppendAndEditor(t *testing.T) {
 	require.Nil(t, result.Note.NotebookID)
 
 	editor := filepath.Join(root, "fake editor")
-	script := "#!/bin/sh\n[ \"$1\" = '--wait' ] || exit 9\nprintf '%s' \"$2\" > \"$FILELOG\"\nstat -c %a \"$2\" > \"$PERMLOG\"\ncase \"$EDIT_MODE\" in\n save) printf 'saved text' > \"$2\";;\n fail) printf 'recover me' > \"$2\"; exit 7;;\n conflict) printf rival | \"$DOTNOTE_BIN\" --user-data-dir \"$DOTNOTE_PROFILE\" append \"$NOTE_ID\"; printf 'mine' > \"$2\";;\nesac\n"
+	script := "#!/bin/sh\n[ \"$1\" = '--wait' ] || exit 9\nprintf '%s' \"$2\" > \"$FILELOG\"\nstat -c %a \"$2\" > \"$PERMLOG\"\ncase \"$EDIT_MODE\" in\n save) printf 'saved text' > \"$2\";;\n newline) printf '\\n' >> \"$2\";;\n fail) printf 'recover me' > \"$2\"; exit 7;;\n conflict) printf rival | \"$DOTNOTE_BIN\" --user-data-dir \"$DOTNOTE_PROFILE\" append \"$NOTE_ID\"; printf 'mine' > \"$2\";;\nesac\n"
 	require.NoError(t, os.WriteFile(editor, []byte(script), 0o700))
 	fileLog, permLog := filepath.Join(root, "file"), filepath.Join(root, "perm")
 	env = append(env, "TMPDIR="+root, "VISUAL="+"\""+editor+"\" --wait", "FILELOG="+fileLog, "PERMLOG="+permLog, "DOTNOTE_BIN="+binary, "DOTNOTE_PROFILE="+profile, "NOTE_ID="+id)
-	for _, mode := range []string{"save", "noop", "fail", "conflict"} {
+	for _, mode := range []string{"save", "noop", "newline", "fail", "conflict"} {
 		t.Run(mode, func(t *testing.T) {
 			before, _, beforeCode := cliCommand(binary, profile, "", env, "cat", id, "--json")
 			require.Equal(t, 0, beforeCode)
@@ -108,11 +108,10 @@ func TestCreateAppendAndEditor(t *testing.T) {
 				require.Equal(t, 0, code, stderr)
 				require.Contains(t, out, "lines")
 				require.NoFileExists(t, string(path))
-			case "noop":
+			case "noop", "newline":
 				require.Equal(t, 0, code, stderr)
 				require.Contains(t, out, "No changes")
-				require.Contains(t, out, string(path))
-				require.FileExists(t, string(path))
+				require.NoFileExists(t, string(path))
 				after, _, afterCode := cliCommand(binary, profile, "", env, "cat", id, "--json")
 				require.Equal(t, 0, afterCode)
 				require.JSONEq(t, before, after)
@@ -124,6 +123,8 @@ func TestCreateAppendAndEditor(t *testing.T) {
 				require.Equal(t, "recover me", string(data))
 			case "conflict":
 				require.Equal(t, 4, code, stderr)
+				require.Contains(t, stderr, "draft (conflicted copy)")
+				require.Regexp(t, `\([0-9a-f]{8}\)`, stderr)
 				require.NoFileExists(t, string(path))
 				body, _, got := cliCommand(binary, profile, "", env, "cat", id)
 				require.Equal(t, 0, got)

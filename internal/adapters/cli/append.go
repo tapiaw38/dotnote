@@ -13,6 +13,9 @@ func (r runner) append(ctx context.Context, args arguments) error {
 	if err != nil {
 		return err
 	}
+	if r.stdinTerminal {
+		_, _ = fmt.Fprintln(r.errOut, "Enter text, then press Ctrl+D to append.")
+	}
 	body, err := r.input(false)
 	if err != nil {
 		return err

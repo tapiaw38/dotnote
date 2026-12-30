@@ -99,7 +99,7 @@ func TestTerminalOutputAndHeadlessCommands(t *testing.T) {
 	binary := buildDesktopBinary(t)
 	profile := filepath.Join(t.TempDir(), "profile")
 	initializedProfile(t, profile)
-	malicious := "safe\x1b[31mred\x1b]52;c;YQ==\a\x1b]8;;https://example.invalid\aX\x1b]8;;\a\u009b31mend"
+	malicious := "safe\x1b[31mred\x1b]52;c;YQ==\a\x1b]8;;https://example.invalid\aX\x1b]8;;\a\u009b31mend &#27;[31m &#x1b;]52;c;QQ==&#7; &#155;31m"
 	body := "before\n" + malicious + "\nafter\n"
 	session := bootstrap.Open(config.Profile{Dir: profile})
 	require.NoError(t, session.LockError)
@@ -146,13 +146,17 @@ func TestTerminalOutputAndHeadlessCommands(t *testing.T) {
 	require.Contains(t, errorsOut.String(), "cccccccc")
 	require.Contains(t, errorsOut.String(), "eeeeeeee")
 	require.NotContains(t, errorsOut.String(), "secret text")
-	for _, args := range [][]string{{"ls"}, {"ls", "--json"}, {"cat", id}, {"cat", id, "--json"}, {"show", id}} {
+	for _, args := range [][]string{{"ls"}, {"ls", "--json"}, {"cat", id}, {"cat", id, "--json"}} {
 		output := terminalOutput(t, binary, profile, args...)
 		require.NotContains(t, output, byte(0x1b))
 		require.NotContains(t, string(output), "\u009b")
 		require.NotContains(t, output, byte(0x07))
 		require.False(t, bytes.Contains(output, []byte("\x1b]52")))
 	}
+	t.Setenv("NO_COLOR", "1")
+	shown := terminalOutput(t, binary, profile, "show", id)
+	require.NotContains(t, string(shown), "\x1b")
+	require.NotContains(t, string(shown), "\u009b")
 	cmd = exec.Command(binary, "--help")
 	cmd.Env = noDisplayEnv()
 	help, err := cmd.Output()

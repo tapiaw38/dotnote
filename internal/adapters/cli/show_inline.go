@@ -10,50 +10,61 @@ import (
 
 type terminalText interface{ TerminalText() string }
 
-func inlineText(node ast.Node, source []byte) string {
+func decodedText(value []byte) string {
+	return safeOutput(string(util.ResolveNumericReferences(util.ResolveEntityNames(util.UnescapePunctuations(value)))))
+}
+
+func inlineText(node ast.Node, source []byte, style showStyle) string {
 	if value, ok := node.(terminalText); ok {
-		return value.TerminalText()
+		return safeOutput(value.TerminalText())
 	}
 	switch value := node.(type) {
 	case *ast.Text:
-		text := string(util.ResolveNumericReferences(util.ResolveEntityNames(util.UnescapePunctuations(value.Segment.Value(source)))))
+		text := decodedText(value.Segment.Value(source))
 		if value.SoftLineBreak() || value.HardLineBreak() {
 			text += " "
 		}
 		return text
 	case *ast.String:
-		return string(value.Value)
+		return safeOutput(string(value.Value))
 	case *extast.TaskCheckBox:
 		if value.IsChecked {
-			return "[x] "
+			return "✓ "
 		}
-		return "[ ] "
+		return "☐ "
 	case *ast.Image:
-		return "[Image: " + inlineChildren(node, source) + " (" + string(value.Destination) + ")]"
+		return "[Image: " + inlineChildren(node, source, style) + " (" + decodedText(value.Destination) + ")]"
 	case *ast.CodeSpan:
-		return "`" + inlineChildren(node, source) + "`"
-	case *ast.Link:
-		label := inlineChildren(node, source)
-		if label == string(value.Destination) {
-			return label
+		return style.apply("36", inlineChildren(node, source, style))
+	case *ast.Emphasis:
+		code := "3"
+		if value.Level == 2 {
+			code = "1"
 		}
-		return label + " (" + string(value.Destination) + ")"
+		return style.apply(code, inlineChildren(node, source, style))
+	case *ast.Link:
+		label := inlineChildren(node, source, style)
+		destination := decodedText(value.Destination)
+		if stripStyles(label) == destination {
+			return style.apply("4", label)
+		}
+		return style.apply("4", label) + " (" + destination + ")"
 	case *ast.RawHTML:
 		var out strings.Builder
 		for i := 0; i < value.Segments.Len(); i++ {
 			segment := value.Segments.At(i)
 			out.Write(segment.Value(source))
 		}
-		return out.String()
+		return safeOutput(out.String())
 	default:
-		return inlineChildren(node, source)
+		return inlineChildren(node, source, style)
 	}
 }
 
-func inlineChildren(node ast.Node, source []byte) string {
+func inlineChildren(node ast.Node, source []byte, style showStyle) string {
 	var out strings.Builder
 	for child := node.FirstChild(); child != nil; child = child.NextSibling() {
-		out.WriteString(inlineText(child, source))
+		out.WriteString(inlineText(child, source, style))
 	}
 	return out.String()
 }

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"sort"
+	"strings"
 	"text/tabwriter"
 	"time"
 
@@ -13,13 +14,7 @@ import (
 )
 
 func (r runner) list(ctx context.Context, args arguments) error {
-	if len(args.values) > 1 {
-		return commandError{message: "Usage: dotnote ls [search] [--json]", code: 2}
-	}
-	query := ""
-	if len(args.values) == 1 {
-		query = args.values[0]
-	}
+	query := strings.Join(args.values, " ")
 	var result library.SearchNotesOutput
 	response, err := r.backend.Search(ctx, query)
 	if err = decodeResponse(response, err, &result); err != nil {
@@ -53,12 +48,7 @@ func (r runner) list(ctx context.Context, args arguments) error {
 		}
 		title := note.Title
 		status := note.Status
-		if r.terminal {
-			id = safeOutput(id)
-			book = safeOutput(book)
-			title = safeOutput(title)
-			status = safeOutput(status)
-		}
+		id, book, title, status = singleLine(id), singleLine(book), singleLine(title), singleLine(status)
 		if _, err := fmt.Fprintf(writer, "%s\t%s\t%s\t%s\t%s\n", id, status, book, title, age(note.UpdatedAt)); err != nil {
 			return err
 		}
@@ -86,7 +76,7 @@ func (r runner) json(value any) error {
 		return err
 	}
 	if r.terminal {
-		encoded = []byte(safeOutput(string(encoded)))
+		encoded = []byte(escapeJSONControls(string(encoded)))
 	}
 	_, err = fmt.Fprintln(r.out, string(encoded))
 	return err
