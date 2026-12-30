@@ -40,6 +40,7 @@ type Service struct {
 	lastConnectionSound time.Time
 	lastProposalSound   time.Time
 	settings            SettingsStore
+	proposalStore       ProposalStore
 	socketPath          string
 	settingsValue       Settings
 	scope               map[string]bool
@@ -74,7 +75,6 @@ func (s *Service) Close() {
 
 func (s *Service) disconnectLocked() {
 	s.sessions = map[string]*session{}
-	s.pending = map[string]*Proposal{}
 }
 
 func (s *Service) sessionLibraryLocked(sessionID string) (*session, *domain.Library, error) {
@@ -110,6 +110,13 @@ func (s *Service) DropSession(id string) {
 			s.recordLocked(c.Client.Name, "disconnected", "", id)
 		}
 	}
+}
+
+func (s *Service) SetProposalStore(store ProposalStore) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.proposalStore = store
+	s.restorePendingLocked()
 }
 
 func (s *Service) SetAttachments(store AttachmentStore) {

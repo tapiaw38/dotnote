@@ -59,6 +59,7 @@ func (s *Service) Reject(id string) error {
 
 func (s *Service) closeLocked(p *Proposal, done outcome, activity string) {
 	delete(s.pending, p.ID)
+	s.persistPendingLocked()
 	done.sessionID = p.SessionID
 	s.rememberLocked(p.ID, done)
 	s.recordLocked(p.Name, activity, done.noteID, p.SessionID)

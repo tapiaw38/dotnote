@@ -4,6 +4,10 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Added
+
+- Pending agent note proposals survive restarting Dotnote and are cleared when agent access is disabled.
+
 ## [0.6.5] - 2026-12-29
 
 ### Fixed
