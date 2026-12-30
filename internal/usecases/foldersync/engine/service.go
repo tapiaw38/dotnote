@@ -12,6 +12,10 @@ import (
 	"dotnote/internal/domain"
 )
 
+type BranchReader interface {
+	ReadBranch(string) string
+}
+
 type Files interface {
 	Resolve(string) (string, error)
 	ReadConfig() ([]Binding, error)
@@ -54,30 +58,31 @@ type Service struct {
 	scanner interface {
 		ScanFolder(string) (markdownio.ImportScan, error)
 	}
-	files      Files
-	bindings   []Binding
-	branches   map[string]string
-	dirty      bool
-	onImport   func()
-	home       string
-	private    []string
-	missed     map[string]int
-	onState    func()
-	pollMu     sync.Mutex
-	pollCancel context.CancelFunc
-	pollWG     sync.WaitGroup
+	files        Files
+	branchReader BranchReader
+	bindings     []Binding
+	branches     map[string]string
+	dirty        bool
+	onImport     func()
+	home         string
+	private      []string
+	missed       map[string]int
+	onState      func()
+	pollMu       sync.Mutex
+	pollCancel   context.CancelFunc
+	pollWG       sync.WaitGroup
 }
 
 func New(library libraryRepo.Repository, scanner interface {
 	ScanFolder(string) (markdownio.ImportScan, error)
-}, files Files) *Service {
+}, files Files, branches BranchReader) *Service {
 	b, _ := files.ReadConfig()
 	for i := range b {
 		if b[i].State == "" {
 			b[i].State = StateActive
 		}
 	}
-	return &Service{library: library, scanner: scanner, files: files, bindings: b, branches: map[string]string{}, missed: map[string]int{}}
+	return &Service{library: library, scanner: scanner, files: files, bindings: b, branchReader: branches, branches: map[string]string{}, missed: map[string]int{}}
 }
 
 func (s *Service) Enable(folder, notebookID string, only []string) ([]Binding, error) {

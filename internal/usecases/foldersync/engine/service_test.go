@@ -13,7 +13,7 @@ import (
 	"dotnote/internal/usecases/library/librarytest"
 )
 
-func setup(t *testing.T) (*engine.Service, *librarytest.Service, string, string) {
+func setup(t *testing.T, readers ...engine.BranchReader) (*engine.Service, *librarytest.Service, string, string) {
 	t.Helper()
 	profile := t.TempDir()
 	folder := filepath.Join(t.TempDir(), "notes")
@@ -27,7 +27,11 @@ func setup(t *testing.T) (*engine.Service, *librarytest.Service, string, string)
 	if err := repo.Seed(raw); err != nil {
 		t.Fatal(err)
 	}
-	s := engine.New(repo, markdownio.NewScanner(), foldersyncstore.New(profile))
+	reader := engine.BranchReader(fakeBranchReader{})
+	if len(readers) > 0 {
+		reader = readers[0]
+	}
+	s := engine.New(repo, markdownio.NewScanner(), foldersyncstore.New(profile), reader)
 	return s, librarytest.New(repo), folder, root
 }
 func TestExternalAndLocalEditsAndNonDestructiveDelete(t *testing.T) {

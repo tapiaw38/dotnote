@@ -14,6 +14,22 @@ type Info struct {
 	Commit  string
 }
 
+type Reader struct{}
+
+func (Reader) ReadBranch(directory string) string {
+	info, ok := Read(directory)
+	if !ok {
+		return ""
+	}
+	if info.Branch != "" {
+		return info.Branch
+	}
+	if len(info.Commit) > 7 {
+		return strings.ToLower(info.Commit[:7])
+	}
+	return info.Commit
+}
+
 const maxMetadataSize = 1 << 20
 
 func Read(directory string) (Info, bool) {

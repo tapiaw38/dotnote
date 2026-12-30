@@ -2,20 +2,21 @@ package engine_test
 
 import (
 	"os"
-	"path/filepath"
 	"testing"
 
 	"dotnote/internal/usecases/foldersync/engine"
 )
 
+type fakeBranchReader map[string]string
+
+func (r fakeBranchReader) ReadBranch(folder string) string {
+	return r[folder]
+}
+
 func TestPollingUpdatesLinkedNotebookBranchOnlyWhenChanged(t *testing.T) {
-	s, _, folder, root := setup(t)
-	gitDir := filepath.Join(folder, ".git")
-	if err := os.MkdirAll(filepath.Join(gitDir, "refs", "heads", "feature"), 0700); err != nil {
-		t.Fatal(err)
-	}
-	writeGitFile(t, filepath.Join(gitDir, "HEAD"), "ref: refs/heads/feature/one\n")
-	writeGitFile(t, filepath.Join(gitDir, "refs", "heads", "feature", "one"), "0123456789abcdef0123456789abcdef01234567\n")
+	reader := fakeBranchReader{}
+	s, _, folder, root := setup(t, reader)
+	reader[folder] = "feature/one"
 	if _, err := s.Enable(folder, root, nil); err != nil {
 		t.Fatal(err)
 	}
@@ -33,8 +34,7 @@ func TestPollingUpdatesLinkedNotebookBranchOnlyWhenChanged(t *testing.T) {
 	if events != 1 {
 		t.Fatalf("unchanged branch emitted event: %d", events)
 	}
-	writeGitFile(t, filepath.Join(gitDir, "HEAD"), "ref: refs/heads/feature/two\n")
-	writeGitFile(t, filepath.Join(gitDir, "refs", "heads", "feature", "two"), "abcdef0123456789abcdef0123456789abcdef01\n")
+	reader[folder] = "feature/two"
 	if err := s.SyncNow(); err != nil {
 		t.Fatal(err)
 	}
@@ -44,12 +44,9 @@ func TestPollingUpdatesLinkedNotebookBranchOnlyWhenChanged(t *testing.T) {
 }
 
 func TestPollingShowsShortCommitAndClearsUnavailableBranch(t *testing.T) {
-	s, _, folder, root := setup(t)
-	gitDir := filepath.Join(folder, ".git")
-	if err := os.MkdirAll(gitDir, 0700); err != nil {
-		t.Fatal(err)
-	}
-	writeGitFile(t, filepath.Join(gitDir, "HEAD"), "abcdef0123456789abcdef0123456789abcdef01\n")
+	reader := fakeBranchReader{}
+	s, _, folder, root := setup(t, reader)
+	reader[folder] = "abcdef0"
 	if _, err := s.Enable(folder, root, nil); err != nil {
 		t.Fatal(err)
 	}
@@ -59,7 +56,7 @@ func TestPollingShowsShortCommitAndClearsUnavailableBranch(t *testing.T) {
 	if got := s.Status()[0].Branch; got != "abcdef0" {
 		t.Fatalf("short commit=%q", got)
 	}
-	writeGitFile(t, filepath.Join(gitDir, "HEAD"), "ref: refs/heads/.invalid\n")
+	reader[folder] = ""
 	if err := s.SyncNow(); err != nil {
 		t.Fatal(err)
 	}
@@ -69,16 +66,13 @@ func TestPollingShowsShortCommitAndClearsUnavailableBranch(t *testing.T) {
 }
 
 func TestPausedLinkDoesNotExposeBranch(t *testing.T) {
-	s, _, folder, root := setup(t)
-	gitDir := filepath.Join(folder, ".git")
-	if err := os.MkdirAll(gitDir, 0700); err != nil {
-		t.Fatal(err)
-	}
-	writeGitFile(t, filepath.Join(gitDir, "HEAD"), "ref: refs/heads/private\n")
-	writeGitFile(t, filepath.Join(gitDir, "refs", "heads", "private"), "0123456789abcdef0123456789abcdef01234567\n")
+	reader := fakeBranchReader{}
+	s, _, folder, root := setup(t, reader)
+	reader[folder] = "private"
 	if _, err := s.Enable(folder, root, nil); err != nil {
 		t.Fatal(err)
 	}
+	delete(reader, folder)
 	if err := os.RemoveAll(folder); err != nil {
 		t.Fatal(err)
 	}
@@ -87,15 +81,5 @@ func TestPausedLinkDoesNotExposeBranch(t *testing.T) {
 	}
 	if binding := s.Status()[0]; binding.State != engine.StatePaused || binding.Branch != "" {
 		t.Fatalf("paused binding exposed state: %+v", binding)
-	}
-}
-
-func writeGitFile(t *testing.T, path, content string) {
-	t.Helper()
-	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(path, []byte(content), 0600); err != nil {
-		t.Fatal(err)
 	}
 }
