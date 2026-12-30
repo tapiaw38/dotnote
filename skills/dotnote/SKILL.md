@@ -23,6 +23,14 @@ Dotnote is a local-first Markdown notebook app. Notes live in notebooks, can hav
 - The next tool call reconnects on its own. Versions from `read_note` and proposal IDs belong to the lost connection: read the note again before changing it, and ask the user about proposals made earlier.
 - If a tool that changes something says Dotnote did not confirm the result, the change may already be there. Never repeat it blindly: look for it with `search_notes` or `read_note`, and ask the user whether the proposal is waiting in Dotnote.
 
+## Closing a session
+
+When the user asks to close a session in Dotnote, preserve only work worth resuming. Ask which sessions notebook to use if you do not know; it must be shared. Use one note per session, updating the existing note rather than making duplicates. Use the Agent session template and the `session` tag. Record the repository and branch explicitly, decisions, completed work, checks and their results, unverified work, remaining tasks and concrete next steps. Never include secrets or personal data. Respect proposal approval and do not claim a pending proposal was saved.
+
+## Resuming a session
+
+When the user asks to continue a project, search shared notes for the latest `session` note for that project, read it and summarize where the work stands before changing anything. Distinguish verified facts from unverified work. If the project or sessions notebook is unclear, ask the user rather than guessing.
+
 ## Related notes, attachments and notebooks
 
 - `read_backlinks` lists the shared notes that link to a note, with up to 10 linking lines each. Use it before changing a decision, plan or task that others may refer to, or to find the work related to a note. It returns at most 50 notes and `hasMore: true` when there are more; notes in notebooks that are not shared are never included or counted.

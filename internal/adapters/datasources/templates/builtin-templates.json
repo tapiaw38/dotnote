@@ -1,5 +1,17 @@
 [
   {
+    "id": "note:template:agent-session",
+    "title": "Agent session",
+    "category": "Documentation",
+    "meta": {
+      "title": "Agent session",
+      "description": "Leave a concise handoff for a future session.",
+      "tags": ["session"]
+    },
+    "agentInstructions": "Record the project repository and branch explicitly. Keep one note per session and update it rather than creating duplicates. Separate verified facts and checks from unverified work. Do not include secrets or personal data. Use the session tag. Do not create a note if nothing is worth preserving. Ask which sessions notebook to use if it is not known.",
+    "body": "## Where it stands\n\n## Done\n\n## Decisions\n\n## Verified\n\n## Left to do\n\n## To resume\n"
+  },
+  {
     "id": "note:template:feasibility-spike",
     "title": "Feasibility spike",
     "category": "Brainstorming",

@@ -97,7 +97,7 @@ func TestTagsDuplicateAndCreateFromTemplate(t *testing.T) {
 func TestBuiltInTemplatesAndApplication(t *testing.T) {
 	s, repo := fixture()
 	templates, err := s.ListTemplates()
-	if err != nil || len(templates) != 36 {
+	if err != nil || len(templates) != 37 {
 		t.Fatalf("templates=%d err=%v", len(templates), err)
 	}
 	s.WithClock(func() time.Time { return time.Date(2024, 3, 9, 14, 5, 7, 0, time.UTC) })
@@ -110,6 +110,21 @@ func TestBuiltInTemplatesAndApplication(t *testing.T) {
 	}
 	if len(repo.Library.Notes) == 0 {
 		t.Fatal("note was not persisted")
+	}
+	session, err := s.CreateNoteFromTemplate("note:template:agent-session", nil, nil, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var template domain.Template
+	for _, candidate := range templates {
+		if candidate.ID == "note:template:agent-session" {
+			template = candidate
+			break
+		}
+	}
+	body, instructions := template.SplitAgentInstructions()
+	if instructions == "" || session.Body != body {
+		t.Fatalf("session body=%q instructions=%q", session.Body, instructions)
 	}
 }
 
