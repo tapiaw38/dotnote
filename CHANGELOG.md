@@ -9,6 +9,8 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 - Optional Linux terminal commands to list, read, create, append and edit notes, with JSON output and formatted display. They are off by default and grant terminal programs access to all notes.
 - External `dotnote:` note links and `dotnote open` on Linux and Windows, including heading and line targets. The note menu can copy its address.
 - The Agent session template and agent guide provide a structured handoff for closing and resuming work. MCP clients can also request the `close_session` and `resume_session` prompts.
+- Linked-folder status now includes its repository branch, or a short detached commit, from the existing poll. Git is never executed and unchanged status emits no event.
+- The sidebar shows a linked notebook’s branch, clipped when space is limited.
 - Agent-authored notes record their project, branch, commit and client; note search supports `repo:` and `branch:` filters. Dotnote 0.6.5 drops origin metadata if it saves a library containing it.
 - Pending agent note proposals survive restarting Dotnote and are cleared when agent access is disabled.
 

@@ -21,7 +21,7 @@ func TestPollingImportsExternalFilesLikeElectron(t *testing.T) {
 		t.Fatal(err)
 	}
 	lib := librarytest.New(repo)
-	syncer := engine.New(lib.Repository, markdownio.NewScanner(), foldersyncstore.New(profile))
+	syncer := engine.New(lib.Repository, markdownio.NewScanner(), foldersyncstore.New(profile), fakeBranchReader{})
 	if _, err := syncer.Enable(folder, root, []string{}); err != nil {
 		t.Fatal(err)
 	}

@@ -26,6 +26,7 @@ const toBinding = (raw: RawBinding): FolderBinding => ({
   lastError: raw.lastError ?? '',
   only: raw.only ?? [],
   state: (raw.state || 'active') as FolderBinding['state'],
+  branch: raw.branch ?? '',
   missing: Object.entries(raw.files ?? {})
     .filter(([, file]) => file.missing)
     .map(([path, file]) => ({ noteId: file.noteId, path })),

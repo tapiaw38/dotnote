@@ -92,7 +92,7 @@ func TestPausedLinkResumesAtTheSamePath(t *testing.T) {
 	write(t, filepath.Join(folder, "Plan.md"), "plan")
 	_, lib, _, root := setup(t)
 	open := func() *engine.Service {
-		return engine.New(lib.Repository, markdownio.NewScanner(), foldersyncstore.New(profile))
+		return engine.New(lib.Repository, markdownio.NewScanner(), foldersyncstore.New(profile), fakeBranchReader{})
 	}
 	s := open()
 	if _, err := s.Enable(folder, root, nil); err != nil {

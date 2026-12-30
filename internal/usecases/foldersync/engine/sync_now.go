@@ -2,14 +2,14 @@ package engine
 
 import (
 	"context"
-	libraryRepo "dotnote/internal/adapters/datasources/repositories/library"
-	apperrors "dotnote/internal/platform/errors"
-	"dotnote/internal/platform/errors/mappings"
 	"errors"
 	"fmt"
 	"maps"
 
+	libraryRepo "dotnote/internal/adapters/datasources/repositories/library"
 	"dotnote/internal/domain"
+	apperrors "dotnote/internal/platform/errors"
+	"dotnote/internal/platform/errors/mappings"
 )
 
 const missedBeforePause = 2
@@ -21,6 +21,11 @@ func (s *Service) SyncNow() error {
 	before := s.states()
 	for i := range s.bindings {
 		changed, err := s.syncBinding(i)
+		if s.bindings[i].State == StatePaused {
+			delete(s.branches, s.bindings[i].NotebookID)
+		} else {
+			s.branches[s.bindings[i].NotebookID] = s.branchReader.ReadBranch(s.bindings[i].Folder)
+		}
 		imported = imported || changed
 		if err != nil {
 			errs = append(errs, err)

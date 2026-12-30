@@ -1,6 +1,6 @@
 // Narrow windows: tiling compositors ignore the minimum window size.
 import { spawn } from 'node:child_process'
-import { existsSync, readdirSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -73,7 +73,7 @@ window.go=new Proxy({},{get:()=>new Proxy({},{get:()=>new Proxy({},{get:(_,m)=>a
   if(m==='GetUIState') return {data:{}};
   if(m==='UpdateUIState'||m==='Get'||m==='Load'||m==='State') return {};
   if(m==='GetUIState') return {data:{}};
-  if(m==='Status') return {data:[]};
+  if(m==='Status') return {data:[{notebookId:'b1',branch:'feature/sidebar-branch-that-is-deliberately-long'}]};
   return null}})})});
 window.runtime=new Proxy({},{get:()=>()=>()=>{}});
 `
@@ -121,6 +121,15 @@ async function run(page) {
   await page.goto(url)
   await page.waitForSelector('.cm-content')
   await settle(page)
+  const branch = page.locator('.book-branch')
+  check('linked notebook branch is clipped with its full value available', await branch.count() === 1 && await branch.evaluate((element) => getComputedStyle(element).textOverflow === 'ellipsis' && element.getAttribute('title') === 'feature/sidebar-branch-that-is-deliberately-long'), await branch.getAttribute('title'))
+  if (shots) {
+    mkdirSync(shots, { recursive: true })
+    for (const theme of ['light', 'dark']) {
+      await page.evaluate((value) => document.documentElement.dataset.theme = value, theme)
+      await page.screenshot({ path: `${shots}/linked-branch-${theme}.png` })
+    }
+  }
   const origin = page.locator('.note-origin-line')
   check('long origin stays in note card', await origin.count() === 1 && await origin.evaluate((element) => {
     const line = element.getBoundingClientRect()

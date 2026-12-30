@@ -37,7 +37,7 @@ On Linux the SQLite locks are POSIX locks, which belong to the process and not t
 
 ## Linked folders
 
-- A linked folder is compared against the last common version of each file. A differing file is only replaced when it still holds what Dotnote last wrote.
+- A linked folder is compared against the last common version of each file. A differing file is only replaced when it still holds what Dotnote last wrote. The existing two-second folder poll reads Git metadata directly through `datasources/gitrepo`; it publishes the branch (or a short detached commit) with folder-sync status only when that status changes. Paused and non-repository links have no branch, and the local folder path is never used as branch display data.
 - Without a shared baseline neither side replaces the other. Files that are missing wait: nothing is written and their path is not given to another note.
 - A folder can vanish for a moment during a checkout, so a link pauses only after it is missed twice.
 - A note stays with the file it is synchronized with, because its title cannot always reproduce that name.

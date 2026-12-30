@@ -12,6 +12,7 @@ import (
 	"dotnote/internal/adapters/datasources/backupfiles"
 	"dotnote/internal/adapters/datasources/documentfiles"
 	foldersyncstore "dotnote/internal/adapters/datasources/foldersync"
+	"dotnote/internal/adapters/datasources/gitrepo"
 	"dotnote/internal/adapters/datasources/localapisettings"
 	"dotnote/internal/adapters/datasources/markdownio"
 	"dotnote/internal/adapters/datasources/profilefiles"
@@ -77,7 +78,7 @@ func build(profile config.Profile, library libraryrepo.Repository) *Context {
 		Renderer:        markdown.New(),
 		Shortcuts:       shortcutsService,
 	}
-	folderSyncService := engine.New(library, markdownio.NewScanner(), foldersyncstore.New(profile.Dir))
+	folderSyncService := engine.New(library, markdownio.NewScanner(), foldersyncstore.New(profile.Dir), gitrepo.Reader{})
 	agentBridge := bridge.New(bridge.NewLibrary(library), agentsettings.New(profile.Dir), agentunix.SocketPath(profile.Dir))
 	agentSocket := agentunix.New(profile.Dir)
 	clients.AgentSocket = agentSocket

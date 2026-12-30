@@ -137,6 +137,13 @@ function onKey(event: KeyboardEvent, id: string) {
           aria-label="Folder sync paused"
           ><UiIcon name="triangle-alert"
         /></span>
+        <span
+          v-if="branches.get(row.book.id)"
+          class="book-branch"
+          :title="branches.get(row.book.id)"
+          :aria-label="`Branch ${branches.get(row.book.id)}`"
+          >{{ branches.get(row.book.id) }}</span
+        >
         <span class="count">{{ counts.get(row.book.id) ?? 0 }}</span>
       </button>
       <span class="book-actions">

@@ -34,6 +34,12 @@ const pinnedCount = computed(
 const unreadCount = computed(
   () => store.workspaceNotes.filter((note) => note.agentUnread).length,
 )
+const branchMap = computed(
+  () =>
+    new Map(
+      sync.bindings.map((binding) => [binding.notebookId, binding.branch]),
+    ),
+)
 </script>
 
 <template>
@@ -138,6 +144,7 @@ const unreadCount = computed(
         :active-id="store.notebookId"
         :filtering="Boolean(notebookFilter.trim())"
         :paused="sync.paused"
+        :branches="branchMap"
         @select="store.showNotebook"
         @toggle="store.toggleCollapsed"
         @move="
