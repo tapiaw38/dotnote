@@ -7,6 +7,7 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 ### Added
 
 - Click relative code-file links and code block filenames in the preview to open the source in the editor selected in Preferences. Dotnote asks for a project folder when needed and keeps that choice on this device; cancelling does not save it.
+- The Dotnote agent guide documents the code block `filename` and `line` format for local code links. A manual test matrix for Cursor, Zed and Neovim is ready in `docs/code-links-manual-test.md`; results are left for the user to record.
 
 ### Fixed
 
