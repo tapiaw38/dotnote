@@ -39,11 +39,19 @@ func resolveWindowsProgram(name string, lookup func(string) (string, error)) (st
 		name += ".exe"
 	}
 	program, err := lookup(name)
-	if err != nil {
+	if err == nil {
+		return program, validateNativeExecutable(program)
+	}
+	if !strings.EqualFold(name, "code.exe") && !strings.EqualFold(name, "cursor.exe") {
 		return "", err
 	}
-	if err := validateNativeExecutable(program); err != nil {
+	launcher, launcherErr := lookup(strings.TrimSuffix(name, filepath.Ext(name)) + ".cmd")
+	if launcherErr != nil {
 		return "", err
+	}
+	program = filepath.Join(filepath.Dir(filepath.Dir(launcher)), strings.TrimSuffix(name, filepath.Ext(name))+".exe")
+	if nativeErr := validateNativeExecutable(program); nativeErr != nil {
+		return "", nativeErr
 	}
 	return program, nil
 }

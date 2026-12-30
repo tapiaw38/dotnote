@@ -2,26 +2,31 @@ package codeeditor
 
 import (
 	"errors"
+	"path/filepath"
 	"testing"
 
 	"github.com/stretchr/testify/require"
 )
 
-func TestResolveWindowsProgramRejectsScriptLaunchers(t *testing.T) {
-	lookupCalls := 0
+func TestResolveWindowsProgramUsesNativeSiblingForCodeLaunchers(t *testing.T) {
+	root := t.TempDir()
+	launcher := filepath.Join(root, "Microsoft VS Code", "bin", "code.cmd")
+	want := filepath.Join(root, "Microsoft VS Code", "code.exe")
 	lookup := func(name string) (string, error) {
-		lookupCalls++
-		if name == "code.exe" {
-			return `C:\Program Files\Code.exe`, nil
+		switch name {
+		case "code.exe":
+			return "", errors.New("not found")
+		case "code.cmd":
+			return launcher, nil
+		default:
+			return "", errors.New("not found")
 		}
-		return "", errors.New("not found")
 	}
 	program, err := resolveWindowsProgram("code", lookup)
 	require.NoError(t, err)
-	require.Equal(t, `C:\Program Files\Code.exe`, program)
+	require.Equal(t, want, program)
 	_, err = resolveWindowsProgram("code.cmd", lookup)
 	require.ErrorIs(t, err, ErrEditorConfiguration)
-	require.Equal(t, 1, lookupCalls)
 	_, err = resolveWindowsProgram("missing", lookup)
 	require.Error(t, err)
 }
