@@ -3,6 +3,7 @@ package commandsocket_test
 import (
 	"context"
 	"encoding/json"
+	"strings"
 	"sync/atomic"
 	"testing"
 
@@ -10,12 +11,43 @@ import (
 	"dotnote/internal/adapters/commandsocket"
 	"dotnote/internal/adapters/datasources/terminalsettings"
 	"dotnote/internal/adapters/integrations/commandclient"
+	"dotnote/internal/domain"
 	"dotnote/internal/platform/bootstrap"
 	"dotnote/internal/platform/config"
+	"dotnote/internal/usecases/library"
 	"dotnote/internal/usecases/terminal"
 
 	"github.com/stretchr/testify/require"
 )
+
+func TestLargeSaveAndOversizedRequest(t *testing.T) {
+	profile := config.Profile{Dir: t.TempDir()}
+	session := bootstrap.Open(profile)
+	require.NoError(t, session.LockError)
+	defer session.Lock.Close()
+	defer session.Context.Close()
+	require.NoError(t, terminalsettings.New(profile.Dir).Save(true))
+	host := commandsocket.NewHost(profile.Dir, commandhandler.Handler{Library: session.Context.Usecases.Library, Terminal: session.Context.Usecases.Terminal})
+	require.NoError(t, host.Start())
+	defer host.Stop()
+	client := commandclient.New(profile.Dir)
+	body := strings.Repeat("<>&", domain.MaxNoteBytes/3) + strings.Repeat("<", domain.MaxNoteBytes%3)
+	response, err := client.Call(context.Background(), commandclient.Request{Action: "create", Title: "large", Body: body})
+	require.NoError(t, err)
+	require.Empty(t, response.Error)
+	var created terminal.CreateNoteOutput
+	require.NoError(t, json.Unmarshal(response.Data, &created))
+	changed := body[:len(body)-1] + ">"
+	response, err = client.Call(context.Background(), commandclient.Request{Action: "save", ID: created.Data.ID, BaseTitle: "large", Title: "large", BaseBody: body, Body: changed})
+	require.NoError(t, err)
+	require.Empty(t, response.Error)
+	var saved library.SaveNoteEditOutput
+	require.NoError(t, json.Unmarshal(response.Data, &saved))
+	require.Equal(t, changed, saved.Data.Note.Body)
+	response, err = client.Call(context.Background(), commandclient.Request{Action: "resolve", Reference: strings.Repeat("x", 17<<20)})
+	require.NoError(t, err)
+	require.Contains(t, response.Error, "16 MiB")
+}
 
 func TestHostChecksPermissionAndEmitsChanges(t *testing.T) {
 	profile := config.Profile{Dir: t.TempDir()}

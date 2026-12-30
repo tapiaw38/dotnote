@@ -104,11 +104,16 @@ func (h *Host) handle(connection *net.UnixConn) {
 	}()
 	_ = connection.SetDeadline(time.Now().Add(30 * time.Second))
 	var request commandclient.Request
-	if json.NewDecoder(&limitedReader{reader: connection, remaining: 16 << 20}).Decode(&request) != nil {
+	if err := json.NewDecoder(&limitedReader{reader: connection, remaining: 16 << 20}).Decode(&request); err != nil {
+		if errors.Is(err, errRequestTooLarge) {
+			_ = json.NewEncoder(connection).Encode(commandclient.Response{Error: errRequestTooLarge.Error()})
+		}
 		return
 	}
 	response, err := h.handler.Call(connectionContext(), request)
 	if err == nil {
-		_ = json.NewEncoder(connection).Encode(response)
+		encoder := json.NewEncoder(connection)
+		encoder.SetEscapeHTML(false)
+		_ = encoder.Encode(response)
 	}
 }

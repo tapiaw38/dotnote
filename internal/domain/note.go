@@ -90,12 +90,16 @@ func (n Note) IsPinned() bool { return n.Pinned != nil && *n.Pinned }
 func (n Note) WithinSizeLimit() bool { return len(n.Body) <= MaxNoteBytes }
 
 func (n *Note) AppendBody(body string, now float64) error {
-	if len(n.Body)+len(body) > MaxNoteBytes {
+	separator := ""
+	if body != "" && n.Body != "" && !strings.HasSuffix(n.Body, "\n") {
+		separator = "\n"
+	}
+	if len(n.Body)+len(separator)+len(body) > MaxNoteBytes {
 		return ErrNoteSizeLimit
 	}
 	if body != "" {
 		n.Remember(now)
-		n.Body += body
+		n.Body += separator + body
 		n.UpdatedAt = now
 	}
 	return nil

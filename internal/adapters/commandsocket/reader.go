@@ -2,8 +2,11 @@ package commandsocket
 
 import (
 	"context"
+	"errors"
 	"io"
 )
+
+var errRequestTooLarge = errors.New("Terminal command request exceeds the 16 MiB limit.")
 
 type limitedReader struct {
 	reader    io.Reader
@@ -12,7 +15,7 @@ type limitedReader struct {
 
 func (r *limitedReader) Read(p []byte) (int, error) {
 	if r.remaining <= 0 {
-		return 0, io.EOF
+		return 0, errRequestTooLarge
 	}
 	if int64(len(p)) > r.remaining {
 		p = p[:r.remaining]

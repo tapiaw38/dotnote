@@ -37,11 +37,15 @@ func TestCommandProcessHelper(t *testing.T) {
 		return
 	}
 	switch role {
-	case "server":
+	case "server", "server-delayed":
 		session := bootstrap.Open(profile)
 		if session.LockError != nil || session.RecoveryError != nil {
 			fmt.Println("error:", session.LockError, session.RecoveryError)
 			return
+		}
+		if role == "server-delayed" {
+			fmt.Println("locked")
+			time.Sleep(150 * time.Millisecond)
 		}
 		host := commandsocket.NewHost(profile.Dir, commandhandler.Handler{Library: session.Context.Usecases.Library, Terminal: session.Context.Usecases.Terminal})
 		if err := host.Start(); err != nil {
@@ -236,6 +240,33 @@ func TestProfileAndPermissionFailClosed(t *testing.T) {
 	require.Contains(t, response.Error, "Preferences")
 	require.Empty(t, response.Data)
 	stop(t, server)
+}
+
+func TestSecondAppDoesNotWaitForRunningOrStartingApp(t *testing.T) {
+	for _, role := range []string{"server", "server-delayed"} {
+		t.Run(role, func(t *testing.T) {
+			root := t.TempDir()
+			profile := filepath.Join(root, "profile")
+			initializedProfile(t, profile)
+			app := startHelper(t, role, root, profile)
+			if role == "server" {
+				ready(t, app)
+			} else {
+				line, err := app.reader.ReadString('\n')
+				require.NoError(t, err)
+				require.Equal(t, "locked\n", line)
+			}
+			start := time.Now()
+			second := bootstrap.Open(config.Profile{Dir: profile})
+			require.ErrorIs(t, second.LockError, config.ErrProfileInUse)
+			require.Less(t, time.Since(start), 300*time.Millisecond)
+			require.NoError(t, second.Context.Close())
+			if role == "server-delayed" {
+				ready(t, app)
+			}
+			stop(t, app)
+		})
+	}
 }
 
 func TestAppWaitsForFinishingCommand(t *testing.T) {

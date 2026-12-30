@@ -30,7 +30,13 @@ func (c *client) Call(ctx context.Context, request Request) (Response, error) {
 	if err := connection.SetDeadline(deadline); err != nil {
 		return response, err
 	}
-	if err := json.NewEncoder(connection).Encode(request); err != nil {
+	encoder := json.NewEncoder(connection)
+	encoder.SetEscapeHTML(false)
+	if err := encoder.Encode(request); err != nil {
+		var rejected Response
+		if json.NewDecoder(connection).Decode(&rejected) == nil && rejected.Error != "" {
+			return rejected, nil
+		}
 		return response, err
 	}
 	if err := json.NewDecoder(connection).Decode(&response); err != nil {

@@ -1,6 +1,7 @@
 package commandhandler
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 
@@ -29,14 +30,16 @@ func (h Handler) Call(ctx context.Context, request commandclient.Request) (comma
 	if appErr != nil {
 		return failure(appErr), nil
 	}
-	data, marshalErr := json.Marshal(output)
-	if marshalErr != nil {
-		return commandclient.Response{}, marshalErr
+	var buffer bytes.Buffer
+	encoder := json.NewEncoder(&buffer)
+	encoder.SetEscapeHTML(false)
+	if err := encoder.Encode(output); err != nil {
+		return commandclient.Response{}, err
 	}
 	if changed && h.OnChange != nil {
 		h.OnChange()
 	}
-	return commandclient.Response{Data: data}, nil
+	return commandclient.Response{Data: buffer.Bytes()}, nil
 }
 
 func failure(err apperrors.ApplicationError) commandclient.Response {

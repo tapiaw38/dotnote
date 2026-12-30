@@ -3,12 +3,14 @@ package bootstrap
 import (
 	"context"
 	"errors"
+	"net"
 	"os"
 	"path/filepath"
 	"time"
 
 	libraryrepo "dotnote/internal/adapters/datasources/repositories/library"
 	"dotnote/internal/platform/config"
+	"dotnote/internal/platform/unixsocket"
 )
 
 type Session struct {
@@ -41,11 +43,20 @@ func acquireAppLock(profile config.Profile) (*os.File, error) {
 	deadline := time.Now().Add(3 * time.Second)
 	for {
 		lock, err := profile.TryAcquireLock()
-		if !errors.Is(err, config.ErrProfileInUse) || time.Now().After(deadline) {
+		if !errors.Is(err, config.ErrProfileInUse) || appSocketResponds(profile) || time.Now().After(deadline) {
 			return lock, err
 		}
 		time.Sleep(50 * time.Millisecond)
 	}
+}
+
+func appSocketResponds(profile config.Profile) bool {
+	connection, err := net.DialTimeout("unix", unixsocket.ProfilePath(profile.Dir, "commands.sock"), 50*time.Millisecond)
+	if err != nil {
+		return false
+	}
+	_ = connection.Close()
+	return true
 }
 
 func notesPath(profile config.Profile) string { return filepath.Join(profile.Dir, "notes.json") }

@@ -5,6 +5,7 @@ import (
 	apperrors "dotnote/internal/platform/errors"
 	"dotnote/internal/platform/errors/mappings"
 	"io/fs"
+	"log"
 	"os"
 	"time"
 
@@ -73,10 +74,9 @@ func Run(assets fs.FS, icon []byte, profile config.Profile) error {
 			}
 		}}
 		host := commandsocket.NewHost(profile.Dir, handler)
-		if err := host.Start(); err != nil {
-			return err
+		if startCommandHost(host, func() { log.Print("Terminal command socket unavailable.") }) {
+			defer host.Stop()
 		}
-		defer host.Stop()
 	}
 	if lock != nil {
 		app.captureHost = capturesocket.NewHost(profile.Dir, application.Usecases.Capture, app.captureNotebookGet, func(saved capture.SaveQuickNoteOutput) {

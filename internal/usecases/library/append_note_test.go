@@ -21,9 +21,12 @@ func TestAppendNote(t *testing.T) {
 		want     string
 		failure  bool
 	}{
-		"exact append": {original: "abc", append: "\nXYZ", want: "abc\nXYZ"},
-		"empty append": {original: "abc", append: "", want: "abc"},
-		"too large":    {original: strings.Repeat("x", domain.MaxNoteBytes), append: "y", want: strings.Repeat("x", domain.MaxNoteBytes), failure: true},
+		"exact append":       {original: "abc", append: "\nXYZ", want: "abc\n\nXYZ"},
+		"separator":          {original: "abc", append: "XYZ", want: "abc\nXYZ"},
+		"already newline":    {original: "abc\n", append: "XYZ", want: "abc\nXYZ"},
+		"separator at limit": {original: strings.Repeat("x", domain.MaxNoteBytes-1), append: "y", want: strings.Repeat("x", domain.MaxNoteBytes-1), failure: true},
+		"empty append":       {original: "abc", append: "", want: "abc"},
+		"too large":          {original: strings.Repeat("x", domain.MaxNoteBytes), append: "y", want: strings.Repeat("x", domain.MaxNoteBytes), failure: true},
 	}
 	for name, test := range cases {
 		t.Run(name, func(t *testing.T) {

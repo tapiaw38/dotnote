@@ -101,5 +101,5 @@ func TestDesktopCommandSocket(t *testing.T) {
 	require.Empty(t, response.Error)
 	response, err = executor.Call(context.Background(), commandclient.Request{Action: "read", ID: id})
 	require.NoError(t, err)
-	require.Equal(t, "start+app", noteBody(t, response))
+	require.Equal(t, "start\n+app", noteBody(t, response))
 }
