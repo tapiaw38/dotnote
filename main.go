@@ -11,6 +11,7 @@ import (
 	"slices"
 
 	"dotnote/internal/adapters/agentunix"
+	"dotnote/internal/adapters/cli"
 	"dotnote/internal/adapters/mcpserver"
 	wailsadapter "dotnote/internal/adapters/wails"
 	"dotnote/internal/platform/config"
@@ -56,6 +57,9 @@ func main() {
 			os.Exit(1)
 		}
 		return
+	}
+	if cli.Wants(args) {
+		os.Exit(cli.Run(context.Background(), args, os.Stdout, os.Stderr))
 	}
 	remaining, captureMode := parseLaunchArgs(args)
 	profile, err := config.Resolve(remaining)

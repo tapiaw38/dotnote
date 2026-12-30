@@ -8,6 +8,7 @@ import (
 
 type Backend interface {
 	Search(context.Context, string) (commandclient.Response, error)
+	Notebooks(context.Context) (commandclient.Response, error)
 	Resolve(context.Context, string) (commandclient.Response, error)
 	Read(context.Context, string) (commandclient.Response, error)
 	Create(context.Context, string, string, *string, []string) (commandclient.Response, error)
@@ -19,6 +20,10 @@ var _ Backend = (*Executor)(nil)
 
 func (e *Executor) Search(ctx context.Context, search string) (commandclient.Response, error) {
 	return e.Call(ctx, commandclient.Request{Action: "search", Search: search})
+}
+
+func (e *Executor) Notebooks(ctx context.Context) (commandclient.Response, error) {
+	return e.Call(ctx, commandclient.Request{Action: "notebooks"})
 }
 
 func (e *Executor) Resolve(ctx context.Context, reference string) (commandclient.Response, error) {

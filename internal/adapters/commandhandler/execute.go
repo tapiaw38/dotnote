@@ -15,6 +15,9 @@ func (h Handler) execute(ctx context.Context, request commandclient.Request) (an
 	case "search":
 		result, err := h.Library.SearchNotes.Execute(ctx, library.SearchNotesInput{Search: request.Search})
 		return result, false, err
+	case "notebooks":
+		result, err := h.Library.ListNotebooks.Execute(ctx, library.ListNotebooksInput{})
+		return result, false, err
 	case "resolve":
 		result, err := h.Library.ResolveNote.Execute(ctx, library.ResolveNoteInput{Reference: request.Reference})
 		return result, false, err
