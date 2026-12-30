@@ -68,6 +68,7 @@ func (s *Service) Configure(enabled bool, books []string, writes bool, restore *
 	s.directWrite = nextDirect
 	if !enabled {
 		s.revokeLocked()
+		s.clearPendingLocked()
 		return s.stateLocked(), nil
 	}
 	s.scope = map[string]bool{}
@@ -80,6 +81,7 @@ func (s *Service) Configure(enabled bool, books []string, writes bool, restore *
 			s.closeLocked(proposal, outcome{status: "failed", message: "The notebook could not be created because agent access changed."}, "failed")
 		}
 	}
+	s.persistPendingLocked()
 	return s.stateLocked(), nil
 }
 
@@ -130,6 +132,7 @@ func (s *Service) revokeLocked() {
 	s.scope = map[string]bool{}
 	s.writes = false
 	s.disconnectLocked()
+	s.pending = map[string]*Proposal{}
 }
 
 func (s *Service) enabledLocked() bool { return len(s.scope) > 0 }

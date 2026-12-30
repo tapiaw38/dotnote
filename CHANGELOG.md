@@ -8,6 +8,8 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 
 - Optional Linux terminal commands to list, read, create, append and edit notes, with JSON output and formatted display. They are off by default and grant terminal programs access to all notes.
 - External `dotnote:` note links and `dotnote open` on Linux and Windows, including heading and line targets. The note menu can copy its address.
+- Agent-authored notes record their project, branch, commit and client; note search supports `repo:` and `branch:` filters. Dotnote 0.6.5 drops origin metadata if it saves a library containing it.
+- Pending agent note proposals survive restarting Dotnote and are cleared when agent access is disabled.
 
 ## [0.6.5] - 2026-12-29
 

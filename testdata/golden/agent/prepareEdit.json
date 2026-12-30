@@ -135,6 +135,13 @@
           "notebookId": "b0000000-0000-4000-8000-000000000002",
           "title": "Welcome to Dotnote",
           "body": "Changed\n",
+          "origin": {
+            "client": "Codex",
+            "project": "api-pagos",
+            "branch": "feat/login_%",
+            "commit": "abcdef0123456789",
+            "at": 1700000000001
+          },
           "tags": [
             "welcome",
             "guide"

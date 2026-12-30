@@ -16,6 +16,7 @@
 - Every read-modify-write goes through `Repository.UpdateLibrary` or `UpdateNoteText`, which serialize writers.
 - Activity is recorded per note and day. The persisted day and note IDs stop a restart from counting an edit twice.
 - A note saved from the editor is merged field by field against the text the editor started from. A field changed on both sides leaves the note alone and keeps the edit in a conflicted copy, which never reaches a linked folder until it is moved to another notebook, by the user or by an agent with Direct write.
+- Agent origin is stored only in the canonical note JSON. User-created duplicates, imported notes and conflicted copies do not inherit it. Restoring an older revision retains the current origin. Folder synchronization preserves origin when it updates an existing note; a newly imported file has no origin. Backups preserve origin with the canonical note. Markdown, HTML and PDF exports and published Gists omit it.
 
 ## The open library file
 

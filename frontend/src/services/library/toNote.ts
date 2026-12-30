@@ -1,5 +1,5 @@
 import type { library } from '../../../wailsjs/go/models'
-import type { Note, NoteStatus } from '../../types/library'
+import type { Note, NoteOrigin, NoteStatus } from '../../types/library'
 
 export function toNote(raw: library.NoteOutputData): Note {
   return {
@@ -18,6 +18,7 @@ export function toNote(raw: library.NoteOutputData): Note {
     }),
     ...(raw.agentUnread && { agentUnread: true }),
     ...(raw.conflictCopy && { conflictCopy: true }),
+    ...(raw.origin && { origin: { ...raw.origin } as NoteOrigin }),
     ...(raw.order != null && { order: raw.order }),
     ...(raw.published && {
       published: {

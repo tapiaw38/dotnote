@@ -20,6 +20,14 @@ type (
 		Order    *float64 `json:"order,omitempty"`
 	}
 
+	NoteOriginJSON struct {
+		Client  string `json:"client"`
+		Project string `json:"project"`
+		Branch  string `json:"branch"`
+		Commit  string `json:"commit"`
+		At      int64  `json:"at"`
+	}
+
 	RevisionJSON struct {
 		Title     string  `json:"title"`
 		Body      string  `json:"body"`
@@ -28,22 +36,23 @@ type (
 	}
 
 	NoteJSON struct {
-		ID               string         `json:"id"`
-		NotebookID       *string        `json:"notebookId"`
-		Title            string         `json:"title"`
-		Body             string         `json:"body"`
-		Tags             []string       `json:"tags"`
-		Status           string         `json:"status"`
-		UpdatedAt        float64        `json:"updatedAt"`
-		Pinned           *bool          `json:"pinned,omitempty"`
-		SourceTemplateID *string        `json:"sourceTemplateId,omitempty"`
-		CreatedAt        *float64       `json:"createdAt,omitempty"`
-		DeletedAt        *float64       `json:"deletedAt,omitempty"`
-		AgentUnread      *bool          `json:"agentUnread,omitempty"`
-		Published        *PublishedJSON `json:"published,omitempty"`
-		Order            *float64       `json:"order,omitempty"`
-		Revisions        []RevisionJSON `json:"revisions,omitempty"`
-		ConflictCopy     bool           `json:"conflictCopy,omitempty"`
+		ID               string          `json:"id"`
+		NotebookID       *string         `json:"notebookId"`
+		Title            string          `json:"title"`
+		Body             string          `json:"body"`
+		Tags             []string        `json:"tags"`
+		Status           string          `json:"status"`
+		UpdatedAt        float64         `json:"updatedAt"`
+		Pinned           *bool           `json:"pinned,omitempty"`
+		SourceTemplateID *string         `json:"sourceTemplateId,omitempty"`
+		CreatedAt        *float64        `json:"createdAt,omitempty"`
+		DeletedAt        *float64        `json:"deletedAt,omitempty"`
+		AgentUnread      *bool           `json:"agentUnread,omitempty"`
+		Published        *PublishedJSON  `json:"published,omitempty"`
+		Order            *float64        `json:"order,omitempty"`
+		Revisions        []RevisionJSON  `json:"revisions,omitempty"`
+		ConflictCopy     bool            `json:"conflictCopy,omitempty"`
+		Origin           *NoteOriginJSON `json:"origin,omitempty"`
 	}
 
 	TemplateJSON struct {

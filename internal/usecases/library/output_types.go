@@ -17,22 +17,23 @@ type (
 	}
 
 	NoteOutputData struct {
-		ID               string               `json:"id"`
-		NotebookID       *string              `json:"notebookId"`
-		Title            string               `json:"title"`
-		Body             string               `json:"body"`
-		Tags             []string             `json:"tags"`
-		Status           string               `json:"status"`
-		UpdatedAt        float64              `json:"updatedAt"`
-		Pinned           *bool                `json:"pinned,omitempty"`
-		SourceTemplateID *string              `json:"sourceTemplateId,omitempty"`
-		CreatedAt        *float64             `json:"createdAt,omitempty"`
-		DeletedAt        *float64             `json:"deletedAt,omitempty"`
-		AgentUnread      *bool                `json:"agentUnread,omitempty"`
-		Published        *PublishedOutputData `json:"published,omitempty"`
-		Order            *float64             `json:"order,omitempty"`
-		Revisions        []RevisionOutputData `json:"revisions,omitempty"`
-		ConflictCopy     bool                 `json:"conflictCopy,omitempty"`
+		ID               string                `json:"id"`
+		NotebookID       *string               `json:"notebookId"`
+		Title            string                `json:"title"`
+		Body             string                `json:"body"`
+		Tags             []string              `json:"tags"`
+		Status           string                `json:"status"`
+		UpdatedAt        float64               `json:"updatedAt"`
+		Pinned           *bool                 `json:"pinned,omitempty"`
+		SourceTemplateID *string               `json:"sourceTemplateId,omitempty"`
+		CreatedAt        *float64              `json:"createdAt,omitempty"`
+		DeletedAt        *float64              `json:"deletedAt,omitempty"`
+		AgentUnread      *bool                 `json:"agentUnread,omitempty"`
+		Published        *PublishedOutputData  `json:"published,omitempty"`
+		Order            *float64              `json:"order,omitempty"`
+		Revisions        []RevisionOutputData  `json:"revisions,omitempty"`
+		ConflictCopy     bool                  `json:"conflictCopy,omitempty"`
+		Origin           *NoteOriginOutputData `json:"origin,omitempty"`
 	}
 
 	NotebookOutputData struct {
@@ -48,6 +49,14 @@ type (
 		Body      string  `json:"body"`
 		UpdatedAt float64 `json:"updatedAt"`
 		SavedAt   float64 `json:"savedAt"`
+	}
+
+	NoteOriginOutputData struct {
+		Client  string `json:"client"`
+		Project string `json:"project"`
+		Branch  string `json:"branch"`
+		Commit  string `json:"commit"`
+		At      int64  `json:"at"`
 	}
 
 	PublishedOutputData struct {
@@ -79,6 +88,13 @@ type (
 		Notes []NoteOutputData `json:"notes"`
 	}
 )
+
+func toNoteOriginOutputData(origin *domain.NoteOrigin) *NoteOriginOutputData {
+	if origin == nil {
+		return nil
+	}
+	return &NoteOriginOutputData{Client: origin.Client, Project: origin.Project, Branch: origin.Branch, Commit: origin.Commit, At: origin.At}
+}
 
 func toPublishedOutputData(published *domain.Published) *PublishedOutputData {
 	if published == nil {
@@ -114,6 +130,7 @@ func toNoteOutputData(note domain.Note) NoteOutputData {
 		Order:            note.Order,
 		Revisions:        toRevisionOutputDataList(note.Revisions),
 		ConflictCopy:     note.ConflictCopy,
+		Origin:           toNoteOriginOutputData(note.Origin),
 	}
 }
 

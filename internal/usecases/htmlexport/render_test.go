@@ -68,6 +68,19 @@ func TestExportNotebookWritesFiles(t *testing.T) {
 	}
 }
 
+func TestRenderPageHTMLSourceExcludesOriginMarkers(t *testing.T) {
+	page := Page{ID: "a0000000-0000-4000-8000-000000000001", Title: "Note", HTML: "<p>Body</p>"}
+	rendered, err := (renderer{}).renderPage(page, []Page{page})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, marker := range []string{"origin-agent-marker", "origin-project-marker", "origin-branch-marker", "origin-commit-marker"} {
+		if strings.Contains(rendered, marker) {
+			t.Fatalf("HTML exposed %q: %s", marker, rendered)
+		}
+	}
+}
+
 func TestRenderPageGolden(t *testing.T) {
 	p := Page{ID: "a0000000-0000-4000-8000-000000000001", Title: "Sample", Filename: "sample.html", HTML: "<h1 id=\"dn-heading-hello\">Hello</h1>\n<p>World <a href=\"dotnote:a0000000-0000-4000-8000-000000000002\">Other</a></p>"}
 	out, err := renderer{}.renderPage(p, []Page{p, {ID: "a0000000-0000-4000-8000-000000000002", Title: "Other", Filename: "other.html"}})

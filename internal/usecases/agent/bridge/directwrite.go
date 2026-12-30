@@ -21,6 +21,10 @@ func directNoteID(result map[string]any) string {
 func (s *Service) directWriteTool(lib *domain.Library, c *session, tool string, input map[string]any) (map[string]any, error) {
 	now := s.now().UnixMilli()
 	if tool == "create_note" {
+		origin, err := requestOrigin(c, input, now)
+		if err != nil {
+			return nil, err
+		}
 		draft, err := s.newNoteLocked(lib, input)
 		if err != nil {
 			return nil, err
@@ -28,7 +32,7 @@ func (s *Service) directWriteTool(lib *domain.Library, c *session, tool string, 
 		id := uuid.NewString()
 		created := float64(now)
 		unread := true
-		note := domain.Note{ID: id, NotebookID: &draft.notebookID, Title: draft.title, Body: draft.body, Tags: []string{}, Status: "Active", UpdatedAt: created, CreatedAt: &created, AgentUnread: &unread}
+		note := domain.Note{ID: id, NotebookID: &draft.notebookID, Title: draft.title, Body: draft.body, Tags: []string{}, Status: "Active", UpdatedAt: created, CreatedAt: &created, AgentUnread: &unread, Origin: origin}
 		if draft.templateID != "" {
 			note.SourceTemplateID = &draft.templateID
 		}
@@ -62,6 +66,7 @@ func (s *Service) directWriteTool(lib *domain.Library, c *session, tool string, 
 		}
 	}
 	var nextTitle, nextBody, nextStatus string
+	var origin *domain.NoteOrigin
 	var nextTags []string
 	var nextNotebook *string
 	switch tool {
@@ -83,6 +88,12 @@ func (s *Service) directWriteTool(lib *domain.Library, c *session, tool string, 
 		}
 		if hasBody {
 			nextBody = body
+		}
+		if nextTitle != note.Title || nextBody != note.Body {
+			origin, err = requestOrigin(c, input, now)
+			if err != nil {
+				return nil, err
+			}
 		}
 	case "move_note":
 		dest := targetNotebook
@@ -126,6 +137,9 @@ func (s *Service) directWriteTool(lib *domain.Library, c *session, tool string, 
 		case "update_note":
 			target.Title = nextTitle
 			target.Body = nextBody
+			if origin != nil {
+				target.Origin = origin
+			}
 		case "move_note":
 			target.MoveTo(nextNotebook)
 		case "trash_note":

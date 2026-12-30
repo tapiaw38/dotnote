@@ -29,6 +29,14 @@ export type Revision = {
   savedAt: number
 }
 
+export type NoteOrigin = {
+  client: string
+  project: string
+  branch: string
+  commit: string
+  at: number
+}
+
 export type Note = {
   id: string
   notebookId: string | null
@@ -43,6 +51,7 @@ export type Note = {
   sourceTemplateId?: string
   agentUnread?: boolean
   conflictCopy?: boolean
+  origin?: NoteOrigin
   published?: Published
   order?: number
   revisions?: Revision[]

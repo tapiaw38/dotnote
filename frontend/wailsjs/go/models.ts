@@ -1461,6 +1461,26 @@ export namespace library {
 		    return a;
 		}
 	}
+	export class NoteOriginOutputData {
+	    client: string;
+	    project: string;
+	    branch: string;
+	    commit: string;
+	    at: number;
+
+	    static createFrom(source: any = {}) {
+	        return new NoteOriginOutputData(source);
+	    }
+
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.client = source["client"];
+	        this.project = source["project"];
+	        this.branch = source["branch"];
+	        this.commit = source["commit"];
+	        this.at = source["at"];
+	    }
+	}
 	export class RevisionOutputData {
 	    title: string;
 	    body: string;
@@ -1512,6 +1532,7 @@ export namespace library {
 	    order?: number;
 	    revisions?: RevisionOutputData[];
 	    conflictCopy?: boolean;
+	    origin?: NoteOriginOutputData;
 	
 	    static createFrom(source: any = {}) {
 	        return new NoteOutputData(source);
@@ -1535,6 +1556,7 @@ export namespace library {
 	        this.order = source["order"];
 	        this.revisions = this.convertValues(source["revisions"], RevisionOutputData);
 	        this.conflictCopy = source["conflictCopy"];
+	        this.origin = this.convertValues(source["origin"], NoteOriginOutputData);
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -2109,6 +2131,7 @@ export namespace library {
 	
 	
 	
+
 	export class ReorderNotebookOutput {
 	    data: number;
 	

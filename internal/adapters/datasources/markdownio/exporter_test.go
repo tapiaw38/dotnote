@@ -10,6 +10,24 @@ import (
 	"dotnote/internal/domain"
 )
 
+func TestMarkdownExportOmitsAgentOrigin(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "note.md")
+	note := domain.Note{Title: "Agent note", Body: "Body", Origin: &domain.NoteOrigin{Client: "origin-agent-marker", Project: "origin-project-marker", Branch: "origin-branch-marker", Commit: "origin-commit-marker", At: 42}}
+	_, err := NewExporter(nil).ExportSingle(path, note)
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, marker := range []string{"origin-agent-marker", "origin-project-marker", "origin-branch-marker", "origin-commit-marker"} {
+		if strings.Contains(string(data), marker) {
+			t.Fatalf("export exposed %q: %s", marker, data)
+		}
+	}
+}
+
 var exportPNG = []byte{137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1, 8, 6, 0, 0, 0, 31, 21, 196, 137}
 
 func TestExportTreeRewritesAttachmentsButNotCodeAndExcludesTrash(t *testing.T) {

@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"time"
 
+	"dotnote/internal/adapters/datasources/agentproposals"
 	libraryrepo "dotnote/internal/adapters/datasources/repositories/library"
 	"dotnote/internal/platform/config"
 	"dotnote/internal/platform/unixsocket"
@@ -35,6 +36,7 @@ func Open(profile config.Profile) Session {
 		session.Context = build(profile, libraryrepo.BlockedAt(profile.Dir, notesPath(profile), unavailable))
 	} else {
 		session.Context = New(profile)
+		session.Context.Agents.SetProposalStore(agentproposals.New(profile.Dir))
 	}
 	return session
 }
