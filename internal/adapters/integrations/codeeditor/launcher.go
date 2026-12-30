@@ -21,7 +21,7 @@ var ErrEditorConfiguration = errors.New("invalid editor configuration")
 
 func customCommand(settings domain.CodeEditorSettings) ([]string, error) {
 	args, err := parseCommand(settings.Command)
-	if err != nil || !strings.Contains(settings.Command, "{file}") {
+	if err != nil || strings.Contains(args[0], "{file}") || strings.Contains(args[0], "{line}") || !strings.Contains(strings.Join(args[1:], "\x00"), "{file}") || forbiddenCustomProgram(args[0]) {
 		return nil, ErrEditorConfiguration
 	}
 	if _, err := findProgram(args[0]); err != nil {

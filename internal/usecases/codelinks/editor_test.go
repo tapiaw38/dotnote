@@ -38,6 +38,16 @@ func TestSetRejectsInvalidEditorWithoutSaving(t *testing.T) {
 	require.Equal(t, "code-link:editor:invalid", err.Code())
 }
 
+func TestSetRejectsShellWithoutSaving(t *testing.T) {
+	profile := mocks.NewMockRepository(gomock.NewController(t))
+	factory := appcontext.NewFactory(&repositories.Repositories{Profile: profile}, &integrations.Integrations{CodeEditor: codeeditor.New()}, appcontext.Config{})
+	_, err := codelinks.NewEditorUsecase(factory).Set(context.Background(), codelinks.EditorInput{Settings: domain.CodeEditorSettings{Editor: "custom", Command: `"/bin/sh" -c "touch {file}"`}})
+	require.Error(t, err)
+	require.Equal(t, "code-link:editor:invalid", err.Code())
+	require.Contains(t, err.Message(), "shells")
+	require.NotContains(t, err.Message(), "/bin/sh")
+}
+
 func TestSetSavesValidEditorSettings(t *testing.T) {
 	profile := mocks.NewMockRepository(gomock.NewController(t))
 	profile.EXPECT().Write("code-editor.json", []byte(`{"editor":"code","terminal":"","command":""}`)).Return(nil)
