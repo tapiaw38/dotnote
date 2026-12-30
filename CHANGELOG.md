@@ -14,9 +14,13 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 - Agent-authored notes record their project, branch, commit and client; note search supports `repo:` and `branch:` filters. Dotnote 0.6.5 drops origin metadata if it saves a library containing it.
 - Pending agent note proposals survive restarting Dotnote and are cleared when agent access is disabled.
 
+- Click relative code-file links and code block filenames in the preview to open the source in the editor selected in Preferences. Dotnote asks for a project folder when needed and keeps that choice on this device; cancelling does not save it.
+- The Dotnote agent guide documents the code block `filename` and `line` format for local code links. A manual test matrix for Cursor, Zed and Neovim is ready in `docs/code-links-manual-test.md`; results are left for the user to record.
+
 ### Fixed
 
 - `dotnote cat --json` no longer includes agent-origin metadata.
+- Windows now resolves VS Code and Cursor to their native executables when PATH contains only the installers' `.cmd` launchers, without running those scripts.
 
 ## [0.6.5] - 2026-12-29
 

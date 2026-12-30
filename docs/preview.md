@@ -36,6 +36,12 @@
 - Wails 2.15 silently drops URLs that contain shell metacharacters such as `()`, `~` or `!`, so the desktop service percent-encodes them after the origin. IPv6 literal hosts are still rejected by Wails.
 - Mermaid keeps `click` links even with `securityLevel: 'strict'`. They are unreachable in the app because the diagram frame takes neither pointer nor keyboard input; exported pages keep them.
 
+## Local code links
+
+- Clicking a relative Markdown link to a project file opens it in the editor chosen in Preferences; a `#L42-L60` fragment opens at line 42. Clicking a code block filename uses its `filename` and `line` attributes. Links to notes, web pages and attachments keep their existing behavior.
+- If no editor is selected, the click opens the Code Links section in Preferences. If no code folder is available, Dotnote asks for one on the first click and remembers a successful choice for this device. Cancelling does not save a folder or open a file.
+- The backend confines the resolved file to the selected project root, including after resolving symbolic links, and invokes the editor with argument lists rather than a shell. See `code-links-manual-test.md` for the manual editor matrix.
+
 ## Note list and backlinks
 
 - The task count of a card is computed in the webview (`utils/taskProgress.ts`) and must agree with the checkboxes the Go renderer draws. `testdata/task-progress.json` is checked against both.

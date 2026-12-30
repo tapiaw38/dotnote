@@ -2,6 +2,7 @@
 import PrefEditingInterface from './PrefEditingInterface.vue'
 import PrefEditingMarkdown from './PrefEditingMarkdown.vue'
 import PrefEditingText from './PrefEditingText.vue'
+import PrefCodeLinks from './PrefCodeLinks.vue'
 </script>
 
 <template>
@@ -9,5 +10,6 @@ import PrefEditingText from './PrefEditingText.vue'
     <PrefEditingInterface />
     <PrefEditingMarkdown />
     <PrefEditingText />
+    <PrefCodeLinks />
   </section>
 </template>

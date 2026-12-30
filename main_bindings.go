@@ -30,6 +30,7 @@ func main() {
 			&wailsadapter.LibraryIOAPI{},
 			&wailsadapter.BackupAPI{},
 			&wailsadapter.FolderSyncAPI{},
+			&wailsadapter.CodeLinksAPI{},
 			&wailsadapter.AIAPI{},
 			&wailsadapter.DialogAPI{},
 			&wailsadapter.AgentAPI{},

@@ -24,6 +24,7 @@ import (
 	"dotnote/internal/adapters/httpapi"
 	"dotnote/internal/adapters/integrations"
 	"dotnote/internal/adapters/integrations/aiprovider"
+	"dotnote/internal/adapters/integrations/codeeditor"
 	"dotnote/internal/adapters/integrations/github"
 	"dotnote/internal/adapters/integrations/indexstatus"
 	keyringstore "dotnote/internal/adapters/integrations/keyring"
@@ -77,6 +78,7 @@ func build(profile config.Profile, library libraryrepo.Repository) *Context {
 		Web:             webpage.NewClient(webpage.Options{}),
 		Renderer:        markdown.New(),
 		Shortcuts:       shortcutsService,
+		CodeEditor:      codeeditor.New(),
 	}
 	folderSyncService := engine.New(library, markdownio.NewScanner(), foldersyncstore.New(profile.Dir), gitrepo.Reader{})
 	agentBridge := bridge.New(bridge.NewLibrary(library), agentsettings.New(profile.Dir), agentunix.SocketPath(profile.Dir))

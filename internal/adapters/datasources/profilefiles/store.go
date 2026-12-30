@@ -9,7 +9,7 @@ import (
 	"dotnote/internal/platform/fsutil"
 )
 
-var allowed = map[string]bool{"workspace-settings.json": true, "ui-state.json": true, "onboarding.json": true}
+var allowed = map[string]bool{"workspace-settings.json": true, "ui-state.json": true, "onboarding.json": true, "code-folders.json": true, "code-editor.json": true}
 
 type Store struct{ dir string }
 

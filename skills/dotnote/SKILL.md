@@ -71,14 +71,7 @@ The user can copy a selection as Markdown, drag it as plain text to another inpu
 
 ## Notes conventions
 
+- Start fenced code with its language. When citing code from a local project, use a relative `filename` and the first source `line`; include `title` when it helps identify the excerpt. For example, ```` ```ts filename="src/index.ts" line=70 title="what this shows" ````. These attributes let the user open the cited file at that line from the Dotnote preview.
 - Use GitHub-style Markdown alert blocks (`> [!NOTE]`, `> [!WARNING]`), task lists, tables, `$$math$$`, Mermaid diagrams and emoji shortcodes.
-- Start fenced code with its language. When the code comes from a file, say which one and where it starts, so the user can find it:
-
-  ````markdown
-  ```ts filename="src/index.ts" line=70 title="what this shows"
-  const total = 1
-  ```
-  ````
-
 - Use footnotes (`[^why]` with `[^why]: Reason.`) for sources and side remarks. An alert marker such as `[!WARNING]` must be alone on its line.
 - Keep note titles short; use tags and statuses instead of duplicating metadata in the body.
