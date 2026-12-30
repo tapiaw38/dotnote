@@ -119,20 +119,6 @@ func projectName(workdir, gitdir string) string {
 	if filepath.Base(gitdir) == ".git" {
 		return filepath.Base(filepath.Dir(gitdir))
 	}
-	parts := strings.Split(filepath.ToSlash(gitdir), "/")
-	for index := 0; index < len(parts); index++ {
-		if parts[index] != "modules" || index+1 >= len(parts) {
-			continue
-		}
-		if strings.Contains(strings.Join(parts[:index], "/"), "/worktrees/") {
-			return parts[index+1]
-		}
-	}
-	for index := 0; index+2 < len(parts); index++ {
-		if parts[index] == "worktrees" && index >= 3 {
-			return parts[index-3]
-		}
-	}
 	return filepath.Base(workdir)
 }
 

@@ -75,6 +75,44 @@ func TestReadSubmoduleInsideWorktree(t *testing.T) {
 	require.Len(t, info.Commit, 40)
 }
 
+func TestReadNestedSubmoduleProjectNames(t *testing.T) {
+	tests := map[string]struct {
+		setup   func(*testing.T, string) string
+		project string
+	}{
+		"main repository":                     {setup: nestedSubmodule(false), project: "child"},
+		"worktree":                            {setup: nestedSubmodule(true), project: "child"},
+		"path contains modules and worktrees": {setup: repositoryInNamedDirectories, project: "project"},
+	}
+	for name, test := range tests {
+		t.Run(name, func(t *testing.T) {
+			info, found := Read(test.setup(t, t.TempDir()))
+			require.True(t, found)
+			require.Equal(t, test.project, info.Project)
+		})
+	}
+}
+
+func nestedSubmodule(useWorktree bool) func(*testing.T, string) string {
+	return func(t *testing.T, root string) string {
+		source := committedRepo("source", "main")(t, root)
+		super := committedRepo("super-project", "main")(t, root)
+		if useWorktree {
+			worktree := filepath.Join(root, "super-wt")
+			git(t, super, "worktree", "add", "-b", "work", worktree)
+			super = worktree
+		}
+		git(t, super, "-c", "protocol.file.allow=always", "submodule", "add", source, "libs/child")
+		return filepath.Join(super, "libs", "child")
+	}
+}
+
+func repositoryInNamedDirectories(t *testing.T, root string) string {
+	path := filepath.Join(root, "modules", "worktrees")
+	require.NoError(t, os.MkdirAll(path, 0700))
+	return committedRepo("project", "main")(t, path)
+}
+
 func TestReadStopsAtResolvedHomeBoundary(t *testing.T) {
 	root := t.TempDir()
 	repository := committedRepo("outside", "main")(t, root)
