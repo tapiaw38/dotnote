@@ -4,6 +4,10 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Added
+
+- Click relative code-file links and code block filenames in the preview to open the source in the editor selected in Preferences. Dotnote asks for a project folder when needed and keeps that choice on this device; cancelling does not save it.
+
 ### Fixed
 
 - Windows now resolves VS Code and Cursor to their native executables when PATH contains only the installers' `.cmd` launchers, without running those scripts.

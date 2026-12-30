@@ -118,7 +118,7 @@ async function checkSyntaxAndLinks(context, origin) {
   await page.setViewportSize({ width: 1200, height: 700 })
   await page.addInitScript(`
     const db={notebooks:[{id:'b',name:'B'}],notes:[{id:'n1',notebookId:'b',title:'T',body:'x',tags:[],status:'Active',updatedAt:1}]};
-    window.go=new Proxy({},{get:()=>new Proxy({},{get:()=>new Proxy({},{get:(_,m)=>async()=>{
+    window.codeCalls=[]; window.editorCalls=0; window.folderCalls=[]; window.mockEditor='code'; window.mockFolder='/code'; window.mockChosenFolder=''; window.go=new Proxy({},{get:()=>new Proxy({},{get:()=>new Proxy({},{get:(_,m)=>async(...args)=>{
       if(m==='ListTemplates'||m==='ListNotebookTemplates'||m==='Status') return {data:[]};
       if(m==='IndexStatus') return {data:''};
       if(m==='GetOnboarding') return {data:{hidden:false,completed:[]}};
@@ -127,6 +127,11 @@ async function checkSyntaxAndLinks(context, origin) {
       if(m==='GetWorkspaceSettings') return {data:{order:'updated-desc',fontSize:14,previewFontSize:15,fontFamily:'mono',wrap:true,shortcuts:{}}};
       if(m==='RenderNote'||m==='Render') return {data:${JSON.stringify(syntaxHtml)}};
       if(m==='GetUIState') return {data:{view:'preview',noteId:'n1'}};
+      if(m==='GetEditor') {window.editorCalls++; return {data:{settings:{editor:window.mockEditor??'',terminal:'',command:''},editors:['code'],terminals:[]}}}
+      if(m==='OpenCode') {window.codeCalls.push(args[0]); return {data:{}}}
+      if(m==='GetFolder') return {data:{folder:window.mockFolder}};
+      if(m==='SetFolder') {window.folderCalls.push(args[0]); return {data:{folder:args[0].folder}}}
+      if(m==='ChooseDirectory') return {data:window.mockChosenFolder};
       if(m==='Get'||m==='Load'||m==='State') return {};
       return null}})})});
     window.opened=[];
@@ -172,6 +177,56 @@ async function checkSyntaxAndLinks(context, origin) {
   await checkLinks(page, '#second .markdown', false)
   await page.evaluate(() => document.querySelector('#second').remove())
   await checkLinks(page, '#preview', true)
+
+  await page.evaluate(() => {
+    window.codeCalls = []
+    window.editorCalls = 0
+    const link = document.createElement('a')
+    link.setAttribute('href', 'internal/auth/session.go#L42-L60')
+    link.textContent = 'session.go'
+    document.querySelector('#preview').append(link)
+    link.click()
+  })
+  await page.waitForTimeout(500)
+  assert.deepEqual(await page.evaluate(() => ({ calls: window.codeCalls, editorCalls: window.editorCalls, error: document.querySelector('[role="alert"]')?.textContent })), {
+    calls: [{ notebookId: 'b', path: 'internal/auth/session.go', line: 42 }],
+    editorCalls: 1,
+    error: undefined,
+  })
+  assert.deepEqual(await page.evaluate(() => window.codeCalls[0]), {
+    notebookId: 'b',
+    path: 'internal/auth/session.go',
+    line: 42,
+  })
+  await page.evaluate(() => {
+    const code = document.createElement('div')
+    code.className = 'md-code'
+    code.innerHTML = '<pre data-filename="src/main.go" data-line="17"><code></code></pre><span class="md-code-file">src/main.go</span>'
+    document.querySelector('#preview').append(code)
+    code.querySelector('.md-code-file').click()
+  })
+  await page.waitForFunction(() => window.codeCalls.length === 2)
+  assert.deepEqual(await page.evaluate(() => window.codeCalls[1]), {
+    notebookId: 'b',
+    path: 'src/main.go',
+    line: 17,
+  })
+  await page.evaluate(() => {
+    window.mockEditor = ''
+    document.querySelector('#preview a[href="internal/auth/session.go#L42-L60"]').click()
+  })
+  await page.locator('#settingsDialog').waitFor()
+  assert.equal(await page.locator('#settingsDialog').isVisible(), true)
+  await page.keyboard.press('Escape')
+  await page.evaluate(() => {
+    window.mockEditor = 'code'
+    window.mockFolder = ''
+    const link = document.querySelector('#preview a[href="internal/auth/session.go#L42-L60"]')
+    link.click()
+  })
+  await page.waitForTimeout(500)
+  assert.equal(await page.evaluate(() => window.folderCalls.length), 0)
+  assert.equal(await page.evaluate(() => window.codeCalls.length), 2)
 
   await page.locator('#preview').focus()
   await page.keyboard.press('Control+f')
