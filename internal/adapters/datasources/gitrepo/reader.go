@@ -27,6 +27,9 @@ func Read(directory string) (Info, bool) {
 	}
 	home, _ := os.UserHomeDir()
 	if home != "" {
+		if resolved, resolveErr := filepath.EvalSymlinks(home); resolveErr == nil {
+			home = resolved
+		}
 		home, _ = filepath.Abs(home)
 	}
 	for {
@@ -97,6 +100,10 @@ func readMetadata(workdir, gitdir string) (Info, bool) {
 			return info, true
 		}
 		info.Branch = strings.TrimPrefix(ref, "refs/heads/")
+		if info.Branch == ".invalid" {
+			info.Branch = ""
+			return info, true
+		}
 		if commit, ok := readRef(commonDir, ref); ok {
 			info.Commit = commit
 		}
@@ -113,6 +120,14 @@ func projectName(workdir, gitdir string) string {
 		return filepath.Base(filepath.Dir(gitdir))
 	}
 	parts := strings.Split(filepath.ToSlash(gitdir), "/")
+	for index := 0; index < len(parts); index++ {
+		if parts[index] != "modules" || index+1 >= len(parts) {
+			continue
+		}
+		if strings.Contains(strings.Join(parts[:index], "/"), "/worktrees/") {
+			return parts[index+1]
+		}
+	}
 	for index := 0; index+2 < len(parts); index++ {
 		if parts[index] == "worktrees" && index >= 3 {
 			return parts[index-3]

@@ -4,131 +4,201 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
+
+	"github.com/stretchr/testify/require"
 )
 
 func TestReadRepositoryContexts(t *testing.T) {
-	root := t.TempDir()
-	main := createRepository(t, filepath.Join(root, "main-project"))
-	commitFile(t, main)
-	git(t, main, "branch", "feature/reader")
-	git(t, main, "checkout", "feature/reader")
-
 	tests := map[string]struct {
-		directory string
-		branch    string
-		project   string
+		setup   func(*testing.T, string) string
+		project string
+		branch  string
+		commit  bool
+		found   bool
 	}{
-		"branch":    {main, "feature/reader", "main-project"},
-		"subfolder": {filepath.Join(main, "nested"), "feature/reader", "main-project"},
-	}
-	if err := os.Mkdir(filepath.Join(main, "nested"), 0700); err != nil {
-		t.Fatal(err)
+		"branch":              {setup: committedRepo("project", "main"), project: "project", branch: "main", commit: true, found: true},
+		"branch with slashes": {setup: branchRepo("feature/reader/deep"), project: "project", branch: "feature/reader/deep", commit: true, found: true},
+		"packed refs":         {setup: packedRepo, project: "project", branch: "main", commit: true, found: true},
+		"detached commit":     {setup: detachedRepo, project: "project", commit: true, found: true},
+		"subfolder":           {setup: nestedRepoFolder, project: "project", branch: "main", commit: true, found: true},
+		"unborn repository":   {setup: emptyRepo, project: "project", branch: "main", found: true},
+		"reftable marker":     {setup: reftableRepo, project: "project", found: true},
+		"damaged git file":    {setup: damagedGitFile, found: false},
+		"oversized head":      {setup: oversizedHead, found: false},
+		"symbolic directory":  {setup: linkedRepo, project: "project", branch: "main", commit: true, found: true},
 	}
 	for name, test := range tests {
 		t.Run(name, func(t *testing.T) {
-			info, ok := Read(test.directory)
-			if !ok || info.Project != test.project || info.Branch != test.branch || info.Commit == "" {
-				t.Fatalf("Read() = %#v, %v", info, ok)
+			directory := test.setup(t, t.TempDir())
+			info, found := Read(directory)
+			require.Equal(t, test.found, found)
+			if !found {
+				return
+			}
+			require.Equal(t, test.project, info.Project)
+			require.Equal(t, test.branch, info.Branch)
+			if test.commit {
+				require.Len(t, info.Commit, 40)
+			} else {
+				require.Empty(t, info.Commit)
 			}
 		})
 	}
-
-	t.Run("packed refs", func(t *testing.T) {
-		git(t, main, "pack-refs", "--all")
-		info, ok := Read(main)
-		if !ok || info.Branch != "feature/reader" || info.Commit == "" {
-			t.Fatalf("Read() = %#v, %v", info, ok)
-		}
-	})
-
-	t.Run("detached commit", func(t *testing.T) {
-		git(t, main, "checkout", "--detach")
-		info, ok := Read(main)
-		if !ok || info.Branch != "" || info.Commit == "" {
-			t.Fatalf("Read() = %#v, %v", info, ok)
-		}
-	})
-
-	t.Run("worktree", func(t *testing.T) {
-		worktree := filepath.Join(root, "linked-worktree")
-		git(t, main, "worktree", "add", "-b", "worktree/branch", worktree)
-		info, ok := Read(worktree)
-		if !ok || info.Project != "main-project" || info.Branch != "worktree/branch" {
-			t.Fatalf("Read() = %#v, %v", info, ok)
-		}
-	})
-
-	t.Run("submodule", func(t *testing.T) {
-		source := createRepository(t, filepath.Join(root, "submodule-source"))
-		commitFile(t, source)
-		super := createRepository(t, filepath.Join(root, "super-project"))
-		git(t, super, "-c", "protocol.file.allow=always", "submodule", "add", source, "vendor/child")
-		info, ok := Read(filepath.Join(super, "vendor", "child"))
-		if !ok || info.Project != "child" || info.Branch == "" {
-			t.Fatalf("Read() = %#v, %v", info, ok)
-		}
-	})
-
-	t.Run("unborn repository", func(t *testing.T) {
-		empty := createRepository(t, filepath.Join(root, "empty-project"))
-		info, ok := Read(empty)
-		if !ok || info.Project != "empty-project" || info.Branch == "" || info.Commit != "" {
-			t.Fatalf("Read() = %#v, %v", info, ok)
-		}
-	})
-
-	t.Run("damaged metadata", func(t *testing.T) {
-		damaged := filepath.Join(root, "damaged")
-		if err := os.MkdirAll(filepath.Join(damaged, ".git"), 0700); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(filepath.Join(damaged, ".git", "HEAD"), []byte("invalid"), 0600); err != nil {
-			t.Fatal(err)
-		}
-		info, ok := Read(damaged)
-		if !ok || info.Branch != "" || info.Commit != "" {
-			t.Fatalf("Read() = %#v, %v", info, ok)
-		}
-	})
-
-	t.Run("symbolic directory", func(t *testing.T) {
-		link := filepath.Join(root, "repository-link")
-		if err := os.Symlink(main, link); err != nil {
-			t.Fatal(err)
-		}
-		info, ok := Read(filepath.Join(link, "nested"))
-		if !ok || info.Branch != "" {
-			t.Fatalf("Read() = %#v, %v", info, ok)
-		}
-	})
 }
 
-func createRepository(t *testing.T, path string) string {
-	t.Helper()
-	if err := os.MkdirAll(path, 0700); err != nil {
-		t.Fatal(err)
-	}
-	git(t, path, "init", "-q")
-	git(t, path, "config", "user.email", "reader@example.test")
-	git(t, path, "config", "user.name", "Reader")
-	return path
+func TestReadSymbolicDirectoryPreservesRepositoryIdentity(t *testing.T) {
+	root := t.TempDir()
+	repository := committedRepo("project", "main")(t, root)
+	link := filepath.Join(root, "project-link")
+	require.NoError(t, os.Symlink(repository, link))
+
+	info, found := Read(link)
+	require.True(t, found)
+	require.Equal(t, "project", info.Project)
+	require.Equal(t, gitOutput(t, repository, "rev-parse", "HEAD"), info.Commit)
 }
 
-func commitFile(t *testing.T, repository string) {
-	t.Helper()
-	if err := os.WriteFile(filepath.Join(repository, "note.txt"), []byte("content"), 0600); err != nil {
-		t.Fatal(err)
+func TestReadSubmoduleInsideWorktree(t *testing.T) {
+	root := t.TempDir()
+	source := committedRepo("source", "main")(t, root)
+	super := committedRepo("super", "main")(t, root)
+	worktree := filepath.Join(root, "super-wt")
+	git(t, super, "worktree", "add", "-b", "work", worktree)
+	git(t, worktree, "-c", "protocol.file.allow=always", "submodule", "add", source, "mod")
+
+	info, found := Read(filepath.Join(worktree, "mod"))
+	require.True(t, found)
+	require.Equal(t, "mod", info.Project)
+	require.Equal(t, "main", info.Branch)
+	require.Len(t, info.Commit, 40)
+}
+
+func TestReadStopsAtResolvedHomeBoundary(t *testing.T) {
+	root := t.TempDir()
+	repository := committedRepo("outside", "main")(t, root)
+	home := filepath.Join(root, "home")
+	inside := filepath.Join(home, "nested")
+	require.NoError(t, os.MkdirAll(inside, 0700))
+	link := filepath.Join(root, "home-link")
+	require.NoError(t, os.Symlink(home, link))
+	t.Setenv("HOME", link)
+	t.Setenv("USERPROFILE", link)
+
+	info, found := Read(inside)
+	require.False(t, found)
+	require.Empty(t, info.Project)
+	_, err := os.Stat(repository)
+	require.NoError(t, err)
+}
+
+func committedRepo(name, branch string) func(*testing.T, string) string {
+	return func(t *testing.T, root string) string {
+		t.Helper()
+		repository := filepath.Join(root, name)
+		require.NoError(t, os.MkdirAll(repository, 0700))
+		git(t, repository, "init", "-q", "-b", branch)
+		git(t, repository, "config", "user.email", "reader@example.test")
+		git(t, repository, "config", "user.name", "Reader")
+		require.NoError(t, os.WriteFile(filepath.Join(repository, "note.txt"), []byte("content"), 0600))
+		git(t, repository, "add", "note.txt")
+		git(t, repository, "commit", "-qm", "initial")
+		return repository
 	}
-	git(t, repository, "add", "note.txt")
-	git(t, repository, "commit", "-qm", "initial")
+}
+
+func branchRepo(branch string) func(*testing.T, string) string {
+	return func(t *testing.T, root string) string {
+		repository := committedRepo("project", "main")(t, root)
+		git(t, repository, "checkout", "-qb", branch)
+		return repository
+	}
+}
+
+func packedRepo(t *testing.T, root string) string {
+	repository := committedRepo("project", "main")(t, root)
+	git(t, repository, "pack-refs", "--all")
+	return repository
+}
+
+func detachedRepo(t *testing.T, root string) string {
+	repository := committedRepo("project", "main")(t, root)
+	git(t, repository, "checkout", "--detach")
+	return repository
+}
+
+func nestedRepoFolder(t *testing.T, root string) string {
+	repository := committedRepo("project", "main")(t, root)
+	folder := filepath.Join(repository, "nested")
+	require.NoError(t, os.Mkdir(folder, 0700))
+	return folder
+}
+
+func emptyRepo(t *testing.T, root string) string {
+	repository := filepath.Join(root, "project")
+	require.NoError(t, os.MkdirAll(repository, 0700))
+	git(t, repository, "init", "-q", "-b", "main")
+	return repository
+}
+
+func reftableRepo(t *testing.T, root string) string {
+	repository := filepath.Join(root, "project")
+	require.NoError(t, os.MkdirAll(repository, 0700))
+	git(t, repository, "init", "-q", "--ref-format=reftable", "-b", "main")
+	return repository
+}
+
+func damagedGitFile(t *testing.T, root string) string {
+	repository := filepath.Join(root, "project")
+	require.NoError(t, os.MkdirAll(repository, 0700))
+	require.NoError(t, os.WriteFile(filepath.Join(repository, ".git"), []byte("broken"), 0600))
+	return repository
+}
+
+func oversizedHead(t *testing.T, root string) string {
+	repository := filepath.Join(root, "project")
+	gitdir := filepath.Join(repository, ".git")
+	require.NoError(t, os.MkdirAll(gitdir, 0700))
+	require.NoError(t, os.WriteFile(filepath.Join(gitdir, "HEAD"), []byte(strings.Repeat("x", maxMetadataSize+1)), 0600))
+	return repository
+}
+
+func linkedRepo(t *testing.T, root string) string {
+	repository := committedRepo("project", "main")(t, root)
+	link := filepath.Join(root, "project-link")
+	require.NoError(t, os.Symlink(repository, link))
+	return link
+}
+
+func gitOutput(t *testing.T, directory string, arguments ...string) string {
+	t.Helper()
+	command := exec.Command("git", arguments...)
+	command.Dir = directory
+	command.Env = isolatedGitEnvironment()
+	output, err := command.Output()
+	if err != nil {
+		t.Fatalf("git %v: %v", arguments, err)
+	}
+	return strings.TrimSpace(string(output))
 }
 
 func git(t *testing.T, directory string, arguments ...string) {
 	t.Helper()
 	command := exec.Command("git", arguments...)
 	command.Dir = directory
+	command.Env = isolatedGitEnvironment()
 	if output, err := command.CombinedOutput(); err != nil {
 		t.Fatalf("git %v: %v: %s", arguments, err, output)
 	}
+}
+
+func isolatedGitEnvironment() []string {
+	environment := []string{}
+	for _, entry := range os.Environ() {
+		if !strings.HasPrefix(entry, "GIT_CONFIG_GLOBAL=") && !strings.HasPrefix(entry, "GIT_CONFIG_SYSTEM=") {
+			environment = append(environment, entry)
+		}
+	}
+	return append(environment, "GIT_CONFIG_GLOBAL="+os.DevNull, "GIT_CONFIG_SYSTEM="+os.DevNull)
 }
