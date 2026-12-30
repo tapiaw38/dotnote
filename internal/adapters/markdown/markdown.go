@@ -77,6 +77,12 @@ func New() *Adapter {
 
 var newlines = strings.NewReplacer("\r\n", "\n", "\r", "\n", "\x00", "\uFFFD")
 
+func (a *Adapter) ParseTerminal(source []byte) ast.Node {
+	context := parser.NewContext()
+	context.Set(imageResolverKey, ImageResolver(func(dest string) (string, bool) { return dest, true }))
+	return a.md.Parser().Parse(text.NewReader(source), parser.WithContext(context))
+}
+
 func (a *Adapter) Render(src string) string { return a.RenderPreview(src, nil) }
 
 func (a *Adapter) RenderPreview(src string, images ImageResolver) string {

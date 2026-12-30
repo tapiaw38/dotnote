@@ -83,6 +83,8 @@ func (r runner) execute(ctx context.Context, args arguments) error {
 		return r.append(ctx, args)
 	case "edit":
 		return r.edit(ctx, args)
+	case "show":
+		return r.show(ctx, args)
 	default:
 		return commandError{message: "Unknown command: " + args.command, code: 2}
 	}

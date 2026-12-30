@@ -64,6 +64,37 @@ func terminalOutput(t *testing.T, binary, profile string, args ...string) []byte
 	return <-output
 }
 
+func TestShowPagerAndNonTerminal(t *testing.T) {
+	binary := buildDesktopBinary(t)
+	root := t.TempDir()
+	profile := filepath.Join(root, "profile")
+	initializedProfile(t, profile)
+	session := bootstrap.Open(config.Profile{Dir: profile})
+	require.NoError(t, session.LockError)
+	id := "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
+	_, appErr := session.Context.Usecases.Library.CreateNote.Execute(context.Background(), library.CreateNoteInput{Note: library.NoteFields{ID: id, Title: "Pager", Body: strings.Repeat("Long paragraph\n\n", 50), Status: "Active"}})
+	require.Nil(t, appErr)
+	require.NoError(t, session.Context.Close())
+	require.NoError(t, session.Lock.Close())
+	pager := filepath.Join(root, "fake pager")
+	marker := filepath.Join(root, "pager-used")
+	require.NoError(t, os.WriteFile(pager, []byte("#!/bin/sh\nprintf '%s' \"$1\" > \"$PAGER_MARK\"\ncat\n"), 0o700))
+	t.Setenv("PAGER", "\""+pager+"\" --wait")
+	t.Setenv("PAGER_MARK", marker)
+	cmd := exec.Command(binary, "--user-data-dir", profile, "show", id)
+	cmd.Env = noDisplayEnv()
+	output, err := cmd.Output()
+	require.NoError(t, err)
+	require.Contains(t, string(output), "Long paragraph")
+	require.NotContains(t, string(output), "\x1b")
+	require.NoFileExists(t, marker)
+	output = terminalOutput(t, binary, profile, "show", id)
+	require.Contains(t, string(output), "Long paragraph")
+	used, err := os.ReadFile(marker)
+	require.NoError(t, err)
+	require.Equal(t, "--wait", string(used))
+}
+
 func TestTerminalOutputAndHeadlessCommands(t *testing.T) {
 	binary := buildDesktopBinary(t)
 	profile := filepath.Join(t.TempDir(), "profile")
@@ -115,7 +146,7 @@ func TestTerminalOutputAndHeadlessCommands(t *testing.T) {
 	require.Contains(t, errorsOut.String(), "cccccccc")
 	require.Contains(t, errorsOut.String(), "eeeeeeee")
 	require.NotContains(t, errorsOut.String(), "secret text")
-	for _, args := range [][]string{{"ls"}, {"ls", "--json"}, {"cat", id}, {"cat", id, "--json"}} {
+	for _, args := range [][]string{{"ls"}, {"ls", "--json"}, {"cat", id}, {"cat", id, "--json"}, {"show", id}} {
 		output := terminalOutput(t, binary, profile, args...)
 		require.NotContains(t, output, byte(0x1b))
 		require.NotContains(t, string(output), "\u009b")

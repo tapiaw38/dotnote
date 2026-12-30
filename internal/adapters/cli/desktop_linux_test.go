@@ -77,6 +77,18 @@ func TestDesktopCommandSocket(t *testing.T) {
 	uiState, err := os.ReadFile(filepath.Join(profile, "ui-state.json"))
 	require.NoError(t, err)
 	require.Contains(t, string(uiState), "c0000000-0000-0000-0000-000000000001")
+	secondCtx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	secondLaunch := exec.CommandContext(secondCtx, binary, "--user-data-dir", profile, "--toggle-window")
+	secondLaunch.Env = os.Environ()
+	started := time.Now()
+	secondLog, secondErr := secondLaunch.CombinedOutput()
+	if secondErr != nil {
+		var exit *exec.ExitError
+		require.ErrorAs(t, secondErr, &exit, string(secondLog))
+		require.Equal(t, 1, exit.ExitCode(), string(secondLog))
+	}
+	require.Less(t, time.Since(started), 300*time.Millisecond, string(secondLog))
 	require.Empty(t, response.Error)
 	response, err = client.Call(context.Background(), commandclient.Request{Action: "search", Search: "during startup"})
 	require.NoError(t, err)
@@ -86,6 +98,31 @@ func TestDesktopCommandSocket(t *testing.T) {
 	var scoped library.SearchNotesOutput
 	require.NoError(t, json.Unmarshal(response.Data, &scoped))
 	require.Len(t, scoped.Data, 2)
+	root := filepath.Dir(profile)
+	first, second := filepath.Join(root, "repo-a"), filepath.Join(root, "repo-b")
+	require.NoError(t, os.Mkdir(first, 0o700))
+	require.NoError(t, os.Mkdir(second, 0o700))
+	var outputs []string
+	for _, cwd := range []string{first, second} {
+		command := exec.Command(binary, "--user-data-dir", "../profile", "ls", "scope-check", "--json")
+		command.Dir, command.Env = cwd, noDisplayEnv()
+		output, runErr := command.CombinedOutput()
+		require.NoError(t, runErr, string(output))
+		outputs = append(outputs, string(output))
+	}
+	require.JSONEq(t, outputs[0], outputs[1])
+	var listed struct {
+		Notes []library.NoteOutputData `json:"notes"`
+	}
+	require.NoError(t, json.Unmarshal([]byte(outputs[0]), &listed))
+	require.Len(t, listed.Notes, 2)
+	newOutput, newError, newCode := cliCommand(binary, profile, "from stdin", noDisplayEnv(), "new", "CLI without workspace", "--json")
+	require.Equal(t, 0, newCode, newError)
+	var newResult struct {
+		Note library.NoteOutputData `json:"note"`
+	}
+	require.NoError(t, json.Unmarshal([]byte(newOutput), &newResult))
+	require.Nil(t, newResult.Note.NotebookID)
 	_, err = (config.Profile{Dir: profile}).TryAcquireExistingLock()
 	require.ErrorIs(t, err, config.ErrProfileInUse)
 	executor := cli.NewExecutor(config.Profile{Dir: profile})
