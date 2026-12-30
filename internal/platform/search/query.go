@@ -74,9 +74,9 @@ func matches(note domain.Note, terms []Term, books map[string]string) bool {
 		case "title":
 			found = strings.Contains(title, t.Value)
 		case "repo":
-			found = note.Origin != nil && strings.Contains(fold(note.Origin.Project), t.Value)
+			found = note.Origin != nil && fold(note.Origin.Project) == t.Value
 		case "branch":
-			found = note.Origin != nil && strings.Contains(fold(note.Origin.Branch), t.Value)
+			found = note.Origin != nil && fold(note.Origin.Branch) == t.Value
 		case "is":
 			switch t.Value {
 			case "pinned":

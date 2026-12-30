@@ -20,7 +20,7 @@ func TestSyncNoteWritesOnlyAuthorizedRevisionAndChecksConflict(t *testing.T) {
 	if len(lib.Notes) != 0 {
 		t.Fatal("unexpected fixture")
 	}
-	if err := libsvc.CreateNote(domain.Note{ID: "spec", NotebookID: &root, Title: "Spec", Body: "v1", Tags: []string{}, Status: "Active"}); err != nil {
+	if err := libsvc.CreateNote(domain.Note{ID: "spec", NotebookID: &root, Title: "Spec", Body: "v1", Tags: []string{}, Status: "Active", Origin: &domain.NoteOrigin{Client: "Codex", Project: "repo-name", Branch: "main", Commit: "abcdef0", At: 42}}); err != nil {
 		t.Fatal(err)
 	}
 	if err := s.SyncNow(); err != nil {
@@ -30,6 +30,8 @@ func TestSyncNoteWritesOnlyAuthorizedRevisionAndChecksConflict(t *testing.T) {
 	path := filepath.Join(folder, "Spec.md")
 	if body, err := os.ReadFile(path); err != nil || string(body) != "v1" {
 		t.Fatalf("initial export %q %v", body, err)
+	} else if string(body) == "repo-name" || filepath.IsAbs(string(body)) {
+		t.Fatalf("origin or path leaked into synchronized note %q", body)
 	}
 	if _, err := s.SyncNote("spec", lib.Notes[0].UpdatedAt, func() bool { return false }); err == nil {
 		t.Fatal("revoked authorization wrote")

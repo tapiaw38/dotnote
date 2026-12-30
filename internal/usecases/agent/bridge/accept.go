@@ -73,7 +73,7 @@ func PrepareEdit(library *domain.Library, proposal Proposal, now int64, makeID f
 	if proposal.Kind == "create" {
 		id := makeID()
 		created := float64(now)
-		note := domain.Note{ID: id, NotebookID: &proposal.NotebookID, Title: proposal.Title, Body: proposal.After, Status: domain.NoteStatusActive, Tags: []string{}, CreatedAt: &created, UpdatedAt: created, Origin: proposal.Origin}
+		note := domain.Note{ID: id, NotebookID: &proposal.NotebookID, Title: proposal.Title, Body: proposal.After, Status: domain.NoteStatusActive, Tags: []string{}, CreatedAt: &created, UpdatedAt: created, Origin: domainOrigin(proposal.Origin)}
 		if proposal.TemplateID != "" {
 			note.SourceTemplateID = &proposal.TemplateID
 		}
@@ -99,8 +99,8 @@ func PrepareEdit(library *domain.Library, proposal Proposal, now int64, makeID f
 		} else {
 			rememberText(note, now)
 			note.Body = proposal.After
-			if proposal.Kind == "patch" {
-				note.Origin = proposal.Origin
+			if proposal.Kind == "patch" && proposal.Origin != nil {
+				note.Origin = domainOrigin(proposal.Origin)
 			}
 		}
 		if note.CreatedAt == nil {

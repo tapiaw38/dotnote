@@ -5,36 +5,31 @@ import (
 	"unicode"
 
 	"dotnote/internal/domain"
-	"dotnote/internal/platform/errors"
-	"dotnote/internal/platform/errors/mappings"
 )
 
 func requestOrigin(client *session, input map[string]any, now int64) (*domain.NoteOrigin, error) {
-	origin := &domain.NoteOrigin{Client: client.Client.Name, Project: projectName(client.Client.Project), At: now}
-	value, exists := input["origin"]
-	if !exists {
+	origin := &domain.NoteOrigin{Client: client.Client.Name, Project: safeProject(projectName(client.Client.Project)), At: now}
+	fields, ok := input["origin"].(map[string]any)
+	if !ok {
 		return origin, nil
 	}
-	fields, ok := value.(map[string]any)
-	if !ok {
-		return nil, invalidOrigin()
+	if project, ok := fields["project"].(string); ok && validProject(project) {
+		origin.Project = project
 	}
-	project, ok := fields["project"].(string)
-	if !ok {
-		return nil, invalidOrigin()
+	if branch, ok := fields["branch"].(string); ok && validOriginText(branch, 256) {
+		origin.Branch = branch
 	}
-	branch, ok := fields["branch"].(string)
-	if !ok {
-		return nil, invalidOrigin()
+	if commit, ok := fields["commit"].(string); ok && validCommit(commit) {
+		origin.Commit = commit
 	}
-	commit, ok := fields["commit"].(string)
-	if !ok || !validProject(project) || !validOriginText(branch, 256) || !validCommit(commit) {
-		return nil, invalidOrigin()
-	}
-	origin.Project = project
-	origin.Branch = branch
-	origin.Commit = commit
 	return origin, nil
+}
+
+func safeProject(value string) string {
+	if validProject(value) {
+		return value
+	}
+	return ""
 }
 
 func projectName(value string) string {
@@ -74,8 +69,4 @@ func validCommit(value string) bool {
 		}
 	}
 	return true
-}
-
-func invalidOrigin() error {
-	return errors.NewApplicationError(mappings.AgentOriginInvalidError, nil)
 }

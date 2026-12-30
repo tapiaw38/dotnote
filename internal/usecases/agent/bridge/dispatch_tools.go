@@ -142,10 +142,11 @@ func (s *Service) proposeToolLocked(call toolCall) (any, error) {
 		return nil, err
 	}
 	if proposal.Kind == "create" || proposal.Kind == "patch" {
-		proposal.Origin, err = requestOrigin(call.client, call.input, s.now().UnixMilli())
-		if err != nil {
-			return nil, err
+		origin, originErr := requestOrigin(call.client, call.input, s.now().UnixMilli())
+		if originErr != nil {
+			return nil, originErr
 		}
+		proposal.Origin = proposalOrigin(origin)
 	}
 	proposal.ID = uuid.NewString()
 	proposal.Name = call.client.Client.Name

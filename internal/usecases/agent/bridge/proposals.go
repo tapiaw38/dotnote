@@ -9,23 +9,45 @@ import (
 
 const maxPending = 30
 
+type ProposalOrigin struct {
+	Client  string `json:"client"`
+	Project string `json:"project"`
+	Branch  string `json:"branch"`
+	Commit  string `json:"commit"`
+	At      int64  `json:"at"`
+}
+
+func proposalOrigin(origin *domain.NoteOrigin) *ProposalOrigin {
+	if origin == nil {
+		return nil
+	}
+	return &ProposalOrigin{Client: origin.Client, Project: origin.Project, Branch: origin.Branch, Commit: origin.Commit, At: origin.At}
+}
+
+func domainOrigin(origin *ProposalOrigin) *domain.NoteOrigin {
+	if origin == nil {
+		return nil
+	}
+	return &domain.NoteOrigin{Client: origin.Client, Project: origin.Project, Branch: origin.Branch, Commit: origin.Commit, At: origin.At}
+}
+
 type Proposal struct {
-	ID         string             `json:"id"`
-	NotebookID string             `json:"notebookId"`
-	NoteID     string             `json:"noteId,omitempty"`
-	Title      string             `json:"title"`
-	Kind       string             `json:"kind"`
-	Before     string             `json:"before"`
-	After      string             `json:"after"`
-	TemplateID string             `json:"templateId,omitempty"`
-	Expected   *NoteSnapshot      `json:"expected,omitempty"`
-	Name       string             `json:"name"`
-	SessionID  string             `json:"sessionId"`
-	CreatedAt  int64              `json:"createdAt"`
-	Busy       bool               `json:"busy"`
-	Link       *FolderLink        `json:"link,omitempty"`
-	Linked     bool               `json:"linked,omitempty"`
-	Origin     *domain.NoteOrigin `json:"origin,omitempty"`
+	ID         string          `json:"id"`
+	NotebookID string          `json:"notebookId"`
+	NoteID     string          `json:"noteId,omitempty"`
+	Title      string          `json:"title"`
+	Kind       string          `json:"kind"`
+	Before     string          `json:"before"`
+	After      string          `json:"after"`
+	TemplateID string          `json:"templateId,omitempty"`
+	Expected   *NoteSnapshot   `json:"expected,omitempty"`
+	Name       string          `json:"name"`
+	SessionID  string          `json:"sessionId"`
+	CreatedAt  int64           `json:"createdAt"`
+	Busy       bool            `json:"busy"`
+	Link       *FolderLink     `json:"link,omitempty"`
+	Linked     bool            `json:"linked,omitempty"`
+	Origin     *ProposalOrigin `json:"origin,omitempty"`
 }
 
 func (s *Service) propose(lib *domain.Library, c *session, tool string, input map[string]any) (*Proposal, error) {

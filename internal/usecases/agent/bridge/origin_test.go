@@ -17,12 +17,12 @@ func TestRequestOriginValidatesClientContext(t *testing.T) {
 		input map[string]any
 		valid bool
 	}{
-		"valid context": {map[string]any{"origin": map[string]any{"project": "api", "branch": "feat/a_%", "commit": "abcdef0123456789"}}, true},
-		"old client":    {map[string]any{}, true},
-		"path rejected": {map[string]any{"origin": map[string]any{"project": "/private/project", "branch": "", "commit": ""}}, false},
-		"control":       {map[string]any{"origin": map[string]any{"project": "bad\nname", "branch": "", "commit": ""}}, false},
-		"too long":      {map[string]any{"origin": map[string]any{"project": string(make([]byte, 129)), "branch": "", "commit": ""}}, false},
-		"bad commit":    {map[string]any{"origin": map[string]any{"project": "api", "branch": "main", "commit": "not-hexadecimal"}}, false},
+		"valid context":          {map[string]any{"origin": map[string]any{"project": "api", "branch": "feat/a_%", "commit": "abcdef0123456789"}}, true},
+		"old client":             {map[string]any{}, true},
+		"invalid path discarded": {map[string]any{"origin": map[string]any{"project": "/private/project", "branch": "", "commit": ""}}, true},
+		"control discarded":      {map[string]any{"origin": map[string]any{"project": "bad\nname", "branch": "", "commit": ""}}, true},
+		"too long discarded":     {map[string]any{"origin": map[string]any{"project": string(make([]byte, 129)), "branch": "", "commit": ""}}, true},
+		"bad commit discarded":   {map[string]any{"origin": map[string]any{"project": "api", "branch": "main", "commit": "not-hexadecimal"}}, true},
 	}
 	for name, test := range tests {
 		t.Run(name, func(t *testing.T) {
@@ -40,6 +40,21 @@ func TestRequestOriginValidatesClientContext(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestRequestOriginDiscardsInvalidContextWithoutRejectingWrite(t *testing.T) {
+	client := &session{Client: Client{Name: "Codex", Project: "/"}}
+	origin, err := requestOrigin(client, map[string]any{"origin": map[string]any{"project": string(make([]byte, 129)), "branch": "main", "commit": "invalid"}}, 42)
+	require.NoError(t, err)
+	require.Equal(t, &domain.NoteOrigin{Client: "Codex", Branch: "main", At: 42}, origin)
+}
+
+func TestProposalOriginUsesWireFields(t *testing.T) {
+	encoded, err := json.Marshal(struct {
+		Origin *ProposalOrigin `json:"origin,omitempty"`
+	}{Origin: proposalOrigin(&domain.NoteOrigin{Client: "Claude Code", Project: "api", At: 42})})
+	require.NoError(t, err)
+	require.JSONEq(t, `{"origin":{"client":"Claude Code","project":"api","branch":"","commit":"","at":42}}`, string(encoded))
 }
 
 func TestAcceptedProposalUsesOriginFromProposalTime(t *testing.T) {
@@ -79,7 +94,7 @@ func TestDirectCreateNoteRecordsOrigin(t *testing.T) {
 }
 
 func TestAgentResponsesDoNotExposeOriginOrPaths(t *testing.T) {
-	fixture := newAgentFixture(t, domain.Note{ID: "note", Title: "Note", Body: "safe", Status: domain.NoteStatusActive, UpdatedAt: 1, Origin: &domain.NoteOrigin{Client: "Codex", Project: "/private/project", Branch: "secret-branch", Commit: "abcdef0", At: 2}})
+	fixture := newAgentFixture(t, domain.Note{ID: "note", Title: "Note", Body: "safe", Status: domain.NoteStatusActive, UpdatedAt: 1, Origin: &domain.NoteOrigin{Client: "Codex", Project: "project", Branch: "secret-branch", Commit: "abcdef0", At: 2}})
 	fixture.configure(true, false)
 	fixture.connect()
 	read := fixture.call("read_note", map[string]any{"noteId": "note"})
@@ -88,7 +103,7 @@ func TestAgentResponsesDoNotExposeOriginOrPaths(t *testing.T) {
 	require.NotContains(t, string(encoded), "/private/project")
 	require.NotContains(t, string(encoded), "secret-branch")
 	require.NotContains(t, string(encoded), "abcdef0")
-	results := fixture.call("search_notes", map[string]any{"query": "repo:private"})
+	results := fixture.call("search_notes", map[string]any{"query": "repo:project"})
 	require.Len(t, results["notes"], 1)
 	encoded, err = json.Marshal(results)
 	require.NoError(t, err)

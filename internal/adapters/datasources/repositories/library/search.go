@@ -47,12 +47,8 @@ func termCondition(t search.Term, args *[]any) string {
 		cond = `notes.notebook_id IN (SELECT id FROM notebooks WHERE name_fold = ?)`
 	case "title":
 		cond = textCondition("title", t.Value, args)
-	case "repo":
-		*args = append(*args, t.Value)
-		cond = `instr(lower(COALESCE(json_extract(notes.note_json, '$.origin.project'), '')), ?) > 0`
-	case "branch":
-		*args = append(*args, t.Value)
-		cond = `instr(lower(COALESCE(json_extract(notes.note_json, '$.origin.branch'), '')), ?) > 0`
+	case "repo", "branch":
+		return `1 = 1`
 	case "is":
 		switch t.Value {
 		case "pinned":
@@ -119,6 +115,7 @@ func (r *repository) searchSQL(ctx context.Context, options search.Options, useF
 	if err != nil {
 		return nil, err
 	}
+	notes = filterOriginTerms(notes, search.CompileQuery(options.Search))
 	search.SortNotes(notes, order)
 	return notes, nil
 }
