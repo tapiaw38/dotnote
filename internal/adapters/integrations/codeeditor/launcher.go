@@ -48,6 +48,24 @@ func resolveWindowsProgram(name string, lookup func(string) (string, error)) (st
 	return program, nil
 }
 
+func terminalCommandArgs(terminal string, line int, file string) []string {
+	command := []string{"nvim", fmt.Sprintf("+%d", line), "--", file}
+	switch terminal {
+	case "ghostty", "alacritty", "xterm":
+		return append([]string{"-e"}, command...)
+	case "kitty":
+		return command
+	case "wezterm":
+		return append([]string{"start", "--always-new-process", "--"}, command...)
+	case "gnome-terminal":
+		return append([]string{"--window", "--"}, command...)
+	case "konsole":
+		return append([]string{"--separate", "-e"}, command...)
+	default:
+		return nil
+	}
+}
+
 func validateNativeExecutable(path string) error {
 	extension := filepath.Ext(path)
 	if strings.EqualFold(extension, ".bat") || strings.EqualFold(extension, ".cmd") {

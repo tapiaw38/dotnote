@@ -71,7 +71,7 @@ func (l launcher) Open(settings domain.CodeEditorSettings, file string, line int
 	switch settings.Editor {
 	case "nvim":
 		program, _ = findProgram(settings.Terminal)
-		args = append(terminalPrefix(settings.Terminal), "nvim", fmt.Sprintf("+%d", line), "--", file)
+		args = terminalCommandArgs(settings.Terminal, line, file)
 	case "custom":
 		program, _ = findProgram(custom[0])
 		args = replace(custom[1:], file, line)
@@ -83,17 +83,4 @@ func (l launcher) Open(settings domain.CodeEditorSettings, file string, line int
 		args = []string{"--goto", fmt.Sprintf("%s:%d", file, line)}
 	}
 	return startProcess(program, args)
-}
-
-func terminalPrefix(terminal string) []string {
-	if terminal == "wezterm" {
-		return []string{"start", "--"}
-	}
-	if terminal == "gnome-terminal" {
-		return []string{"--"}
-	}
-	if terminal == "konsole" {
-		return []string{"-e"}
-	}
-	return []string{"-e"}
 }

@@ -37,6 +37,24 @@ func TestParseCommand(t *testing.T) {
 	}
 }
 
+func TestTerminalCommandArguments(t *testing.T) {
+	file := "/work/tree/--help; rm -rf x.go"
+	cases := map[string][]string{
+		"ghostty":        {"-e", "nvim", "+42", "--", file},
+		"kitty":          {"nvim", "+42", "--", file},
+		"wezterm":        {"start", "--always-new-process", "--", "nvim", "+42", "--", file},
+		"alacritty":      {"-e", "nvim", "+42", "--", file},
+		"gnome-terminal": {"--window", "--", "nvim", "+42", "--", file},
+		"konsole":        {"--separate", "-e", "nvim", "+42", "--", file},
+		"xterm":          {"-e", "nvim", "+42", "--", file},
+	}
+	for terminal, want := range cases {
+		t.Run(terminal, func(t *testing.T) {
+			require.Equal(t, want, terminalCommandArgs(terminal, 42, file))
+		})
+	}
+}
+
 func TestCustomEditorReceivesLiteralFilenameArgument(t *testing.T) {
 	if _, err := exec.LookPath("sh"); err != nil {
 		t.Skip(err)
