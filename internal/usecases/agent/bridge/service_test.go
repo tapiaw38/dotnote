@@ -132,6 +132,15 @@ func TestListTemplatesIncludesAgentInstructions(t *testing.T) {
 	require.NoError(t, err)
 	templates := res.(map[string]any)["templates"].([]TemplateOutputData)
 	require.NotEmpty(t, templates)
+	var found bool
+	for _, template := range templates {
+		if template.ID == "note:template:agent-session" {
+			found = true
+			require.Contains(t, template.AgentInstructions, "repository and branch")
+			require.NotContains(t, template.Body, template.AgentInstructions)
+		}
+	}
+	require.True(t, found)
 }
 
 type agentFixture struct {
