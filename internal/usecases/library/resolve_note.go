@@ -2,14 +2,13 @@ package library
 
 import (
 	"context"
-	"net/url"
-	"regexp"
 	"strings"
 
 	libraryRepo "dotnote/internal/adapters/datasources/repositories/library"
 	"dotnote/internal/platform/appcontext"
 	apperrors "dotnote/internal/platform/errors"
 	"dotnote/internal/platform/errors/mappings"
+	"dotnote/internal/platform/notelink"
 )
 
 //go:generate mockgen -source=resolve_note.go -destination=mocks/resolve_note_mock.go -package=mocks
@@ -24,8 +23,6 @@ type (
 		Data ResolveNoteOutputData `json:"data"`
 	}
 )
-
-var noteLinkID = regexp.MustCompile(`(?i)^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}(#[\p{L}\p{N}_-]+)?$`)
 
 func NewResolveNoteUsecase(factory appcontext.Factory) ResolveNoteUsecase {
 	return &resolveNoteUsecase{contextFactory: factory}
@@ -42,15 +39,11 @@ func (u *resolveNoteUsecase) Execute(ctx context.Context, input ResolveNoteInput
 	}
 	link := strings.HasPrefix(strings.ToLower(reference), "dotnote:")
 	if link {
-		decoded, decodeErr := url.PathUnescape(reference[len("dotnote:"):])
-		if decodeErr != nil {
+		target, ok := notelink.Parse(reference)
+		if !ok {
 			return &ResolveNoteOutput{Data: ResolveNoteOutputData{Candidates: []NoteCandidateOutputData{}}}, nil
 		}
-		reference = strings.TrimPrefix(decoded, "//")
-		if !noteLinkID.MatchString(reference) {
-			return &ResolveNoteOutput{Data: ResolveNoteOutputData{Candidates: []NoteCandidateOutputData{}}}, nil
-		}
-		reference, _, _ = strings.Cut(reference, "#")
+		reference = target.ID
 	}
 	result := ResolveNoteOutputData{Candidates: []NoteCandidateOutputData{}}
 	for _, note := range notes {

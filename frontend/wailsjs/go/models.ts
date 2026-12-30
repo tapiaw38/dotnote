@@ -4174,6 +4174,20 @@ export namespace wailsadapter {
 	        this.parentId = source["parentId"];
 	    }
 	}
+	export class NoteLinkEvent {
+	    link: string;
+	    sequence: number;
+
+	    static createFrom(source: any = {}) {
+	        return new NoteLinkEvent(source);
+	    }
+
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.link = source["link"];
+	        this.sequence = source["sequence"];
+	    }
+	}
 	
 	export class NoteTextRequest {
 	    title: string;

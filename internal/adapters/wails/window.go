@@ -38,6 +38,7 @@ func (a *App) toggleWindow() {
 }
 
 func (a *App) focus(data options.SecondInstanceData) {
+	a.receiveOpenArguments(data.Args)
 	if a.ctx == nil {
 		return
 	}

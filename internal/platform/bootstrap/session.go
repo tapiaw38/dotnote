@@ -51,12 +51,14 @@ func acquireAppLock(profile config.Profile) (*os.File, error) {
 }
 
 func appSocketResponds(profile config.Profile) bool {
-	connection, err := net.DialTimeout("unix", unixsocket.ProfilePath(profile.Dir, "commands.sock"), 50*time.Millisecond)
-	if err != nil {
-		return false
+	for _, name := range []string{"commands.sock", "capture.sock"} {
+		connection, err := net.DialTimeout("unix", unixsocket.ProfilePath(profile.Dir, name), 50*time.Millisecond)
+		if err == nil {
+			_ = connection.Close()
+			return true
+		}
 	}
-	_ = connection.Close()
-	return true
+	return false
 }
 
 func notesPath(profile config.Profile) string { return filepath.Join(profile.Dir, "notes.json") }

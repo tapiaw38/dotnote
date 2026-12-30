@@ -24,7 +24,7 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
-func Run(assets fs.FS, icon []byte, profile config.Profile) error {
+func Run(assets fs.FS, icon []byte, profile config.Profile, initial ...string) error {
 	if err := config.CheckElectronLock(profile.Dir); err != nil {
 		return err
 	}
@@ -38,6 +38,9 @@ func Run(assets fs.FS, icon []byte, profile config.Profile) error {
 	session := bootstrap.Open(profile)
 	profile, application, lock := session.Profile, session.Context, session.Lock
 	app := New(profile.Dir)
+	if len(initial) > 0 && initial[0] != "" {
+		app.receiveNoteLink(initial[0])
+	}
 	application.Integrations.IndexStatus.SetListener(func(message string) {
 		if app.ctx != nil {
 			runtime.EventsEmit(app.ctx, "index:disabled", message)
