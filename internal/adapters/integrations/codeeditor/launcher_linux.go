@@ -12,13 +12,13 @@ type launcher struct{}
 
 func New() Launcher { return launcher{} }
 
-func (launcher) Resolve(folder string, linked bool, link domain.CodeLink) (string, error) {
+func (launcher) Resolve(folder string, linked bool, link domain.CodeLink) (*ResolvedFile, error) {
 	home, _ := os.UserHomeDir()
 	root, err := CodeFolderRoot(folder, linked, home)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
-	return ResolveCodeFile(root, link)
+	return resolveFile(root, link)
 }
 
 func findProgram(name string) (string, error) { return exec.LookPath(name) }
@@ -55,7 +55,11 @@ func (l launcher) Validate(settings domain.CodeEditorSettings) error {
 	return nil
 }
 
-func (l launcher) Open(settings domain.CodeEditorSettings, file string, line int) error {
+func (l launcher) Open(settings domain.CodeEditorSettings, resolved *ResolvedFile, line int) error {
+	if resolved == nil {
+		return ErrCodeFileUnavailable
+	}
+	file := resolved.path
 	var custom []string
 	if settings.Editor == "custom" {
 		var err error
@@ -81,6 +85,9 @@ func (l launcher) Open(settings domain.CodeEditorSettings, file string, line int
 	default:
 		program, _ = findProgram(settings.Editor)
 		args = []string{"--goto", fmt.Sprintf("%s:%d", file, line)}
+	}
+	if err := resolved.revalidate(); err != nil {
+		return err
 	}
 	return startProcess(program, args)
 }

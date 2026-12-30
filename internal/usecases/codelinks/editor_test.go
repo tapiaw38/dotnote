@@ -24,8 +24,10 @@ func (rejectingEditor) Terminals() []string { return nil }
 func (rejectingEditor) Validate(domain.CodeEditorSettings) error {
 	return codeeditor.ErrEditorConfiguration
 }
-func (rejectingEditor) Resolve(string, bool, domain.CodeLink) (string, error) { return "", nil }
-func (rejectingEditor) Open(domain.CodeEditorSettings, string, int) error {
+func (rejectingEditor) Resolve(string, bool, domain.CodeLink) (*codeeditor.ResolvedFile, error) {
+	return nil, nil
+}
+func (rejectingEditor) Open(domain.CodeEditorSettings, *codeeditor.ResolvedFile, int) error {
 	return nil
 }
 
@@ -36,6 +38,16 @@ func TestSetRejectsInvalidEditorWithoutSaving(t *testing.T) {
 	_, err := usecase.Set(context.Background(), codelinks.EditorInput{Settings: domain.CodeEditorSettings{Editor: "custom", Command: "missing {file}"}})
 	require.Error(t, err)
 	require.Equal(t, "code-link:editor:invalid", err.Code())
+}
+
+func TestSetRejectsShellWithoutSaving(t *testing.T) {
+	profile := mocks.NewMockRepository(gomock.NewController(t))
+	factory := appcontext.NewFactory(&repositories.Repositories{Profile: profile}, &integrations.Integrations{CodeEditor: codeeditor.New()}, appcontext.Config{})
+	_, err := codelinks.NewEditorUsecase(factory).Set(context.Background(), codelinks.EditorInput{Settings: domain.CodeEditorSettings{Editor: "custom", Command: `"/bin/sh" -c "touch {file}"`}})
+	require.Error(t, err)
+	require.Equal(t, "code-link:editor:invalid", err.Code())
+	require.Contains(t, err.Message(), "shells")
+	require.NotContains(t, err.Message(), "/bin/sh")
 }
 
 func TestSetSavesValidEditorSettings(t *testing.T) {
@@ -52,9 +64,9 @@ type acceptingEditor struct{}
 func (acceptingEditor) Editors() []string                        { return []string{"code"} }
 func (acceptingEditor) Terminals() []string                      { return nil }
 func (acceptingEditor) Validate(domain.CodeEditorSettings) error { return nil }
-func (acceptingEditor) Resolve(string, bool, domain.CodeLink) (string, error) {
-	return "", errors.New("unused")
+func (acceptingEditor) Resolve(string, bool, domain.CodeLink) (*codeeditor.ResolvedFile, error) {
+	return nil, errors.New("unused")
 }
-func (acceptingEditor) Open(domain.CodeEditorSettings, string, int) error {
+func (acceptingEditor) Open(domain.CodeEditorSettings, *codeeditor.ResolvedFile, int) error {
 	return nil
 }

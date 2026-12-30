@@ -2,8 +2,10 @@ package codelinks
 
 import (
 	"context"
+	"errors"
 
 	"dotnote/internal/adapters/datasources/profilefiles"
+	"dotnote/internal/adapters/integrations/codeeditor"
 	"dotnote/internal/domain"
 	"dotnote/internal/platform/appcontext"
 	apperrors "dotnote/internal/platform/errors"
@@ -97,6 +99,9 @@ func (u *editorUsecase) Open(ctx context.Context, input EditorInput) (*EditorOut
 		return nil, appErr
 	}
 	if err := app.Integrations.CodeEditor.Open(settings, file, input.Line); err != nil {
+		if errors.Is(err, codeeditor.ErrCodeFileUnavailable) {
+			return nil, apperrors.NewApplicationError(mappings.CodeLinkFileMissingError, nil)
+		}
 		return nil, apperrors.NewApplicationError(mappings.CodeLinkEditorInvalidError, err)
 	}
 	return &EditorOutput{Data: editorOutputData(settings, app.Integrations.CodeEditor.Editors(), app.Integrations.CodeEditor.Terminals())}, nil

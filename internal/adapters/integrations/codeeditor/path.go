@@ -11,6 +11,40 @@ import (
 
 var ErrCodeFileUnavailable = errors.New("code file is unavailable")
 
+type ResolvedFile struct {
+	root string
+	link domain.CodeLink
+	path string
+	info os.FileInfo
+}
+
+func resolveFile(root string, link domain.CodeLink) (*ResolvedFile, error) {
+	path, err := ResolveCodeFile(root, link)
+	if err != nil {
+		return nil, err
+	}
+	info, err := os.Stat(path)
+	if err != nil || !info.Mode().IsRegular() {
+		return nil, ErrCodeFileUnavailable
+	}
+	return &ResolvedFile{root: root, link: link, path: path, info: info}, nil
+}
+
+func (file *ResolvedFile) revalidate() error {
+	if file == nil || file.info == nil {
+		return ErrCodeFileUnavailable
+	}
+	path, err := ResolveCodeFile(file.root, file.link)
+	if err != nil || path != file.path {
+		return ErrCodeFileUnavailable
+	}
+	info, err := os.Stat(path)
+	if err != nil || !info.Mode().IsRegular() || !os.SameFile(file.info, info) {
+		return ErrCodeFileUnavailable
+	}
+	return nil
+}
+
 func ResolveCodeFile(root string, link domain.CodeLink) (string, error) {
 	if err := link.Validate(); err != nil {
 		return "", ErrCodeFileUnavailable

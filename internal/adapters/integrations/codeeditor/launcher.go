@@ -13,15 +13,15 @@ type Launcher interface {
 	Editors() []string
 	Terminals() []string
 	Validate(domain.CodeEditorSettings) error
-	Resolve(string, bool, domain.CodeLink) (string, error)
-	Open(domain.CodeEditorSettings, string, int) error
+	Resolve(string, bool, domain.CodeLink) (*ResolvedFile, error)
+	Open(domain.CodeEditorSettings, *ResolvedFile, int) error
 }
 
 var ErrEditorConfiguration = errors.New("invalid editor configuration")
 
 func customCommand(settings domain.CodeEditorSettings) ([]string, error) {
 	args, err := parseCommand(settings.Command)
-	if err != nil || !strings.Contains(settings.Command, "{file}") {
+	if err != nil || strings.Contains(args[0], "{file}") || strings.Contains(args[0], "{line}") || !strings.Contains(strings.Join(args[1:], "\x00"), "{file}") || forbiddenCustomProgram(args[0]) {
 		return nil, ErrEditorConfiguration
 	}
 	if _, err := findProgram(args[0]); err != nil {
@@ -49,13 +49,12 @@ func resolveWindowsProgram(name string, lookup func(string) (string, error)) (st
 	if launcherErr != nil {
 		return "", err
 	}
-	program = filepath.Join(filepath.Dir(filepath.Dir(launcher)), strings.TrimSuffix(name, filepath.Ext(name))+".exe")
-	program, err = lookup(program)
-	if err != nil {
-		return "", err
+	program, fallbackErr := verifiedWindowsFallback(name, launcher)
+	if fallbackErr != nil {
+		return "", fallbackErr
 	}
-	if nativeErr := validateNativeExecutable(program); nativeErr != nil {
-		return "", nativeErr
+	if err := validateNativeExecutable(program); err != nil {
+		return "", err
 	}
 	return program, nil
 }
