@@ -1033,6 +1033,7 @@ export namespace foldersync {
 	    conflicts: number;
 	    lastError?: string;
 	    state?: string;
+	    branch?: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new BindingOutputData(source);
@@ -1047,6 +1048,7 @@ export namespace foldersync {
 	        this.conflicts = source["conflicts"];
 	        this.lastError = source["lastError"];
 	        this.state = source["state"];
+	        this.branch = source["branch"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {

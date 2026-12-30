@@ -19,6 +19,7 @@ type (
 		Conflicts  int                            `json:"conflicts"`
 		LastError  string                         `json:"lastError,omitempty"`
 		State      string                         `json:"state,omitempty"`
+		Branch     string                         `json:"branch,omitempty"`
 	}
 
 	LinkResultOutputData struct {
@@ -66,6 +67,7 @@ func toBindingOutputData(binding engine.Binding) BindingOutputData {
 		Conflicts:  binding.Conflicts,
 		LastError:  binding.LastError,
 		State:      binding.State,
+		Branch:     binding.Branch,
 	}
 }
 

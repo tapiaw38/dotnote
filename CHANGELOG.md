@@ -6,6 +6,7 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 
 ### Added
 
+- Linked-folder status now includes its repository branch, or a short detached commit, from the existing poll. Git is never executed and unchanged status emits no event.
 - Agent-authored notes record their project, branch, commit and client; note search supports `repo:` and `branch:` filters. Dotnote 0.6.5 drops origin metadata if it saves a library containing it.
 
 ### Added

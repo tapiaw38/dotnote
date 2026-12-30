@@ -56,6 +56,7 @@ type Service struct {
 	}
 	files      Files
 	bindings   []Binding
+	branches   map[string]string
 	dirty      bool
 	onImport   func()
 	home       string
@@ -76,7 +77,7 @@ func New(library libraryRepo.Repository, scanner interface {
 			b[i].State = StateActive
 		}
 	}
-	return &Service{library: library, scanner: scanner, files: files, bindings: b, missed: map[string]int{}}
+	return &Service{library: library, scanner: scanner, files: files, bindings: b, branches: map[string]string{}, missed: map[string]int{}}
 }
 
 func (s *Service) Enable(folder, notebookID string, only []string) ([]Binding, error) {
