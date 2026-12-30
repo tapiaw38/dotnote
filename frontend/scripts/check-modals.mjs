@@ -47,6 +47,7 @@ let terminalEnabled=false;
 window.go=new Proxy({},{get:(_,ns)=>new Proxy({},{get:(_,api)=>new Proxy({},{get:(_,m)=>async(...args)=>{
   if(api==='TerminalAPI'&&m==='State') return {data:{enabled:terminalEnabled}};
   if(api==='TerminalAPI'&&m==='Configure') { terminalEnabled=args[0].enabled; return {data:{enabled:terminalEnabled}}; }
+  if(api==='CodeLinksAPI'&&m==='GetEditor') return {data:{settings:{editor:'code',terminal:'',command:''},editors:['code'],terminals:[]}};
   if(api==='LibraryAPI') window.noteCalls.push({method:m,args});
   if(m==='SaveNoteEdit') return new Promise(()=>{});
   if(m==='CreateNote') return {data:args[0]};
@@ -1081,6 +1082,19 @@ async function main() {
       report(await terminalCheck.isChecked(), `[${theme}] terminal commands can be enabled`)
       await terminalCheck.uncheck()
       report(!(await terminalCheck.isChecked()), `[${theme}] terminal commands can be disabled`)
+      await terminalCheck.check()
+      await page.evaluate(async () =>
+        (await import('/src/stores/modalStore.ts')).useModalStore().close(),
+      )
+      await open(page, ['codeEditor', { kind: 'preferences', tab: 'editor' }])
+      await page.locator('#codeLinkEditor').waitFor()
+      report(await page.locator('#codeLinkEditor').isVisible(), `[${theme}] code editor preferences coexist with terminal commands`)
+      await page.evaluate(async () =>
+        (await import('/src/stores/modalStore.ts')).useModalStore().close(),
+      )
+      await open(page, ['terminalAgain', { kind: 'preferences', tab: 'integrations' }])
+      report(await page.locator('#terminalEnabled').isChecked(), `[${theme}] terminal setting survives visiting code editor preferences`)
+      await page.locator('#terminalEnabled').uncheck()
       await page.evaluate(async () =>
         (await import('/src/stores/modalStore.ts')).useModalStore().close(),
       )

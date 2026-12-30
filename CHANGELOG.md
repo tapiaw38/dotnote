@@ -19,6 +19,7 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 
 ### Fixed
 
+- Opening a code link without an editor selected now shows the editor preferences instead of an empty preferences tab.
 - `dotnote cat --json` no longer includes agent-origin metadata.
 - Windows now resolves VS Code and Cursor to their native executables when PATH contains only the installers' `.cmd` launchers, without running those scripts.
 

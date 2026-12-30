@@ -93,7 +93,7 @@ export function usePreviewNavigation(deps: Deps) {
     try {
       await codeLinks.loadEditor()
       if (!codeLinks.options.value.settings.editor) {
-        modal.open({ kind: 'preferences', tab: 'editing' })
+        modal.open({ kind: 'preferences', tab: 'editor' })
         return
       }
       if (!(await codeLinks.getFolder(notebookId))) {

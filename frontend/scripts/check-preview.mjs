@@ -117,7 +117,7 @@ async function checkSyntaxAndLinks(context, origin) {
   page.on('pageerror', (error) => errors.push(error.message))
   await page.setViewportSize({ width: 1200, height: 700 })
   await page.addInitScript(`
-    const db={notebooks:[{id:'b',name:'B'}],notes:[{id:'n1',notebookId:'b',title:'T',body:'x',tags:[],status:'Active',updatedAt:1}]};
+    const db={notebooks:[{id:'b',name:'B'}],notes:[{id:'n1',notebookId:'b',title:'T',body:'x',tags:[],status:'Active',updatedAt:1},{id:'00000000-0000-4000-8000-000000000002',notebookId:'b',title:'Linked note',body:'y',tags:[],status:'Active',updatedAt:2}]};
     window.codeCalls=[]; window.editorCalls=0; window.folderCalls=[]; window.mockEditor='code'; window.mockFolder='/code'; window.mockChosenFolder=''; window.go=new Proxy({},{get:()=>new Proxy({},{get:()=>new Proxy({},{get:(_,m)=>async(...args)=>{
       if(m==='ListTemplates'||m==='ListNotebookTemplates'||m==='Status') return {data:[]};
       if(m==='IndexStatus') return {data:''};
@@ -217,6 +217,8 @@ async function checkSyntaxAndLinks(context, origin) {
   })
   await page.locator('#settingsDialog').waitFor()
   assert.equal(await page.locator('#settingsDialog').isVisible(), true)
+  await page.locator('#codeLinkEditor').waitFor()
+  assert.equal(await page.locator('#codeLinkEditor').isVisible(), true)
   await page.keyboard.press('Escape')
   await page.evaluate(() => {
     window.mockEditor = 'code'
@@ -227,6 +229,17 @@ async function checkSyntaxAndLinks(context, origin) {
   await page.waitForTimeout(500)
   assert.equal(await page.evaluate(() => window.folderCalls.length), 0)
   assert.equal(await page.evaluate(() => window.codeCalls.length), 2)
+
+  await page.evaluate(() => {
+    const link = document.createElement('a')
+    link.href = 'dotnote:00000000-0000-4000-8000-000000000002'
+    link.textContent = 'Linked note'
+    document.querySelector('#preview').append(link)
+    link.click()
+  })
+  await page.waitForFunction(async () => (await import('/src/composables/useNoteList.ts')).useNoteList().noteId.value === '00000000-0000-4000-8000-000000000002')
+  assert.equal(await page.evaluate(() => window.codeCalls.length), 2)
+  assert.equal(await page.evaluate(() => window.opened.length), 12)
 
   await page.locator('#preview').focus()
   await page.keyboard.press('Control+f')
