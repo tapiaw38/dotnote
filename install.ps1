@@ -68,6 +68,16 @@
         Remove-Item -Path $work -Recurse -Force -ErrorAction SilentlyContinue
     }
 
+    $protocol = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Software\Classes\dotnote')
+    try {
+        $protocol.SetValue('', 'URL:Dotnote Protocol')
+        $protocol.SetValue('URL Protocol', '')
+        $command = $protocol.CreateSubKey('shell\open\command')
+        try { $command.SetValue('', ('"{0}" "%1"' -f $binary)) }
+        finally { $command.Close() }
+    }
+    finally { $protocol.Close() }
+
     $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Programs')) 'Dotnote.lnk'))
     $shortcut.TargetPath = $binary
     $shortcut.WorkingDirectory = $directory

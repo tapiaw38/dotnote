@@ -4,6 +4,11 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Added
+
+- Optional Linux terminal commands to list, read, create, append and edit notes, with JSON output and formatted display. They are off by default and grant terminal programs access to all notes.
+- External `dotnote:` note links and `dotnote open` on Linux and Windows, including heading and line targets. The note menu can copy its address.
+
 ## [0.6.5] - 2026-12-29
 
 ### Fixed

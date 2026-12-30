@@ -1,4 +1,12 @@
-# Terminal rendering
+# Terminal commands and note links
+
+Terminal commands on Linux are off by default. Enable them in Preferences → Integrations only if local terminal programs, including agents, may read and change every notebook. `ls` accepts the app's search filters; `cat` writes the exact note body to a pipe, while `show` formats it. `new` accepts `--notebook` and repeated `--tag`; without a notebook it uses the configured default if it still exists. `append` reads standard input and `edit` uses `VISUAL` or `EDITOR`. `ls`, `cat` and `new` support `--json`; `dotnote --help` and `dotnote <command> --help` show usage.
+
+A note reference can be a full ID, unique prefix of at least four characters, exact title or `dotnote:` link. Errors go to standard error; exit codes are 0 for success, 1 for errors, 2 for usage, 3 for missing or ambiguous references and 4 for an edit conflict. If the app disconnects after receiving a write, its result is unknown and the command does not repeat it. A failed edit keeps its private temporary file and reports its location.
+
+`dotnote open <id>` and `dotnote:<id>` links open the main window on Linux and Windows without enabling terminal commands. `dotnote://<id>/` is equivalent, and links can target `#heading`, `#L12` or `#L12-L20`. `open` accepts a title or short ID only when terminal commands are enabled. External links wait for dialogs to close and do not expose note contents to their caller.
+
+## Rendering
 
 `show` uses a small renderer over the same Goldmark parser as the preview. It strips C0 and C1 controls from each rendered text after resolving Markdown entities, before adding its own styles, and wraps prose by grapheme display width. Tables, tasks, images, fenced code, Mermaid source and TeX source remain readable as text. Long output goes to the user's `PAGER` only when standard output is a terminal; redirected output is neither colored nor paged. `NO_COLOR` and `TERM=dumb` disable styles.
 

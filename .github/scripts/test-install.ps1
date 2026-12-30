@@ -2,6 +2,8 @@ $ErrorActionPreference = 'Stop'
 
 $repository = Resolve-Path (Join-Path $PSScriptRoot '..\..')
 $root = Join-Path ([IO.Path]::GetTempPath()) ([Guid]::NewGuid().ToString('N'))
+$oldLocalAppData = $env:LOCALAPPDATA
+$env:LOCALAPPDATA = Join-Path $root 'Local App Data'
 $asset = 'dotnote-windows-amd64.exe'
 $installed = Join-Path $env:LOCALAPPDATA 'Programs\Dotnote\dotnote.exe'
 $link = Join-Path ([Environment]::GetFolderPath('Programs')) 'Dotnote.lnk'
@@ -45,6 +47,15 @@ try {
     Install '0.1.0'
     Assert (Test-Path $installed) 'fresh install copies the binary'
     Assert (Test-Path $link) 'fresh install creates the Start menu shortcut'
+    $protocol = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Software\Classes\dotnote')
+    Assert ($null -ne $protocol) 'fresh install registers the protocol in HKCU'
+    try {
+        Assert ($null -ne $protocol.GetValue('URL Protocol', $null)) 'protocol marker exists'
+        $command = $protocol.OpenSubKey('shell\open\command')
+        try { Assert ($command.GetValue('') -eq ('"{0}" "%1"' -f $installed)) 'protocol command quotes the executable and URI' }
+        finally { $command.Close() }
+    }
+    finally { $protocol.Close() }
     Assert (([Environment]::GetEnvironmentVariable('Path', 'User') -split ';') -contains (Split-Path $installed)) 'fresh install adds the folder to the user PATH'
     Assert ((& $installed --version | Out-String).Trim()) 'the installed binary reports a version'
 
@@ -69,6 +80,7 @@ try {
     Assert ((Get-FileHash $installed).Hash -eq $second) 'a failed download keeps the installed version'
 }
 finally {
+    $env:LOCALAPPDATA = $oldLocalAppData
     Stop-Process -Id $server.Id -Force -ErrorAction SilentlyContinue
     Remove-Item $root -Recurse -Force -ErrorAction SilentlyContinue
     Remove-Item $profileMarker -Force -ErrorAction SilentlyContinue
