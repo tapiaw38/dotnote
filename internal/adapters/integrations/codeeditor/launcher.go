@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"os/exec"
+	"path/filepath"
 	"strings"
 
 	"dotnote/internal/domain"
@@ -25,10 +25,44 @@ func customCommand(settings domain.CodeEditorSettings) ([]string, error) {
 	if err != nil || !strings.Contains(settings.Command, "{file}") {
 		return nil, ErrEditorConfiguration
 	}
-	if _, err := exec.LookPath(args[0]); err != nil {
+	if _, err := findProgram(args[0]); err != nil {
 		return nil, ErrEditorConfiguration
 	}
 	return args, nil
+}
+
+func resolveWindowsProgram(name string, lookup func(string) (string, error)) (string, error) {
+	extension := filepath.Ext(name)
+	if strings.EqualFold(extension, ".bat") || strings.EqualFold(extension, ".cmd") {
+		return "", ErrEditorConfiguration
+	}
+	if extension == "" {
+		name += ".exe"
+	}
+	program, err := lookup(name)
+	if err != nil {
+		return "", err
+	}
+	if err := validateNativeExecutable(program); err != nil {
+		return "", err
+	}
+	return program, nil
+}
+
+func validateNativeExecutable(path string) error {
+	extension := filepath.Ext(path)
+	if strings.EqualFold(extension, ".bat") || strings.EqualFold(extension, ".cmd") {
+		return ErrEditorConfiguration
+	}
+	return nil
+}
+
+func escapeWindowsTerminalArgs(args []string) []string {
+	result := make([]string, len(args))
+	for i, arg := range args {
+		result[i] = strings.ReplaceAll(arg, ";", `\;`)
+	}
+	return result
 }
 
 func replace(args []string, file string, line int) []string {

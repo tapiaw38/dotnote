@@ -22,6 +22,8 @@ func (launcher) Resolve(folder string, linked bool, link domain.CodeLink) (strin
 	return ResolveCodeFile(root, link)
 }
 
+func findProgram(name string) (string, error) { return exec.LookPath(name) }
+
 func (launcher) Editors() []string {
 	return installed([]string{"code", "cursor", "zed", "nvim"})
 }
@@ -33,7 +35,7 @@ func (launcher) Terminals() []string {
 func installed(names []string) []string {
 	result := make([]string, 0, len(names))
 	for _, name := range names {
-		if _, err := exec.LookPath(name); err == nil {
+		if _, err := findProgram(name); err == nil {
 			result = append(result, name)
 		}
 	}
@@ -69,16 +71,16 @@ func (l launcher) Open(ctx context.Context, settings domain.CodeEditorSettings, 
 	var args []string
 	switch settings.Editor {
 	case "nvim":
-		program, _ = exec.LookPath(settings.Terminal)
+		program, _ = findProgram(settings.Terminal)
 		args = append(terminalPrefix(settings.Terminal), "nvim", fmt.Sprintf("+%d", line), "--", file)
 	case "custom":
-		program, _ = exec.LookPath(custom[0])
+		program, _ = findProgram(custom[0])
 		args = replace(custom[1:], file, line)
 	case "zed":
-		program, _ = exec.LookPath(settings.Editor)
+		program, _ = findProgram(settings.Editor)
 		args = []string{fmt.Sprintf("%s:%d", file, line)}
 	default:
-		program, _ = exec.LookPath(settings.Editor)
+		program, _ = findProgram(settings.Editor)
 		args = []string{"--goto", fmt.Sprintf("%s:%d", file, line)}
 	}
 	return startProcess(ctx, program, args)
