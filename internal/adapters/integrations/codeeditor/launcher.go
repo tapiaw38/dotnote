@@ -50,6 +50,10 @@ func resolveWindowsProgram(name string, lookup func(string) (string, error)) (st
 		return "", err
 	}
 	program = filepath.Join(filepath.Dir(filepath.Dir(launcher)), strings.TrimSuffix(name, filepath.Ext(name))+".exe")
+	program, err = lookup(program)
+	if err != nil {
+		return "", err
+	}
 	if nativeErr := validateNativeExecutable(program); nativeErr != nil {
 		return "", nativeErr
 	}

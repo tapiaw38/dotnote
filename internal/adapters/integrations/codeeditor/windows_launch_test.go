@@ -18,6 +18,12 @@ func TestResolveWindowsProgramUsesNativeSiblingForCodeLaunchers(t *testing.T) {
 			return "", errors.New("not found")
 		case "code.cmd":
 			return launcher, nil
+		case want:
+			return want, nil
+		case "cursor.exe":
+			return "", errors.New("not found")
+		case "cursor.cmd":
+			return filepath.Join(root, "cursor", "bin", "cursor.cmd"), nil
 		default:
 			return "", errors.New("not found")
 		}
@@ -28,6 +34,8 @@ func TestResolveWindowsProgramUsesNativeSiblingForCodeLaunchers(t *testing.T) {
 	_, err = resolveWindowsProgram("code.cmd", lookup)
 	require.ErrorIs(t, err, ErrEditorConfiguration)
 	_, err = resolveWindowsProgram("missing", lookup)
+	require.Error(t, err)
+	_, err = resolveWindowsProgram("cursor", lookup)
 	require.Error(t, err)
 }
 
