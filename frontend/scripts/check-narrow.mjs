@@ -56,7 +56,7 @@ const html = [
 
 const stub = `
 const db={notebooks:[{id:'b1',name:'Work'},{id:'b2',name:'Home'}],notes:[
- {id:'n1',notebookId:'b1',title:'A rather long note title that does not fit',body:${JSON.stringify(body)},tags:['one','two','three'],status:'Active',updatedAt:2,origin:{client:'claude-code',project:'long-project-name-'.repeat(12),branch:'feat/login',commit:'3f2a91c',at:Date.now()-7200000}},
+ {id:'n1',notebookId:'b1',title:'A rather long note title that does not fit',body:${JSON.stringify(body)},tags:['one','two','three'],status:'Active',updatedAt:2,origin:{client:'claude-code',project:'long-project-name-'.repeat(12),branch:'feat/login',commit:'3f2a91c123456789',at:Date.now()-7200000}},
  {id:'n2',notebookId:'b2',title:'Second',body:'short',tags:[],status:'Active',updatedAt:1}]};
 window.saved=[];
 window.addNotes=()=>db.notes.push(...Array.from({length:18},(_,i)=>({...db.notes[0],id:'extra'+i,title:'Additional note '+i,body:'short'})));
@@ -128,7 +128,8 @@ async function run(page) {
     return line.width <= card.width && getComputedStyle(element.querySelector('.note-origin-project')).textOverflow === 'ellipsis'
   }), await origin.getAttribute('title'))
   const originText = await origin.innerText()
-  check('origin omits branch and commit', !originText.includes('feat/login') && !originText.includes('3f2a91c'), originText)
+  check('origin shows branch and short commit', originText.includes('feat/login') && originText.includes('3f2a91c'), originText)
+  check('origin title keeps the full commit', (await origin.getAttribute('title')).includes('3f2a91c123456789'), await origin.getAttribute('title'))
   for (const focus of [false, true]) {
     if (focus) {
       await page.setViewportSize({ width: 1000, height: 700 })

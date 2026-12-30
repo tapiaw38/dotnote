@@ -13,8 +13,20 @@ const elapsed = computed(() => {
   const age = agentAgo(props.origin.at, Date.now())
   return age === 'now' ? age : `${age} ago`
 })
+const repository = computed(() => {
+  if (!props.origin.branch) return ''
+  const shortCommit = props.origin.commit.slice(0, 7)
+  return shortCommit
+    ? `${props.origin.branch} @ ${shortCommit}`
+    : props.origin.branch
+})
 const label = computed(() =>
-  [agent.value, props.origin.project, elapsed.value]
+  [
+    agent.value,
+    props.origin.project,
+    props.origin.branch && `${props.origin.branch} @ ${props.origin.commit}`,
+    elapsed.value,
+  ]
     .filter(Boolean)
     .join(' · '),
 )
@@ -29,7 +41,12 @@ const label = computed(() =>
     }"
   >
     <span class="note-origin-agent">{{ agent }}</span>
-    <span class="note-origin-project">{{ origin.project }}</span>
+    <span v-if="origin.project" class="note-origin-project">{{
+      origin.project
+    }}</span>
+    <span v-if="repository" class="note-origin-repository">{{
+      repository
+    }}</span>
     <span class="note-origin-time">{{ elapsed }}</span>
   </span>
 </template>

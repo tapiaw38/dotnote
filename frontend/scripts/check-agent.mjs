@@ -92,7 +92,7 @@ try {
   assert.equal(await page.locator('.note-origin-line').count(), 0, 'notes without origin keep their current appearance')
   await page.evaluate(() => {
     const note = window.answers['LibraryAPI.LoadLibrary'].notes[0]
-    note.origin = { client: 'claude-code', project: '<img src=x onerror=alert(1)> ' + 'long-project-'.repeat(12), branch: 'feat/login', commit: '3f2a91c', at: Date.now() - 7200000 }
+    note.origin = { client: 'claude-code', project: '<img src=x onerror=alert(1)> ' + 'long-project-'.repeat(12), branch: 'feat/login', commit: '3f2a91c123456789', at: Date.now() - 7200000 }
     window.answers['LibraryAPI.SearchNotes'] = [note]
     for (const listener of window.listeners['library:changed']) listener()
   })
@@ -101,9 +101,10 @@ try {
   await originLine.waitFor()
   assert.match(await originLine.innerText(), /Claude Code/)
   assert.match(await originLine.innerText(), /2h ago/)
-  assert.doesNotMatch(await originLine.innerText(), /feat\/login|3f2a91c/)
+  assert.match(await originLine.innerText(), /feat\/login/)
+  assert.match(await originLine.innerText(), /3f2a91c/)
   assert.equal(await page.locator('.note-origin-line img').count(), 0, 'origin values render as text')
-  assert.equal(await originLine.evaluate((element) => element.title), `Claude Code · <img src=x onerror=alert(1)> ${'long-project-'.repeat(12)} · 2h ago`)
+  assert.equal(await originLine.evaluate((element) => element.title), `Claude Code · <img src=x onerror=alert(1)> ${'long-project-'.repeat(12)} · feat/login @ 3f2a91c123456789 · 2h ago`)
   assert.equal(await originLine.locator('.note-origin-project').evaluate((element) => getComputedStyle(element).textOverflow), 'ellipsis')
   for (const colorScheme of ['light', 'dark']) {
     await page.emulateMedia({ colorScheme })
@@ -111,12 +112,14 @@ try {
   }
   await page.evaluate(() => {
     const note = window.answers['LibraryAPI.LoadLibrary'].notes[0]
-    note.origin = { client: 'Codex', project: '', branch: '', commit: '', at: Date.now() }
+    note.origin = { client: 'Codex', project: 'folder-name', branch: '', commit: '', at: Date.now() }
     window.answers['LibraryAPI.SearchNotes'] = [note]
     for (const listener of window.listeners['library:changed']) listener()
   })
   await page.evaluate(async () => (await import('/src/composables/useLibrary.ts')).useLibrary().reload())
   await originLine.getByText('Codex').waitFor()
+  assert.match(await originLine.innerText(), /folder-name/)
+  assert.doesNotMatch(await originLine.innerText(), /feat\/login|3f2a91c/)
   await page.evaluate(async () => (await import('/src/stores/modalStore.ts')).useModalStore().open({ kind: 'preferences' }))
   await dialog.waitFor()
   await page.locator('#closeSettings').click()

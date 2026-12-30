@@ -129,7 +129,7 @@ func TestPublishUpdateUnpublishAndTokenStaysLocal(t *testing.T) {
 	lib := librarytest.New(store)
 	loaded, _ := lib.LoadLibrary()
 	note := loaded.Notes[0]
-	note.Origin = &domain.NoteOrigin{Client: "Codex", Project: "/private/project", Branch: "secret-branch", Commit: "abcdef0", At: 42}
+	note.Origin = &domain.NoteOrigin{Client: "origin-agent-marker", Project: "origin-project-marker", Branch: "origin-branch-marker", Commit: "origin-commit-marker", At: 42}
 	loaded.Notes[0] = note
 	if err := store.SaveLibrary(context.Background(), loaded); err != nil {
 		t.Fatal(err)
@@ -182,8 +182,13 @@ func TestPublishUpdateUnpublishAndTokenStaysLocal(t *testing.T) {
 		t.Fatalf("methods = %v", methods)
 	}
 	encodedBodies, err := json.Marshal(bodies)
-	if err != nil || strings.Contains(string(encodedBodies), "/private/project") || strings.Contains(string(encodedBodies), "secret-branch") || strings.Contains(string(encodedBodies), "abcdef0") {
-		t.Fatalf("gist exposed origin: %s, %v", encodedBodies, err)
+	if err != nil {
+		t.Fatalf("gist payload: %s, %v", encodedBodies, err)
+	}
+	for _, marker := range []string{"origin-agent-marker", "origin-project-marker", "origin-branch-marker", "origin-commit-marker"} {
+		if strings.Contains(string(encodedBodies), marker) {
+			t.Fatalf("gist exposed %q: %s", marker, encodedBodies)
+		}
 	}
 	for _, value := range auth {
 		if value != "Bearer "+token {

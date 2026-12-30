@@ -12,7 +12,7 @@ import (
 
 func TestMarkdownExportOmitsAgentOrigin(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "note.md")
-	note := domain.Note{Title: "Agent note", Body: "Body", Origin: &domain.NoteOrigin{Client: "Codex", Project: "secret-project", Branch: "private-branch", Commit: "abcdef0", At: 42}}
+	note := domain.Note{Title: "Agent note", Body: "Body", Origin: &domain.NoteOrigin{Client: "origin-agent-marker", Project: "origin-project-marker", Branch: "origin-branch-marker", Commit: "origin-commit-marker", At: 42}}
 	_, err := NewExporter(nil).ExportSingle(path, note)
 	if err != nil {
 		t.Fatal(err)
@@ -21,8 +21,10 @@ func TestMarkdownExportOmitsAgentOrigin(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if strings.Contains(string(data), "secret-project") || strings.Contains(string(data), "private-branch") || strings.Contains(string(data), "abcdef0") {
-		t.Fatalf("export exposed origin: %s", data)
+	for _, marker := range []string{"origin-agent-marker", "origin-project-marker", "origin-branch-marker", "origin-commit-marker"} {
+		if strings.Contains(string(data), marker) {
+			t.Fatalf("export exposed %q: %s", marker, data)
+		}
 	}
 }
 

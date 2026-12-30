@@ -2,6 +2,7 @@ package bridge
 
 import (
 	"encoding/json"
+	"fmt"
 	"testing"
 	"time"
 
@@ -94,20 +95,42 @@ func TestDirectCreateNoteRecordsOrigin(t *testing.T) {
 }
 
 func TestAgentResponsesDoNotExposeOriginOrPaths(t *testing.T) {
-	fixture := newAgentFixture(t, domain.Note{ID: "note", Title: "Note", Body: "safe", Status: domain.NoteStatusActive, UpdatedAt: 1, Origin: &domain.NoteOrigin{Client: "Codex", Project: "project", Branch: "secret-branch", Commit: "abcdef0", At: 2}})
+	fixture := newAgentFixture(t, domain.Note{ID: "note", Title: "Note", Body: "safe", Status: domain.NoteStatusActive, UpdatedAt: 1, Origin: &domain.NoteOrigin{Client: "origin-agent-marker", Project: "origin-project-marker", Branch: "origin-branch-marker", Commit: "abcdef0123456789", At: 2}})
 	fixture.configure(true, false)
 	fixture.connect()
 	read := fixture.call("read_note", map[string]any{"noteId": "note"})
 	encoded, err := json.Marshal(read)
 	require.NoError(t, err)
-	require.NotContains(t, string(encoded), "/private/project")
-	require.NotContains(t, string(encoded), "secret-branch")
-	require.NotContains(t, string(encoded), "abcdef0")
-	results := fixture.call("search_notes", map[string]any{"query": "repo:project"})
+	for _, marker := range []string{"origin-agent-marker", "origin-project-marker", "origin-branch-marker", "abcdef0123456789"} {
+		require.NotContains(t, string(encoded), marker)
+	}
+	results := fixture.call("search_notes", map[string]any{"query": "repo:origin-project-marker"})
 	require.Len(t, results["notes"], 1)
 	encoded, err = json.Marshal(results)
 	require.NoError(t, err)
-	require.NotContains(t, string(encoded), "/private/project")
+	for _, marker := range []string{"origin-agent-marker", "origin-project-marker", "origin-branch-marker", "abcdef0123456789"} {
+		require.NotContains(t, string(encoded), marker)
+	}
+}
+
+func TestSearchNotesAppliesLimitAfterOriginFiltering(t *testing.T) {
+	book := "shared"
+	notes := make([]domain.Note, 0, 33)
+	for index := 0; index < 30; index++ {
+		notes = append(notes, domain.Note{ID: fmt.Sprintf("plain-%02d", index), NotebookID: &book, Title: "Plain", Body: "safe", Status: domain.NoteStatusActive, UpdatedAt: float64(100 + index)})
+	}
+	for index := 0; index < 3; index++ {
+		notes = append(notes, domain.Note{ID: fmt.Sprintf("branch-%02d", index), NotebookID: &book, Title: "Branch", Body: "safe", Status: domain.NoteStatusActive, UpdatedAt: float64(3 - index), Origin: &domain.NoteOrigin{Branch: "main"}})
+	}
+	fixture := newAgentFixture(t, notes...)
+	fixture.configure(true, false)
+	fixture.connect()
+	results := fixture.call("search_notes", map[string]any{"query": "branch:main", "limit": 2})
+	found := results["notes"].([]map[string]any)
+	require.Len(t, found, 2)
+	for _, raw := range found {
+		require.Contains(t, []string{"branch-00", "branch-01", "branch-02"}, raw["id"])
+	}
 }
 
 func TestDirectAgentTextWriteReplacesOriginButMetadataWriteDoesNot(t *testing.T) {
