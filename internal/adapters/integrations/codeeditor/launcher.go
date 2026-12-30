@@ -14,7 +14,7 @@ type Launcher interface {
 	Editors() []string
 	Terminals() []string
 	Validate(domain.CodeEditorSettings) error
-	Resolve(string, domain.CodeLink) (string, error)
+	Resolve(string, bool, domain.CodeLink) (string, error)
 	Open(context.Context, domain.CodeEditorSettings, string, int) error
 }
 

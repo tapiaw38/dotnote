@@ -3,6 +3,7 @@ package codeeditor
 import (
 	"context"
 	"fmt"
+	"os"
 	"os/exec"
 	"syscall"
 
@@ -13,8 +14,9 @@ type launcher struct{}
 
 func New() Launcher { return launcher{} }
 
-func (launcher) Resolve(folder string, link domain.CodeLink) (string, error) {
-	root, err := CodeRoot(folder)
+func (launcher) Resolve(folder string, linked bool, link domain.CodeLink) (string, error) {
+	home, _ := os.UserHomeDir()
+	root, err := CodeFolderRoot(folder, linked, home)
 	if err != nil {
 		return "", err
 	}

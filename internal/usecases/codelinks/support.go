@@ -20,18 +20,18 @@ func readEditorSettings(repository profilefiles.Repository) (domain.CodeEditorSe
 	return settings, nil
 }
 
-func (u *editorUsecase) folder(app *appcontext.Context, library *domain.Library, notebookID string) (string, apperrors.ApplicationError) {
+func (u *editorUsecase) folder(app *appcontext.Context, library *domain.Library, notebookID string) (domain.CodeFolderSelection, apperrors.ApplicationError) {
 	raw, err := app.Repositories.Profile.Read(profilefiles.CodeFoldersDocument)
 	if err != nil {
-		return "", apperrors.NewApplicationError(mappings.CodeLinkFolderReadError, err)
+		return domain.CodeFolderSelection{}, apperrors.NewApplicationError(mappings.CodeLinkFolderReadError, err)
 	}
 	folders, err := profilefiles.DecodeCodeFolders(raw)
 	if err != nil {
-		return "", apperrors.NewApplicationError(mappings.CodeLinkFolderReadError, err)
+		return domain.CodeFolderSelection{}, apperrors.NewApplicationError(mappings.CodeLinkFolderReadError, err)
 	}
 	var linked []domain.FolderBinding
 	if app.FolderSync != nil {
 		linked = app.FolderSync.Status()
 	}
-	return folders.ForNotebook(library, notebookID, linked), nil
+	return folders.SelectForNotebook(library, notebookID, linked), nil
 }

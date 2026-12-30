@@ -85,10 +85,10 @@ func (u *editorUsecase) Open(ctx context.Context, input EditorInput) (*EditorOut
 	if appErr != nil {
 		return nil, appErr
 	}
-	if folder == "" {
+	if folder.Path == "" {
 		return nil, apperrors.NewApplicationError(mappings.CodeLinkFolderMissingError, nil)
 	}
-	file, err := app.Integrations.CodeEditor.Resolve(folder, link)
+	file, err := app.Integrations.CodeEditor.Resolve(folder.Path, folder.Linked, link)
 	if err != nil {
 		return nil, apperrors.NewApplicationError(mappings.CodeLinkFileMissingError, nil)
 	}
