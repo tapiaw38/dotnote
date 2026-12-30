@@ -7,6 +7,7 @@ import { setDragLabel } from '../../utils/dragLabel'
 import StatusMark from '../common/StatusMark.vue'
 import TagChip from '../common/TagChip.vue'
 import NotebookIcon from '../common/NotebookIcon.vue'
+import NoteOriginLine from './NoteOriginLine.vue'
 import type { NoteCardEmits, NoteCardProps } from './NoteCard.types'
 
 const props = defineProps<NoteCardProps>()
@@ -88,6 +89,7 @@ const { progress, titleParts, excerptParts } = useCardDetails(
         ></span
       >
     </span>
+    <NoteOriginLine v-if="note.origin" :origin="note.origin" />
     <span
       v-if="note.agentUnread"
       class="note-unread-dot"
