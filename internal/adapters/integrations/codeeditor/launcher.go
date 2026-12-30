@@ -13,8 +13,8 @@ type Launcher interface {
 	Editors() []string
 	Terminals() []string
 	Validate(domain.CodeEditorSettings) error
-	Resolve(string, bool, domain.CodeLink) (string, error)
-	Open(domain.CodeEditorSettings, string, int) error
+	Resolve(string, bool, domain.CodeLink) (*ResolvedFile, error)
+	Open(domain.CodeEditorSettings, *ResolvedFile, int) error
 }
 
 var ErrEditorConfiguration = errors.New("invalid editor configuration")
