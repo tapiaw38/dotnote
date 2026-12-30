@@ -13,20 +13,25 @@ const elapsed = computed(() => {
   const age = agentAgo(props.origin.at, Date.now())
   return age === 'now' ? age : `${age} ago`
 })
+const shortCommit = computed(() => props.origin.commit.slice(0, 7))
 const repository = computed(() => {
-  if (!props.origin.branch) return ''
-  const shortCommit = props.origin.commit.slice(0, 7)
-  return shortCommit
-    ? `${props.origin.branch} @ ${shortCommit}`
-    : props.origin.branch
+  if (props.origin.branch) {
+    return shortCommit.value
+      ? `${props.origin.branch} @ ${shortCommit.value}`
+      : props.origin.branch
+  }
+  return shortCommit.value
+})
+const repositoryTitle = computed(() => {
+  if (props.origin.branch) {
+    return props.origin.commit
+      ? `${props.origin.branch} @ ${props.origin.commit}`
+      : props.origin.branch
+  }
+  return props.origin.commit
 })
 const label = computed(() =>
-  [
-    agent.value,
-    props.origin.project,
-    props.origin.branch && `${props.origin.branch} @ ${props.origin.commit}`,
-    elapsed.value,
-  ]
+  [agent.value, props.origin.project, repositoryTitle.value, elapsed.value]
     .filter(Boolean)
     .join(' · '),
 )

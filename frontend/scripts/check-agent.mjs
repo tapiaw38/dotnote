@@ -120,6 +120,16 @@ try {
   await originLine.getByText('Codex').waitFor()
   assert.match(await originLine.innerText(), /folder-name/)
   assert.doesNotMatch(await originLine.innerText(), /feat\/login|3f2a91c/)
+  await page.evaluate(() => {
+    const note = window.answers['LibraryAPI.LoadLibrary'].notes[0]
+    note.origin = { client: 'Codex', project: 'detached-project', branch: '', commit: '3f2a91c123456789', at: Date.now() }
+    window.answers['LibraryAPI.SearchNotes'] = [note]
+  })
+  await page.evaluate(async () => (await import('/src/composables/useLibrary.ts')).useLibrary().reload())
+  await originLine.getByText('Codex').waitFor()
+  assert.match(await originLine.innerText(), /3f2a91c/)
+  assert.doesNotMatch(await originLine.innerText(), /@|feat\/login/)
+  assert.equal(await originLine.evaluate((element) => element.title), 'Codex · detached-project · 3f2a91c123456789 · now')
   await page.evaluate(async () => (await import('/src/stores/modalStore.ts')).useModalStore().open({ kind: 'preferences' }))
   await dialog.waitFor()
   await page.locator('#closeSettings').click()
