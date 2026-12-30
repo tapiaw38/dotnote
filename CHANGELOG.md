@@ -6,7 +6,7 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 
 ### Added
 
-- The Agent session template and agent guide provide a structured handoff for closing and resuming work.
+- The Agent session template and agent guide provide a structured handoff for closing and resuming work. MCP clients can also request the `close_session` and `resume_session` prompts.
 - Agent-authored notes record their project, branch, commit and client; note search supports `repo:` and `branch:` filters. Dotnote 0.6.5 drops origin metadata if it saves a library containing it.
 
 ### Added
