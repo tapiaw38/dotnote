@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"dotnote/internal/domain"
+	"dotnote/internal/platform/fsutil/fsutiltest"
 
 	"github.com/stretchr/testify/require"
 )
@@ -18,9 +19,7 @@ func TestResolveCodeFile(t *testing.T) {
 	outside := filepath.Join(t.TempDir(), "outside.go")
 	require.NoError(t, os.WriteFile(outside, []byte("package outside"), 0o600))
 	link := filepath.Join(root, "escape.go")
-	if err := os.Symlink(outside, link); err != nil {
-		t.Skip(err)
-	}
+	fsutiltest.Symlink(t, outside, link)
 	folder := filepath.Join(root, "folder")
 	require.NoError(t, os.Mkdir(folder, 0o700))
 	cases := map[string]struct {
@@ -34,6 +33,7 @@ func TestResolveCodeFile(t *testing.T) {
 		"nested traversal":  {path: "space dir/../../outside.go", fail: true},
 		"absolute unix":     {path: outside, fail: true},
 		"absolute windows":  {path: `C:\\Windows\\win.ini`, fail: true},
+		"web protocol":      {path: "https://example.com/file.go", fail: true},
 		"drive relative":    {path: `C:secret.txt`, fail: true},
 		"UNC":               {path: `\\\\server\\share\\secret`, fail: true},
 		"symlink escape":    {path: "escape.go", fail: true},

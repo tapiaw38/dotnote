@@ -1,0 +1,108 @@
+package codeeditor
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"os/exec"
+	"strings"
+
+	"dotnote/internal/domain"
+)
+
+type Launcher interface {
+	Editors() []string
+	Terminals() []string
+	Validate(domain.CodeEditorSettings) error
+	Resolve(string, domain.CodeLink) (string, error)
+	Open(context.Context, domain.CodeEditorSettings, string, int) error
+}
+
+var ErrEditorConfiguration = errors.New("invalid editor configuration")
+
+func customCommand(settings domain.CodeEditorSettings) ([]string, error) {
+	args, err := parseCommand(settings.Command)
+	if err != nil || !strings.Contains(settings.Command, "{file}") {
+		return nil, ErrEditorConfiguration
+	}
+	if _, err := exec.LookPath(args[0]); err != nil {
+		return nil, ErrEditorConfiguration
+	}
+	return args, nil
+}
+
+func replace(args []string, file string, line int) []string {
+	result := make([]string, len(args))
+	for i, arg := range args {
+		result[i] = strings.ReplaceAll(strings.ReplaceAll(arg, "{file}", file), "{line}", fmt.Sprint(line))
+	}
+	return result
+}
+
+func contains(values []string, target string) bool {
+	for _, value := range values {
+		if value == target {
+			return true
+		}
+	}
+	return false
+}
+
+func parseCommand(value string) ([]string, error) {
+	characters := []rune(value)
+	var args []string
+	var current strings.Builder
+	var quote rune
+	started := false
+	for index := 0; index < len(characters); index++ {
+		char := characters[index]
+		if char == '\\' && quote != '\'' && index+1 == len(characters) {
+			return nil, ErrEditorConfiguration
+		}
+		if char == '\\' && quote != '\'' && index+1 < len(characters) {
+			next := characters[index+1]
+			if next == quote || next == '\\' || next == ' ' || next == '\t' {
+				current.WriteRune(next)
+				started = true
+				index++
+				continue
+			}
+			current.WriteRune(char)
+			started = true
+			continue
+		}
+		if quote != 0 {
+			if char == quote {
+				quote = 0
+			} else {
+				current.WriteRune(char)
+			}
+			continue
+		}
+		if char == '\'' || char == '"' {
+			quote = char
+			started = true
+			continue
+		}
+		if char == ' ' || char == '\t' || char == '\n' {
+			if started {
+				args = append(args, current.String())
+				current.Reset()
+				started = false
+			}
+			continue
+		}
+		current.WriteRune(char)
+		started = true
+	}
+	if quote != 0 {
+		return nil, ErrEditorConfiguration
+	}
+	if started {
+		args = append(args, current.String())
+	}
+	if len(args) == 0 || args[0] == "" {
+		return nil, ErrEditorConfiguration
+	}
+	return args, nil
+}

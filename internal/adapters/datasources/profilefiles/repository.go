@@ -7,6 +7,7 @@ const (
 	UIStateDocument           = "ui-state.json"
 	OnboardingDocument        = "onboarding.json"
 	CodeFoldersDocument       = "code-folders.json"
+	CodeEditorDocument        = "code-editor.json"
 )
 
 type Repository interface {

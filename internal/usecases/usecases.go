@@ -31,7 +31,7 @@ type Usecases struct {
 	Publish     publish.Usecases
 	HTMLExport  htmlexport.Usecases
 	Capture     capture.Usecases
-	CodeLinks   codelinks.FolderUsecase
+	CodeLinks   codelinks.Usecases
 	Backups     backups.Usecases
 	LibraryIO   libraryio.Usecases
 	Markdown    markdown.Usecases
@@ -51,7 +51,7 @@ func NewUsecases(contextFactory appcontext.Factory) Usecases {
 		Publish:     publish.NewUsecases(contextFactory),
 		HTMLExport:  htmlexport.NewUsecases(contextFactory),
 		Capture:     capture.NewUsecases(contextFactory),
-		CodeLinks:   codelinks.NewFolderUsecase(contextFactory),
+		CodeLinks:   codelinks.NewUsecases(contextFactory),
 		Backups:     backups.NewUsecases(contextFactory),
 		LibraryIO:   libraryio.NewUsecases(contextFactory),
 		Markdown:    markdown.NewUsecases(contextFactory),

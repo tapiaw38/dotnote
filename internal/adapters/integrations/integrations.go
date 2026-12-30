@@ -3,6 +3,7 @@ package integrations
 import (
 	"dotnote/internal/adapters/integrations/agentsocket"
 	"dotnote/internal/adapters/integrations/captureclient"
+	"dotnote/internal/adapters/integrations/codeeditor"
 	"dotnote/internal/adapters/integrations/github"
 	"dotnote/internal/adapters/integrations/globalhotkeys"
 	"dotnote/internal/adapters/integrations/indexstatus"
@@ -23,6 +24,7 @@ type Integrations struct {
 	PDF             pdf.Printer
 	Web             webpage.Client
 	Capture         captureclient.Client
+	CodeEditor      codeeditor.Launcher
 	Renderer        markdown.Renderer
 	Shortcuts       globalhotkeys.Registrar
 }

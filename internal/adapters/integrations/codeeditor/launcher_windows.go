@@ -1,0 +1,85 @@
+package codeeditor
+
+import (
+	"context"
+	"fmt"
+	"os/exec"
+	"syscall"
+
+	"dotnote/internal/domain"
+)
+
+type launcher struct{}
+
+func New() Launcher { return launcher{} }
+
+func (launcher) Resolve(folder string, link domain.CodeLink) (string, error) {
+	root, err := CodeRoot(folder)
+	if err != nil {
+		return "", err
+	}
+	return ResolveCodeFile(root, link)
+}
+
+func (launcher) Editors() []string { return installed([]string{"code", "cursor", "zed", "nvim"}) }
+
+func (launcher) Terminals() []string { return installed([]string{"wt", "WindowsTerminal"}) }
+
+func installed(names []string) []string {
+	result := make([]string, 0, len(names))
+	for _, name := range names {
+		if _, err := exec.LookPath(name); err == nil {
+			result = append(result, name)
+		}
+	}
+	return result
+}
+
+func (l launcher) Validate(settings domain.CodeEditorSettings) error {
+	if settings.Editor == "custom" {
+		_, err := customCommand(settings)
+		return err
+	}
+	if !contains(l.Editors(), settings.Editor) {
+		return ErrEditorConfiguration
+	}
+	if settings.Editor == "nvim" && !contains(l.Terminals(), settings.Terminal) {
+		return ErrEditorConfiguration
+	}
+	return nil
+}
+
+func (l launcher) Open(ctx context.Context, settings domain.CodeEditorSettings, file string, line int) error {
+	var custom []string
+	if settings.Editor == "custom" {
+		var err error
+		custom, err = customCommand(settings)
+		if err != nil {
+			return err
+		}
+	} else if err := l.Validate(settings); err != nil {
+		return err
+	}
+	var program string
+	var args []string
+	switch settings.Editor {
+	case "nvim":
+		program, _ = exec.LookPath(settings.Terminal)
+		args = []string{"-w", "new", "new-tab", "--", "nvim", fmt.Sprintf("+%d", line), "--", file}
+	case "custom":
+		program, _ = exec.LookPath(custom[0])
+		args = replace(custom[1:], file, line)
+	case "zed":
+		program, _ = exec.LookPath(settings.Editor)
+		args = []string{fmt.Sprintf("%s:%d", file, line)}
+	default:
+		program, _ = exec.LookPath(settings.Editor)
+		args = []string{"--goto", fmt.Sprintf("%s:%d", file, line)}
+	}
+	command := exec.CommandContext(ctx, program, args...)
+	command.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
+	if err := command.Start(); err != nil {
+		return err
+	}
+	return command.Process.Release()
+}
