@@ -12,6 +12,10 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 - Agent-authored notes record their project, branch, commit and client; note search supports `repo:` and `branch:` filters. Dotnote 0.6.5 drops origin metadata if it saves a library containing it.
 - Pending agent note proposals survive restarting Dotnote and are cleared when agent access is disabled.
 
+### Fixed
+
+- `dotnote cat --json` no longer includes agent-origin metadata.
+
 ## [0.6.5] - 2026-12-29
 
 ### Fixed

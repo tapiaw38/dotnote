@@ -181,6 +181,7 @@ func TestRealProcessesKeepProfilesAndWritesSeparate(t *testing.T) {
 	var firstNote library.CreateNoteOutput
 	require.NoError(t, json.Unmarshal(created.Data, &firstNote))
 	require.Nil(t, firstNote.Data.NotebookID)
+	require.Nil(t, firstNote.Data.Origin)
 	id1 := createdID(t, created)
 	id2 := createdID(t, call(t, two, "../second", commandclient.Request{Action: "create", Title: "second"}))
 	var wg sync.WaitGroup
@@ -199,7 +200,11 @@ func TestRealProcessesKeepProfilesAndWritesSeparate(t *testing.T) {
 	search1 := call(t, one, "../first", commandclient.Request{Action: "search", Search: "first"})
 	search2 := call(t, two, "../first", commandclient.Request{Action: "search", Search: "first"})
 	require.JSONEq(t, string(search1.Data), string(search2.Data))
-	body1 := noteBody(t, call(t, two, "../first", commandclient.Request{Action: "read", ID: id1}))
+	readFirst := call(t, two, "../first", commandclient.Request{Action: "read", ID: id1})
+	var firstAfterAppend library.GetNoteOutput
+	require.NoError(t, json.Unmarshal(readFirst.Data, &firstAfterAppend))
+	require.Nil(t, firstAfterAppend.Data.Origin)
+	body1 := noteBody(t, readFirst)
 	body2 := noteBody(t, call(t, one, "../second", commandclient.Request{Action: "read", ID: id2}))
 	for i := 0; i < 10; i++ {
 		require.Equal(t, 1, strings.Count(body1, fmt.Sprintf("A%02d\n", i)))

@@ -4,6 +4,8 @@ Terminal commands on Linux are off by default. Enable them in Preferences → In
 
 A note reference can be a full ID, unique prefix of at least four characters, exact title or `dotnote:` link. Errors go to standard error; exit codes are 0 for success, 1 for errors, 2 for usage, 3 for missing or ambiguous references and 4 for an edit conflict. If the app disconnects after receiving a write, its result is unknown and the command does not repeat it. A failed edit keeps its private temporary file and reports its location.
 
+`cat` and `show` do not display agent-origin metadata, including in `cat --json`. Terminal writes are not agent bridge writes and do not record a repository or branch as an agent origin.
+
 `dotnote open <id>` and `dotnote:<id>` links open the main window on Linux and Windows without enabling terminal commands. `dotnote://<id>/` is equivalent, and links can target `#heading`, `#L12` or `#L12-L20`. `open` accepts a title or short ID only when terminal commands are enabled. External links wait for dialogs to close and do not expose note contents to their caller.
 
 ## Rendering

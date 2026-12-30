@@ -21,6 +21,7 @@ func (r runner) cat(ctx context.Context, args arguments) error {
 		return err
 	}
 	if args.json {
+		note.Data.Origin = nil
 		return r.json(map[string]any{"note": note.Data})
 	}
 	body := note.Data.Body
