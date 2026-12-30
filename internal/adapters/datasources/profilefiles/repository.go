@@ -6,6 +6,7 @@ const (
 	WorkspaceSettingsDocument = "workspace-settings.json"
 	UIStateDocument           = "ui-state.json"
 	OnboardingDocument        = "onboarding.json"
+	CodeFoldersDocument       = "code-folders.json"
 )
 
 type Repository interface {

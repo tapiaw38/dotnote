@@ -88,7 +88,7 @@ func Run(assets fs.FS, icon []byte, profile config.Profile) error {
 		EnableDefaultContextMenu: false,
 		DragAndDrop:              &options.DragAndDrop{EnableFileDrop: true},
 		Linux:                    &linux.Options{Icon: icon, WindowIsTranslucent: true},
-		Bind:                     []interface{}{app, newLibraryAPI(application.Usecases.Library, access), newSettingsAPI(application.Usecases.Profile, access), newUIStateAPI(application.Usecases.Profile, access), newMarkdownAPI(application.Usecases.Markdown, access), app.attachmentAPI, newLibraryIOAPI(application.Usecases.LibraryIO, access), app.backupAPI, newFolderSyncAPI(application.Usecases.FolderSync, access), newAIAPI(application.Usecases.AI, access), app.dialogAPI, app.agentAPI, app.shortcutsAPI, app.exportAPI, app.publishAPI, app.httpAPI, newWebPageAPI(application.Usecases.WebPage, access), NewCaptureAPI(capture.Usecases{})},
+		Bind:                     []interface{}{app, newLibraryAPI(application.Usecases.Library, access), newSettingsAPI(application.Usecases.Profile, access), newUIStateAPI(application.Usecases.Profile, access), newMarkdownAPI(application.Usecases.Markdown, access), app.attachmentAPI, newLibraryIOAPI(application.Usecases.LibraryIO, access), app.backupAPI, newFolderSyncAPI(application.Usecases.FolderSync, access), newCodeLinksAPI(application.Usecases.CodeLinks, access), newAIAPI(application.Usecases.AI, access), app.dialogAPI, app.agentAPI, app.shortcutsAPI, app.exportAPI, app.publishAPI, app.httpAPI, newWebPageAPI(application.Usecases.WebPage, access), NewCaptureAPI(capture.Usecases{})},
 		OnStartup:                app.startup,
 		OnBeforeClose:            app.beforeClose,
 		OnShutdown:               app.shutdown,
