@@ -10,32 +10,6 @@ import (
 	"time"
 )
 
-func (p Profile) TryAcquireLock() (*os.File, error) {
-	lockDir := p.Dir
-	if p.LegacyDir != "" {
-		if _, err := os.Stat(p.Dir); errors.Is(err, os.ErrNotExist) {
-			if _, legacyErr := os.Stat(p.LegacyDir); legacyErr == nil {
-				lockDir = p.LegacyDir
-			}
-		}
-	}
-	if err := os.MkdirAll(lockDir, 0o700); err != nil {
-		return nil, fmt.Errorf("create profile directory: %w", err)
-	}
-	if err := os.Chmod(lockDir, 0o700); err != nil {
-		return nil, fmt.Errorf("secure profile directory: %w", err)
-	}
-	lock, err := os.OpenFile(filepath.Join(lockDir, "dotnote.lock"), os.O_CREATE|os.O_RDWR, 0o600)
-	if err != nil {
-		return nil, fmt.Errorf("open profile lock: %w", err)
-	}
-	if err := lockExclusive(lock); err != nil {
-		lock.Close()
-		return nil, errors.New("profile is already in use by another Dotnote process")
-	}
-	return lock, nil
-}
-
 func CheckElectronLock(dir string) error { return checkElectronLock(dir) }
 
 func checkElectronLock(dir string) error {

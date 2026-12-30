@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"time"
 
 	libraryrepo "dotnote/internal/adapters/datasources/repositories/library"
 	"dotnote/internal/platform/config"
@@ -19,7 +20,7 @@ type Session struct {
 }
 
 func Open(profile config.Profile) Session {
-	lock, lockErr := profile.TryAcquireLock()
+	lock, lockErr := acquireAppLock(profile)
 	if lockErr == nil {
 		lockErr = profile.MigrateLegacy()
 	}
@@ -34,6 +35,17 @@ func Open(profile config.Profile) Session {
 		session.Context = New(profile)
 	}
 	return session
+}
+
+func acquireAppLock(profile config.Profile) (*os.File, error) {
+	deadline := time.Now().Add(3 * time.Second)
+	for {
+		lock, err := profile.TryAcquireLock()
+		if !errors.Is(err, config.ErrProfileInUse) || time.Now().After(deadline) {
+			return lock, err
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
 }
 
 func notesPath(profile config.Profile) string { return filepath.Join(profile.Dir, "notes.json") }
