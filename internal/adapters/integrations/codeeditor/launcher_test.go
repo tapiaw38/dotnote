@@ -1,7 +1,6 @@
 package codeeditor
 
 import (
-	"context"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -52,7 +51,7 @@ func TestCustomEditorReceivesLiteralFilenameArgument(t *testing.T) {
 	settings := domain.CodeEditorSettings{Editor: "custom", Command: `"` + program + `" --line {line} -- "{file}"`}
 	launcher := launcher{}
 	require.NoError(t, launcher.Validate(settings))
-	require.NoError(t, launcher.Open(context.Background(), settings, file, 42))
+	require.NoError(t, launcher.Open(settings, file, 42))
 	var data []byte
 	for range 100 {
 		data, _ = os.ReadFile(output)

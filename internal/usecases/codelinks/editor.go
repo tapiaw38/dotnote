@@ -96,7 +96,7 @@ func (u *editorUsecase) Open(ctx context.Context, input EditorInput) (*EditorOut
 	if appErr != nil {
 		return nil, appErr
 	}
-	if err := app.Integrations.CodeEditor.Open(ctx, settings, file, input.Line); err != nil {
+	if err := app.Integrations.CodeEditor.Open(settings, file, input.Line); err != nil {
 		return nil, apperrors.NewApplicationError(mappings.CodeLinkEditorInvalidError, err)
 	}
 	return &EditorOutput{Data: editorOutputData(settings, app.Integrations.CodeEditor.Editors(), app.Integrations.CodeEditor.Terminals())}, nil

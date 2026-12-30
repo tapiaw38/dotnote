@@ -1,7 +1,6 @@
 package codeeditor
 
 import (
-	"context"
 	"errors"
 	"fmt"
 	"path/filepath"
@@ -15,7 +14,7 @@ type Launcher interface {
 	Terminals() []string
 	Validate(domain.CodeEditorSettings) error
 	Resolve(string, bool, domain.CodeLink) (string, error)
-	Open(context.Context, domain.CodeEditorSettings, string, int) error
+	Open(domain.CodeEditorSettings, string, int) error
 }
 
 var ErrEditorConfiguration = errors.New("invalid editor configuration")

@@ -1,7 +1,6 @@
 package codeeditor
 
 import (
-	"context"
 	"fmt"
 	"os"
 	"os/exec"
@@ -54,7 +53,7 @@ func (l launcher) Validate(settings domain.CodeEditorSettings) error {
 	return nil
 }
 
-func (l launcher) Open(ctx context.Context, settings domain.CodeEditorSettings, file string, line int) error {
+func (l launcher) Open(settings domain.CodeEditorSettings, file string, line int) error {
 	var custom []string
 	if settings.Editor == "custom" {
 		var err error
@@ -81,9 +80,5 @@ func (l launcher) Open(ctx context.Context, settings domain.CodeEditorSettings, 
 		program, _ = findProgram(settings.Editor)
 		args = []string{"--goto", fmt.Sprintf("%s:%d", file, line)}
 	}
-	command := exec.CommandContext(ctx, program, args...)
-	if err := command.Start(); err != nil {
-		return err
-	}
-	return command.Process.Release()
+	return startProcess(program, args)
 }

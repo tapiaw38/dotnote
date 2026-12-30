@@ -25,7 +25,7 @@ func (rejectingEditor) Validate(domain.CodeEditorSettings) error {
 	return codeeditor.ErrEditorConfiguration
 }
 func (rejectingEditor) Resolve(string, bool, domain.CodeLink) (string, error) { return "", nil }
-func (rejectingEditor) Open(context.Context, domain.CodeEditorSettings, string, int) error {
+func (rejectingEditor) Open(domain.CodeEditorSettings, string, int) error {
 	return nil
 }
 
@@ -55,6 +55,6 @@ func (acceptingEditor) Validate(domain.CodeEditorSettings) error { return nil }
 func (acceptingEditor) Resolve(string, bool, domain.CodeLink) (string, error) {
 	return "", errors.New("unused")
 }
-func (acceptingEditor) Open(context.Context, domain.CodeEditorSettings, string, int) error {
+func (acceptingEditor) Open(domain.CodeEditorSettings, string, int) error {
 	return nil
 }
