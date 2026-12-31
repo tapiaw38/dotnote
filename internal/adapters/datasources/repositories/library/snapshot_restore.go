@@ -3,6 +3,8 @@ package library
 import (
 	"context"
 	"database/sql"
+	apperrors "dotnote/internal/platform/errors"
+	"dotnote/internal/platform/errors/mappings"
 	"errors"
 	"os"
 	"path/filepath"
@@ -26,7 +28,7 @@ func (r *repository) RestoreSnapshotBytes(ctx context.Context, data []byte) erro
 		profileDir = filepath.Dir(r.path)
 	}
 	if profileDir == "" {
-		return errors.New("canonical library profile is unavailable")
+		return apperrors.NewApplicationError(mappings.LibraryProfileUnavailableError, nil)
 	}
 	if err := os.MkdirAll(profileDir, 0o700); err != nil {
 		return err

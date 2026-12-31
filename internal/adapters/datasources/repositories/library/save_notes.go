@@ -4,6 +4,8 @@ import (
 	"context"
 	"database/sql"
 	"dotnote/internal/domain"
+	apperrors "dotnote/internal/platform/errors"
+	"dotnote/internal/platform/errors/mappings"
 	"encoding/json"
 	"errors"
 	"strings"
@@ -24,20 +26,20 @@ type noteSave struct {
 
 func validateChangedNote(note domain.Note, bookIDs map[string]bool) error {
 	if strings.TrimSpace(note.ID) == "" {
-		return errors.New("Invalid note")
+		return apperrors.NewApplicationError(mappings.LibraryNoteIDInvalidError, nil)
 	}
 	if !note.Status.Valid() {
-		return errors.New("Invalid note status")
+		return apperrors.NewApplicationError(mappings.NoteStatusInvalidError, nil)
 	}
 	if len(note.Revisions) > domain.RevisionLimit {
-		return errors.New("Invalid note revision")
+		return apperrors.NewApplicationError(mappings.LibraryNoteRevisionInvalidError, nil)
 	}
 	if note.NotebookID != nil && !bookIDs[*note.NotebookID] {
-		return errors.New("Invalid note notebook")
+		return apperrors.NewApplicationError(mappings.LibraryNoteNotebookInvalidError, nil)
 	}
 	for _, tag := range note.Tags {
 		if strings.HasPrefix(tag, "__invalid__") {
-			return errors.New("Invalid note tags")
+			return apperrors.NewApplicationError(mappings.LibraryNoteTagsInvalidError, nil)
 		}
 	}
 	return nil

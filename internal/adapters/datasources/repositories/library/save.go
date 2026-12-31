@@ -5,7 +5,8 @@ import (
 	"database/sql"
 	"dotnote/internal/adapters/datasources/libraryformat"
 	"dotnote/internal/domain"
-	"errors"
+	apperrors "dotnote/internal/platform/errors"
+	"dotnote/internal/platform/errors/mappings"
 
 	_ "modernc.org/sqlite"
 )
@@ -24,7 +25,7 @@ func (r *repository) save(ctx context.Context, lib *domain.Library, save *noteSa
 		return err
 	}
 	if lib == nil {
-		return errors.New("empty library")
+		return apperrors.NewApplicationError(mappings.LibraryEmptyInvalidError, nil)
 	}
 	if len(lib.Notes) <= 5000 {
 		encoded, err := libraryformat.MarshalLibrary(lib)

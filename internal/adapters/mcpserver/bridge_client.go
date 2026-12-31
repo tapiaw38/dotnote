@@ -8,6 +8,9 @@ import (
 	"net"
 	"sync"
 	"time"
+
+	apperrors "dotnote/internal/platform/errors"
+	"dotnote/internal/platform/errors/mappings"
 )
 
 const (
@@ -18,10 +21,10 @@ const (
 )
 
 var (
-	errUnavailable = errors.New("Dotnote is unavailable. Open Dotnote and enable the agent bridge in Preferences → Integrations.")
-	errSlow        = errors.New("Dotnote did not respond. Try again.")
-	errInvalid     = errors.New("Dotnote returned an invalid response. Try again.")
-	errUnknown     = errors.New("Dotnote did not confirm the result, so the change may or may not have been applied. Do not repeat it yet: check with list_notebooks, search_notes or read_note first, and ask the user whether a proposal is already waiting in Dotnote.")
+	errUnavailable = apperrors.NewApplicationError(mappings.AgentBridgeUnavailableError, nil)
+	errSlow        = apperrors.NewApplicationError(mappings.AgentBridgeTimeoutError, nil)
+	errInvalid     = apperrors.NewApplicationError(mappings.AgentBridgeResponseError, nil)
+	errUnknown     = apperrors.NewApplicationError(mappings.AgentBridgeOutcomeError, nil)
 )
 
 var readOnlyTools = map[string]bool{
@@ -149,7 +152,7 @@ func (c *bridgeClient) exchange(ctx context.Context, tool string, input map[stri
 		return nil, outcomeError(tool, errInvalid)
 	}
 	if response.Error != "" {
-		return nil, errors.New(response.Error)
+		return nil, apperrors.NewApplicationError(mappings.AgentBridgeToolError, nil).WithMessage(response.Error)
 	}
 	return response.Result, nil
 }

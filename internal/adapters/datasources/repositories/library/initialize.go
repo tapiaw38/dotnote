@@ -3,8 +3,9 @@ package library
 import (
 	"context"
 	"dotnote/internal/domain"
+	apperrors "dotnote/internal/platform/errors"
+	"dotnote/internal/platform/errors/mappings"
 	"encoding/json"
-	"errors"
 
 	_ "modernc.org/sqlite"
 )
@@ -19,7 +20,7 @@ func (r *repository) Initialize(ctx context.Context, lib *domain.Library) error 
 		return err
 	}
 	if lib == nil {
-		return errors.New("empty library")
+		return apperrors.NewApplicationError(mappings.LibraryEmptyInvalidError, nil)
 	}
 	if r.initialized {
 		return nil

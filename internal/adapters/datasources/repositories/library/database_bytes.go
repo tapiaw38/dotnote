@@ -3,8 +3,9 @@ package library
 import (
 	"context"
 	"database/sql"
+	apperrors "dotnote/internal/platform/errors"
+	"dotnote/internal/platform/errors/mappings"
 	"dotnote/internal/platform/libraryfile"
-	"errors"
 	"os"
 )
 
@@ -34,7 +35,7 @@ func (r *repository) DatabaseBytes(ctx context.Context) ([]byte, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if r.path == "" {
-		return nil, errors.New("canonical library profile is unavailable")
+		return nil, apperrors.NewApplicationError(mappings.LibraryProfileUnavailableError, nil)
 	}
 	if r.db == nil {
 		return os.ReadFile(r.path)
