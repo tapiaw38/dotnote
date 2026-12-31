@@ -9,13 +9,18 @@ import (
 	"os"
 )
 
+const (
+	connectionOptions = "?_txlock=immediate&_busy_timeout=5000&_pragma=journal_mode(WAL)&_pragma=synchronous(NORMAL)&_pragma=foreign_keys(OFF)"
+	maxConnections    = 2
+)
+
 func connect(ctx context.Context, path string) (*sql.DB, error) {
-	db, err := sql.Open("sqlite", path+"?_txlock=immediate")
+	db, err := sql.Open("sqlite", path+connectionOptions)
 	if err != nil {
 		return nil, err
 	}
-	db.SetMaxOpenConns(1)
-	if _, err := db.ExecContext(ctx, `PRAGMA busy_timeout = 5000; PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = OFF;`); err != nil {
+	db.SetMaxOpenConns(maxConnections)
+	if err := db.PingContext(ctx); err != nil {
 		db.Close()
 		return nil, err
 	}

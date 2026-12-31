@@ -14,6 +14,8 @@ func (r *repository) Initialize(ctx context.Context, lib *domain.Library) error 
 	if err := ctx.Err(); err != nil {
 		return err
 	}
+	r.writeMu.Lock()
+	defer r.writeMu.Unlock()
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if err := r.check(); err != nil {

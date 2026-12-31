@@ -96,12 +96,14 @@ func TestUpdateLibraryAcceptsANoteAddedByAnotherConnection(t *testing.T) {
 func TestUpdateLibraryKeepsWhatAnotherConnectionWritesMeanwhile(t *testing.T) {
 	ctx := context.Background()
 	app, cli := openSharedProfile(t)
-	renamed := make(chan error, 1)
+	var renameErr error
+	renamed := make(chan struct{})
 	require.NoError(t, app.UpdateLibrary(ctx, func(lib *domain.Library) (bool, error) {
 		started := make(chan struct{})
 		go func() {
+			defer close(renamed)
 			close(started)
-			renamed <- cli.UpdateLibrary(ctx, func(lib *domain.Library) (bool, error) {
+			renameErr = cli.UpdateLibrary(ctx, func(lib *domain.Library) (bool, error) {
 				lib.NoteByID("kept").Title = "Renamed meanwhile"
 				lib.Notebooks = append(lib.Notebooks, domain.Notebook{ID: "meanwhile", Name: "Meanwhile"})
 				return true, nil
@@ -109,14 +111,19 @@ func TestUpdateLibraryKeepsWhatAnotherConnectionWritesMeanwhile(t *testing.T) {
 		}()
 		<-started
 		select {
-		case err := <-renamed:
-			t.Errorf("another connection wrote inside the update: %v", err)
+		case <-renamed:
+			t.Errorf("another connection wrote inside the update: %v", renameErr)
 		case <-time.After(100 * time.Millisecond):
 		}
 		lib.Notes = slices.DeleteFunc(lib.Notes, func(note domain.Note) bool { return note.ID == "removed" })
 		return true, nil
 	}))
-	require.NoError(t, <-renamed)
+	select {
+	case <-renamed:
+		require.NoError(t, renameErr)
+	case <-time.After(10 * time.Second):
+		t.Fatal("the other connection did not finish after the update")
+	}
 
 	lib, err := app.GetLibrary(ctx)
 	require.NoError(t, err)

@@ -67,6 +67,8 @@ func (r *repository) Notice() string {
 }
 
 func (r *repository) Close() error {
+	r.writeMu.Lock()
+	defer r.writeMu.Unlock()
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if r.db != nil {

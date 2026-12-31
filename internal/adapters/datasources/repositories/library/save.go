@@ -14,19 +14,7 @@ func (r *repository) write(ctx context.Context, next func(*sql.Tx) (*domain.Libr
 	}
 	r.writeMu.Lock()
 	defer r.writeMu.Unlock()
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	if err := r.check(); err != nil {
-		return err
-	}
-	if err := r.refreshInitializedLocked(ctx); err != nil {
-		return err
-	}
-	derivedOK, err := r.checkDerivedLocked(ctx)
-	if err != nil {
-		return err
-	}
-	tx, err := r.db.BeginTx(ctx, nil)
+	tx, derivedOK, err := r.beginWrite(ctx)
 	if err != nil {
 		return err
 	}
@@ -38,6 +26,8 @@ func (r *repository) write(ctx context.Context, next func(*sql.Tx) (*domain.Libr
 	if err := saveLibraryTx(ctx, tx, lib, derivedOK); err != nil {
 		return err
 	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
 	if err := tx.Commit(); err != nil {
 		return err
 	}
@@ -47,6 +37,23 @@ func (r *repository) write(ctx context.Context, next func(*sql.Tx) (*domain.Libr
 		}
 	}
 	return nil
+}
+
+func (r *repository) beginWrite(ctx context.Context) (*sql.Tx, bool, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if err := r.check(); err != nil {
+		return nil, false, err
+	}
+	if err := r.refreshInitializedLocked(ctx); err != nil {
+		return nil, false, err
+	}
+	derivedOK, err := r.checkDerivedLocked(ctx)
+	if err != nil {
+		return nil, false, err
+	}
+	tx, err := r.db.BeginTx(ctx, nil)
+	return tx, derivedOK, err
 }
 
 func saveLibraryTx(ctx context.Context, tx *sql.Tx, lib *domain.Library, derivedOK bool) error {
