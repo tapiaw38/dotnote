@@ -4,6 +4,19 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-31
+
+### Fixed
+
+- Concurrent library changes are saved without overwriting each other. Unchanged notes are no longer rewritten.
+- Opening and searching notes no longer wait for a slow linked folder to finish syncing.
+- Cancelled AI suggestions are discarded even when the response arrives at the same time.
+- Linux builds without cgo now report that PDF export is unavailable in that build.
+
+### Changed
+
+- Updated Wails, Pinia, CodeMirror and several Go dependencies.
+
 ## [0.7.0] - 2026-12-31
 
 ### Added
