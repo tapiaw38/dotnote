@@ -59,7 +59,7 @@ func (s *Service) Suggest(input SuggestInput) string {
 	}
 	system, payload := suggestionRequest(input, linked)
 	text, err := s.complete(ctx, aiprovider.Request{Provider: *p, Key: key, System: system, Prompt: payload, Purpose: aiprovider.PurposeSuggestion})
-	if err != nil {
+	if err != nil || ctx.Err() != nil {
 		return ""
 	}
 	insert, ok := parseInsert(text)
