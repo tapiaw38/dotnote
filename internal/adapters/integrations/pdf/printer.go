@@ -3,7 +3,6 @@ package pdf
 import (
 	"errors"
 
-	"dotnote/internal/adapters/desktop"
 	apperrors "dotnote/internal/platform/errors"
 	"dotnote/internal/platform/errors/mappings"
 )
@@ -15,16 +14,21 @@ type (
 		Print(html, path, pageSize string) error
 	}
 
+	PrintFunc func(html, path, pageSize string) error
+
 	printer struct {
-		print func(html, path, pageSize string) error
+		print         PrintFunc
+		engineMissing error
 	}
 )
 
-func NewPrinter() Printer { return printer{print: desktop.PrintHTMLToPDF} }
+func NewPrinter(print PrintFunc, engineMissing error) Printer {
+	return printer{print: print, engineMissing: engineMissing}
+}
 
 func (p printer) Print(html, path, pageSize string) error {
 	err := p.print(html, path, pageSize)
-	if errors.Is(err, desktop.ErrPDFBrowserMissing) {
+	if p.engineMissing != nil && errors.Is(err, p.engineMissing) {
 		return apperrors.NewApplicationError(mappings.ExportPDFEngineError, err)
 	}
 	return err
