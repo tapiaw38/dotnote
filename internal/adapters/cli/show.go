@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"dotnote/internal/platform/notelink"
 	"dotnote/internal/usecases/library"
 )
 
@@ -43,7 +44,11 @@ func (r runner) show(ctx context.Context, args arguments) error {
 		}
 	}
 	metadata := fmt.Sprintf("%s · %s · %s", singleLine(book), singleLine(note.Data.Status), age(note.Data.UpdatedAt))
-	rendered := renderShow(note.Data.Title, metadata, note.Data.Body, width, terminalStyle(r.terminal))
+	var link string
+	if target, ok := notelink.Parse("dotnote:" + id); ok {
+		link = target.String()
+	}
+	rendered := renderShow(note.Data.Title, metadata, note.Data.Body, width, terminalStyle(r.terminal), link)
 	if r.terminal && screenLines(rendered, width) > height {
 		return r.page(ctx, rendered)
 	}

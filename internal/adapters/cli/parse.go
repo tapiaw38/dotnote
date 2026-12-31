@@ -2,6 +2,7 @@ package cli
 
 import (
 	"errors"
+	"strconv"
 	"strings"
 )
 
@@ -13,6 +14,8 @@ type arguments struct {
 	help     bool
 	notebook *string
 	tags     []string
+	status   *string
+	limit    int
 }
 
 func Wants(args []string) bool {
@@ -51,14 +54,30 @@ func parse(args []string) (arguments, error) {
 			result.help = true
 		case arg == "--json":
 			result.json = true
-		case arg == "--notebook" || arg == "--tag":
-			if i+1 >= len(args) {
+		case arg == "--notebook" || arg == "--tag" || arg == "--status" || arg == "--limit":
+			if i+1 >= len(args) || strings.HasPrefix(args[i+1], "--") {
 				return result, errors.New(arg + " requires a value")
 			}
 			i++
-			if arg == "--tag" {
+			switch arg {
+			case "--tag":
 				result.tags = append(result.tags, args[i])
-			} else {
+			case "--status":
+				if result.status != nil {
+					return result, errors.New("--status may be specified only once")
+				}
+				value := args[i]
+				result.status = &value
+			case "--limit":
+				if result.limit != 0 {
+					return result, errors.New("--limit may be specified only once")
+				}
+				limit, err := strconv.Atoi(args[i])
+				if err != nil || limit < 1 {
+					return result, errors.New("--limit requires a positive integer")
+				}
+				result.limit = limit
+			case "--notebook":
 				if result.notebook != nil {
 					return result, errors.New("--notebook may be specified only once")
 				}

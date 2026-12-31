@@ -2,6 +2,19 @@
 
 Terminal commands on Linux are off by default. Enable them in Preferences → Integrations only if local terminal programs, including agents, may read and change every notebook. `ls` accepts the app's search filters; `cat` writes the exact note body to a pipe, while `show` formats it. `new` accepts `--notebook` and repeated `--tag`; without a notebook it uses the configured default if it still exists. `append` reads standard input and `edit` uses `VISUAL` or `EDITOR`. `ls`, `cat` and `new` support `--json`; `dotnote --help` and `dotnote <command> --help` show usage.
 
+## Filter a list
+
+```sh
+dotnote ls --notebook "Team notes" --tag draft --status "On hold"
+dotnote ls 'report -is:pinned' --tag draft --tag backend --limit 10 --json
+```
+
+The notebook name and tags match in full. Repeated tags must all match. The statuses are `Active`, `On hold`, `Completed` and `Dropped`. Flags combine with the positional search query; `--limit` applies after filtering and returns the most recently updated notes. See `dotnote ls --help`.
+
+## Edit in a terminal editor
+
+`dotnote edit` opens a private temporary file. Writing it (for example, `:w` in Neovim) syncs the note after a short pause without closing the editor. Unsaved buffer changes are not synced. If Dotnote is open, it receives a library change event through the same local connection that saved the note. Exiting successfully saves any remaining changes. Quitting without saving does not undo earlier writes. A conflict or write error pauses synchronization for that edit session; if it happens while the editor is open, the command retains the temporary file and reports its location on exit.
+
 A note reference can be a full ID, unique prefix of at least four characters, exact title or `dotnote:` link. Errors go to standard error; exit codes are 0 for success, 1 for errors, 2 for usage, 3 for missing or ambiguous references and 4 for an edit conflict. If the app disconnects after receiving a write, its result is unknown and the command does not repeat it. A failed edit keeps its private temporary file and reports its location.
 
 `cat` and `show` do not display agent-origin metadata, including in `cat --json`. Terminal writes are not agent bridge writes and do not record a repository or branch as an agent origin.
@@ -18,4 +31,4 @@ Glamour 1.0.1 and Goldmark 1.8.8 have MIT licenses; the existing `uniseg` 0.4.7 
 
 On Linux, using `go build -trimpath -ldflags='-s -w' -tags production,webkit2_41`, the application at `d26c6c9` was 31,322,656 bytes. In a temporary copy, linking and calling Glamour increased it to 36,788,960 bytes, an increase of 5,466,304 bytes. The chosen implementation built to 31,716,736 bytes, an increase of 394,080 bytes. Glamour added 11 modules to that temporary build. These are measurements of this toolchain and build, not portable size guarantees. No Glamour dependency is added to Dotnote.
 
-The renderer intentionally does not fetch images, execute Mermaid, evaluate TeX or preserve arbitrary terminal styling from note content. It displays their names or source instead.
+Simple Mermaid flowcharts with `-->` edges are shown as rows of Unicode boxes and arrows, including edge labels. This is a compact view of the connections, not the full Mermaid layout. Unsupported diagram types, syntax and flowcharts wider than the terminal fall back to framed source with a link to the note. The renderer does not run Mermaid, fetch images, evaluate TeX or preserve arbitrary terminal styling from note content.

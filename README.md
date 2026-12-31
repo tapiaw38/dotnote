@@ -91,7 +91,7 @@ dotnote --user-data-dir /tmp/dotnote-test
 On Linux, enable terminal commands in Preferences → Integrations. They are off by default: once enabled, any terminal program, including an agent, can read and change **all** notes, not just shared notebooks. They work with Dotnote open or closed; a new profile must first be opened in Dotnote.
 
 ```sh
-dotnote ls 'tag:deploy status:Active'
+dotnote ls --notebook Work --tag deploy --status Active
 dotnote cat <id> > note.md
 dotnote show <id>
 dotnote new 'Release notes' --notebook Work --tag release < notes.md

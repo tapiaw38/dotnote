@@ -50,39 +50,27 @@ func (r runner) edit(ctx context.Context, args arguments) error {
 	}
 	process := exec.CommandContext(ctx, command[0], append(command[1:], path)...)
 	process.Stdin, process.Stdout, process.Stderr = r.stdin, r.stdout, r.stderr
-	if err = runChild(process); err != nil {
-		return retained(path, err)
-	}
-	edited, err := readEdit(path)
-	if err != nil {
-		return retained(path, err)
-	}
-	if edited == current.Data.Body || (!strings.HasSuffix(current.Data.Body, "\n") && edited == current.Data.Body+"\n") {
-		if err = os.Remove(path); err != nil {
-			return err
-		}
-		_, err = fmt.Fprintln(r.out, "No changes.")
-		return err
-	}
+	return r.syncEditor(ctx, process, path, current.Data)
+}
+
+func (r runner) saveEditorBody(ctx context.Context, note library.NoteOutputData, base, edited string) error {
 	var saved library.SaveNoteEditOutput
-	response, err = r.backend.Save(ctx, id, current.Data.Title, current.Data.Body, current.Data.Title, edited)
+	response, err := r.backend.Save(ctx, note.ID, note.Title, base, note.Title, edited)
 	if err = decodeResponse(response, err, &saved); err != nil {
-		return retained(path, err)
-	}
-	if err = os.Remove(path); err != nil {
 		return err
 	}
-	if saved.Data.Copy != nil {
-		copy := saved.Data.Copy
+	if copy := saved.Data.Copy; copy != nil {
 		id := copy.ID
 		if len(id) > 8 {
 			id = id[:8]
 		}
 		return commandError{message: fmt.Sprintf("The edit was saved as a conflict copy: %s (%s).", singleLine(copy.Title), singleLine(id)), code: 4}
 	}
-	added, removed := changedLines(current.Data.Body, edited)
-	_, err = fmt.Fprintf(r.out, "Saved: %d lines added, %d removed.\n", added, removed)
-	return err
+	return nil
+}
+
+func unchangedEdit(base, edited string) bool {
+	return edited == base || (!strings.HasSuffix(base, "\n") && edited == base+"\n")
 }
 
 func readEdit(path string) (string, error) {

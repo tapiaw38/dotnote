@@ -66,8 +66,11 @@ func Run(ctx context.Context, args []string, stdin, stdout, stderr *os.File) int
 }
 
 func (r runner) execute(ctx context.Context, args arguments) error {
-	if args.command != "new" && (args.notebook != nil || len(args.tags) > 0) {
-		return commandError{message: "Options --notebook and --tag are only valid for new.", code: 2}
+	if args.command != "ls" && args.command != "new" && (args.notebook != nil || len(args.tags) > 0) {
+		return commandError{message: "Options --notebook and --tag are only valid for ls and new.", code: 2}
+	}
+	if args.command != "ls" && (args.status != nil || args.limit > 0) {
+		return commandError{message: "Options --status and --limit are only valid for ls.", code: 2}
 	}
 	if args.json && args.command != "ls" && args.command != "cat" && args.command != "new" {
 		return commandError{message: "--json is not supported for this command.", code: 2}
@@ -106,7 +109,7 @@ func decodeResponse(response commandclient.Response, err error, output any) erro
 
 func printHelp(out io.Writer, command string) {
 	usage := map[string]string{
-		"ls":     "ls [search] [--json]",
+		"ls":     "ls [search] [--notebook NAME] [--tag TAG] [--status STATUS] [--limit N] [--json]",
 		"cat":    "cat <note> [--json]",
 		"new":    "new <title> [--notebook NAME] [--tag TAG] [--json]",
 		"append": "append <note>",
@@ -116,6 +119,9 @@ func printHelp(out io.Writer, command string) {
 	if command != "" {
 		if text, ok := usage[command]; ok {
 			fmt.Fprintf(out, "Usage: dotnote [--user-data-dir DIR] %s\n", text)
+			if command == "ls" {
+				printListHelp(out)
+			}
 		} else {
 			fmt.Fprintf(out, "Unknown command: %s\n", command)
 		}

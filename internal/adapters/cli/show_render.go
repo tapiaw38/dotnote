@@ -9,7 +9,7 @@ import (
 	extast "github.com/yuin/goldmark/extension/ast"
 )
 
-func renderShow(title, metadata, body string, width int, style showStyle) string {
+func renderShow(title, metadata, body string, width int, style showStyle, link string) string {
 	source := []byte(body)
 	doc := markdown.New().ParseTerminal(source)
 	var out strings.Builder
@@ -22,11 +22,11 @@ func renderShow(title, metadata, body string, width int, style showStyle) string
 	if title != "" || metadata != "" {
 		out.WriteByte('\n')
 	}
-	renderBlocks(&out, doc, source, width, style)
+	renderBlocks(&out, doc, source, width, style, link)
 	return strings.TrimRight(out.String(), "\n") + "\n"
 }
 
-func renderBlocks(out *strings.Builder, parent ast.Node, source []byte, width int, style showStyle) {
+func renderBlocks(out *strings.Builder, parent ast.Node, source []byte, width int, style showStyle, link string) {
 	for node := parent.FirstChild(); node != nil; node = node.NextSibling() {
 		switch value := node.(type) {
 		case *ast.Heading:
@@ -35,20 +35,24 @@ func renderBlocks(out *strings.Builder, parent ast.Node, source []byte, width in
 			out.WriteString(wrapText(inlineChildren(node, source, style), width) + "\n\n")
 		case *ast.FencedCodeBlock:
 			if language := value.Language(source); len(language) > 0 {
+				if strings.EqualFold(string(language), "mermaid") {
+					renderMermaid(out, node, source, width, style, link)
+					continue
+				}
 				fmt.Fprintf(out, "[%s]\n", decodedText(language))
 			}
 			renderCode(out, node, source, style)
 		case *ast.CodeBlock:
 			renderCode(out, node, source, style)
 		case *ast.List:
-			renderList(out, value, source, width, style)
+			renderList(out, value, source, width, style, link)
 		case *extast.Table:
 			out.WriteString(renderTable(node, source, style) + "\n")
 		case *ast.ThematicBreak:
 			out.WriteString("----\n\n")
 		case *ast.Blockquote:
 			var inner strings.Builder
-			renderBlocks(&inner, node, source, width-2, style)
+			renderBlocks(&inner, node, source, width-2, style, link)
 			for _, line := range strings.Split(strings.TrimRight(inner.String(), "\n"), "\n") {
 				out.WriteString("> " + line + "\n")
 			}
@@ -59,7 +63,7 @@ func renderBlocks(out *strings.Builder, parent ast.Node, source []byte, width in
 			if text, ok := node.(terminalText); ok {
 				out.WriteString(safeOutput(text.TerminalText()) + "\n\n")
 			} else {
-				renderBlocks(out, node, source, width, style)
+				renderBlocks(out, node, source, width, style, link)
 			}
 		}
 	}
@@ -73,7 +77,7 @@ func renderCode(out *strings.Builder, node ast.Node, source []byte, style showSt
 	out.WriteString("\n\n")
 }
 
-func renderList(out *strings.Builder, list *ast.List, source []byte, width int, style showStyle) {
+func renderList(out *strings.Builder, list *ast.List, source []byte, width int, style showStyle, link string) {
 	index := list.Start
 	for item := list.FirstChild(); item != nil; item = item.NextSibling() {
 		prefix := "- "
@@ -82,7 +86,7 @@ func renderList(out *strings.Builder, list *ast.List, source []byte, width int, 
 			index++
 		}
 		var inner strings.Builder
-		renderBlocks(&inner, item, source, width-len(prefix), style)
+		renderBlocks(&inner, item, source, width-len(prefix), style, link)
 		lines := strings.Split(strings.TrimSpace(inner.String()), "\n")
 		for i, line := range lines {
 			if i == 0 {

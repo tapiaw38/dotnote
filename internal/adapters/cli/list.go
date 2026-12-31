@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"io"
 	"sort"
-	"strings"
 	"text/tabwriter"
 	"time"
 
@@ -14,13 +13,19 @@ import (
 )
 
 func (r runner) list(ctx context.Context, args arguments) error {
-	query := strings.Join(args.values, " ")
+	query, err := listQuery(args)
+	if err != nil {
+		return err
+	}
 	var result library.SearchNotesOutput
 	response, err := r.backend.Search(ctx, query)
 	if err = decodeResponse(response, err, &result); err != nil {
 		return err
 	}
 	sort.SliceStable(result.Data, func(i, j int) bool { return result.Data[i].UpdatedAt > result.Data[j].UpdatedAt })
+	if args.limit > 0 && len(result.Data) > args.limit {
+		result.Data = result.Data[:args.limit]
+	}
 	if args.json {
 		return r.json(map[string]any{"notes": result.Data})
 	}
