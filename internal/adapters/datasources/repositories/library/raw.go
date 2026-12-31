@@ -73,7 +73,7 @@ func (r *repository) WriteRaw(ctx context.Context, data []byte) error {
 	}
 	r.initialized = true
 	r.derivedNote = ""
-	return r.loadStateCachesLocked(ctx)
+	return r.checkStoredNotesLocked(ctx)
 }
 
 func (r *repository) libraryExtraQ(ctx context.Context, q queryer) map[string]json.RawMessage {

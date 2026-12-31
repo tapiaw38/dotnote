@@ -13,7 +13,7 @@ import (
 )
 
 func OpenRepository(ctx context.Context, profileDir, notesPath string) (Repository, error) {
-	r := &repository{path: libraryfile.Path(profileDir), profileDir: profileDir, notesPath: notesPath, states: map[string]noteState{}, seqs: map[string]float64{}}
+	r := &repository{path: libraryfile.Path(profileDir), profileDir: profileDir, notesPath: notesPath}
 	fi, statErr := os.Stat(r.path)
 	exists := statErr == nil && fi.Size() > 0
 	if statErr != nil && !os.IsNotExist(statErr) {
@@ -124,7 +124,7 @@ func (r *repository) migrateIfEmpty(ctx context.Context, exists bool, source []b
 
 func (r *repository) loadOpened(ctx context.Context) error {
 	db := r.db
-	if err := r.loadStateCaches(ctx); err != nil {
+	if err := r.checkStoredNotesLocked(ctx); err != nil {
 		db.Close()
 		return err
 	}

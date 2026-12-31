@@ -2,7 +2,6 @@ package library
 
 import (
 	"context"
-	"database/sql"
 	apperrors "dotnote/internal/platform/errors"
 	"dotnote/internal/platform/errors/mappings"
 	"errors"
@@ -73,10 +72,7 @@ func (r *repository) RestoreSnapshotBytes(ctx context.Context, data []byte) erro
 	}
 	if err := os.Rename(tempName, target); err != nil {
 		if wasOpen {
-			r.db, r.err = sql.Open("sqlite", target)
-			if r.db != nil {
-				r.db.SetMaxOpenConns(1)
-			}
+			r.db, r.err = connect(context.WithoutCancel(ctx), target)
 		}
 		return err
 	}
@@ -91,7 +87,7 @@ func (r *repository) RestoreSnapshotBytes(ctx context.Context, data []byte) erro
 	}
 	r.db = db
 	r.err = nil
-	if err := r.loadStateCachesLocked(ctx); err != nil {
+	if err := r.checkStoredNotesLocked(ctx); err != nil {
 		db.Close()
 		r.db = nil
 		r.err = err

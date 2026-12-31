@@ -14,6 +14,9 @@
 ## Library writes
 
 - Every read-modify-write goes through `Repository.UpdateLibrary` or `UpdateNoteText`, which serialize writers.
+- `UpdateLibrary` reads, changes and saves inside one `BEGIN IMMEDIATE` transaction, because notebooks, templates and activity are replaced whole: a copy read before the lock would erase what another connection wrote. Terminal commands open the library themselves only while no app holds the profile lock, so this is a second line of defence.
+- The change function runs with the repository locked on its only connection. It must not call the repository, or take a lock that is held elsewhere while reading the library: both deadlock.
+- Stored notes are compared inside that transaction, not with a cache from an earlier write, so only the notes that changed are rewritten.
 - Activity is recorded per note and day. The persisted day and note IDs stop a restart from counting an edit twice.
 - A note saved from the editor is merged field by field against the text the editor started from. A field changed on both sides leaves the note alone and keeps the edit in a conflicted copy, which never reaches a linked folder until it is moved to another notebook, by the user or by an agent with Direct write.
 - Agent origin is stored only in the canonical note JSON. User-created duplicates, imported notes and conflicted copies do not inherit it. Restoring an older revision retains the current origin, and undoing a bulk action restores the origin each note had. Folder synchronization preserves origin when it updates an existing note; a newly imported file has no origin. Backups preserve origin with the canonical note. Markdown, HTML and PDF exports and published Gists omit it.

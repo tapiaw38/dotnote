@@ -63,5 +63,5 @@ func (r *repository) Initialize(ctx context.Context, lib *domain.Library) error 
 	}
 	r.derivedNote = ""
 	r.initialized = true
-	return r.loadStateCachesLocked(ctx)
+	return r.checkStoredNotesLocked(ctx)
 }

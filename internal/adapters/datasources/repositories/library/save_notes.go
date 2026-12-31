@@ -8,6 +8,7 @@ import (
 	"dotnote/internal/platform/errors/mappings"
 	"encoding/json"
 	"errors"
+	"math"
 	"strings"
 )
 
@@ -17,11 +18,8 @@ type noteSave struct {
 	names     map[string]string
 	bookIDs   map[string]bool
 	derivedOK bool
-	states    map[string]noteState
+	stored    map[string]noteState
 	seqs      map[string]float64
-	deleted   []string
-	removed   []string
-	stored    map[string]struct{}
 }
 
 func validateChangedNote(note domain.Note, bookIDs map[string]bool) error {
@@ -73,65 +71,51 @@ func uncountNote(ctx context.Context, tx *sql.Tx, id string) error {
 	}, `SELECT tag FROM tags WHERE note_id = ?`, id)
 }
 
-func (r *repository) usedSeqLocked(save *noteSave, id string) (float64, bool) {
-	if seq, ok := save.seqs[id]; ok {
-		return seq, true
-	}
-	seq, ok := r.seqs[id]
-	return seq, ok
-}
-
-func (r *repository) nextSeqLocked(save *noteSave, index int) float64 {
+func (s *noteSave) nextSeq(index int) float64 {
 	if index > 0 {
-		if prevSeq, ok := r.usedSeqLocked(save, save.lib.Notes[index-1].ID); ok {
-			if index+1 < len(save.lib.Notes) {
-				if nextSeq, ok2 := r.usedSeqLocked(save, save.lib.Notes[index+1].ID); ok2 && nextSeq > prevSeq {
+		if prevSeq, ok := s.seqs[s.lib.Notes[index-1].ID]; ok {
+			if index+1 < len(s.lib.Notes) {
+				if nextSeq, ok := s.seqs[s.lib.Notes[index+1].ID]; ok && nextSeq > prevSeq {
 					return (prevSeq + nextSeq) / 2
 				}
 			}
 			return prevSeq + 1
 		}
 	}
-	if len(r.seqs) == 0 {
+	if len(s.seqs) == 0 {
 		return 1
 	}
-	minSeq := 0.0
-	first := true
-	for _, seq := range r.seqs {
-		if first || seq < minSeq {
-			minSeq = seq
-			first = false
-		}
+	minSeq := math.Inf(1)
+	for _, seq := range s.seqs {
+		minSeq = min(minSeq, seq)
 	}
 	return minSeq - 1
 }
 
-func (r *repository) saveNotesLocked(ctx context.Context, save *noteSave) error {
-	for i := range save.lib.Notes {
-		note := &save.lib.Notes[i]
-		nb := notebookNameOf(save.names, note.NotebookID)
-		st, cached := r.states[note.ID]
-		if cached && sameState(st, *note, nb) {
+func (s *noteSave) writeChangedNotes(ctx context.Context) error {
+	for i := range s.lib.Notes {
+		note := &s.lib.Notes[i]
+		state, exists := s.stored[note.ID]
+		if exists && sameState(state, *note, notebookNameOf(s.names, note.NotebookID)) {
 			continue
 		}
-		if err := validateChangedNote(*note, save.bookIDs); err != nil {
+		if err := validateChangedNote(*note, s.bookIDs); err != nil {
 			return err
 		}
-		seq, exists, err := r.seqForSaveLocked(ctx, save, i, cached)
-		if err != nil {
-			return err
-		}
+		seq := s.seqs[note.ID]
 		oldExtra := json.RawMessage(`{}`)
 		if exists {
-			if oldExtra, err = removeChangedNoteTx(ctx, save.tx, note.ID, save.derivedOK); err != nil {
+			var err error
+			if oldExtra, err = removeChangedNoteTx(ctx, s.tx, note.ID, s.derivedOK); err != nil {
 				return err
 			}
+		} else {
+			seq = s.nextSeq(i)
 		}
-		if err := writeNoteTx(ctx, save, *note, seq, oldExtra); err != nil {
+		if err := writeNoteTx(ctx, s, *note, seq, oldExtra); err != nil {
 			return err
 		}
-		save.states[note.ID] = stateOf(*note, nb)
-		save.seqs[note.ID] = seq
+		s.seqs[note.ID] = seq
 	}
 	return nil
 }

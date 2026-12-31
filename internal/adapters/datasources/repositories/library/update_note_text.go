@@ -84,7 +84,6 @@ func (r *repository) UpdateNoteText(ctx context.Context, id string, now time.Tim
 	if err := tx.Commit(); err != nil {
 		return err
 	}
-	r.states[id] = state
 	r.activitySig, r.dedupeSig = "", ""
 	return nil
 }

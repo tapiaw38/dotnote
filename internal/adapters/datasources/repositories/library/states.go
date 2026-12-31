@@ -112,20 +112,24 @@ func notebookPtrString(v *string) string {
 	return *v
 }
 
-func (r *repository) loadStateCaches(ctx context.Context) error {
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	return r.loadStateCachesLocked(ctx)
-}
-
-func (r *repository) loadStateCachesLocked(ctx context.Context) error {
+func (r *repository) checkStoredNotesLocked(ctx context.Context) error {
 	if err := r.check(); err != nil {
 		return err
 	}
+	if _, _, err := loadNoteStates(ctx, r.db); err != nil {
+		return err
+	}
+	_, initialized := r.readMeta(ctx, "initialized")
+	_, migrated := r.readMeta(ctx, "migrated_from_json")
+	r.initialized = initialized || migrated
+	return nil
+}
+
+func loadNoteStates(ctx context.Context, q queryer) (map[string]noteState, map[string]float64, error) {
 	states := map[string]noteState{}
 	seqs := map[string]float64{}
 	bookNames := map[string]string{}
-	err := eachRow(ctx, r.db, func(rows *sql.Rows) error {
+	err := eachRow(ctx, q, func(rows *sql.Rows) error {
 		var id, name string
 		if rows.Scan(&id, &name) == nil {
 			bookNames[id] = name
@@ -133,9 +137,9 @@ func (r *repository) loadStateCachesLocked(ctx context.Context) error {
 		return nil
 	}, `SELECT id, name FROM notebooks`)
 	if err != nil {
-		return err
+		return nil, nil, err
 	}
-	err = eachRow(ctx, r.db, func(rows *sql.Rows) error {
+	err = eachRow(ctx, q, func(rows *sql.Rows) error {
 		var id, status, published, title, body, revSig string
 		var source sql.NullString
 		var seq, updated, created, deleted, order sql.NullFloat64
@@ -156,14 +160,9 @@ func (r *repository) loadStateCachesLocked(ctx context.Context) error {
 		return nil
 	}, `SELECT id, seq, status_raw, updated_at, created_at, deleted_at, pinned, agent_unread, source_template_id, published_json, title, body, body_len, tags_fold, tag_hash, tag_count, rev_count, rev_sig, notebook_id, json_extract(note_json, '$.order') FROM notes`)
 	if err != nil {
-		return err
+		return nil, nil, err
 	}
-	r.states = states
-	r.seqs = seqs
-	_, initialized := r.readMeta(ctx, "initialized")
-	_, migrated := r.readMeta(ctx, "migrated_from_json")
-	r.initialized = initialized || migrated
-	return nil
+	return states, seqs, nil
 }
 
 func notebookIDString(id *string) string {
