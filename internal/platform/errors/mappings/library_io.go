@@ -25,4 +25,5 @@ var (
 	ExportHTMLWriteError   = define("export:html", KindInternal, "Could not write the exported file.")
 	ExportPDFError         = define("export:pdf", KindInternal, "Could not export the PDF.")
 	ExportPDFEngineError   = define("export:pdf-engine", KindInternal, "PDF export needs Microsoft Edge. Install it and try again.")
+	ExportPDFBuildError    = define("export:pdf-build", KindInternal, "This build of Dotnote cannot export PDF files.")
 )

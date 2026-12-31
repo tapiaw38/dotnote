@@ -20,6 +20,7 @@ import (
 	libraryrepo "dotnote/internal/adapters/datasources/repositories/library"
 	"dotnote/internal/adapters/datasources/templates"
 	"dotnote/internal/adapters/datasources/terminalsettings"
+	"dotnote/internal/adapters/desktop"
 	"dotnote/internal/adapters/globalshortcuts"
 	"dotnote/internal/adapters/httpapi"
 	"dotnote/internal/adapters/integrations"
@@ -74,7 +75,7 @@ func build(profile config.Profile, library libraryrepo.Repository) *Context {
 		LocalAPISecrets: keyringstore.NewNamed("dotnote-http", profile.Dir),
 		GitHub:          github.NewClient(nil, github.DefaultBaseURL),
 		GitHubSecrets:   keyringstore.NewNamed("dotnote-github", profile.Dir),
-		PDF:             pdf.NewPrinter(),
+		PDF:             pdf.NewPrinter(desktop.PrintHTMLToPDF, desktop.ErrPDFBrowserMissing),
 		Web:             webpage.NewClient(webpage.Options{}),
 		Renderer:        markdown.New(),
 		Shortcuts:       shortcutsService,

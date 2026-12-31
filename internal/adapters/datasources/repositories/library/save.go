@@ -3,44 +3,64 @@ package library
 import (
 	"context"
 	"database/sql"
-	"dotnote/internal/adapters/datasources/libraryformat"
 	"dotnote/internal/domain"
-	"errors"
 
 	_ "modernc.org/sqlite"
 )
 
-func (r *repository) save(ctx context.Context, lib *domain.Library) error {
+func (r *repository) write(ctx context.Context, next func(*sql.Tx) (*domain.Library, error)) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	if err := r.check(); err != nil {
-		return err
-	}
-	if lib == nil {
-		return errors.New("empty library")
-	}
-	if len(lib.Notes) <= 5000 {
-		encoded, err := libraryformat.MarshalLibrary(lib)
-		if err != nil {
-			return err
-		}
-		if err := libraryformat.ValidateJSON(encoded); err != nil {
-			return err
-		}
-	}
-	derivedOK, err := r.checkDerivedLocked(ctx)
-	if err != nil {
-		return err
-	}
-	tx, err := r.db.BeginTx(ctx, nil)
+	r.writeMu.Lock()
+	defer r.writeMu.Unlock()
+	tx, derivedOK, err := r.beginWrite(ctx)
 	if err != nil {
 		return err
 	}
 	defer tx.Rollback()
-	names := notebookNameMap(lib.Notebooks)
+	lib, err := next(tx)
+	if err != nil || lib == nil {
+		return err
+	}
+	if err := saveLibraryTx(ctx, tx, lib, derivedOK); err != nil {
+		return err
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	if !derivedOK {
+		if err := r.rebuildDerived(ctx); err != nil {
+			r.derivedNote = "Search index unavailable; using canonical scan."
+		}
+	}
+	return nil
+}
+
+func (r *repository) beginWrite(ctx context.Context) (*sql.Tx, bool, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if err := r.check(); err != nil {
+		return nil, false, err
+	}
+	if err := r.refreshInitializedLocked(ctx); err != nil {
+		return nil, false, err
+	}
+	derivedOK, err := r.checkDerivedLocked(ctx)
+	if err != nil {
+		return nil, false, err
+	}
+	tx, err := r.db.BeginTx(ctx, nil)
+	return tx, derivedOK, err
+}
+
+func saveLibraryTx(ctx context.Context, tx *sql.Tx, lib *domain.Library, derivedOK bool) error {
+	stored, seqs, err := loadNoteStates(ctx, tx)
+	if err != nil {
+		return err
+	}
 	bookIDs := map[string]bool{}
 	for _, book := range lib.Notebooks {
 		bookIDs[book.ID] = true
@@ -54,27 +74,18 @@ func (r *repository) save(ctx context.Context, lib *domain.Library) error {
 	if _, err := tx.ExecContext(ctx, `INSERT OR IGNORE INTO library_meta(id,extra_json) VALUES(1,'{}')`); err != nil {
 		return err
 	}
-	save := &noteSave{tx: tx, lib: lib, names: names, bookIDs: bookIDs, derivedOK: derivedOK, states: map[string]noteState{}, seqs: map[string]float64{}}
-	if err := r.saveNotesLocked(ctx, save); err != nil {
+	save := &noteSave{tx: tx, lib: lib, names: notebookNameMap(lib.Notebooks), bookIDs: bookIDs, derivedOK: derivedOK, stored: stored, seqs: seqs}
+	if err := save.writeChangedNotes(ctx); err != nil {
 		return err
 	}
-	if err := r.deleteMissingNotesLocked(ctx, save); err != nil {
+	if err := save.deleteMissingNotes(ctx); err != nil {
 		return err
 	}
 	if err := saveActivityTx(ctx, tx, lib); err != nil {
 		return err
 	}
 	if !derivedOK {
-		if err := dropDerivedTx(ctx, tx); err != nil {
-			return err
-		}
-	}
-	if err := tx.Commit(); err != nil {
-		return err
-	}
-	r.applySavedLocked(save)
-	if !derivedOK {
-		_ = r.rebuildDerived(ctx)
+		return dropDerivedTx(ctx, tx)
 	}
 	return nil
 }
@@ -109,17 +120,4 @@ func dropDerivedTx(ctx context.Context, tx *sql.Tx) error {
 	}
 	_, err := tx.ExecContext(ctx, `DELETE FROM counts`)
 	return err
-}
-
-func (r *repository) applySavedLocked(save *noteSave) {
-	for id, st := range save.states {
-		r.states[id] = st
-	}
-	for id, seq := range save.seqs {
-		r.seqs[id] = seq
-	}
-	for _, id := range save.deleted {
-		delete(r.states, id)
-		delete(r.seqs, id)
-	}
 }

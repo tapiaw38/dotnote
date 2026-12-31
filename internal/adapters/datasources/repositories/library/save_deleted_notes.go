@@ -5,22 +5,18 @@ import (
 	"database/sql"
 )
 
-func (r *repository) deleteMissingNotesLocked(ctx context.Context, save *noteSave) error {
-	if !save.added && len(save.lib.Notes) == len(r.states) {
-		return nil
+func (s *noteSave) deleteMissingNotes(ctx context.Context) error {
+	kept := make(map[string]struct{}, len(s.lib.Notes))
+	for i := range s.lib.Notes {
+		kept[s.lib.Notes[i].ID] = struct{}{}
 	}
-	seen := make(map[string]struct{}, len(save.lib.Notes))
-	for i := range save.lib.Notes {
-		seen[save.lib.Notes[i].ID] = struct{}{}
-	}
-	for id := range r.states {
-		if _, ok := seen[id]; ok {
+	for id := range s.stored {
+		if _, ok := kept[id]; ok {
 			continue
 		}
-		if err := deleteNoteTx(ctx, save.tx, id, save.derivedOK); err != nil {
+		if err := deleteNoteTx(ctx, s.tx, id, s.derivedOK); err != nil {
 			return err
 		}
-		save.deleted = append(save.deleted, id)
 	}
 	return nil
 }

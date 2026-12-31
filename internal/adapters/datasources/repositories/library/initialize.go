@@ -3,8 +3,9 @@ package library
 import (
 	"context"
 	"dotnote/internal/domain"
+	apperrors "dotnote/internal/platform/errors"
+	"dotnote/internal/platform/errors/mappings"
 	"encoding/json"
-	"errors"
 
 	_ "modernc.org/sqlite"
 )
@@ -13,13 +14,15 @@ func (r *repository) Initialize(ctx context.Context, lib *domain.Library) error 
 	if err := ctx.Err(); err != nil {
 		return err
 	}
+	r.writeMu.Lock()
+	defer r.writeMu.Unlock()
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if err := r.check(); err != nil {
 		return err
 	}
 	if lib == nil {
-		return errors.New("empty library")
+		return apperrors.NewApplicationError(mappings.LibraryEmptyInvalidError, nil)
 	}
 	if r.initialized {
 		return nil
@@ -62,5 +65,5 @@ func (r *repository) Initialize(ctx context.Context, lib *domain.Library) error 
 	}
 	r.derivedNote = ""
 	r.initialized = true
-	return r.loadStateCachesLocked(ctx)
+	return r.checkStoredNotesLocked(ctx)
 }

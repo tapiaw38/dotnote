@@ -64,7 +64,7 @@ func openSnapshot(ctx context.Context, data []byte) (*repository, string, error)
 		os.RemoveAll(dir)
 		return nil, "", errors.New("The selected SQLite library snapshot is corrupt.")
 	}
-	repo := &repository{db: db, path: path, profileDir: dir, states: map[string]noteState{}, seqs: map[string]float64{}}
+	repo := &repository{db: db, path: path, profileDir: dir}
 	version, ok := repo.readMeta(ctx, "schema_version")
 	if !ok {
 		db.Close()

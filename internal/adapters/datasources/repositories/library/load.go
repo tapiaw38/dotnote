@@ -19,15 +19,27 @@ func (r *repository) GetLibrary(ctx context.Context) (*domain.Library, error) {
 	if err := r.check(); err != nil {
 		return nil, err
 	}
-	if !r.initialized {
-		has, err := r.hasCanonicalData(ctx)
-		if err != nil {
-			return nil, err
-		}
-		r.initialized = has
+	if err := r.refreshInitializedLocked(ctx); err != nil {
+		return nil, err
 	}
+	return readLibrary(ctx, r.db)
+}
+
+func (r *repository) refreshInitializedLocked(ctx context.Context) error {
+	if r.initialized {
+		return nil
+	}
+	has, err := r.hasCanonicalData(ctx)
+	if err != nil {
+		return err
+	}
+	r.initialized = has
+	return nil
+}
+
+func readLibrary(ctx context.Context, q queryer) (*domain.Library, error) {
 	lib := &domain.Library{Notebooks: []domain.Notebook{}, Notes: []domain.Note{}, Templates: []domain.Template{}}
-	err := eachRow(ctx, r.db, func(rows *sql.Rows) error {
+	err := eachRow(ctx, q, func(rows *sql.Rows) error {
 		var raw string
 		if err := rows.Scan(&raw); err != nil {
 			return err
@@ -42,7 +54,7 @@ func (r *repository) GetLibrary(ctx context.Context) (*domain.Library, error) {
 	if err != nil {
 		return nil, err
 	}
-	err = eachRow(ctx, r.db, func(rows *sql.Rows) error {
+	err = eachRow(ctx, q, func(rows *sql.Rows) error {
 		var raw string
 		if err := rows.Scan(&raw); err != nil {
 			return err
@@ -57,7 +69,7 @@ func (r *repository) GetLibrary(ctx context.Context) (*domain.Library, error) {
 	if err != nil {
 		return nil, err
 	}
-	err = eachRow(ctx, r.db, func(rows *sql.Rows) error {
+	err = eachRow(ctx, q, func(rows *sql.Rows) error {
 		var raw string
 		if err := rows.Scan(&raw); err != nil {
 			return err
@@ -76,7 +88,7 @@ func (r *repository) GetLibrary(ctx context.Context) (*domain.Library, error) {
 		lib.Templates = nil
 	}
 	activity := map[string]domain.DayActivity{}
-	err = eachRow(ctx, r.db, func(rows *sql.Rows) error {
+	err = eachRow(ctx, q, func(rows *sql.Rows) error {
 		var day string
 		var created, edited int
 		if err := rows.Scan(&day, &created, &edited); err != nil {
@@ -93,7 +105,7 @@ func (r *repository) GetLibrary(ctx context.Context) (*domain.Library, error) {
 	}
 	dedupeDay := ""
 	var dedupeIDs []string
-	err = eachRow(ctx, r.db, func(rows *sql.Rows) error {
+	err = eachRow(ctx, q, func(rows *sql.Rows) error {
 		var day, id string
 		if err := rows.Scan(&day, &id); err != nil {
 			return err

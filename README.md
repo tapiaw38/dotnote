@@ -171,7 +171,7 @@ Agents propose changes and you approve them; direct write is opt-in. Linking or 
 Go 1.26, Node.js/npm, the Wails CLI, GTK 3 and the WebKitGTK 4.1 development packages (`pkg-config` must find `gtk+-3.0` and `webkit2gtk-4.1`). Install the Wails CLI with:
 
 ```sh
-go install github.com/wailsapp/wails/v2/cmd/wails@v2.15.0
+go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.4
 ```
 
 Add `$(go env GOPATH)/bin` to your `PATH`.

@@ -42,7 +42,7 @@ func BlockedAt(profileDir, notesPath string, err error) Repository {
 	if profileDir != "" {
 		path = libraryfile.Path(profileDir)
 	}
-	return &repository{err: err, profileDir: profileDir, notesPath: notesPath, path: path, states: map[string]noteState{}, seqs: map[string]float64{}}
+	return &repository{err: err, profileDir: profileDir, notesPath: notesPath, path: path}
 }
 
 func (r *repository) check() error {
@@ -67,6 +67,8 @@ func (r *repository) Notice() string {
 }
 
 func (r *repository) Close() error {
+	r.writeMu.Lock()
+	defer r.writeMu.Unlock()
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if r.db != nil {

@@ -87,6 +87,10 @@ func (r *repository) Counts(ctx context.Context) (Counts, error) {
 			return out, err
 		}
 	}
+	if !r.writeMu.TryLock() {
+		return out, nil
+	}
+	defer r.writeMu.Unlock()
 	if err := r.rebuildDerivedCountsOnly(ctx); err == nil {
 		r.derivedNote = ""
 	}

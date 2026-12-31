@@ -130,7 +130,7 @@ func prepareRestoreFile(ctx context.Context, path string) error {
 	if err := candidate.prepareSchema(ctx, true); err != nil {
 		return fmt.Errorf("prepare backup schema: %w", err)
 	}
-	if err := candidate.loadStateCachesLocked(ctx); err != nil {
+	if err := candidate.checkStoredNotesLocked(ctx); err != nil {
 		return fmt.Errorf("read backup records: %w", err)
 	}
 	if err := candidate.verifyDerived(ctx); err != nil {

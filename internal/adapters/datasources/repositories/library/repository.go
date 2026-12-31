@@ -45,8 +45,6 @@ type (
 		profileDir   string
 		notesPath    string
 		err          error
-		states       map[string]noteState
-		seqs         map[string]float64
 		notebooksSig string
 		templatesSig string
 		activitySig  string

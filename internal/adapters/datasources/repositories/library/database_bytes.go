@@ -3,18 +3,24 @@ package library
 import (
 	"context"
 	"database/sql"
+	apperrors "dotnote/internal/platform/errors"
+	"dotnote/internal/platform/errors/mappings"
 	"dotnote/internal/platform/libraryfile"
-	"errors"
 	"os"
 )
 
+const (
+	connectionOptions = "?_txlock=immediate&_busy_timeout=5000&_pragma=journal_mode(WAL)&_pragma=synchronous(NORMAL)&_pragma=foreign_keys(OFF)"
+	maxConnections    = 2
+)
+
 func connect(ctx context.Context, path string) (*sql.DB, error) {
-	db, err := sql.Open("sqlite", path)
+	db, err := sql.Open("sqlite", path+connectionOptions)
 	if err != nil {
 		return nil, err
 	}
-	db.SetMaxOpenConns(1)
-	if _, err := db.ExecContext(ctx, `PRAGMA busy_timeout = 5000; PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = OFF;`); err != nil {
+	db.SetMaxOpenConns(maxConnections)
+	if err := db.PingContext(ctx); err != nil {
 		db.Close()
 		return nil, err
 	}
@@ -34,7 +40,7 @@ func (r *repository) DatabaseBytes(ctx context.Context) ([]byte, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if r.path == "" {
-		return nil, errors.New("canonical library profile is unavailable")
+		return nil, apperrors.NewApplicationError(mappings.LibraryProfileUnavailableError, nil)
 	}
 	if r.db == nil {
 		return os.ReadFile(r.path)
