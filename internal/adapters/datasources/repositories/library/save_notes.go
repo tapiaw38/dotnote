@@ -18,7 +18,8 @@ type noteSave struct {
 	states    map[string]noteState
 	seqs      map[string]float64
 	deleted   []string
-	added     bool
+	removed   []string
+	stored    map[string]struct{}
 }
 
 func validateChangedNote(note domain.Note, bookIDs map[string]bool) error {
@@ -107,27 +108,19 @@ func (r *repository) saveNotesLocked(ctx context.Context, save *noteSave) error 
 	for i := range save.lib.Notes {
 		note := &save.lib.Notes[i]
 		nb := notebookNameOf(save.names, note.NotebookID)
-		st, exists := r.states[note.ID]
-		if exists && sameState(st, *note, nb) {
+		st, cached := r.states[note.ID]
+		if cached && sameState(st, *note, nb) {
 			continue
 		}
 		if err := validateChangedNote(*note, save.bookIDs); err != nil {
 			return err
 		}
-		var seq float64
-		if exists {
-			if s, ok := r.seqs[note.ID]; ok {
-				seq = s
-			} else {
-				seq = r.nextSeqLocked(save, i)
-			}
-		} else {
-			save.added = true
-			seq = r.nextSeqLocked(save, i)
+		seq, exists, err := r.seqForSaveLocked(ctx, save, i, cached)
+		if err != nil {
+			return err
 		}
 		oldExtra := json.RawMessage(`{}`)
 		if exists {
-			var err error
 			if oldExtra, err = removeChangedNoteTx(ctx, save.tx, note.ID, save.derivedOK); err != nil {
 				return err
 			}

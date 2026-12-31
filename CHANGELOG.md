@@ -4,6 +4,13 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Fixed
+
+- After the terminal commands added a note while Dotnote was open, the next change in Dotnote failed until it was restarted.
+- A note brought back in Dotnote after the terminal commands deleted it could be left unsaved.
+- Changes saved at the same moment from Dotnote and the terminal commands could fail with "database is locked"; writes now wait for each other.
+- A change now deletes only the notes it removed, never notes it did not read.
+
 ## [0.7.0] - 2026-12-31
 
 ### Added

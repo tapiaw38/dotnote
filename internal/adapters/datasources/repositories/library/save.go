@@ -10,7 +10,11 @@ import (
 	_ "modernc.org/sqlite"
 )
 
-func (r *repository) save(ctx context.Context, lib *domain.Library) error {
+func (r *repository) saveChanges(ctx context.Context, lib *domain.Library, stored map[string]struct{}) error {
+	return r.save(ctx, lib, &noteSave{removed: removedNoteIDs(stored, lib.Notes), stored: stored})
+}
+
+func (r *repository) save(ctx context.Context, lib *domain.Library, save *noteSave) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
@@ -54,7 +58,12 @@ func (r *repository) save(ctx context.Context, lib *domain.Library) error {
 	if _, err := tx.ExecContext(ctx, `INSERT OR IGNORE INTO library_meta(id,extra_json) VALUES(1,'{}')`); err != nil {
 		return err
 	}
-	save := &noteSave{tx: tx, lib: lib, names: names, bookIDs: bookIDs, derivedOK: derivedOK, states: map[string]noteState{}, seqs: map[string]float64{}}
+	if save == nil {
+		save = &noteSave{}
+	}
+	save.tx, save.lib, save.names, save.bookIDs, save.derivedOK = tx, lib, names, bookIDs, derivedOK
+	save.states, save.seqs = map[string]noteState{}, map[string]float64{}
+	r.forgetNotesDeletedElsewhereLocked(save)
 	if err := r.saveNotesLocked(ctx, save); err != nil {
 		return err
 	}
@@ -74,7 +83,9 @@ func (r *repository) save(ctx context.Context, lib *domain.Library) error {
 	}
 	r.applySavedLocked(save)
 	if !derivedOK {
-		_ = r.rebuildDerived(ctx)
+		if err := r.rebuildDerived(ctx); err != nil {
+			r.derivedNote = "Search index unavailable; using canonical scan."
+		}
 	}
 	return nil
 }
@@ -121,5 +132,17 @@ func (r *repository) applySavedLocked(save *noteSave) {
 	for _, id := range save.deleted {
 		delete(r.states, id)
 		delete(r.seqs, id)
+	}
+}
+
+func (r *repository) forgetNotesDeletedElsewhereLocked(save *noteSave) {
+	if save.stored == nil {
+		return
+	}
+	for id := range r.states {
+		if _, stored := save.stored[id]; !stored {
+			delete(r.states, id)
+			delete(r.seqs, id)
+		}
 	}
 }

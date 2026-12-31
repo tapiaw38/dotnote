@@ -6,23 +6,30 @@ import (
 )
 
 func (r *repository) deleteMissingNotesLocked(ctx context.Context, save *noteSave) error {
-	if !save.added && len(save.lib.Notes) == len(r.states) {
-		return nil
-	}
-	seen := make(map[string]struct{}, len(save.lib.Notes))
-	for i := range save.lib.Notes {
-		seen[save.lib.Notes[i].ID] = struct{}{}
-	}
-	for id := range r.states {
-		if _, ok := seen[id]; ok {
-			continue
-		}
+	for _, id := range r.notesToDeleteLocked(save) {
 		if err := deleteNoteTx(ctx, save.tx, id, save.derivedOK); err != nil {
 			return err
 		}
 		save.deleted = append(save.deleted, id)
 	}
 	return nil
+}
+
+func (r *repository) notesToDeleteLocked(save *noteSave) []string {
+	if save.removed != nil {
+		return save.removed
+	}
+	seen := make(map[string]struct{}, len(save.lib.Notes))
+	for i := range save.lib.Notes {
+		seen[save.lib.Notes[i].ID] = struct{}{}
+	}
+	missing := []string{}
+	for id := range r.states {
+		if _, ok := seen[id]; !ok {
+			missing = append(missing, id)
+		}
+	}
+	return missing
 }
 
 func deleteNoteTx(ctx context.Context, tx *sql.Tx, id string, derivedOK bool) error {
