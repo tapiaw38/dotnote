@@ -4,6 +4,7 @@ import (
 	"os"
 	"testing"
 
+	"dotnote/internal/platform/fsutil/fsutiltest"
 	"dotnote/internal/usecases/foldersync/engine"
 )
 
@@ -16,7 +17,8 @@ func (r fakeBranchReader) ReadBranch(folder string) string {
 func TestPollingUpdatesLinkedNotebookBranchOnlyWhenChanged(t *testing.T) {
 	reader := fakeBranchReader{}
 	s, _, folder, root := setup(t, reader)
-	reader[folder] = "feature/one"
+	resolved := fsutiltest.Canonical(t, folder)
+	reader[resolved] = "feature/one"
 	if _, err := s.Enable(folder, root, nil); err != nil {
 		t.Fatal(err)
 	}
@@ -34,7 +36,7 @@ func TestPollingUpdatesLinkedNotebookBranchOnlyWhenChanged(t *testing.T) {
 	if events != 1 {
 		t.Fatalf("unchanged branch emitted event: %d", events)
 	}
-	reader[folder] = "feature/two"
+	reader[resolved] = "feature/two"
 	if err := s.SyncNow(); err != nil {
 		t.Fatal(err)
 	}
@@ -46,7 +48,8 @@ func TestPollingUpdatesLinkedNotebookBranchOnlyWhenChanged(t *testing.T) {
 func TestPollingShowsShortCommitAndClearsUnavailableBranch(t *testing.T) {
 	reader := fakeBranchReader{}
 	s, _, folder, root := setup(t, reader)
-	reader[folder] = "abcdef0"
+	resolved := fsutiltest.Canonical(t, folder)
+	reader[resolved] = "abcdef0"
 	if _, err := s.Enable(folder, root, nil); err != nil {
 		t.Fatal(err)
 	}
@@ -56,7 +59,7 @@ func TestPollingShowsShortCommitAndClearsUnavailableBranch(t *testing.T) {
 	if got := s.Status()[0].Branch; got != "abcdef0" {
 		t.Fatalf("short commit=%q", got)
 	}
-	reader[folder] = ""
+	reader[resolved] = ""
 	if err := s.SyncNow(); err != nil {
 		t.Fatal(err)
 	}
@@ -68,11 +71,12 @@ func TestPollingShowsShortCommitAndClearsUnavailableBranch(t *testing.T) {
 func TestPausedLinkDoesNotExposeBranch(t *testing.T) {
 	reader := fakeBranchReader{}
 	s, _, folder, root := setup(t, reader)
-	reader[folder] = "private"
+	resolved := fsutiltest.Canonical(t, folder)
+	reader[resolved] = "private"
 	if _, err := s.Enable(folder, root, nil); err != nil {
 		t.Fatal(err)
 	}
-	delete(reader, folder)
+	delete(reader, resolved)
 	if err := os.RemoveAll(folder); err != nil {
 		t.Fatal(err)
 	}

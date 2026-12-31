@@ -23,6 +23,7 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 
 - Opening a code link without an editor selected now shows the editor preferences instead of an empty preferences tab.
 - The installer removes the launcher it left in `~/.local/share` when `XDG_DATA_HOME` now points elsewhere, only if the file is exactly the one it wrote.
+- The Linux launcher now loads in GNOME and other GLib desktops when the home folder contains spaces or other reserved characters.
 - `dotnote cat --json` no longer includes agent-origin metadata.
 - Windows now resolves VS Code and Cursor to their native executables when PATH contains only the installers' `.cmd` launchers, without running those scripts.
 

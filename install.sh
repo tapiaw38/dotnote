@@ -15,8 +15,7 @@ need() {
 owns_launcher() {
   grep -qxF "Exec=$bin_dir/dotnote" "$1" ||
     grep -qxF "Exec=$bin_dir/dotnote %u" "$1" ||
-    grep -qxF "Exec=$desktop_exe %u" "$1" ||
-    grep -qxF "Exec=\"$desktop_quoted\" %u" "$1"
+    grep -qxF "Exec=$desktop_exe %u" "$1"
 }
 
 launcher_entry() {
@@ -46,8 +45,12 @@ install_app() {
   icon_dir="$data_dir/icons/hicolor/512x512/apps"
   apps_dir="$data_dir/applications"
   mkdir -p "$bin_dir" "$icon_dir" "$apps_dir"
-  desktop_quoted="$(printf '%s' "$bin_dir/dotnote" | sed 's/%/%%/g;s/[\\"`$]/\\&/g')"
-  desktop_exe="$(printf '%s' "$bin_dir/dotnote" | sed 's/%/%%/g;s/[ \\"`$]/\\&/g')"
+  desktop_exe="$(printf '%s' "$bin_dir/dotnote" | sed 's/%/%%/g')"
+  case "$desktop_exe" in
+    *[[:space:]\"\'\\\>\<\~\|\&\;\$\*\?\#\(\)\`]*)
+      desktop_exe="\"$(printf '%s' "$desktop_exe" | sed 's/[\\"`$]/\\&/g;s/\\/\\\\/g')\""
+      ;;
+  esac
 
   launcher=dotnote
   if [ -f "$apps_dir/dotnote.desktop" ] && ! owns_launcher "$apps_dir/dotnote.desktop"; then

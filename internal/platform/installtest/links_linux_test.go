@@ -4,7 +4,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -20,15 +19,17 @@ func TestInstallerUpgradesLaunchersAndHandlesURIInIsolation(t *testing.T) {
 	for _, scenario := range []struct {
 		name     string
 		fallback bool
-		spaces   bool
-	}{{"old primary", false, false}, {"old fallback", true, false}, {"spaces", false, true}} {
+		home     string
+	}{
+		{name: "old primary", home: "home"},
+		{name: "old fallback", fallback: true, home: "home"},
+		{name: "spaces", home: "home with spaces"},
+		{name: "reserved characters", home: "home \"$x\" `y` \\z 100%u"},
+	} {
 		t.Run(scenario.name, func(t *testing.T) {
 			fallback := scenario.fallback
 			root := t.TempDir()
-			home := filepath.Join(root, "home")
-			if scenario.spaces {
-				home = filepath.Join(root, "home with spaces")
-			}
+			home := filepath.Join(root, scenario.home)
 			data := filepath.Join(root, "data with spaces")
 			checkout := filepath.Join(root, "checkout")
 			stubs := filepath.Join(root, "stubs")
@@ -39,11 +40,10 @@ func TestInstallerUpgradesLaunchersAndHandlesURIInIsolation(t *testing.T) {
 			writeFile(t, filepath.Join(checkout, "wails.json"), "{}", 0o600)
 			writeFile(t, filepath.Join(checkout, "build", "appicon.png"), "icon", 0o600)
 			fake := filepath.Join(root, "fake-dotnote")
-			writeFile(t, fake, "#!/bin/sh\nprintf '%s' \"$@\" > \"$CAPTURE\"\n", 0o700)
+			writeFile(t, fake, "#!/bin/sh\nprintf '%s\\n' \"$@\" > \"$CAPTURE\"\n", 0o700)
 			writeFile(t, filepath.Join(stubs, "wails"), "#!/bin/sh\nmkdir -p build/bin\ncp \"$FAKE_BINARY\" build/bin/dotnote\nchmod +x build/bin/dotnote\n", 0o700)
 			writeFile(t, filepath.Join(stubs, "pkg-config"), "#!/bin/sh\nexit 0\n", 0o700)
 			writeFile(t, filepath.Join(stubs, "update-desktop-database"), "#!/bin/sh\nprintf '%s' \"$1\" > \"$DATABASE_MARK\"\n", 0o700)
-			writeFile(t, filepath.Join(stubs, "xdg-mime"), "#!/bin/sh\n[ \"$1\" = query ] || exit 2\nprintf '%s\\n' \"$DESKTOP_NAME\"\n", 0o700)
 			apps := filepath.Join(data, "applications")
 			primary := filepath.Join(apps, "dotnote.desktop")
 			launcher := primary
@@ -53,7 +53,7 @@ func TestInstallerUpgradesLaunchersAndHandlesURIInIsolation(t *testing.T) {
 				launcher = filepath.Join(apps, "dotnote-wails.desktop")
 			}
 			writeFile(t, launcher, legacy, 0o600)
-			env := []string{"PATH=" + stubs + string(os.PathListSeparator) + os.Getenv("PATH"), "HOME=" + home, "XDG_DATA_HOME=" + data, "XDG_CONFIG_HOME=" + filepath.Join(root, "config"), "XDG_DATA_DIRS=" + filepath.Join(root, "empty"), "XDG_CURRENT_DESKTOP=generic", "DESKTOP_SESSION=generic", "DISPLAY=:987654", "BROWSER=/bin/false", "FAKE_BINARY=" + fake, "CAPTURE=" + capture, "DATABASE_MARK=" + database, "DESKTOP_NAME=" + filepath.Base(launcher)}
+			env := []string{"PATH=" + stubs + string(os.PathListSeparator) + os.Getenv("PATH"), "HOME=" + home, "XDG_DATA_HOME=" + data, "FAKE_BINARY=" + fake, "CAPTURE=" + capture, "DATABASE_MARK=" + database}
 			cmd := exec.Command(filepath.Join(checkout, "install.sh"))
 			cmd.Env = env
 			output, err := cmd.CombinedOutput()
@@ -61,11 +61,6 @@ func TestInstallerUpgradesLaunchersAndHandlesURIInIsolation(t *testing.T) {
 			installed, err := os.ReadFile(launcher)
 			require.NoError(t, err)
 			require.Contains(t, string(installed), "MimeType=x-scheme-handler/dotnote;")
-			expectedExec := filepath.Join(home, ".local", "bin", "dotnote")
-			if scenario.spaces {
-				expectedExec = strings.ReplaceAll(expectedExec, " ", `\ `)
-			}
-			require.Contains(t, string(installed), "Exec="+expectedExec+" %u")
 			marked, err := os.ReadFile(database)
 			require.NoError(t, err)
 			require.Equal(t, apps, string(marked))
@@ -84,16 +79,19 @@ func TestInstallerUpgradesLaunchersAndHandlesURIInIsolation(t *testing.T) {
 			cmd.Env = env
 			output, err = cmd.CombinedOutput()
 			require.NoError(t, err, string(output))
-			opener, err := exec.LookPath("xdg-open")
+			reinstalled, err := os.ReadFile(launcher)
 			require.NoError(t, err)
+			require.Equal(t, string(installed), string(reinstalled))
 			link := "dotnote:01234567-89ab-cdef-0123-456789abcdef"
-			cmd = exec.Command(opener, link)
+			arguments := launcherCommand(t, string(reinstalled), link)
+			require.Equal(t, []string{filepath.Join(home, ".local", "bin", "dotnote"), link}, arguments)
+			cmd = exec.Command(arguments[0], arguments[1:]...)
 			cmd.Env = env
 			output, err = cmd.CombinedOutput()
 			require.NoError(t, err, string(output))
 			forwarded, err := os.ReadFile(capture)
 			require.NoError(t, err)
-			require.Equal(t, link, strings.TrimSpace(string(forwarded)))
+			require.Equal(t, link+"\n", string(forwarded))
 		})
 	}
 }

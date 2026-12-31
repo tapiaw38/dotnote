@@ -13,7 +13,7 @@ import (
 
 func TestResolveCodeFile(t *testing.T) {
 	root := t.TempDir()
-	inside := filepath.Join(root, "space dir", `quote'and"colon:name.go`)
+	inside := filepath.Join(root, "space dir", literalFileName)
 	require.NoError(t, os.MkdirAll(filepath.Dir(inside), 0o700))
 	require.NoError(t, os.WriteFile(inside, []byte("package test"), 0o600))
 	outside := filepath.Join(t.TempDir(), "outside.go")
@@ -27,18 +27,18 @@ func TestResolveCodeFile(t *testing.T) {
 		want string
 		fail bool
 	}{
-		"space quote colon": {path: "space dir/quote'and\"colon:name.go", want: inside},
-		"leading option":    {path: "--help; rm -rf x.go", fail: true},
-		"parent traversal":  {path: "../outside.go", fail: true},
-		"nested traversal":  {path: "space dir/../../outside.go", fail: true},
-		"absolute unix":     {path: outside, fail: true},
-		"absolute windows":  {path: `C:\\Windows\\win.ini`, fail: true},
-		"web protocol":      {path: "https://example.com/file.go", fail: true},
-		"drive relative":    {path: `C:secret.txt`, fail: true},
-		"UNC":               {path: `\\\\server\\share\\secret`, fail: true},
-		"symlink escape":    {path: "escape.go", fail: true},
-		"directory":         {path: "folder", fail: true},
-		"missing":           {path: "missing.go", fail: true},
+		"literal name":     {path: "space dir/" + literalFileName, want: fsutiltest.Canonical(t, inside)},
+		"leading option":   {path: "--help; rm -rf x.go", fail: true},
+		"parent traversal": {path: "../outside.go", fail: true},
+		"nested traversal": {path: "space dir/../../outside.go", fail: true},
+		"absolute unix":    {path: outside, fail: true},
+		"absolute windows": {path: `C:\\Windows\\win.ini`, fail: true},
+		"web protocol":     {path: "https://example.com/file.go", fail: true},
+		"drive relative":   {path: `C:secret.txt`, fail: true},
+		"UNC":              {path: `\\\\server\\share\\secret`, fail: true},
+		"symlink escape":   {path: "escape.go", fail: true},
+		"directory":        {path: "folder", fail: true},
+		"missing":          {path: "missing.go", fail: true},
 	}
 	for name, test := range cases {
 		t.Run(name, func(t *testing.T) {

@@ -17,13 +17,14 @@ func TestStorePersistsPrivateProposalFile(t *testing.T) {
 	if err != nil || string(data) != "proposal" {
 		t.Fatalf("Load() = %q, %v", data, err)
 	}
-	info, err := os.Stat(path)
-	if err != nil {
+	assertPrivate(t, path)
+	if err := store.Save([]byte("replacement")); err != nil {
 		t.Fatal(err)
 	}
-	if info.Mode().Perm() != 0600 {
-		t.Fatalf("permissions = %o", info.Mode().Perm())
+	if data, err = New(profile).Load(); err != nil || string(data) != "replacement" {
+		t.Fatalf("Load() after replacing = %q, %v", data, err)
 	}
+	assertPrivate(t, path)
 	if err := store.Clear(); err != nil {
 		t.Fatal(err)
 	}

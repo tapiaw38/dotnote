@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"dotnote/internal/domain"
+	"dotnote/internal/platform/fsutil/fsutiltest"
 
 	"github.com/stretchr/testify/require"
 )
@@ -32,10 +33,10 @@ func TestCodeFolderRoot(t *testing.T) {
 		want   string
 		fail   string
 	}{
-		"linked uses repository root":            {folder: linked, linked: true, want: repo},
-		"manual folder is exact root":            {folder: linked, want: linked},
-		"home git is never a repo root":          {folder: homeLinked, linked: true, want: homeLinked},
-		"manual folder under home is exact root": {folder: filepath.Join(home, "manual"), want: filepath.Join(home, "manual")},
+		"linked uses repository root":            {folder: linked, linked: true, want: fsutiltest.Canonical(t, repo)},
+		"manual folder is exact root":            {folder: linked, want: fsutiltest.Canonical(t, linked)},
+		"home git is never a repo root":          {folder: homeLinked, linked: true, want: fsutiltest.Canonical(t, homeLinked)},
+		"manual folder under home is exact root": {folder: filepath.Join(home, "manual"), want: fsutiltest.Canonical(t, filepath.Join(home, "manual"))},
 		"home itself is refused":                 {folder: home, linked: true, fail: "root"},
 	}
 	for name, test := range cases {

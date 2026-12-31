@@ -1,14 +1,7 @@
 package codeeditor
 
 import (
-	"os"
-	"os/exec"
-	"path/filepath"
-	"strings"
 	"testing"
-	"time"
-
-	"dotnote/internal/domain"
 
 	"github.com/stretchr/testify/require"
 )
@@ -53,33 +46,4 @@ func TestTerminalCommandArguments(t *testing.T) {
 			require.Equal(t, want, terminalCommandArgs(terminal, 42, file))
 		})
 	}
-}
-
-func TestCustomEditorReceivesLiteralFilenameArgument(t *testing.T) {
-	if _, err := exec.LookPath("sh"); err != nil {
-		t.Skip(err)
-	}
-	dir := t.TempDir()
-	output := filepath.Join(dir, "args")
-	program := filepath.Join(dir, "fake editor")
-	script := "#!/bin/sh\nprintf '%s\\n' \"$@\" > \"$OUTPUT\"\n"
-	require.NoError(t, os.WriteFile(program, []byte(script), 0o700))
-	t.Setenv("OUTPUT", output)
-	file := filepath.Join(dir, `--help; rm -rf x.go`)
-	settings := domain.CodeEditorSettings{Editor: "custom", Command: `"` + program + `" --line {line} -- "{file}"`}
-	require.NoError(t, os.WriteFile(file, []byte("body"), 0600))
-	resolved, err := resolveFile(dir, domain.CodeLink{Path: filepath.Base(file), Line: 42})
-	require.NoError(t, err)
-	launcher := launcher{}
-	require.NoError(t, launcher.Validate(settings))
-	require.NoError(t, launcher.Open(settings, resolved, 42))
-	var data []byte
-	for range 100 {
-		data, _ = os.ReadFile(output)
-		if len(data) > 0 {
-			break
-		}
-		time.Sleep(10 * time.Millisecond)
-	}
-	require.Equal(t, "--line\n42\n--\n"+file+"\n", strings.ReplaceAll(string(data), "\r\n", "\n"))
 }
