@@ -2,10 +2,11 @@
 
 package desktop
 
-import "errors"
-
-var errPDFNeedsCgo = errors.New("PDF export needs a build with cgo and WebKitGTK")
+import (
+	apperrors "dotnote/internal/platform/errors"
+	"dotnote/internal/platform/errors/mappings"
+)
 
 func PrintHTMLToPDF(html, path, pageSize string) error {
-	return errPDFNeedsCgo
+	return apperrors.NewApplicationError(mappings.ExportPDFBuildError, nil)
 }
