@@ -37,9 +37,8 @@ func Run(ctx context.Context, args []string, stdin, stdout, stderr *os.File) int
 		fmt.Fprintln(stderr, err)
 		return 2
 	}
-	if parsed.help || parsed.command == "" {
-		printHelp(stdout, parsed.command)
-		return 0
+	if parsed.help || parsed.command == "" || parsed.command == "help" {
+		return runHelp(parsed, stdout, stderr)
 	}
 	if !Available() {
 		fmt.Fprintln(stderr, "Terminal commands are not yet available on Windows.")
@@ -66,7 +65,16 @@ func (r runner) execute(ctx context.Context, args arguments) error {
 	if args.command != "ls" && (args.status != nil || args.limit > 0) {
 		return commandError{message: "Options --status and --limit are only valid for ls.", code: 2}
 	}
-	if args.json && args.command != "ls" && args.command != "cat" && args.command != "new" {
+	if args.copyLink && args.command != "link" {
+		return commandError{message: "--copy is only valid for link.", code: 2}
+	}
+	if args.field != "" && args.command != "info" {
+		return commandError{message: "--field is only valid for info.", code: 2}
+	}
+	if args.fields != "" && args.command != "ls" {
+		return commandError{message: "--fields is only valid for ls.", code: 2}
+	}
+	if args.json && args.command != "ls" && args.command != "cat" && args.command != "new" && args.command != "info" {
 		return commandError{message: "--json is not supported for this command.", code: 2}
 	}
 	switch args.command {
@@ -82,6 +90,10 @@ func (r runner) execute(ctx context.Context, args arguments) error {
 		return r.edit(ctx, args)
 	case "show":
 		return r.show(ctx, args)
+	case "link":
+		return r.link(ctx, args)
+	case "info":
+		return r.info(ctx, args)
 	default:
 		return commandError{message: "Unknown command: " + args.command, code: 2}
 	}
@@ -99,28 +111,4 @@ func decodeResponse(response commandclient.Response, err error, output any) erro
 		return commandError{message: response.Error, code: code}
 	}
 	return json.Unmarshal(response.Data, output)
-}
-
-func printHelp(out io.Writer, command string) {
-	usage := map[string]string{
-		"ls":     "ls [search] [--notebook NAME] [--tag TAG] [--status STATUS] [--limit N] [--json]",
-		"cat":    "cat <note> [--json]",
-		"new":    "new <title> [--notebook NAME] [--tag TAG] [--json]",
-		"append": "append <note>",
-		"edit":   "edit <note>",
-		"show":   "show <note>",
-	}
-	if command != "" {
-		if text, ok := usage[command]; ok {
-			fmt.Fprintf(out, "Usage: dotnote [--user-data-dir DIR] %s\n", text)
-			if command == "ls" {
-				printListHelp(out)
-			}
-		} else {
-			fmt.Fprintf(out, "Unknown command: %s\n", command)
-		}
-		return
-	}
-	fmt.Fprintln(out, "Usage: dotnote [--user-data-dir DIR] <command> [options]")
-	fmt.Fprintln(out, "Commands: ls, cat, new, append, edit, show")
 }

@@ -1,6 +1,6 @@
 # Terminal commands and note links
 
-Terminal commands on Linux are off by default. Enable them in Preferences → Integrations only if local terminal programs, including agents, may read and change every notebook. `ls` accepts the app's search filters; `cat` writes the exact note body to a pipe, while `show` formats it. `new` accepts `--notebook` and repeated `--tag`; without a notebook it uses the configured default if it still exists. `append` reads standard input and `edit` uses `VISUAL` or `EDITOR`. `ls`, `cat` and `new` support `--json`; `dotnote --help` and `dotnote <command> --help` show usage.
+Terminal commands on Linux are off by default. Enable them in Preferences → Integrations only if local terminal programs, including agents, may read and change every notebook. `ls` accepts the app's search filters; `cat` writes the exact note body to a pipe, while `show` formats it. `new` accepts `--notebook` and repeated `--tag`; without a notebook it uses the configured default if it still exists. `append` reads standard input and `edit` uses `VISUAL` or `EDITOR`. `ls`, `info`, `cat` and `new` support `--json`. Run `dotnote help` for the command list or `dotnote help <command>` (also `dotnote <command> --help`) for usage.
 
 ## Filter a list
 
@@ -10,6 +10,21 @@ dotnote ls 'report -is:pinned' --tag draft --tag backend --limit 10 --json
 ```
 
 The notebook name and tags match in full. Repeated tags must all match. The statuses are `Active`, `On hold`, `Completed` and `Dropped`. Flags combine with the positional search query; `--limit` applies after filtering and returns the most recently updated notes. See `dotnote ls --help`.
+
+## Copy a note link or read metadata
+
+```sh
+dotnote link bbb2b78d
+dotnote link bbb2b78d --copy
+dotnote info bbb2b78d --field id
+dotnote info bbb2b78d --field status
+dotnote info bbb2b78d --json
+dotnote ls --notebook Work --fields id,title,link
+```
+
+`link` prints only the `dotnote:` address. `--copy` sends it to the clipboard using `wl-copy` on Wayland or `xclip` or `xsel` on X11. A link identifies a note and does not grant MCP access; the agent still needs the notebook to be shared.
+
+`info` shows metadata without the note body, revisions or agent origin. `--field` selects one field. `ls --fields` accepts a comma-separated list and uses full IDs, with tab-separated columns in the specified order and no header. With `--json`, it returns a `notes` array containing only the requested fields. The default `ls` table and JSON format are unchanged.
 
 ## Edit in a terminal editor
 

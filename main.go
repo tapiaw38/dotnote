@@ -73,7 +73,7 @@ func main() {
 	if printVersion(args, os.Stdout) {
 		return
 	}
-	if len(args) > 0 && args[0] == "mcp" {
+	if len(args) > 0 && args[0] == "mcp" && !cli.HelpRequested(args[1:]) {
 		if err := runMCP(args[1:]); err != nil {
 			fmt.Fprintln(os.Stderr, "Dotnote MCP:", err)
 			os.Exit(1)

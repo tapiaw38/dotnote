@@ -55,6 +55,8 @@ func printListHelp(out io.Writer) {
 	fmt.Fprintln(out, "  --tag TAG        Require a tag. Repeat to require all tags.")
 	fmt.Fprintln(out, "  --status STATUS  Match one status: "+statusChoices+".")
 	fmt.Fprintln(out, "  --limit N        Return at most N notes, newest updates first.")
+	fmt.Fprintln(out, "  --fields FIELDS  Select comma-separated fields; text output is tab-separated.")
 	fmt.Fprintln(out, "  --json           Output JSON instead of a table.")
+	fmt.Fprintln(out, "Fields: "+noteFieldChoices+".")
 	fmt.Fprintln(out, `Example: dotnote ls 'report -is:pinned' --notebook "Team notes" --tag draft --status "On hold"`)
 }

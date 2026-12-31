@@ -27,6 +27,9 @@ func ExtractOpen(args []string) (OpenArguments, bool, error) {
 			result.ProfileArgs = append(result.ProfileArgs, args[i], args[i+1])
 			i++
 		case args[i] == "open":
+			if HelpRequested(args[i+1:]) {
+				return OpenArguments{}, false, nil
+			}
 			if i+1 >= len(args) {
 				return result, true, errors.New("Usage: dotnote open <note>")
 			}

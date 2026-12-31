@@ -16,6 +16,9 @@ type arguments struct {
 	tags     []string
 	status   *string
 	limit    int
+	field    string
+	fields   string
+	copyLink bool
 }
 
 func Wants(args []string) bool {
@@ -25,7 +28,7 @@ func Wants(args []string) bool {
 			continue
 		}
 		switch args[i] {
-		case "ls", "cat", "new", "append", "edit", "show", "--help", "-h":
+		case "ls", "cat", "new", "append", "edit", "show", "link", "info", "help", "--help", "-h":
 			return true
 		}
 	}
@@ -54,12 +57,24 @@ func parse(args []string) (arguments, error) {
 			result.help = true
 		case arg == "--json":
 			result.json = true
-		case arg == "--notebook" || arg == "--tag" || arg == "--status" || arg == "--limit":
+		case arg == "--copy":
+			result.copyLink = true
+		case arg == "--notebook" || arg == "--tag" || arg == "--status" || arg == "--limit" || arg == "--field" || arg == "--fields":
 			if i+1 >= len(args) || strings.HasPrefix(args[i+1], "--") {
 				return result, errors.New(arg + " requires a value")
 			}
 			i++
 			switch arg {
+			case "--field":
+				if result.field != "" || strings.TrimSpace(args[i]) == "" {
+					return result, errors.New("--field requires one field name")
+				}
+				result.field = args[i]
+			case "--fields":
+				if result.fields != "" || strings.TrimSpace(args[i]) == "" {
+					return result, errors.New("--fields requires one comma-separated list")
+				}
+				result.fields = args[i]
 			case "--tag":
 				result.tags = append(result.tags, args[i])
 			case "--status":

@@ -13,6 +13,10 @@ import (
 )
 
 func (r runner) list(ctx context.Context, args arguments) error {
+	fields, err := noteFields(args.fields)
+	if err != nil {
+		return err
+	}
 	query, err := listQuery(args)
 	if err != nil {
 		return err
@@ -25,6 +29,9 @@ func (r runner) list(ctx context.Context, args arguments) error {
 	sort.SliceStable(result.Data, func(i, j int) bool { return result.Data[i].UpdatedAt > result.Data[j].UpdatedAt })
 	if args.limit > 0 && len(result.Data) > args.limit {
 		result.Data = result.Data[:args.limit]
+	}
+	if len(fields) > 0 {
+		return r.listFields(result.Data, fields, args.json)
 	}
 	if args.json {
 		return r.json(map[string]any{"notes": result.Data})
