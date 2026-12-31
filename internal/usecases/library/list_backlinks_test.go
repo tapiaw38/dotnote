@@ -25,6 +25,7 @@ const (
 
 func TestListBacklinks(t *testing.T) {
 	link := "[Target](dotnote:" + backlinkTarget + ")"
+	authority := "[Target](dotnote://" + backlinkTarget + "/#part)"
 	upper := "[Target](DOTNOTE:AAAAAAAA-1111-4222-8333-444455556666#part)"
 	at := func(id, notebook, body string, updated float64) domain.Note {
 		return domain.Note{ID: id, NotebookID: &notebook, Title: id, Body: body, Tags: []string{}, Status: domain.NoteStatusActive, UpdatedAt: updated}
@@ -37,6 +38,7 @@ func TestListBacklinks(t *testing.T) {
 			at(backlinkTarget, "work", link, 1),
 			at("twice", "work", "intro\n"+link+"\n\n"+upper, 5),
 			at("upper", "private", upper, 7),
+			at("authority", "private", authority, 6),
 			at("code", "work", "`"+link+"`\n\n```\n"+link+"\n```\n<!-- "+link+" -->", 3),
 			at("mention", "work", "dotnote:"+backlinkTarget, 2),
 			at(backlinkOther, "work", "nothing", 4),
@@ -48,8 +50,8 @@ func TestListBacklinks(t *testing.T) {
 		index     bool
 		want      []string
 	}{
-		"index":                    {index: true, want: []string{"upper", "twice"}},
-		"without index":            {want: []string{"upper", "twice"}},
+		"index":                    {index: true, want: []string{"upper", "authority", "twice"}},
+		"without index":            {want: []string{"upper", "authority", "twice"}},
 		"notebooks with index":     {index: true, notebooks: []string{"work"}, want: []string{"twice"}},
 		"notebooks without index":  {notebooks: []string{"work"}, want: []string{"twice"}},
 		"no shared notebook":       {index: true, notebooks: []string{}, want: []string{}},

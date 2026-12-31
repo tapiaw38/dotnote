@@ -19,11 +19,11 @@ A note reference can be a full ID, unique prefix of at least four characters, ex
 
 `cat` and `show` do not display agent-origin metadata, including in `cat --json`. Terminal writes are not agent bridge writes and do not record a repository or branch as an agent origin.
 
-`dotnote open <id>` and `dotnote:<id>` links open the main window on Linux and Windows without enabling terminal commands. `dotnote://<id>/` is equivalent, and links can target `#heading`, `#L12` or `#L12-L20`. `open` accepts a title or short ID only when terminal commands are enabled. External links wait for dialogs to close and do not expose note contents to their caller.
+`dotnote open <id>` and `dotnote:<id>` links open the main window on Linux and Windows without enabling terminal commands. `dotnote://<id>/` is equivalent, and links can target `#heading`, `#L12` or `#L12-L20`. `open` accepts a title or short ID only when terminal commands are enabled. `open` exits with 3 when a title or short ID is missing or ambiguous; a full ID is checked by the window, which shows a notice. A `dotnote:` address must be the last argument: nothing after it is read as an option, because a URL handler passes text that Dotnote did not write. Put `--user-data-dir` before it. External links wait for dialogs to close and do not expose note contents to their caller.
 
 ## Rendering
 
-`show` uses a small renderer over the same Goldmark parser as the preview. It strips C0 and C1 controls from each rendered text after resolving Markdown entities, before adding its own styles, and wraps prose by grapheme display width. Tables, tasks, images, fenced code, Mermaid source and TeX source remain readable as text. Long output goes to the user's `PAGER` only when standard output is a terminal; redirected output is neither colored nor paged. `NO_COLOR` and `TERM=dumb` disable styles.
+`show` uses a small renderer over the same Goldmark parser as the preview. It strips C0 and C1 controls from each rendered text after resolving Markdown entities, before adding its own styles, and wraps prose by grapheme display width. Inline code is shown literally, hard line breaks are kept, footnotes are numbered and alerts show their title. Tables, tasks, images, fenced code, Mermaid source and TeX source remain readable as text. Long output goes to the user's `PAGER` only when standard output is a terminal; redirected output is neither colored nor paged. `NO_COLOR` and `TERM=dumb` disable styles.
 
 ## Renderer decision
 

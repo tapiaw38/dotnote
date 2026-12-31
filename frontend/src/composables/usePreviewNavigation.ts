@@ -89,17 +89,18 @@ export function usePreviewNavigation(deps: Deps) {
   }
   async function openCode(path: string, line: number) {
     const notebookId = library.selectedNote?.notebookId
-    if (!notebookId) return
+    if (!notebookId) {
+      ui.error = 'Move this note to a notebook to open code links.'
+      return
+    }
     try {
       await codeLinks.loadEditor()
       if (!codeLinks.options.value.settings.editor) {
         modal.open({ kind: 'preferences', tab: 'editor' })
         return
       }
-      if (!(await codeLinks.getFolder(notebookId))) {
-        const folder = await codeLinks.chooseFolder(notebookId)
-        if (!folder) return
-      }
+      const { folder } = await codeLinks.getFolder(notebookId)
+      if (!folder && !(await codeLinks.chooseFolder(notebookId))) return
       await codeLinks.open(notebookId, path, line)
     } catch {
       return

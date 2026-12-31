@@ -1,7 +1,11 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import type { CodeLinksService } from '../services/codeLinks/codeLinksService'
-import type { CodeEditorOptions, CodeEditorSettings } from '../types/codeLinks'
+import type {
+  CodeEditorOptions,
+  CodeEditorSettings,
+  CodeFolder,
+} from '../types/codeLinks'
 
 export const useCodeLinksStore = (service: CodeLinksService) =>
   defineStore('codeLinks', () => {
@@ -10,7 +14,7 @@ export const useCodeLinksStore = (service: CodeLinksService) =>
       editors: [],
       terminals: [],
     })
-    const folders = ref<Record<string, string>>({})
+    const folders = ref<Record<string, CodeFolder>>({})
 
     async function loadEditor() {
       options.value = await service.getEditor()

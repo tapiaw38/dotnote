@@ -3,21 +3,22 @@ package domain
 type CodeFolders map[string]string
 
 type CodeFolderSelection struct {
-	Path   string
-	Linked bool
+	Path       string
+	Linked     bool
+	NotebookID string
 }
 
 func (folders CodeFolders) SelectForNotebook(library *Library, notebookID string, linked []FolderBinding) CodeFolderSelection {
 	for current := library.NotebookByID(notebookID); current != nil; current = parentNotebook(library, current) {
 		for _, binding := range linked {
 			if binding.NotebookID == current.ID && !binding.IsPaused() {
-				return CodeFolderSelection{Path: binding.Folder, Linked: true}
+				return CodeFolderSelection{Path: binding.Folder, Linked: true, NotebookID: current.ID}
 			}
 		}
 	}
 	for current := library.NotebookByID(notebookID); current != nil; current = parentNotebook(library, current) {
 		if folder := folders[current.ID]; folder != "" {
-			return CodeFolderSelection{Path: folder}
+			return CodeFolderSelection{Path: folder, NotebookID: current.ID}
 		}
 	}
 	return CodeFolderSelection{}

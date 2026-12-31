@@ -1,12 +1,15 @@
 package cli
 
 import (
+	"fmt"
 	"strings"
 
 	"github.com/yuin/goldmark/ast"
 	extast "github.com/yuin/goldmark/extension/ast"
 	"github.com/yuin/goldmark/util"
 )
+
+const hardBreak = "\x1f"
 
 type terminalText interface{ TerminalText() string }
 
@@ -20,8 +23,14 @@ func inlineText(node ast.Node, source []byte, style showStyle) string {
 	}
 	switch value := node.(type) {
 	case *ast.Text:
-		text := decodedText(value.Segment.Value(source))
-		if value.SoftLineBreak() || value.HardLineBreak() {
+		text := safeOutput(string(value.Segment.Value(source)))
+		if !value.IsRaw() {
+			text = decodedText(value.Segment.Value(source))
+		}
+		if value.HardLineBreak() {
+			return text + hardBreak
+		}
+		if value.SoftLineBreak() {
 			text += " "
 		}
 		return text
@@ -49,6 +58,10 @@ func inlineText(node ast.Node, source []byte, style showStyle) string {
 			return style.apply("4", label)
 		}
 		return style.apply("4", label) + " (" + destination + ")"
+	case *ast.AutoLink:
+		return style.apply("4", safeOutput(string(value.Label(source))))
+	case *extast.FootnoteLink:
+		return footnoteLabel(value.Index)
 	case *ast.RawHTML:
 		var out strings.Builder
 		for i := 0; i < value.Segments.Len(); i++ {
@@ -60,6 +73,8 @@ func inlineText(node ast.Node, source []byte, style showStyle) string {
 		return inlineChildren(node, source, style)
 	}
 }
+
+func footnoteLabel(index int) string { return fmt.Sprintf("[%d]", index) }
 
 func inlineChildren(node ast.Node, source []byte, style showStyle) string {
 	var out strings.Builder

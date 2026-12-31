@@ -18,7 +18,7 @@
     "test:remote": "node scripts/check-remote.mjs",
     "test:agent": "node scripts/check-agent.mjs",
     "test:services": "node scripts/check-services.mjs",
-    "test:preview": "node scripts/check-preview.mjs && node scripts/check-note-links.mjs",
+    "test:preview": "node scripts/check-preview.mjs && node scripts/check-note-links.mjs && node scripts/check-code-links.mjs",
     "test:vim": "node scripts/check-vim.mjs && node scripts/check-vim-latency.mjs && node scripts/check-vim-app.mjs && node scripts/check-vim-scope.mjs"
   },
   "dependencies": {

@@ -1088,6 +1088,8 @@ export namespace codelinks {
 
 	export class FolderOutputData {
 	    folder: string;
+	    linked: boolean;
+	    inherited: boolean;
 
 	    static createFrom(source: any = {}) {
 	        return new FolderOutputData(source);
@@ -1096,6 +1098,8 @@ export namespace codelinks {
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.folder = source["folder"];
+	        this.linked = source["linked"];
+	        this.inherited = source["inherited"];
 	    }
 	}
 	export class FolderOutput {
@@ -3570,6 +3574,26 @@ export namespace wailsadapter {
 	        this.ids = source["ids"];
 	    }
 	}
+	export class NoteOriginRequest {
+	    client: string;
+	    project: string;
+	    branch: string;
+	    commit: string;
+	    at: number;
+
+	    static createFrom(source: any = {}) {
+	        return new NoteOriginRequest(source);
+	    }
+
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.client = source["client"];
+	        this.project = source["project"];
+	        this.branch = source["branch"];
+	        this.commit = source["commit"];
+	        this.at = source["at"];
+	    }
+	}
 	export class RevisionRequest {
 	    title: string;
 	    body: string;
@@ -3604,7 +3628,7 @@ export namespace wailsadapter {
 	        this.updatedAt = source["updatedAt"];
 	    }
 	}
-	export class NoteRequest {
+	export class RestoredNoteRequest {
 	    id: string;
 	    notebookId?: string;
 	    title: string;
@@ -3621,9 +3645,10 @@ export namespace wailsadapter {
 	    order?: number;
 	    revisions?: RevisionRequest[];
 	    conflictCopy?: boolean;
+	    origin?: NoteOriginRequest;
 	
 	    static createFrom(source: any = {}) {
-	        return new NoteRequest(source);
+	        return new RestoredNoteRequest(source);
 	    }
 	
 	    constructor(source: any = {}) {
@@ -3644,6 +3669,7 @@ export namespace wailsadapter {
 	        this.order = source["order"];
 	        this.revisions = this.convertValues(source["revisions"], RevisionRequest);
 	        this.conflictCopy = source["conflictCopy"];
+	        this.origin = this.convertValues(source["origin"], NoteOriginRequest);
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -3665,7 +3691,7 @@ export namespace wailsadapter {
 		}
 	}
 	export class BulkRestoreRequest {
-	    notes: NoteRequest[];
+	    notes: RestoredNoteRequest[];
 	
 	    static createFrom(source: any = {}) {
 	        return new BulkRestoreRequest(source);
@@ -3673,7 +3699,7 @@ export namespace wailsadapter {
 	
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.notes = this.convertValues(source["notes"], NoteRequest);
+	        this.notes = this.convertValues(source["notes"], RestoredNoteRequest);
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -4660,6 +4686,7 @@ export namespace wailsadapter {
 	        this.index = source["index"];
 	    }
 	}
+
 	export class ReviewProposalRequest {
 	    id: string;
 	

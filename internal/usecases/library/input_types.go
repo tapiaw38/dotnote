@@ -20,6 +20,15 @@ type (
 		Order            *float64
 		Revisions        []RevisionFields
 		ConflictCopy     bool
+		Origin           *NoteOriginFields
+	}
+
+	NoteOriginFields struct {
+		Client  string
+		Project string
+		Branch  string
+		Commit  string
+		At      int64
 	}
 
 	NotebookFields struct {
@@ -62,6 +71,14 @@ func (f *PublishedFields) toDomain() *domain.Published {
 	return &published
 }
 
+func (f *NoteOriginFields) toDomain() *domain.NoteOrigin {
+	if f == nil {
+		return nil
+	}
+	origin := domain.NoteOrigin(*f)
+	return &origin
+}
+
 func (f NoteFields) toDomain() domain.Note {
 	var revisions []domain.Revision
 	if f.Revisions != nil {
@@ -87,6 +104,7 @@ func (f NoteFields) toDomain() domain.Note {
 		Order:            f.Order,
 		Revisions:        revisions,
 		ConflictCopy:     f.ConflictCopy,
+		Origin:           f.Origin.toDomain(),
 	}
 }
 

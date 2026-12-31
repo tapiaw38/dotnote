@@ -64,7 +64,8 @@ export function suggestionContext(
   }
 }
 
-const noteAddress = /dotnote:([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})/gi
+const noteAddress =
+  /dotnote:(?:\/\/)?([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})/gi
 const linkLimit = 20
 
 export function nearbyNoteLinks(doc: Text, pos: number) {

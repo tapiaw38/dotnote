@@ -2,41 +2,45 @@
 import { onMounted, ref } from 'vue'
 import { useCodeLinks } from '../../composables/useCodeLinks'
 import type { CodeEditorSettings } from '../../types/codeLinks'
+import PrefCodeFolder from './PrefCodeFolder.vue'
 
 const { options, loadEditor, setEditor } = useCodeLinks()
 const draftEditor = ref('')
 
 onMounted(() => void loadEditor())
 
-function save(patch: Partial<CodeEditorSettings>) {
-  void setEditor({ ...options.value.settings, ...patch })
+async function save(patch: Partial<CodeEditorSettings>) {
+  try {
+    await setEditor({
+      ...options.value.settings,
+      editor: draftEditor.value || options.value.settings.editor,
+      ...patch,
+    })
+    draftEditor.value = ''
+    return true
+  } catch {
+    return false
+  }
 }
 
-function chooseEditor(event: Event) {
-  const editor = (event.target as HTMLSelectElement).value
-  draftEditor.value =
-    editor === 'custom' ||
-    (editor === 'nvim' && !options.value.settings.terminal)
-      ? editor
-      : ''
-  if (!draftEditor.value) save({ editor })
+async function chooseEditor(event: Event) {
+  const select = event.target as HTMLSelectElement
+  const editor = select.value
+  const { terminal, command } = options.value.settings
+  const editable = editor === 'custom' || editor === 'nvim'
+  draftEditor.value = editable ? editor : ''
+  if ((editor === 'custom' && !command) || (editor === 'nvim' && !terminal))
+    return
+  if (!(await save({ editor })) && !editable)
+    select.value = options.value.settings.editor
 }
 
-async function updateTerminal(event: Event) {
-  await setEditor({
-    ...options.value.settings,
-    editor: draftEditor.value || options.value.settings.editor,
-    terminal: (event.target as HTMLSelectElement).value,
-  })
-  draftEditor.value = ''
+function updateTerminal(event: Event) {
+  void save({ terminal: (event.target as HTMLSelectElement).value })
 }
 
 function updateCommand(event: Event) {
-  void setEditor({
-    ...options.value.settings,
-    editor: draftEditor.value || options.value.settings.editor,
-    command: (event.target as HTMLInputElement).value,
-  })
+  void save({ command: (event.target as HTMLInputElement).value })
 }
 </script>
 
@@ -103,5 +107,6 @@ function updateCommand(event: Event) {
         </option>
       </select>
     </div>
+    <PrefCodeFolder />
   </div>
 </template>

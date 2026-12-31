@@ -61,7 +61,7 @@ func main() {
 		link, err := cli.ResolveOpen(context.Background(), profile, open.Reference)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "Dotnote:", err)
-			os.Exit(1)
+			os.Exit(cli.ExitCode(err))
 		}
 		os.Args = []string{os.Args[0], link}
 		if err := wailsadapter.Run(assets, appIcon, profile, link); err != nil {

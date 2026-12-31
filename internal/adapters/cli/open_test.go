@@ -35,6 +35,28 @@ func TestExtractOpenDoesNotTreatReferenceAsOption(t *testing.T) {
 	}
 }
 
+func TestExtractOpenRejectsArgumentsAfterAnAddress(t *testing.T) {
+	address := "dotnote:01234567-89ab-cdef-0123-456789abcdef"
+	cases := map[string][]string{
+		"profile option":        {address, "--user-data-dir", "profile"},
+		"profile with equals":   {address, "--user-data-dir=profile"},
+		"incomplete option":     {address, "--user-data-dir"},
+		"second address":        {address, address},
+		"launch flag":           {address, "--quick-note"},
+		"empty argument":        {address, ""},
+		"malformed address":     {"DOTNOTE:x", "--user-data-dir", "profile"},
+		"trusted profile first": {"--user-data-dir", "trusted", address, "--user-data-dir", "other"},
+	}
+	for name, args := range cases {
+		t.Run(name, func(t *testing.T) {
+			got, handled, err := cli.ExtractOpen(args)
+			require.Error(t, err)
+			require.True(t, handled, "the arguments never reach the regular launch parser")
+			require.Empty(t, got)
+		})
+	}
+}
+
 func TestOpenTitleResolvesWithAppOpenAndClosed(t *testing.T) {
 	root := t.TempDir()
 	profilePath := filepath.Join(root, "profile")

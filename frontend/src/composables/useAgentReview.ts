@@ -1,3 +1,4 @@
+import { useAgent } from './useAgent'
 import { useLibrary } from './useLibrary'
 import { useNoteSave } from './useNoteSave'
 import { useNoteList } from './useNoteList'
@@ -16,6 +17,7 @@ export function useAgentReview(id: string) {
     ...useNoteList(),
   })
   const ui = useUiStore()
+  const { agent } = useAgent()
   const modal = useModalStore()
   const proposal = ref<AgentProposal | null>(null)
   const loading = ref(true)
@@ -47,6 +49,19 @@ export function useAgentReview(id: string) {
     if (!item) return ''
     if (item.link) return item.name
     return `${item.name} · ${item.title || 'Untitled note'} · ${library.notebookName(item.notebookId)}`
+  })
+
+  const accessHint = computed(() => {
+    const item = proposal.value
+    if (!item || finished.value) return ''
+    const { enabled, writes, books } = agent.value
+    if (enabled && writes && books.includes(item.notebookId)) return ''
+    const reason = !enabled
+      ? 'Agent access is off'
+      : writes
+        ? 'This notebook is not shared with agents'
+        : 'Agent proposals are not allowed'
+    return `${reason}, so this proposal cannot be accepted yet. In Preferences → Integrations → Agent bridge, select “${library.notebookName(item.notebookId)}”, allow proposals and choose ${enabled ? 'Update access' : 'Enable bridge'}.`
   })
 
   async function load() {
@@ -98,7 +113,7 @@ export function useAgentReview(id: string) {
 
   async function accept() {
     const item = proposal.value
-    if (!item || applying.value || finished.value) return
+    if (!item || accessHint.value || applying.value || finished.value) return
     if (item.link || item.kind === 'notebook') return approveNotebookOrLink()
     applying.value = true
     status.value = ''
@@ -132,6 +147,7 @@ export function useAgentReview(id: string) {
     diff,
     kindLabel,
     header,
+    accessHint,
     back,
     close,
     reject,

@@ -75,7 +75,8 @@ const editor = reactive(useEditorSettings())
         >Restore bridge on launch<small
           >Off by default. Choose Update access or Enable bridge to save this
           setting. Restores the same notebook access and proposal permission
-          after restart, but not connections or pending proposals.</small
+          after restart, but not connections. Pending note proposals are kept
+          either way until you review them or disable the bridge.</small
         ></span
       >
     </label>

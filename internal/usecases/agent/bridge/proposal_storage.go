@@ -20,21 +20,16 @@ func (s *Service) restorePendingLocked() {
 	if s.proposalStore == nil {
 		return
 	}
-	links := map[string]*Proposal{}
-	for id, proposal := range s.pending {
-		if proposal.Link != nil {
-			links[id] = proposal
-		}
-	}
-	s.pending = links
 	data, err := s.proposalStore.Load()
 	if errors.Is(err, os.ErrNotExist) {
+		s.proposalsLoaded = true
 		return
 	}
 	if err != nil {
 		reportProposalStorageError("load", err)
 		return
 	}
+	s.proposalsLoaded = true
 	var proposals []Proposal
 	if err := json.Unmarshal(data, &proposals); err != nil {
 		clearProposalStore(s.proposalStore)
@@ -77,6 +72,12 @@ func (s *Service) persistPendingLocked() {
 	if s.proposalStore == nil {
 		return
 	}
+	if !s.proposalsLoaded {
+		s.restorePendingLocked()
+		if !s.proposalsLoaded {
+			return
+		}
+	}
 	proposals := make([]Proposal, 0, len(s.pending))
 	for _, proposal := range s.pending {
 		if proposal.Link == nil && validStoredProposal(*proposal) {
@@ -102,6 +103,7 @@ func (s *Service) persistPendingLocked() {
 func (s *Service) clearPendingLocked() {
 	s.pending = map[string]*Proposal{}
 	if s.proposalStore != nil {
+		s.proposalsLoaded = true
 		clearProposalStore(s.proposalStore)
 	}
 }

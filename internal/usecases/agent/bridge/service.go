@@ -41,6 +41,7 @@ type Service struct {
 	lastProposalSound   time.Time
 	settings            SettingsStore
 	proposalStore       ProposalStore
+	proposalsLoaded     bool
 	socketPath          string
 	settingsValue       Settings
 	scope               map[string]bool
@@ -116,6 +117,7 @@ func (s *Service) SetProposalStore(store ProposalStore) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.proposalStore = store
+	s.proposalsLoaded = false
 	s.restorePendingLocked()
 }
 

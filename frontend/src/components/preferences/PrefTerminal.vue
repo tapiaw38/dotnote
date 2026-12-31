@@ -4,6 +4,12 @@ import { useTerminal } from '../../composables/useTerminal'
 
 const { enabled, busy, load, configure } = useTerminal()
 onMounted(load)
+
+async function toggle(event: Event) {
+  const checkbox = event.target as HTMLInputElement
+  await configure(checkbox.checked)
+  checkbox.checked = enabled.value
+}
 </script>
 
 <template>
@@ -20,7 +26,7 @@ onMounted(load)
         type="checkbox"
         :checked="enabled"
         :disabled="busy"
-        @change="configure(($event.target as HTMLInputElement).checked)"
+        @change="toggle"
       />
       <span>Enable terminal commands</span>
     </label>

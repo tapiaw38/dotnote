@@ -46,6 +46,21 @@ func linkedNoteID(link *ast.Link) string {
 	return strings.ToLower(match[1])
 }
 
+func canonicalNoteLink(dest string) string {
+	if len(dest) < 10 || !strings.EqualFold(dest[:8], "dotnote:") {
+		return dest
+	}
+	address, fragment, _ := strings.Cut(dest[8:], "#")
+	short := strings.TrimSuffix(strings.TrimPrefix(address, "//"), "/")
+	if short == address || !validLink(dest) {
+		return dest
+	}
+	if fragment != "" {
+		fragment = "#" + fragment
+	}
+	return "dotnote:" + short + fragment
+}
+
 func lineAround(source []byte, position int) string {
 	start := bytes.LastIndexByte(source[:position], '\n') + 1
 	end := len(source)

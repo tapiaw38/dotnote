@@ -57,8 +57,10 @@ func (u *editorUsecase) Get(ctx context.Context, input EditorInput) (*EditorOutp
 
 func (u *editorUsecase) Set(ctx context.Context, input EditorInput) (*EditorOutput, apperrors.ApplicationError) {
 	app := u.contextFactory()
-	if err := app.Integrations.CodeEditor.Validate(input.Settings); err != nil {
-		return nil, apperrors.NewApplicationError(mappings.CodeLinkEditorInvalidError, err)
+	if input.Settings.Editor != "" {
+		if err := app.Integrations.CodeEditor.Validate(input.Settings); err != nil {
+			return nil, apperrors.NewApplicationError(mappings.CodeLinkEditorInvalidError, err)
+		}
 	}
 	encoded, err := profilefiles.EncodeCodeEditor(input.Settings)
 	if err != nil {

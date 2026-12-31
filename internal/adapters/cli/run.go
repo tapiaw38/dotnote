@@ -3,7 +3,6 @@ package cli
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -56,13 +55,8 @@ func Run(ctx context.Context, args []string, stdin, stdout, stderr *os.File) int
 	if err == nil || brokenPipe(err) {
 		return 0
 	}
-	var failure commandError
-	if errors.As(err, &failure) {
-		fmt.Fprintln(stderr, safeOutput(failure.message))
-		return failure.code
-	}
 	fmt.Fprintln(stderr, safeOutput(err.Error()))
-	return 1
+	return ExitCode(err)
 }
 
 func (r runner) execute(ctx context.Context, args arguments) error {

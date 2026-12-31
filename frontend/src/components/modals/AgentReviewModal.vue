@@ -15,6 +15,7 @@ const {
   diff,
   kindLabel,
   header,
+  accessHint,
   back,
   close,
   reject,
@@ -50,6 +51,9 @@ const {
         </p>
       </template>
       <TextDiff v-else-if="diff" :sections="diff" />
+      <p v-if="accessHint" id="agentAccessHint" class="dialog-hint">
+        {{ accessHint }}
+      </p>
       <div class="workspace-row">
         <div></div>
         <div class="workspace-actions">
@@ -64,7 +68,8 @@ const {
           <button
             type="button"
             class="primary"
-            :disabled="applying || finished"
+            :disabled="applying || finished || !!accessHint"
+            :aria-describedby="accessHint ? 'agentAccessHint' : undefined"
             @click="accept"
           >
             {{

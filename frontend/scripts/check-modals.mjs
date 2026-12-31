@@ -46,7 +46,7 @@ window.noteCalls=[];
 let terminalEnabled=false;
 window.go=new Proxy({},{get:(_,ns)=>new Proxy({},{get:(_,api)=>new Proxy({},{get:(_,m)=>async(...args)=>{
   if(api==='TerminalAPI'&&m==='State') return {data:{enabled:terminalEnabled}};
-  if(api==='TerminalAPI'&&m==='Configure') { terminalEnabled=args[0].enabled; return {data:{enabled:terminalEnabled}}; }
+  if(api==='TerminalAPI'&&m==='Configure') { if(window.rejectTerminal) throw JSON.stringify({code:'terminal:configure:internal',message:'Could not save the setting.'}); terminalEnabled=args[0].enabled; return {data:{enabled:terminalEnabled}}; }
   if(api==='CodeLinksAPI'&&m==='GetEditor') return {data:{settings:{editor:'code',terminal:'',command:''},editors:['code'],terminals:[]}};
   if(api==='LibraryAPI') window.noteCalls.push({method:m,args});
   if(m==='SaveNoteEdit') return new Promise(()=>{});
@@ -1082,6 +1082,15 @@ async function main() {
       report(await terminalCheck.isChecked(), `[${theme}] terminal commands can be enabled`)
       await terminalCheck.uncheck()
       report(!(await terminalCheck.isChecked()), `[${theme}] terminal commands can be disabled`)
+      await page.evaluate(() => (window.rejectTerminal = true))
+      await terminalCheck.click()
+      await page.waitForFunction(async () => (await import('/src/stores/uiStore.ts')).useUiStore().error === 'Could not save the setting.')
+      await page.waitForTimeout(50)
+      report(!(await terminalCheck.isChecked()), `[${theme}] a failed save leaves the terminal setting as stored`)
+      await page.evaluate(async () => {
+        window.rejectTerminal = false
+        ;(await import('/src/stores/uiStore.ts')).useUiStore().error = ''
+      })
       await terminalCheck.check()
       await page.evaluate(async () =>
         (await import('/src/stores/modalStore.ts')).useModalStore().close(),

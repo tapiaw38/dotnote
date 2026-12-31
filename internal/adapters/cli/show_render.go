@@ -52,10 +52,19 @@ func renderBlocks(out *strings.Builder, parent ast.Node, source []byte, width in
 			out.WriteString("----\n\n")
 		case *ast.Blockquote:
 			var inner strings.Builder
+			if title := markdown.AlertTitle(node); title != "" {
+				inner.WriteString(style.apply("1", title) + "\n")
+			}
 			renderBlocks(&inner, node, source, width-2, style, link)
 			for _, line := range strings.Split(strings.TrimRight(inner.String(), "\n"), "\n") {
 				out.WriteString("> " + line + "\n")
 			}
+			out.WriteByte('\n')
+		case *extast.Footnote:
+			prefix := footnoteLabel(value.Index) + " "
+			var inner strings.Builder
+			renderBlocks(&inner, node, source, width-len(prefix), style, link)
+			writeIndented(out, prefix, inner.String())
 			out.WriteByte('\n')
 		case *ast.HTMLBlock:
 			renderCode(out, node, source, style)
@@ -87,15 +96,16 @@ func renderList(out *strings.Builder, list *ast.List, source []byte, width int, 
 		}
 		var inner strings.Builder
 		renderBlocks(&inner, item, source, width-len(prefix), style, link)
-		lines := strings.Split(strings.TrimSpace(inner.String()), "\n")
-		for i, line := range lines {
-			if i == 0 {
-				out.WriteString(prefix)
-			} else {
-				out.WriteString(strings.Repeat(" ", len(prefix)))
-			}
-			out.WriteString(line + "\n")
-		}
+		writeIndented(out, prefix, inner.String())
 	}
 	out.WriteByte('\n')
+}
+
+func writeIndented(out *strings.Builder, prefix, content string) {
+	for i, line := range strings.Split(strings.TrimSpace(content), "\n") {
+		if i > 0 {
+			prefix = strings.Repeat(" ", len(prefix))
+		}
+		out.WriteString(prefix + line + "\n")
+	}
 }

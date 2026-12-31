@@ -34,6 +34,10 @@ Tests create symlinks through `fsutiltest.Symlink`. It skips the test only when 
 - System-wide shortcuts use `RegisterHotKey` on Windows and the XDG portal on Linux. The Windows defaults are `<Ctrl><Alt>d` and `<Ctrl><Alt>n`, because Windows reserves most combinations with its own key.
 - The Windows build has no console. `dotnote --version` attaches to the terminal that launched it; PowerShell does not wait for it unless the output is piped or assigned.
 
+## Linux launcher
+
+`install.sh` writes the launcher under `XDG_DATA_HOME`, or `~/.local/share` when it is unset. Releases up to 0.6.5 always used `~/.local/share`. When both differ, the installer removes the old launcher only if the whole file is identical to one it writes for this installation. An edited launcher is kept and reported, one that belongs to another program is left alone, and icons are never removed because the file does not say who owns them. A launcher under a previous `XDG_DATA_HOME` cannot be found and has to be removed by hand.
+
 ## External-link manual verification
 
 No real terminal, editor or Wayland focus checks were performed for this change. The launcher and `xdg-open` were exercised only with temporary data directories and a fake executable. The terminal's linked short IDs are not implemented yet.

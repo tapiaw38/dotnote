@@ -24,6 +24,7 @@ func (rejectingEditor) Terminals() []string { return nil }
 func (rejectingEditor) Validate(domain.CodeEditorSettings) error {
 	return codeeditor.ErrEditorConfiguration
 }
+func (rejectingEditor) ValidateFolder(string) error { return codeeditor.ErrCodeFileUnavailable }
 func (rejectingEditor) Resolve(string, bool, domain.CodeLink) (*codeeditor.ResolvedFile, error) {
 	return nil, nil
 }
@@ -59,11 +60,21 @@ func TestSetSavesValidEditorSettings(t *testing.T) {
 	require.Equal(t, "code", output.Data.Settings.Editor)
 }
 
+func TestSetClearsTheEditorAndKeepsTheOtherChoices(t *testing.T) {
+	profile := mocks.NewMockRepository(gomock.NewController(t))
+	profile.EXPECT().Write("code-editor.json", []byte(`{"editor":"","terminal":"kitty","command":"zed {file}"}`)).Return(nil)
+	factory := appcontext.NewFactory(&repositories.Repositories{Profile: profile}, &integrations.Integrations{CodeEditor: rejectingEditor{}}, appcontext.Config{})
+	output, err := codelinks.NewEditorUsecase(factory).Set(context.Background(), codelinks.EditorInput{Settings: domain.CodeEditorSettings{Terminal: "kitty", Command: "zed {file}"}})
+	require.NoError(t, err)
+	require.Empty(t, output.Data.Settings.Editor)
+}
+
 type acceptingEditor struct{}
 
 func (acceptingEditor) Editors() []string                        { return []string{"code"} }
 func (acceptingEditor) Terminals() []string                      { return nil }
 func (acceptingEditor) Validate(domain.CodeEditorSettings) error { return nil }
+func (acceptingEditor) ValidateFolder(string) error              { return nil }
 func (acceptingEditor) Resolve(string, bool, domain.CodeLink) (*codeeditor.ResolvedFile, error) {
 	return nil, errors.New("unused")
 }

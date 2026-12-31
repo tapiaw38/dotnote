@@ -7,6 +7,14 @@ import (
 )
 
 func wrapText(value string, width int) string {
+	lines := strings.Split(value, hardBreak)
+	for i, line := range lines {
+		lines[i] = wrapLine(line, width)
+	}
+	return strings.Join(lines, "\n")
+}
+
+func wrapLine(value string, width int) string {
 	if width < 1 {
 		width = 80
 	}

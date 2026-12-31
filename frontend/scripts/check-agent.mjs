@@ -194,6 +194,38 @@ try {
   assert.deepEqual((await called('AgentAPI.Approve')).map((call) => call.args), [[{ id: 'p1' }], [{ id: 'book-proposal' }]])
   console.log('PASS notebook proposals show sharing and linked-folder warnings')
 
+  const access = (patch) =>
+    page.evaluate((patch) => {
+      for (const listener of window.listeners['agent:state']) listener({ ...window.answers['AgentAPI.Get'], ...patch })
+    }, patch)
+  const hint = dialog.locator('#agentAccessHint')
+  for (const [kind, label] of [['create', 'Accept change'], ['notebook', 'Create notebook']]) {
+    await access({ enabled: false, writes: false, books: [] })
+    await page.evaluate(async (kind) => {
+      window.calls = []
+      window.answers['AgentAPI.Review'] = { id: 'waiting', notebookId: 'b', title: 'Saved', kind, name: 'Claude', sessionId: 's', createdAt: 1, before: '', after: 'text' }
+      ;(await import('/src/stores/modalStore.ts')).useModalStore().open({ kind: 'agentReview', proposalId: 'waiting' })
+    }, kind)
+    const accept = dialog.getByRole('button', { name: label, exact: true })
+    await hint.getByText('Agent access is off').waitFor()
+    assert.match(await hint.innerText(), /Preferences → Integrations → Agent bridge, select “Book”, allow proposals and choose Enable bridge/)
+    assert.equal(await accept.isDisabled(), true)
+    assert.equal(await accept.getAttribute('aria-describedby'), 'agentAccessHint')
+    assert.equal(await dialog.getByRole('button', { name: 'Reject', exact: true }).isEnabled(), true)
+    await access({ writes: false })
+    await hint.getByText('Agent proposals are not allowed').waitFor()
+    await access({ books: ['other'] })
+    await hint.getByText('This notebook is not shared with agents').waitFor()
+    assert.equal(await accept.isDisabled(), true)
+    await access({})
+    await hint.waitFor({ state: 'detached' })
+    assert.equal(await accept.isEnabled(), true)
+    assert.deepEqual([...(await called('AgentAPI.Accept')), ...(await called('AgentAPI.Approve'))], [])
+    await page.locator('#closeWorkspace').click()
+    await dialog.waitFor({ state: 'detached' })
+  }
+  console.log('PASS restored proposals explain how to enable access before accepting')
+
   const change = (body, extra) =>
     page.evaluate(
       ({ body, extra }) => {

@@ -88,6 +88,10 @@ func fields(value domain.Note) library.NoteFields {
 		published := library.PublishedFields(*data.Published)
 		result.Published = &published
 	}
+	if data.Origin != nil {
+		origin := library.NoteOriginFields(*data.Origin)
+		result.Origin = &origin
+	}
 	for _, revision := range data.Revisions {
 		result.Revisions = append(result.Revisions, library.RevisionFields(revision))
 	}

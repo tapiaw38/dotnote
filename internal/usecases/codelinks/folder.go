@@ -25,7 +25,9 @@ type (
 		Data FolderOutputData `json:"data"`
 	}
 	FolderOutputData struct {
-		Folder string `json:"folder"`
+		Folder    string `json:"folder"`
+		Linked    bool   `json:"linked"`
+		Inherited bool   `json:"inherited"`
 	}
 )
 
@@ -59,6 +61,9 @@ func (u *folderUsecase) execute(ctx context.Context, input FolderInput, save boo
 		return nil, apperrors.NewApplicationError(mappings.CodeLinkFolderReadError, err)
 	}
 	if save {
+		if input.Folder != "" && app.Integrations.CodeEditor.ValidateFolder(input.Folder) != nil {
+			return nil, apperrors.NewApplicationError(mappings.CodeLinkFolderInvalidError, nil)
+		}
 		folders.Set(input.NotebookID, input.Folder)
 		encoded, encodeErr := profilefiles.EncodeCodeFolders(folders)
 		if encodeErr != nil {
@@ -72,5 +77,10 @@ func (u *folderUsecase) execute(ctx context.Context, input FolderInput, save boo
 	if app.FolderSync != nil {
 		linked = app.FolderSync.Status()
 	}
-	return &FolderOutput{Data: FolderOutputData{Folder: folders.ForNotebook(library, input.NotebookID, linked)}}, nil
+	selection := folders.SelectForNotebook(library, input.NotebookID, linked)
+	return &FolderOutput{Data: FolderOutputData{
+		Folder:    selection.Path,
+		Linked:    selection.Linked,
+		Inherited: selection.Path != "" && selection.NotebookID != input.NotebookID,
+	}}, nil
 }

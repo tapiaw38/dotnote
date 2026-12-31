@@ -13,6 +13,7 @@ type Launcher interface {
 	Editors() []string
 	Terminals() []string
 	Validate(domain.CodeEditorSettings) error
+	ValidateFolder(string) error
 	Resolve(string, bool, domain.CodeLink) (*ResolvedFile, error)
 	Open(domain.CodeEditorSettings, *ResolvedFile, int) error
 }

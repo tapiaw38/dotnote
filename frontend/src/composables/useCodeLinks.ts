@@ -18,12 +18,12 @@ export function useCodeLinks() {
       attempt(() => store.setEditor(settings)),
     getFolder: (notebookId: string) =>
       attempt(() => store.getFolder(notebookId)),
-    setFolder: (notebookId: string, folder: string) =>
-      attempt(() => store.setFolder(notebookId, folder)),
+    clearFolder: (notebookId: string) =>
+      attempt(() => store.setFolder(notebookId, '')),
     chooseFolder: (notebookId: string) =>
       attempt(async () => {
         const folder = await dialogService.folder()
-        return folder ? store.setFolder(notebookId, folder) : ''
+        return folder ? store.setFolder(notebookId, folder) : null
       }),
     open: (notebookId: string, path: string, line: number) =>
       attempt(() => store.open(notebookId, path, line)),

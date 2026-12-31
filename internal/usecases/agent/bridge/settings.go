@@ -132,7 +132,6 @@ func (s *Service) revokeLocked() {
 	s.scope = map[string]bool{}
 	s.writes = false
 	s.disconnectLocked()
-	s.pending = map[string]*Proposal{}
 }
 
 func (s *Service) enabledLocked() bool { return len(s.scope) > 0 }

@@ -34,8 +34,11 @@ func ExtractOpen(args []string) (OpenArguments, bool, error) {
 			result.Reference = args[i]
 			return extractOpenTail(args[i+1:], result)
 		case len(args[i]) >= len("dotnote:") && strings.EqualFold(args[i][:len("dotnote:")], "dotnote:"):
+			if i+1 < len(args) {
+				return OpenArguments{}, true, errors.New("A dotnote: address must be the last argument.")
+			}
 			result.Reference = args[i]
-			return extractOpenTail(args[i+1:], result)
+			return result, true, nil
 		default:
 			return OpenArguments{}, false, nil
 		}
@@ -52,6 +55,14 @@ func extractOpenTail(args []string, result OpenArguments) (OpenArguments, bool, 
 		i++
 	}
 	return result, true, nil
+}
+
+func ExitCode(err error) int {
+	var failure commandError
+	if errors.As(err, &failure) {
+		return failure.code
+	}
+	return 1
 }
 
 func ResolveOpen(ctx context.Context, profile config.Profile, reference string) (string, error) {

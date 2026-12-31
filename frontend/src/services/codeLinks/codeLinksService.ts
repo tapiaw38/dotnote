@@ -9,6 +9,7 @@ import { wailsadapter } from '../../../wailsjs/go/models'
 import type {
   CodeEditorOptions,
   CodeEditorSettings,
+  CodeFolder,
 } from '../../types/codeLinks'
 
 function toEditorOptions(
@@ -25,6 +26,16 @@ function toEditorOptions(
   }
 }
 
+function toCodeFolder(
+  value: Awaited<ReturnType<typeof GetFolder>>['data'],
+): CodeFolder {
+  return {
+    folder: value?.folder ?? '',
+    linked: value?.linked ?? false,
+    inherited: value?.inherited ?? false,
+  }
+}
+
 export const codeLinksService = {
   getEditor: async (): Promise<CodeEditorOptions> =>
     toEditorOptions((await GetEditor()).data),
@@ -33,10 +44,10 @@ export const codeLinksService = {
       (await SetEditor(wailsadapter.CodeEditorRequest.createFrom(settings)))
         .data,
     ),
-  getFolder: async (notebookId: string): Promise<string> =>
-    (await GetFolder({ notebookId, folder: '' })).data?.folder ?? '',
-  setFolder: async (notebookId: string, folder: string): Promise<string> =>
-    (await SetFolder({ notebookId, folder })).data?.folder ?? '',
+  getFolder: async (notebookId: string): Promise<CodeFolder> =>
+    toCodeFolder((await GetFolder({ notebookId, folder: '' })).data),
+  setFolder: async (notebookId: string, folder: string): Promise<CodeFolder> =>
+    toCodeFolder((await SetFolder({ notebookId, folder })).data),
   open: (notebookId: string, path: string, line: number): Promise<void> =>
     OpenCode({ notebookId, path, line }),
 }

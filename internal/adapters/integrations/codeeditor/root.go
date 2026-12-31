@@ -5,6 +5,12 @@ import (
 	"path/filepath"
 )
 
+func (launcher) ValidateFolder(folder string) error {
+	home, _ := os.UserHomeDir()
+	_, err := CodeFolderRoot(folder, false, home)
+	return err
+}
+
 func CodeRoot(folder, home string) (string, error) {
 	return CodeFolderRoot(folder, true, home)
 }

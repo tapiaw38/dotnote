@@ -14,7 +14,7 @@ import (
 
 var (
 	assetID    = regexp.MustCompile(`^[a-f0-9]{64}\.[a-z0-9]{1,10}$`)
-	noteLink   = regexp.MustCompile(`(?i)^dotnote:([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?:#([\p{L}\p{N}_-]+))?$`)
+	noteLink   = regexp.MustCompile(`(?i)^dotnote:(?://)?([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})/?(?:#([\p{L}\p{N}_-]+))?$`)
 	badProto   = regexp.MustCompile(`(?i)^(vbscript|javascript|file|data):`)
 	goodData   = regexp.MustCompile(`(?i)^data:image/(gif|png|jpeg|webp);`)
 	rasterExts = map[string]bool{"png": true, "jpg": true, "gif": true, "webp": true}
@@ -81,7 +81,7 @@ func punycodeHost(dest string) string {
 }
 
 func normalizeLink(dest string) string {
-	dest = punycodeHost(dest)
+	dest = canonicalNoteLink(punycodeHost(dest))
 	var b strings.Builder
 	for i := 0; i < len(dest); i++ {
 		c := dest[i]
