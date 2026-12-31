@@ -107,6 +107,9 @@ func restoreNotes(lib *domain.Library, previous []NoteFields) {
 	for _, fields := range previous {
 		prior := fields.toDomain()
 		if existing := lib.NoteByID(prior.ID); existing != nil {
+			if prior.Origin == nil {
+				prior.Origin = existing.Origin
+			}
 			*existing = prior
 			continue
 		}

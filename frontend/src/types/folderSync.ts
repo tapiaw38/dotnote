@@ -5,6 +5,7 @@ export type FolderBinding = {
   lastError: string
   only: string[]
   state: 'active' | 'paused' | 'error'
+  branch: string
   missing: { noteId: string; path: string }[]
 }
 

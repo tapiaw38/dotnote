@@ -16,6 +16,8 @@
 - Every read-modify-write goes through `Repository.UpdateLibrary` or `UpdateNoteText`, which serialize writers.
 - Activity is recorded per note and day. The persisted day and note IDs stop a restart from counting an edit twice.
 - A note saved from the editor is merged field by field against the text the editor started from. A field changed on both sides leaves the note alone and keeps the edit in a conflicted copy, which never reaches a linked folder until it is moved to another notebook, by the user or by an agent with Direct write.
+- Agent origin is stored only in the canonical note JSON. User-created duplicates, imported notes and conflicted copies do not inherit it. Restoring an older revision retains the current origin, and undoing a bulk action restores the origin each note had. Folder synchronization preserves origin when it updates an existing note; a newly imported file has no origin. Backups preserve origin with the canonical note. Markdown, HTML and PDF exports and published Gists omit it.
+- Pending note proposals are kept in `agent-proposals.json`. Only disabling agent access or resolving a proposal removes one. Suspending access after a socket failure keeps them in memory and on disk. If the file cannot be read, it is not written either: the next change retries the read and merges both sets. A proposal is accepted only while access is on, proposals are allowed and its notebook is shared; a restart does not extend those permissions.
 
 ## The open library file
 
@@ -36,7 +38,7 @@ On Linux the SQLite locks are POSIX locks, which belong to the process and not t
 
 ## Linked folders
 
-- A linked folder is compared against the last common version of each file. A differing file is only replaced when it still holds what Dotnote last wrote.
+- A linked folder is compared against the last common version of each file. A differing file is only replaced when it still holds what Dotnote last wrote. The existing two-second folder poll reads Git metadata directly through `datasources/gitrepo`; it publishes the branch (or a short detached commit) with folder-sync status only when that status changes. Paused and non-repository links have no branch, and the local folder path is never used as branch display data.
 - Without a shared baseline neither side replaces the other. Files that are missing wait: nothing is written and their path is not given to another note.
 - A folder can vanish for a moment during a checkout, so a link pauses only after it is missed twice.
 - A note stays with the file it is synchronized with, because its title cannot always reproduce that name.

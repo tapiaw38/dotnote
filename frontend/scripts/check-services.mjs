@@ -24,7 +24,7 @@ function chromePath() {
 
 const stub = `
 const wrapped=['LoadLibrary','SearchNotes','ListTemplates','GetWorkspaceSettings','GetOnboarding','GetUIState','Status','Get:AgentAPI'];
-window.go=new Proxy({},{get:()=>new Proxy({},{get:(_,api)=>new Proxy({},{get:(_,m)=>async()=>wrapped.includes(m)||wrapped.includes(m+':'+api)?{data:null}:null})})});
+window.go=new Proxy({},{get:()=>new Proxy({},{get:(_,api)=>new Proxy({},{get:(_,m)=>async(...args)=>(window.requests??=[]).push([m,args])&&wrapped.includes(m)||wrapped.includes(m+':'+api)?{data:null}:null})})});
 window.runtime=new Proxy({},{get:()=>()=>{}});
 `
 
@@ -38,6 +38,10 @@ async () => {
   const found = await lib.search({ notebookId: null, search: '', tag: '', status: '', pinnedOnly: false, order: 'updated-desc' })
   check('library.search null → no ids and no terms', found.ids.length === 0 && found.terms.length === 0)
   check('library.backlinks null → []', Array.isArray(await lib.backlinks('n')))
+  const origin = { client: 'Codex', project: 'api', branch: 'main', commit: 'abcdef0', at: 42 }
+  await lib.bulkRestore([{ id: 'n', notebookId: null, title: 'N', body: '', tags: [], status: 'Active', updatedAt: 1, origin }])
+  const restored = window.requests.findLast(([method]) => method === 'BulkRestore')[1][0].notes[0]
+  check('library.bulkRestore keeps the agent origin', JSON.stringify(restored.origin) === JSON.stringify(origin))
   check('library.listTemplates null → []', Array.isArray(await lib.listTemplates()))
   const agent = await (await import('/src/services/agent/agentService.ts')).agentService.state()
   check('agent.state null → empty lists', [agent.books, agent.clients, agent.pending, agent.activity].every(Array.isArray))

@@ -6,6 +6,7 @@ export type NotebookTreeProps = {
   activeId: string | null
   filtering: boolean
   paused: Set<string>
+  branches: Map<string, string>
 }
 
 export type NotebookTreeEmits = {

@@ -8,6 +8,7 @@ import (
 	"dotnote/internal/adapters/integrations"
 	"dotnote/internal/adapters/integrations/github"
 	"dotnote/internal/adapters/integrations/keyring"
+	"dotnote/internal/domain"
 	"dotnote/internal/platform/appcontext"
 	"dotnote/internal/usecases/library"
 	"encoding/json"
@@ -128,6 +129,11 @@ func TestPublishUpdateUnpublishAndTokenStaysLocal(t *testing.T) {
 	lib := librarytest.New(store)
 	loaded, _ := lib.LoadLibrary()
 	note := loaded.Notes[0]
+	note.Origin = &domain.NoteOrigin{Client: "origin-agent-marker", Project: "origin-project-marker", Branch: "origin-branch-marker", Commit: "origin-commit-marker", At: 42}
+	loaded.Notes[0] = note
+	if err := store.SaveLibrary(context.Background(), loaded); err != nil {
+		t.Fatal(err)
+	}
 	secrets := &memSecrets{values: map[string]string{}}
 	svc := newPublisher(store, secrets, github.NewClient(server.Client(), server.URL))
 	if svc.State().Configured {
@@ -174,6 +180,15 @@ func TestPublishUpdateUnpublishAndTokenStaysLocal(t *testing.T) {
 	defer mu.Unlock()
 	if strings.Join(methods, "|") != "POST /gists|PATCH /gists/gist123|DELETE /gists/gist123" {
 		t.Fatalf("methods = %v", methods)
+	}
+	encodedBodies, err := json.Marshal(bodies)
+	if err != nil {
+		t.Fatalf("gist payload: %s, %v", encodedBodies, err)
+	}
+	for _, marker := range []string{"origin-agent-marker", "origin-project-marker", "origin-branch-marker", "origin-commit-marker"} {
+		if strings.Contains(string(encodedBodies), marker) {
+			t.Fatalf("gist exposed %q: %s", marker, encodedBodies)
+		}
 	}
 	for _, value := range auth {
 		if value != "Bearer "+token {

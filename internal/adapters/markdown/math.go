@@ -21,6 +21,8 @@ func (n *mathInline) Kind() ast.NodeKind { return kindMathInline }
 
 func (n *mathInline) Dump(s []byte, l int) { ast.DumpHelper(n, s, l, nil, nil) }
 
+func (n *mathInline) TerminalText() string { return "$" + n.value + "$" }
+
 type mathBlock struct {
 	ast.BaseBlock
 	value  string
@@ -33,6 +35,8 @@ var kindMathBlock = ast.NewNodeKind("DotnoteMathBlock")
 func (n *mathBlock) Kind() ast.NodeKind { return kindMathBlock }
 
 func (n *mathBlock) Dump(s []byte, l int) { ast.DumpHelper(n, s, l, nil, nil) }
+
+func (n *mathBlock) TerminalText() string { return "$$\n" + n.value + "\n$$" }
 
 type mathBlockParser struct{}
 

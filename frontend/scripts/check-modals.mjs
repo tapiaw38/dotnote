@@ -43,7 +43,11 @@ const lib={
  templates:Array.from({length:8},(_,i)=>({id:'t'+i,title:'Custom template '+i,body:'# T'+i+'\\n\\nbody'}))};
 const catalog=Array.from({length:24},(_,i)=>({id:'c'+i,title:'Built-in '+i,body:'# Heading\\n\\ntext',category:'Cat '+(i%3)}));
 window.noteCalls=[];
+let terminalEnabled=false;
 window.go=new Proxy({},{get:(_,ns)=>new Proxy({},{get:(_,api)=>new Proxy({},{get:(_,m)=>async(...args)=>{
+  if(api==='TerminalAPI'&&m==='State') return {data:{enabled:terminalEnabled}};
+  if(api==='TerminalAPI'&&m==='Configure') { if(window.rejectTerminal) throw JSON.stringify({code:'terminal:configure:internal',message:'Could not save the setting.'}); terminalEnabled=args[0].enabled; return {data:{enabled:terminalEnabled}}; }
+  if(api==='CodeLinksAPI'&&m==='GetEditor') return {data:{settings:{editor:'code',terminal:'',command:''},editors:['code'],terminals:[]}};
   if(api==='LibraryAPI') window.noteCalls.push({method:m,args});
   if(m==='SaveNoteEdit') return new Promise(()=>{});
   if(m==='CreateNote') return {data:args[0]};
@@ -1070,6 +1074,39 @@ async function main() {
         )
         await page.waitForTimeout(100)
       }
+
+      await open(page, ['terminal', { kind: 'preferences', tab: 'integrations' }])
+      const terminalCheck = page.locator('#terminalEnabled')
+      report(!(await terminalCheck.isChecked()), `[${theme}] terminal commands start disabled`)
+      await terminalCheck.check()
+      report(await terminalCheck.isChecked(), `[${theme}] terminal commands can be enabled`)
+      await terminalCheck.uncheck()
+      report(!(await terminalCheck.isChecked()), `[${theme}] terminal commands can be disabled`)
+      await page.evaluate(() => (window.rejectTerminal = true))
+      await terminalCheck.click()
+      await page.waitForFunction(async () => (await import('/src/stores/uiStore.ts')).useUiStore().error === 'Could not save the setting.')
+      await page.waitForTimeout(50)
+      report(!(await terminalCheck.isChecked()), `[${theme}] a failed save leaves the terminal setting as stored`)
+      await page.evaluate(async () => {
+        window.rejectTerminal = false
+        ;(await import('/src/stores/uiStore.ts')).useUiStore().error = ''
+      })
+      await terminalCheck.check()
+      await page.evaluate(async () =>
+        (await import('/src/stores/modalStore.ts')).useModalStore().close(),
+      )
+      await open(page, ['codeEditor', { kind: 'preferences', tab: 'editor' }])
+      await page.locator('#codeLinkEditor').waitFor()
+      report(await page.locator('#codeLinkEditor').isVisible(), `[${theme}] code editor preferences coexist with terminal commands`)
+      await page.evaluate(async () =>
+        (await import('/src/stores/modalStore.ts')).useModalStore().close(),
+      )
+      await open(page, ['terminalAgain', { kind: 'preferences', tab: 'integrations' }])
+      report(await page.locator('#terminalEnabled').isChecked(), `[${theme}] terminal setting survives visiting code editor preferences`)
+      await page.locator('#terminalEnabled').uncheck()
+      await page.evaluate(async () =>
+        (await import('/src/stores/modalStore.ts')).useModalStore().close(),
+      )
 
       for (const [profile, keys, newNote] of [
         ['free', 'Ctrl+Shift+A', 'Ctrl+N'],

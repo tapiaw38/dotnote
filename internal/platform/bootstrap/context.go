@@ -12,16 +12,19 @@ import (
 	"dotnote/internal/adapters/datasources/backupfiles"
 	"dotnote/internal/adapters/datasources/documentfiles"
 	foldersyncstore "dotnote/internal/adapters/datasources/foldersync"
+	"dotnote/internal/adapters/datasources/gitrepo"
 	"dotnote/internal/adapters/datasources/localapisettings"
 	"dotnote/internal/adapters/datasources/markdownio"
 	"dotnote/internal/adapters/datasources/profilefiles"
 	"dotnote/internal/adapters/datasources/repositories"
 	libraryrepo "dotnote/internal/adapters/datasources/repositories/library"
 	"dotnote/internal/adapters/datasources/templates"
+	"dotnote/internal/adapters/datasources/terminalsettings"
 	"dotnote/internal/adapters/globalshortcuts"
 	"dotnote/internal/adapters/httpapi"
 	"dotnote/internal/adapters/integrations"
 	"dotnote/internal/adapters/integrations/aiprovider"
+	"dotnote/internal/adapters/integrations/codeeditor"
 	"dotnote/internal/adapters/integrations/github"
 	"dotnote/internal/adapters/integrations/indexstatus"
 	keyringstore "dotnote/internal/adapters/integrations/keyring"
@@ -61,6 +64,7 @@ func build(profile config.Profile, library libraryrepo.Repository) *Context {
 		Exporter:    markdownio.NewExporter(attachmentsRepo.New(profile.Dir)),
 		LocalAPI:    localapisettings.New(profile.Dir),
 		Templates:   templates.NewRepository(),
+		Terminal:    terminalsettings.New(profile.Dir),
 	}
 	localAPI := httpapi.NewServer()
 	shortcutsService := globalshortcuts.New(profile.Dir)
@@ -74,8 +78,9 @@ func build(profile config.Profile, library libraryrepo.Repository) *Context {
 		Web:             webpage.NewClient(webpage.Options{}),
 		Renderer:        markdown.New(),
 		Shortcuts:       shortcutsService,
+		CodeEditor:      codeeditor.New(),
 	}
-	folderSyncService := engine.New(library, markdownio.NewScanner(), foldersyncstore.New(profile.Dir))
+	folderSyncService := engine.New(library, markdownio.NewScanner(), foldersyncstore.New(profile.Dir), gitrepo.Reader{})
 	agentBridge := bridge.New(bridge.NewLibrary(library), agentsettings.New(profile.Dir), agentunix.SocketPath(profile.Dir))
 	agentSocket := agentunix.New(profile.Dir)
 	clients.AgentSocket = agentSocket

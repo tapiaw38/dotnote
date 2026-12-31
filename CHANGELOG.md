@@ -4,6 +4,30 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Added
+
+- Optional Linux terminal commands to list, read, create, append and edit notes, with JSON output and formatted display. They are off by default and grant terminal programs access to all notes.
+- `dotnote ls` supports notebook, repeated tag and status filters, a result limit, and selectable output fields.
+- `dotnote link` prints or copies a note address, `dotnote info` reads note metadata, and `dotnote help` lists commands and usage.
+- `dotnote show` draws simple Mermaid flowcharts as boxes and arrows, with a source fallback for other diagrams.
+- `dotnote edit` syncs writes from the external editor without waiting for it to close.
+- External `dotnote:` note links and `dotnote open` on Linux and Windows, including heading and line targets. The note menu can copy its address.
+- The Agent session template and agent guide provide a structured handoff for closing and resuming work. MCP clients can also request the `close_session` and `resume_session` prompts.
+- Linked-folder status now includes its repository branch, or a short detached commit, from the existing poll. Git is never executed and unchanged status emits no event.
+- The sidebar shows a linked notebook’s branch, clipped when space is limited.
+- Agent-authored notes record their project, branch, commit and client; note search supports `repo:` and `branch:` filters. Dotnote 0.6.5 drops origin metadata if it saves a library containing it.
+- Pending agent note proposals survive restarting Dotnote and are cleared when agent access is disabled. While access is off they can be read and rejected, and the review explains how to enable access before accepting.
+- Click relative code-file links and code block filenames in the preview to open the source in the editor selected in Preferences. Dotnote asks for a project folder when needed and keeps that choice on this device; cancelling does not save it. Preferences shows the project folder of the open note's notebook and can change or clear it.
+- The Dotnote agent guide documents the code block `filename` and `line` format for local code links. A manual test matrix for Cursor, Zed and Neovim is ready in `docs/code-links-manual-test.md`; results are left for the user to record.
+
+### Fixed
+
+- Opening a code link without an editor selected now shows the editor preferences instead of an empty preferences tab.
+- The installer removes the launcher it left in `~/.local/share` when `XDG_DATA_HOME` now points elsewhere, only if the file is exactly the one it wrote.
+- The Linux launcher now loads in GNOME and other GLib desktops when the home folder contains spaces or other reserved characters.
+- `dotnote cat --json` no longer includes agent-origin metadata.
+- Windows now resolves VS Code and Cursor to their native executables when PATH contains only the installers' `.cmd` launchers, without running those scripts.
+
 ## [0.6.5] - 2026-12-29
 
 ### Fixed

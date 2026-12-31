@@ -141,11 +141,19 @@ func (s *Service) proposeToolLocked(call toolCall) (any, error) {
 	if err != nil {
 		return nil, err
 	}
+	if proposal.Kind == "create" || proposal.Kind == "patch" {
+		origin, originErr := requestOrigin(call.client, call.input, s.now().UnixMilli())
+		if originErr != nil {
+			return nil, originErr
+		}
+		proposal.Origin = proposalOrigin(origin)
+	}
 	proposal.ID = uuid.NewString()
 	proposal.Name = call.client.Client.Name
 	proposal.SessionID = call.sessionID
 	proposal.CreatedAt = s.now().UnixMilli()
 	s.pending[proposal.ID] = proposal
+	s.persistPendingLocked()
 	s.proposedLocked()
 	s.recordLocked(call.client.Client.Name, "proposed", proposal.NoteID, call.sessionID)
 	return map[string]any{"proposalId": proposal.ID, "status": "pending", "message": "The user must review and accept this proposal in Dotnote. Nothing was changed."}, nil

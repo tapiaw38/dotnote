@@ -1,5 +1,7 @@
 import { nextTick, type Ref, type UnwrapNestedRefs } from 'vue'
+import { useModalStore } from '../stores/modalStore'
 import { useUiStore } from '../stores/uiStore'
+import { useCodeLinks } from './useCodeLinks'
 import { errorMessage } from '../utils/errors'
 import { parseNoteLink } from '../utils/noteLinks'
 import { saveAttachmentAs } from './useAttachments'
@@ -24,6 +26,8 @@ type Deps = {
 export function usePreviewNavigation(deps: Deps) {
   const { article, vimMode, openFind, library } = deps
   const { linkAt, opensOutside, openExternal } = deps.preview
+  const codeLinks = useCodeLinks()
+  const modal = useModalStore()
   const ui = useUiStore()
   const { revealHeading, revealLines } = useNoteNavigation()
   let previewG = false
@@ -83,7 +87,54 @@ export function usePreviewNavigation(deps: Deps) {
       pane.scrollTop = top
     }
   }
+  async function openCode(path: string, line: number) {
+    const notebookId = library.selectedNote?.notebookId
+    if (!notebookId) {
+      ui.error = 'Move this note to a notebook to open code links.'
+      return
+    }
+    try {
+      await codeLinks.loadEditor()
+      if (!codeLinks.options.value.settings.editor) {
+        modal.open({ kind: 'preferences', tab: 'editor' })
+        return
+      }
+      const { folder } = await codeLinks.getFolder(notebookId)
+      if (!folder && !(await codeLinks.chooseFolder(notebookId))) return
+      await codeLinks.open(notebookId, path, line)
+    } catch {
+      return
+    }
+  }
+
+  function codeTarget(event: MouseEvent) {
+    const target = event.target as Element | null
+    const name = target?.closest<HTMLElement>('.md-code-file')
+    if (name && article.value?.contains(name)) {
+      const pre = name.closest('.md-code')?.querySelector('pre')
+      const path = pre?.dataset.filename
+      if (path) return { path, line: Number(pre?.dataset.line) || 1 }
+    }
+    const link = linkAt(event)
+    const href = link?.getAttribute('href') ?? ''
+    if (!link || !href || /^(?:[a-z][a-z\d+.-]*:|\/|\\|#|\?)/i.test(href))
+      return null
+    const [path, fragment = ''] = href.split('#', 2)
+    const line = fragment.match(/^L(\d+)(?:-L?\d+)?$/i)?.[1]
+    try {
+      return { path: decodeURIComponent(path), line: Number(line) || 1 }
+    } catch {
+      return null
+    }
+  }
+
   async function follow(event: MouseEvent) {
+    const target = codeTarget(event)
+    if (target) {
+      event.preventDefault()
+      await openCode(target.path, target.line)
+      return
+    }
     const link = linkAt(event)
     if (!link) return
     event.preventDefault()

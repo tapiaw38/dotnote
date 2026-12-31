@@ -6,15 +6,12 @@ import { useNoteList } from '../../composables/useNoteList'
 import type { NoteContextModalProps } from './NoteContextModal.types'
 import { computed, onMounted, reactive } from 'vue'
 import { useModalStore } from '../../stores/modalStore'
-import { useUiStore } from '../../stores/uiStore'
-import { errorMessage } from '../../utils/errors'
-import { noteLinkText } from '../../utils/noteLinks'
+import { useNoteCopy } from '../../composables/useNoteCopy'
 import ModalForm from './ModalForm.vue'
 
 const props = defineProps<NoteContextModalProps>()
 const store = reactive({ ...useLibrary(), ...useNoteList() })
 const modal = useModalStore()
-const ui = useUiStore()
 const publishing = reactive(usePublish())
 const { exportNoteHtml, exportNotePdf } = useExport()
 const publishConfigured = computed(() => publishing.configured)
@@ -37,35 +34,7 @@ async function exportPdf() {
   if (note.value) await exportNotePdf(note.value)
 }
 
-async function copyID() {
-  if (!note.value) return
-  try {
-    await navigator.clipboard.writeText(note.value.id)
-    ui.notify('Note ID copied.')
-  } catch (error) {
-    ui.error = errorMessage(error)
-  }
-}
-
-async function copyPublishedLink() {
-  if (!note.value?.published?.url) return
-  try {
-    await navigator.clipboard.writeText(note.value.published.url)
-    ui.notify('Public link copied.')
-  } catch (error) {
-    ui.error = errorMessage(error)
-  }
-}
-
-async function copyLink() {
-  if (!note.value) return
-  try {
-    await navigator.clipboard.writeText(noteLinkText(note.value))
-    ui.notify('Markdown link copied.')
-  } catch (error) {
-    ui.error = errorMessage(error)
-  }
-}
+const { copyID, copyPublishedLink, copyLink, copyAddress } = useNoteCopy(note)
 
 async function select(action: () => Promise<void>) {
   await store.selectNoteById(props.noteId)
@@ -113,6 +82,7 @@ async function select(action: () => Promise<void>) {
       <div class="workspace-actions">
         <button type="button" @click="go(copyID)">Copy ID</button>
         <button type="button" @click="go(copyLink)">Copy Markdown link</button>
+        <button type="button" @click="go(copyAddress)">Copy address</button>
         <button type="button" id="exportNoteHtml" @click="go(exportHtml)">
           Export HTML…
         </button>

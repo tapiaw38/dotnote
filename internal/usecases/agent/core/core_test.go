@@ -153,6 +153,27 @@ func TestNoteReferenceGolden(t *testing.T) {
 	}
 }
 
+func TestSharedNoteLinksMatchTheAgentParser(t *testing.T) {
+	data, err := os.ReadFile("../../../../testdata/note-links.json")
+	require.NoError(t, err)
+	var cases []struct {
+		Input     string `json:"input"`
+		Canonical string `json:"canonical"`
+	}
+	require.NoError(t, json.Unmarshal(data, &cases))
+	for _, test := range cases {
+		link, ok := ParseNoteLink(test.Input)
+		require.Equal(t, test.Canonical != "", ok, test.Input)
+		if ok {
+			canonical := "dotnote:" + link.ID
+			if link.Anchor != "" {
+				canonical += "#" + link.Anchor
+			}
+			require.Equal(t, test.Canonical, canonical)
+		}
+	}
+}
+
 func TestLenCountsUTF16Units(t *testing.T) {
 	assert.Equal(t, 1, Len("é"))
 	assert.Equal(t, 2, Len("😀"))

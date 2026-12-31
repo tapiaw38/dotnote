@@ -30,6 +30,7 @@ func main() {
 			&wailsadapter.LibraryIOAPI{},
 			&wailsadapter.BackupAPI{},
 			&wailsadapter.FolderSyncAPI{},
+			&wailsadapter.CodeLinksAPI{},
 			&wailsadapter.AIAPI{},
 			&wailsadapter.DialogAPI{},
 			&wailsadapter.AgentAPI{},
@@ -37,6 +38,7 @@ func main() {
 			&wailsadapter.ExportAPI{},
 			&wailsadapter.PublishAPI{},
 			&wailsadapter.HTTPAPI{},
+			&wailsadapter.TerminalAPI{},
 			&wailsadapter.CaptureAPI{},
 		},
 	}); err != nil {

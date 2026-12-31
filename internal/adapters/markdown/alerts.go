@@ -49,12 +49,21 @@ func markAlert(quote *ast.Blockquote, source []byte) {
 	quote.SetAttributeString(attrAlert, strings.ToLower(string(match[1])))
 }
 
+func AlertTitle(n ast.Node) string {
+	kind, ok := n.AttributeString(attrAlert)
+	if !ok {
+		return ""
+	}
+	name := kind.(string)
+	return strings.ToUpper(name[:1]) + name[1:]
+}
+
 func renderBlockquote(w util.BufWriter, _ []byte, n ast.Node, entering bool) (ast.WalkStatus, error) {
 	kind, isAlert := n.AttributeString(attrAlert)
 	switch {
 	case isAlert && entering:
 		name := kind.(string)
-		_, _ = w.WriteString(`<div class="md-alert md-alert-` + name + `" role="note">` + "\n" + `<p class="md-alert-title">` + strings.ToUpper(name[:1]) + name[1:] + "</p>\n")
+		_, _ = w.WriteString(`<div class="md-alert md-alert-` + name + `" role="note">` + "\n" + `<p class="md-alert-title">` + AlertTitle(n) + "</p>\n")
 	case isAlert:
 		_, _ = w.WriteString("</div>\n")
 	case entering:

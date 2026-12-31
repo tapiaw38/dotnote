@@ -5,10 +5,12 @@ import { useUiStore } from '../stores/uiStore'
 import { useFolderSync } from './useFolderSync'
 import { useLibrary } from './useLibrary'
 import { useUiStatePersistence } from './useUiStatePersistence'
+import { useExternalNoteLinks } from './useExternalNoteLinks'
 
 export function useLibrarySync() {
   const { refreshExternal } = useLibrary()
   const persistence = useUiStatePersistence()
+  const links = useExternalNoteLinks()
   const ui = useUiStore()
   let stopIndex: (() => void) | undefined
   const { refresh: refreshBindings } = useFolderSync()
@@ -33,6 +35,7 @@ export function useLibrarySync() {
   }
 
   onMounted(() => {
+    links.listen()
     const changed = () => {
       queued = true
       void refresh()
@@ -48,10 +51,14 @@ export function useLibrarySync() {
       })
       .catch(() => undefined)
     void refreshBindings()
-    void persistence.start()
+    void persistence
+      .start()
+      .then(links.markReady)
+      .catch(() => undefined)
   })
   onBeforeUnmount(() => {
     disposed = true
+    links.dispose()
     stop?.()
     stopState?.()
     stopIndex?.()

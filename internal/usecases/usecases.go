@@ -7,6 +7,7 @@ import (
 	"dotnote/internal/usecases/attachments"
 	"dotnote/internal/usecases/backups"
 	"dotnote/internal/usecases/capture"
+	"dotnote/internal/usecases/codelinks"
 	"dotnote/internal/usecases/foldersync"
 	"dotnote/internal/usecases/htmlexport"
 	"dotnote/internal/usecases/library"
@@ -16,6 +17,7 @@ import (
 	"dotnote/internal/usecases/profiledata"
 	"dotnote/internal/usecases/publish"
 	"dotnote/internal/usecases/shortcuts"
+	"dotnote/internal/usecases/terminal"
 	"dotnote/internal/usecases/webpage"
 )
 
@@ -30,11 +32,13 @@ type Usecases struct {
 	Publish     publish.Usecases
 	HTMLExport  htmlexport.Usecases
 	Capture     capture.Usecases
+	CodeLinks   codelinks.Usecases
 	Backups     backups.Usecases
 	LibraryIO   libraryio.Usecases
 	Markdown    markdown.Usecases
 	Shortcuts   shortcuts.Usecases
 	WebPage     webpage.Usecases
+	Terminal    terminal.Usecases
 }
 
 func NewUsecases(contextFactory appcontext.Factory) Usecases {
@@ -49,10 +53,12 @@ func NewUsecases(contextFactory appcontext.Factory) Usecases {
 		Publish:     publish.NewUsecases(contextFactory),
 		HTMLExport:  htmlexport.NewUsecases(contextFactory),
 		Capture:     capture.NewUsecases(contextFactory),
+		CodeLinks:   codelinks.NewUsecases(contextFactory),
 		Backups:     backups.NewUsecases(contextFactory),
 		LibraryIO:   libraryio.NewUsecases(contextFactory),
 		Markdown:    markdown.NewUsecases(contextFactory),
 		Shortcuts:   shortcuts.NewUsecases(contextFactory),
 		WebPage:     webpage.NewUsecases(contextFactory),
+		Terminal:    terminal.NewUsecases(contextFactory),
 	}
 }

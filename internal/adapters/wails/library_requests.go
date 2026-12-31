@@ -134,10 +134,6 @@ type (
 		Operation BulkOperationRequest `json:"op"`
 	}
 
-	BulkRestoreRequest struct {
-		Notes []NoteRequest `json:"notes"`
-	}
-
 	ReorderNotesRequest struct {
 		NoteIDs []string `json:"ids"`
 	}
@@ -171,14 +167,6 @@ func (r NoteRequest) fields() library.NoteFields {
 	}
 	for _, revision := range r.Revisions {
 		fields.Revisions = append(fields.Revisions, library.RevisionFields(revision))
-	}
-	return fields
-}
-
-func noteFields(requests []NoteRequest) []library.NoteFields {
-	fields := make([]library.NoteFields, 0, len(requests))
-	for _, request := range requests {
-		fields = append(fields, request.fields())
 	}
 	return fields
 }

@@ -23,6 +23,7 @@ import (
 	attachmentstore "dotnote/internal/adapters/datasources/attachments"
 	"dotnote/internal/adapters/datasources/backupfiles"
 	foldersyncstore "dotnote/internal/adapters/datasources/foldersync"
+	"dotnote/internal/adapters/datasources/gitrepo"
 	"dotnote/internal/adapters/datasources/markdownio"
 	libraryrepo "dotnote/internal/adapters/datasources/repositories/library"
 	"dotnote/internal/adapters/httpapi"
@@ -104,7 +105,7 @@ func TestBackupsFolderSyncImportExportAndHTTPUseCanonicalSnapshots(t *testing.T)
 	if err := os.WriteFile(filepath.Join(folder, "Plan.md"), []byte("from folder"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	syncSvc := engine.New(svc.Repository, markdownio.NewScanner(), foldersyncstore.New(profile))
+	syncSvc := engine.New(svc.Repository, markdownio.NewScanner(), foldersyncstore.New(profile), gitrepo.Reader{})
 	if _, err := syncSvc.Enable(folder, root, nil); err != nil {
 		t.Fatal(err)
 	}

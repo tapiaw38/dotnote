@@ -137,7 +137,7 @@ func (a *LibraryAPI) BulkUpdate(request BulkUpdateRequest) (*library.BulkUpdateO
 
 func (a *LibraryAPI) BulkRestore(request BulkRestoreRequest) error {
 	_, err := respond(a.access, func(ctx context.Context) (*library.BulkRestoreOutput, apperrors.ApplicationError) {
-		return a.usecases.BulkRestore.Execute(ctx, library.BulkRestoreInput{Notes: noteFields(request.Notes)})
+		return a.usecases.BulkRestore.Execute(ctx, library.BulkRestoreInput{Notes: request.fields()})
 	})
 	return err
 }

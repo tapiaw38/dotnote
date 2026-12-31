@@ -31,7 +31,7 @@ func newRelink(t *testing.T, seed map[string]string, only []string) *relinkFixtu
 	}
 	f.lib = librarytest.New(store)
 	f.files = &faultyFiles{Store: foldersyncstore.New(f.profile)}
-	f.s = engine.New(f.lib.Repository, markdownio.NewScanner(), f.files)
+	f.s = engine.New(f.lib.Repository, markdownio.NewScanner(), f.files, fakeBranchReader{})
 	for path, body := range seed {
 		write(t, filepath.Join(f.old, path), body)
 	}

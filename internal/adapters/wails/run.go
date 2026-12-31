@@ -5,11 +5,14 @@ import (
 	apperrors "dotnote/internal/platform/errors"
 	"dotnote/internal/platform/errors/mappings"
 	"io/fs"
+	"log"
 	"os"
 	"time"
 
 	assetsadapter "dotnote/internal/adapters/assets"
 	"dotnote/internal/adapters/capturesocket"
+	"dotnote/internal/adapters/commandhandler"
+	"dotnote/internal/adapters/commandsocket"
 	"dotnote/internal/platform/bootstrap"
 	"dotnote/internal/platform/config"
 	"dotnote/internal/usecases/capture"
@@ -21,7 +24,7 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
-func Run(assets fs.FS, icon []byte, profile config.Profile) error {
+func Run(assets fs.FS, icon []byte, profile config.Profile, initial ...string) error {
 	if err := config.CheckElectronLock(profile.Dir); err != nil {
 		return err
 	}
@@ -35,6 +38,9 @@ func Run(assets fs.FS, icon []byte, profile config.Profile) error {
 	session := bootstrap.Open(profile)
 	profile, application, lock := session.Profile, session.Context, session.Lock
 	app := New(profile.Dir)
+	if len(initial) > 0 && initial[0] != "" {
+		app.receiveNoteLink(initial[0])
+	}
 	application.Integrations.IndexStatus.SetListener(func(message string) {
 		if app.ctx != nil {
 			runtime.EventsEmit(app.ctx, "index:disabled", message)
@@ -64,6 +70,17 @@ func Run(assets fs.FS, icon []byte, profile config.Profile) error {
 		defer lock.Close()
 	}
 	defer func() { _ = application.Close() }()
+	if lock != nil && session.LockError == nil && session.RecoveryError == nil {
+		handler := commandhandler.Handler{Library: application.Usecases.Library, Terminal: application.Usecases.Terminal, OnChange: func() {
+			if app.ctx != nil {
+				runtime.EventsEmit(app.ctx, "library:changed")
+			}
+		}}
+		host := commandsocket.NewHost(profile.Dir, handler)
+		if startCommandHost(host, func() { log.Print("Terminal command socket unavailable.") }) {
+			defer host.Stop()
+		}
+	}
 	if lock != nil {
 		app.captureHost = capturesocket.NewHost(profile.Dir, application.Usecases.Capture, app.captureNotebookGet, func(saved capture.SaveQuickNoteOutput) {
 			if app.ctx != nil {
@@ -88,7 +105,7 @@ func Run(assets fs.FS, icon []byte, profile config.Profile) error {
 		EnableDefaultContextMenu: false,
 		DragAndDrop:              &options.DragAndDrop{EnableFileDrop: true},
 		Linux:                    &linux.Options{Icon: icon, WindowIsTranslucent: true},
-		Bind:                     []interface{}{app, newLibraryAPI(application.Usecases.Library, access), newSettingsAPI(application.Usecases.Profile, access), newUIStateAPI(application.Usecases.Profile, access), newMarkdownAPI(application.Usecases.Markdown, access), app.attachmentAPI, newLibraryIOAPI(application.Usecases.LibraryIO, access), app.backupAPI, newFolderSyncAPI(application.Usecases.FolderSync, access), newAIAPI(application.Usecases.AI, access), app.dialogAPI, app.agentAPI, app.shortcutsAPI, app.exportAPI, app.publishAPI, app.httpAPI, newWebPageAPI(application.Usecases.WebPage, access), NewCaptureAPI(capture.Usecases{})},
+		Bind:                     []interface{}{app, newLibraryAPI(application.Usecases.Library, access), newSettingsAPI(application.Usecases.Profile, access), newUIStateAPI(application.Usecases.Profile, access), newMarkdownAPI(application.Usecases.Markdown, access), app.attachmentAPI, newLibraryIOAPI(application.Usecases.LibraryIO, access), app.backupAPI, newFolderSyncAPI(application.Usecases.FolderSync, access), newCodeLinksAPI(application.Usecases.CodeLinks.Folder, application.Usecases.CodeLinks.Editor, access), newAIAPI(application.Usecases.AI, access), app.dialogAPI, app.agentAPI, app.shortcutsAPI, app.exportAPI, app.publishAPI, app.httpAPI, newWebPageAPI(application.Usecases.WebPage, access), newTerminalAPI(application.Usecases.Terminal, access), NewCaptureAPI(capture.Usecases{})},
 		OnStartup:                app.startup,
 		OnBeforeClose:            app.beforeClose,
 		OnShutdown:               app.shutdown,

@@ -6,6 +6,7 @@ var (
 	NoteCreateConflictError    = define("note:create", KindConflict, "A note with this ID already exists.")
 	NoteUpdateConflictError    = define("note:update", KindConflict, "This note changed elsewhere. Reload it before saving.")
 	NoteUpdateSaveError        = define("note:update", KindInternal, "Could not save the note.")
+	NoteSizeInvalidError       = define("note:size", KindInvalid, "This note exceeds the 4 MiB size limit.")
 	NoteTitleInvalidError      = define("note:title", KindInvalid, "Enter a note title.")
 	NoteStatusInvalidError     = define("note:status", KindInvalid, "Choose a valid status.")
 	NoteTagInvalidError        = define("note:tag", KindInvalid, "Enter a tag.")

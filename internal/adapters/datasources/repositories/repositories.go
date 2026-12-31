@@ -8,6 +8,7 @@ import (
 	"dotnote/internal/adapters/datasources/profilefiles"
 	"dotnote/internal/adapters/datasources/repositories/library"
 	"dotnote/internal/adapters/datasources/templates"
+	"dotnote/internal/adapters/datasources/terminalsettings"
 )
 
 type Repositories struct {
@@ -19,4 +20,5 @@ type Repositories struct {
 	Exporter    markdownio.ExportRepository
 	LocalAPI    localapisettings.Repository
 	Templates   templates.Repository
+	Terminal    terminalsettings.Repository
 }

@@ -16,7 +16,7 @@ func (r *repository) ListLinkCandidates(ctx context.Context, filters ListLinkCan
 	if err := r.check(); err != nil {
 		return nil, err
 	}
-	address := fold("dotnote:" + filters.TargetID)
+	address := fold(filters.TargetID)
 	if _, dirty := r.readMeta(ctx, "fts_dirty"); !dirty {
 		if notes, err := r.queryNotes(ctx, `SELECT note_json FROM notes WHERE deleted_at IS NULL AND id IN (SELECT note_id FROM notes_fts WHERE notes_fts MATCH ?)`, ftsQuote(address)); err == nil {
 			return notes, nil

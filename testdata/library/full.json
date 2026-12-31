@@ -71,7 +71,14 @@
           "updatedAt": 1699568000000,
           "savedAt": 1699568000000
         }
-      ]
+      ],
+      "origin": {
+        "client": "Codex",
+        "project": "api-pagos",
+        "branch": "feat/login_%",
+        "commit": "abcdef0123456789",
+        "at": 1700000000001
+      }
     },
     {
       "id": "a0000000-0000-4000-8000-000000000002",

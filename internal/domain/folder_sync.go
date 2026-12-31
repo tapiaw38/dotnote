@@ -13,6 +13,7 @@ type FolderBinding struct {
 	Conflicts  int
 	LastError  string
 	State      string
+	Branch     string
 }
 
 type FolderFileState struct {

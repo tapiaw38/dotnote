@@ -67,7 +67,7 @@ func TestLinkIsAllOrNothing(t *testing.T) {
 			}
 			lib := librarytest.New(repo)
 			files := &faultyFiles{Store: foldersyncstore.New(profile)}
-			s := engine.New(lib.Repository, markdownio.NewScanner(), files)
+			s := engine.New(lib.Repository, markdownio.NewScanner(), files, fakeBranchReader{})
 			if _, err := s.Enable(other, "other", nil); err != nil {
 				t.Fatal(err)
 			}

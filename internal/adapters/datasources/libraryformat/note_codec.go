@@ -23,6 +23,10 @@ func FromPublishedJSON(published *PublishedJSON) *domain.Published {
 }
 
 func ToNoteJSON(note domain.Note) NoteJSON {
+	var origin *NoteOriginJSON
+	if note.Origin != nil {
+		origin = &NoteOriginJSON{Client: note.Origin.Client, Project: note.Origin.Project, Branch: note.Origin.Branch, Commit: note.Origin.Commit, At: note.Origin.At}
+	}
 	var revisions []RevisionJSON
 	if note.Revisions != nil {
 		revisions = make([]RevisionJSON, len(note.Revisions))
@@ -51,10 +55,15 @@ func ToNoteJSON(note domain.Note) NoteJSON {
 		Order:            utils.ClonePointer(note.Order),
 		Revisions:        revisions,
 		ConflictCopy:     note.ConflictCopy,
+		Origin:           origin,
 	}
 }
 
 func FromNoteJSON(note NoteJSON) domain.Note {
+	var origin *domain.NoteOrigin
+	if note.Origin != nil {
+		origin = &domain.NoteOrigin{Client: note.Origin.Client, Project: note.Origin.Project, Branch: note.Origin.Branch, Commit: note.Origin.Commit, At: note.Origin.At}
+	}
 	var revisions []domain.Revision
 	if note.Revisions != nil {
 		revisions = make([]domain.Revision, len(note.Revisions))
@@ -83,6 +92,7 @@ func FromNoteJSON(note NoteJSON) domain.Note {
 		Order:            utils.ClonePointer(note.Order),
 		Revisions:        revisions,
 		ConflictCopy:     note.ConflictCopy,
+		Origin:           origin,
 	}
 }
 

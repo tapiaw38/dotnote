@@ -12,34 +12,69 @@ need() {
   missing=1
 }
 
+owns_launcher() {
+  grep -qxF "Exec=$bin_dir/dotnote" "$1" ||
+    grep -qxF "Exec=$bin_dir/dotnote %u" "$1" ||
+    grep -qxF "Exec=$desktop_exe %u" "$1"
+}
+
+launcher_entry() {
+  printf '%s\n' '[Desktop Entry]' 'Type=Application' "Name=$1" 'Comment=Markdown notes' "Exec=$2"
+  [ "$2" = "$bin_dir/dotnote" ] || printf '%s\n' 'MimeType=x-scheme-handler/dotnote;'
+  printf '%s\n' "Icon=$3" 'Terminal=false' 'Categories=Utility;TextEditor;' 'StartupWMClass=dotnote'
+}
+
+remove_default_launcher() {
+  old_dir="$HOME/.local/share"
+  old_entry="$old_dir/applications/$1.desktop"
+  old_icon="$old_dir/icons/hicolor/512x512/apps/$1.png"
+  [ -f "$old_entry" ] && [ ! -L "$old_entry" ] || return 0
+  [ "$old_entry" -ef "$apps_dir/$1.desktop" ] && return 0
+  if launcher_entry "$2" "$bin_dir/dotnote" "$old_icon" | cmp -s - "$old_entry" ||
+    launcher_entry "$2" "$desktop_exe %u" "$old_icon" | cmp -s - "$old_entry"; then
+    rm -f "$old_entry"
+    say "Removed the previous launcher: $old_entry"
+  elif owns_launcher "$old_entry"; then
+    say "Kept a modified Dotnote launcher: $old_entry. Remove it if you no longer need it."
+  fi
+}
+
 install_app() {
   bin_dir="${HOME:?HOME is not set}/.local/bin"
-  icon_dir="${HOME}/.local/share/icons/hicolor/512x512/apps"
-  apps_dir="${HOME}/.local/share/applications"
+  data_dir="${XDG_DATA_HOME:-${HOME}/.local/share}"
+  icon_dir="$data_dir/icons/hicolor/512x512/apps"
+  apps_dir="$data_dir/applications"
   mkdir -p "$bin_dir" "$icon_dir" "$apps_dir"
-  install -m 0755 "$1" "$bin_dir/dotnote.new"
-  mv -f "$bin_dir/dotnote.new" "$bin_dir/dotnote"
+  desktop_exe="$(printf '%s' "$bin_dir/dotnote" | sed 's/%/%%/g')"
+  case "$desktop_exe" in
+    *[[:space:]\"\'\\\>\<\~\|\&\;\$\*\?\#\(\)\`]*)
+      desktop_exe="\"$(printf '%s' "$desktop_exe" | sed 's/[\\"`$]/\\&/g;s/\\/\\\\/g')\""
+      ;;
+  esac
 
   launcher=dotnote
-  if [ -f "$apps_dir/dotnote.desktop" ] && ! grep -qxF "Exec=$bin_dir/dotnote" "$apps_dir/dotnote.desktop"; then
+  if [ -f "$apps_dir/dotnote.desktop" ] && ! owns_launcher "$apps_dir/dotnote.desktop"; then
     launcher=dotnote-wails
     say 'Existing dotnote.desktop detected; preserving it and installing dotnote-wails.desktop.'
+  fi
+  if [ -f "$apps_dir/$launcher.desktop" ] && ! owns_launcher "$apps_dir/$launcher.desktop"; then
+    fail 'Existing launcher belongs to another application. Nothing was installed.'
+  fi
+  install -m 0755 "$1" "$bin_dir/dotnote.new"
+  mv -f "$bin_dir/dotnote.new" "$bin_dir/dotnote"
+  if [ "$launcher" = dotnote ] && [ -f "$apps_dir/dotnote-wails.desktop" ] && owns_launcher "$apps_dir/dotnote-wails.desktop"; then
+    rm -f "$apps_dir/dotnote-wails.desktop"
   fi
   name=Dotnote
   [ "$launcher" = dotnote ] || name="Dotnote (Wails)"
   install -m 0644 "$2" "$icon_dir/$launcher.png"
-  cat >"$apps_dir/$launcher.desktop" <<DESKTOP
-[Desktop Entry]
-Type=Application
-Name=$name
-Comment=Markdown notes
-Exec=$bin_dir/dotnote
-Icon=$icon_dir/$launcher.png
-Terminal=false
-Categories=Utility;TextEditor;
-StartupWMClass=dotnote
-DESKTOP
+  launcher_entry "$name" "$desktop_exe %u" "$icon_dir/$launcher.png" >"$apps_dir/$launcher.desktop"
   chmod 0644 "$apps_dir/$launcher.desktop"
+  remove_default_launcher dotnote Dotnote
+  remove_default_launcher dotnote-wails 'Dotnote (Wails)'
+  if command -v update-desktop-database >/dev/null 2>&1; then
+    update-desktop-database "$apps_dir" || say 'Could not refresh the desktop application database.'
+  fi
   say "Installed: $bin_dir/dotnote"
   say "Launcher: $apps_dir/$launcher.desktop"
   case ":$PATH:" in

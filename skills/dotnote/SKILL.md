@@ -23,6 +23,14 @@ Dotnote is a local-first Markdown notebook app. Notes live in notebooks, can hav
 - The next tool call reconnects on its own. Versions from `read_note` and proposal IDs belong to the lost connection: read the note again before changing it, and ask the user about proposals made earlier.
 - If a tool that changes something says Dotnote did not confirm the result, the change may already be there. Never repeat it blindly: look for it with `search_notes` or `read_note`, and ask the user whether the proposal is waiting in Dotnote.
 
+## Closing a session
+
+When the user asks to close a session in Dotnote, preserve only work worth resuming. Ask which sessions notebook to use if you do not know; it must be shared. Use one note per session, updating the existing note rather than making duplicates. Use the Agent session template and the `session` tag. Record the repository and branch explicitly, decisions, completed work, checks and their results, unverified work, remaining tasks and concrete next steps. Never include secrets or personal data. Respect proposal approval and do not claim a pending proposal was saved.
+
+## Resuming a session
+
+When the user asks to continue a project, search shared notes for the latest `session` note for that project, read it and summarize where the work stands before changing anything. Distinguish verified facts from unverified work. If the project or sessions notebook is unclear, ask the user rather than guessing.
+
 ## Related notes, attachments and notebooks
 
 - `read_backlinks` lists the shared notes that link to a note, with up to 10 linking lines each. Use it before changing a decision, plan or task that others may refer to, or to find the work related to a note. It returns at most 50 notes and `hasMore: true` when there are more; notes in notebooks that are not shared are never included or counted.
@@ -63,14 +71,7 @@ The user can copy a selection as Markdown, drag it as plain text to another inpu
 
 ## Notes conventions
 
+- Start fenced code with its language. When citing code from a local project, use a relative `filename` and the first source `line`; include `title` when it helps identify the excerpt. For example, ```` ```ts filename="src/index.ts" line=70 title="what this shows" ````. These attributes let the user open the cited file at that line from the Dotnote preview.
 - Use GitHub-style Markdown alert blocks (`> [!NOTE]`, `> [!WARNING]`), task lists, tables, `$$math$$`, Mermaid diagrams and emoji shortcodes.
-- Start fenced code with its language. When the code comes from a file, say which one and where it starts, so the user can find it:
-
-  ````markdown
-  ```ts filename="src/index.ts" line=70 title="what this shows"
-  const total = 1
-  ```
-  ````
-
 - Use footnotes (`[^why]` with `[^why]: Reason.`) for sources and side remarks. An alert marker such as `[!WARNING]` must be alone on its line.
 - Keep note titles short; use tags and statuses instead of duplicating metadata in the body.

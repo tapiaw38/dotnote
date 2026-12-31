@@ -19,7 +19,7 @@ func TestLongTitleKeepsAlreadyLinkedFile(t *testing.T) {
 	}
 	lib := librarytest.New(repo)
 	open := func() *engine.Service {
-		return engine.New(lib.Repository, markdownio.NewScanner(), foldersyncstore.New(profile))
+		return engine.New(lib.Repository, markdownio.NewScanner(), foldersyncstore.New(profile), fakeBranchReader{})
 	}
 	legacy := longTitle[:100] + ".md"
 	path := filepath.Join(folder, legacy)

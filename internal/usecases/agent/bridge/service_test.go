@@ -132,6 +132,15 @@ func TestListTemplatesIncludesAgentInstructions(t *testing.T) {
 	require.NoError(t, err)
 	templates := res.(map[string]any)["templates"].([]TemplateOutputData)
 	require.NotEmpty(t, templates)
+	var found bool
+	for _, template := range templates {
+		if template.ID == "note:template:agent-session" {
+			found = true
+			require.Contains(t, template.AgentInstructions, "repository and branch")
+			require.NotContains(t, template.Body, template.AgentInstructions)
+		}
+	}
+	require.True(t, found)
 }
 
 type agentFixture struct {
@@ -227,7 +236,7 @@ func TestSuspendingKeepsTheSavedAccess(t *testing.T) {
 	state := f.svc.Get()
 	assert.Equal(t, saved, f.settings.value)
 	assert.False(t, state.Enabled)
-	assert.Empty(t, state.Pending)
+	assert.Len(t, state.Pending, 1, "a socket failure does not discard work waiting for review")
 	assert.ElementsMatch(t, []string{"shared", "second"}, state.Books, "Preferences offer the saved access again")
 	assert.True(t, state.Writes && state.DirectWrite)
 	_, err := f.svc.Dispatch(f.session, "list_notebooks", nil)

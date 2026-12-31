@@ -89,6 +89,47 @@ try {
   }
 
   await page.locator('#agentReview').waitFor()
+  assert.equal(await page.locator('.note-origin-line').count(), 0, 'notes without origin keep their current appearance')
+  await page.evaluate(() => {
+    const note = window.answers['LibraryAPI.LoadLibrary'].notes[0]
+    note.origin = { client: 'claude-code', project: '<img src=x onerror=alert(1)> ' + 'long-project-'.repeat(12), branch: 'feat/login', commit: '3f2a91c123456789', at: Date.now() - 7200000 }
+    window.answers['LibraryAPI.SearchNotes'] = [note]
+    for (const listener of window.listeners['library:changed']) listener()
+  })
+  await page.evaluate(async () => (await import('/src/composables/useLibrary.ts')).useLibrary().reload())
+  const originLine = page.locator('.note-origin-line')
+  await originLine.waitFor()
+  assert.match(await originLine.innerText(), /Claude Code/)
+  assert.match(await originLine.innerText(), /2h ago/)
+  assert.match(await originLine.innerText(), /feat\/login/)
+  assert.match(await originLine.innerText(), /3f2a91c/)
+  assert.equal(await page.locator('.note-origin-line img').count(), 0, 'origin values render as text')
+  assert.equal(await originLine.evaluate((element) => element.title), `Claude Code · <img src=x onerror=alert(1)> ${'long-project-'.repeat(12)} · feat/login @ 3f2a91c123456789 · 2h ago`)
+  assert.equal(await originLine.locator('.note-origin-project').evaluate((element) => getComputedStyle(element).textOverflow), 'ellipsis')
+  for (const colorScheme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme })
+    assert.ok(await originLine.evaluate((element) => element.getBoundingClientRect().width > 0), `origin displays in ${colorScheme} mode`)
+  }
+  await page.evaluate(() => {
+    const note = window.answers['LibraryAPI.LoadLibrary'].notes[0]
+    note.origin = { client: 'Codex', project: 'folder-name', branch: '', commit: '', at: Date.now() }
+    window.answers['LibraryAPI.SearchNotes'] = [note]
+    for (const listener of window.listeners['library:changed']) listener()
+  })
+  await page.evaluate(async () => (await import('/src/composables/useLibrary.ts')).useLibrary().reload())
+  await originLine.getByText('Codex').waitFor()
+  assert.match(await originLine.innerText(), /folder-name/)
+  assert.doesNotMatch(await originLine.innerText(), /feat\/login|3f2a91c/)
+  await page.evaluate(() => {
+    const note = window.answers['LibraryAPI.LoadLibrary'].notes[0]
+    note.origin = { client: 'Codex', project: 'detached-project', branch: '', commit: '3f2a91c123456789', at: Date.now() }
+    window.answers['LibraryAPI.SearchNotes'] = [note]
+  })
+  await page.evaluate(async () => (await import('/src/composables/useLibrary.ts')).useLibrary().reload())
+  await originLine.getByText('Codex').waitFor()
+  assert.match(await originLine.innerText(), /3f2a91c/)
+  assert.doesNotMatch(await originLine.innerText(), /@|feat\/login/)
+  assert.equal(await originLine.evaluate((element) => element.title), 'Codex · detached-project · 3f2a91c123456789 · now')
   await page.evaluate(async () => (await import('/src/stores/modalStore.ts')).useModalStore().open({ kind: 'preferences' }))
   await dialog.waitFor()
   await page.locator('#closeSettings').click()
@@ -152,6 +193,38 @@ try {
   await dialog.waitFor({ state: 'detached' })
   assert.deepEqual((await called('AgentAPI.Approve')).map((call) => call.args), [[{ id: 'p1' }], [{ id: 'book-proposal' }]])
   console.log('PASS notebook proposals show sharing and linked-folder warnings')
+
+  const access = (patch) =>
+    page.evaluate((patch) => {
+      for (const listener of window.listeners['agent:state']) listener({ ...window.answers['AgentAPI.Get'], ...patch })
+    }, patch)
+  const hint = dialog.locator('#agentAccessHint')
+  for (const [kind, label] of [['create', 'Accept change'], ['notebook', 'Create notebook']]) {
+    await access({ enabled: false, writes: false, books: [] })
+    await page.evaluate(async (kind) => {
+      window.calls = []
+      window.answers['AgentAPI.Review'] = { id: 'waiting', notebookId: 'b', title: 'Saved', kind, name: 'Claude', sessionId: 's', createdAt: 1, before: '', after: 'text' }
+      ;(await import('/src/stores/modalStore.ts')).useModalStore().open({ kind: 'agentReview', proposalId: 'waiting' })
+    }, kind)
+    const accept = dialog.getByRole('button', { name: label, exact: true })
+    await hint.getByText('Agent access is off').waitFor()
+    assert.match(await hint.innerText(), /Preferences → Integrations → Agent bridge, select “Book”, allow proposals and choose Enable bridge/)
+    assert.equal(await accept.isDisabled(), true)
+    assert.equal(await accept.getAttribute('aria-describedby'), 'agentAccessHint')
+    assert.equal(await dialog.getByRole('button', { name: 'Reject', exact: true }).isEnabled(), true)
+    await access({ writes: false })
+    await hint.getByText('Agent proposals are not allowed').waitFor()
+    await access({ books: ['other'] })
+    await hint.getByText('This notebook is not shared with agents').waitFor()
+    assert.equal(await accept.isDisabled(), true)
+    await access({})
+    await hint.waitFor({ state: 'detached' })
+    assert.equal(await accept.isEnabled(), true)
+    assert.deepEqual([...(await called('AgentAPI.Accept')), ...(await called('AgentAPI.Approve'))], [])
+    await page.locator('#closeWorkspace').click()
+    await dialog.waitFor({ state: 'detached' })
+  }
+  console.log('PASS restored proposals explain how to enable access before accepting')
 
   const change = (body, extra) =>
     page.evaluate(

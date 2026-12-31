@@ -20,7 +20,8 @@ type (
 	}
 
 	CreateNoteInput struct {
-		Note NoteFields
+		Note                NoteFields
+		UseUnfiledIfMissing bool
 	}
 
 	CreateNoteOutput struct {
@@ -38,7 +39,7 @@ func (u *createNoteUsecase) Execute(ctx context.Context, input CreateNoteInput) 
 	if !note.Status.Valid() {
 		return nil, apperrors.NewApplicationError(mappings.NoteStatusInvalidError, nil)
 	}
-	if err := createNote(ctx, app, &note); err != nil {
+	if err := createNoteWithFallback(ctx, app, &note, input.UseUnfiledIfMissing); err != nil {
 		return nil, err
 	}
 	return &CreateNoteOutput{Data: toNoteOutputData(note)}, nil

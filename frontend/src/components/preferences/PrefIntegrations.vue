@@ -3,6 +3,7 @@ import PrefAgentBridge from './PrefAgentBridge.vue'
 import PrefPublishing from './PrefPublishing.vue'
 import PrefLocalAPI from './PrefLocalAPI.vue'
 import PrefAiProvider from './PrefAiProvider.vue'
+import PrefTerminal from './PrefTerminal.vue'
 </script>
 
 <template>
@@ -14,5 +15,7 @@ import PrefAiProvider from './PrefAiProvider.vue'
     <PrefLocalAPI />
     <hr class="ai-divider" />
     <PrefAgentBridge />
+    <hr class="ai-divider" />
+    <PrefTerminal />
   </section>
 </template>

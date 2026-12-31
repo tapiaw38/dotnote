@@ -9,6 +9,8 @@ type Usecases struct {
 	ListNotebookTemplates      ListNotebookTemplatesUsecase
 	SearchNotes                SearchNotesUsecase
 	GetNote                    GetNoteUsecase
+	ResolveNote                ResolveNoteUsecase
+	AppendNote                 AppendNoteUsecase
 	CreateNote                 CreateNoteUsecase
 	CreateNoteFromTemplate     CreateNoteFromTemplateUsecase
 	UpdateNote                 UpdateNoteUsecase
@@ -52,6 +54,8 @@ func NewUsecases(contextFactory appcontext.Factory) Usecases {
 		ListNotebookTemplates:      NewListNotebookTemplatesUsecase(contextFactory),
 		SearchNotes:                NewSearchNotesUsecase(contextFactory),
 		GetNote:                    NewGetNoteUsecase(contextFactory),
+		ResolveNote:                NewResolveNoteUsecase(contextFactory),
+		AppendNote:                 NewAppendNoteUsecase(contextFactory),
 		CreateNote:                 NewCreateNoteUsecase(contextFactory),
 		CreateNoteFromTemplate:     NewCreateNoteFromTemplateUsecase(contextFactory),
 		UpdateNote:                 NewUpdateNoteUsecase(contextFactory),

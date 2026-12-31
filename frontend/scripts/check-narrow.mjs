@@ -1,6 +1,6 @@
 // Narrow windows: tiling compositors ignore the minimum window size.
 import { spawn } from 'node:child_process'
-import { existsSync, readdirSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -56,7 +56,7 @@ const html = [
 
 const stub = `
 const db={notebooks:[{id:'b1',name:'Work'},{id:'b2',name:'Home'}],notes:[
- {id:'n1',notebookId:'b1',title:'A rather long note title that does not fit',body:${JSON.stringify(body)},tags:['one','two','three'],status:'Active',updatedAt:2},
+ {id:'n1',notebookId:'b1',title:'A rather long note title that does not fit',body:${JSON.stringify(body)},tags:['one','two','three'],status:'Active',updatedAt:2,origin:{client:'claude-code',project:'long-project-name-'.repeat(12),branch:'feat/login',commit:'3f2a91c123456789',at:Date.now()-7200000}},
  {id:'n2',notebookId:'b2',title:'Second',body:'short',tags:[],status:'Active',updatedAt:1}]};
 window.saved=[];
 window.addNotes=()=>db.notes.push(...Array.from({length:18},(_,i)=>({...db.notes[0],id:'extra'+i,title:'Additional note '+i,body:'short'})));
@@ -73,7 +73,7 @@ window.go=new Proxy({},{get:()=>new Proxy({},{get:()=>new Proxy({},{get:(_,m)=>a
   if(m==='GetUIState') return {data:{}};
   if(m==='UpdateUIState'||m==='Get'||m==='Load'||m==='State') return {};
   if(m==='GetUIState') return {data:{}};
-  if(m==='Status') return {data:[]};
+  if(m==='Status') return {data:[{notebookId:'b1',branch:'feature/sidebar-branch-that-is-deliberately-long'}]};
   return null}})})});
 window.runtime=new Proxy({},{get:()=>()=>()=>{}});
 `
@@ -121,6 +121,24 @@ async function run(page) {
   await page.goto(url)
   await page.waitForSelector('.cm-content')
   await settle(page)
+  const branch = page.locator('.book-branch')
+  check('linked notebook branch is clipped with its full value available', await branch.count() === 1 && await branch.evaluate((element) => getComputedStyle(element).textOverflow === 'ellipsis' && element.getAttribute('title') === 'feature/sidebar-branch-that-is-deliberately-long'), await branch.getAttribute('title'))
+  if (shots) {
+    mkdirSync(shots, { recursive: true })
+    for (const theme of ['light', 'dark']) {
+      await page.evaluate((value) => document.documentElement.dataset.theme = value, theme)
+      await page.screenshot({ path: `${shots}/linked-branch-${theme}.png` })
+    }
+  }
+  const origin = page.locator('.note-origin-line')
+  check('long origin stays in note card', await origin.count() === 1 && await origin.evaluate((element) => {
+    const line = element.getBoundingClientRect()
+    const card = element.closest('.note-item').getBoundingClientRect()
+    return line.width <= card.width && getComputedStyle(element.querySelector('.note-origin-project')).textOverflow === 'ellipsis'
+  }), await origin.getAttribute('title'))
+  const originText = await origin.innerText()
+  check('origin shows branch and short commit', originText.includes('feat/login') && originText.includes('3f2a91c'), originText)
+  check('origin title keeps the full commit', (await origin.getAttribute('title')).includes('3f2a91c123456789'), await origin.getAttribute('title'))
   for (const focus of [false, true]) {
     if (focus) {
       await page.setViewportSize({ width: 1000, height: 700 })

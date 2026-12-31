@@ -44,7 +44,7 @@ rm -f ~/.local/share/icons/hicolor/512x512/apps/dotnote.png
 rm -f ~/.local/share/icons/hicolor/512x512/apps/dotnote-wails.png
 ```
 
-If `dotnote.desktop` belongs to another app, the installer used `dotnote-wails.desktop`: skip the `dotnote.desktop` and `dotnote.png` lines.
+If `dotnote.desktop` belongs to another app, the installer used `dotnote-wails.desktop`: skip the `dotnote.desktop` and `dotnote.png` lines. If `XDG_DATA_HOME` is set, the launcher and icons are under that directory instead of `~/.local/share`.
 
 ## Install on Windows
 
@@ -70,6 +70,8 @@ $key.SetValue('Path', ($entries -join ';'), 'ExpandString')
 $key.Close()
 ```
 
+The installer also registers `dotnote:` links for the current user. To remove the registration, first confirm `HKCU:\Software\Classes\dotnote\shell\open\command` still points to this installation, then remove `HKCU:\Software\Classes\dotnote`.
+
 Differences from Linux:
 
 - PDF export needs Microsoft Edge.
@@ -83,6 +85,23 @@ The default profile is `~/.config/Dotnote` on Linux (`XDG_CONFIG_HOME` is honore
 ```sh
 dotnote --user-data-dir /tmp/dotnote-test
 ```
+
+## Terminal and external links
+
+On Linux, enable terminal commands in Preferences → Integrations. They are off by default: once enabled, any terminal program, including an agent, can read and change **all** notes, not just shared notebooks. They work with Dotnote open or closed; a new profile must first be opened in Dotnote.
+
+```sh
+dotnote ls --notebook Work --tag deploy --status Active
+dotnote cat <id> > note.md
+dotnote show <id>
+dotnote new 'Release notes' --notebook Work --tag release < notes.md
+printf 'More details\n' | dotnote append <id>
+dotnote edit <id>
+```
+
+Notes can be identified by full ID, a unique prefix of at least four characters, exact title or a `dotnote:` link. `ls`, `cat` and `new` accept `--json`. `edit` uses `VISUAL` or `EDITOR`; `show` uses `PAGER` when needed. On Windows, these terminal commands are not yet available.
+
+On Linux and Windows, `dotnote open <id>` and external `dotnote:<id>` or `dotnote://<id>/` links open the main window even when terminal commands are disabled. Links can include `#heading`, `#L12` or `#L12-L20`. Opening by short ID or title requires enabling terminal commands. The note menu can copy its address. See [terminal details](docs/terminal.md) and [platform verification](docs/platforms.md).
 
 ## Main shortcuts
 

@@ -41,6 +41,18 @@ func TestLibraryAPI_MapsRequestsToUsecaseInputs(t *testing.T) {
 				return err
 			},
 		},
+		"when undoing a bulk update": {
+			prepare: func(ctrl *gomock.Controller) library.Usecases {
+				usecase := mocks.NewMockBulkRestoreUsecase(ctrl)
+				origin := &library.NoteOriginFields{Client: "Codex", Project: "api", Branch: "main", Commit: "abcdef0", At: 42}
+				usecase.EXPECT().Execute(gomock.Any(), library.BulkRestoreInput{Notes: []library.NoteFields{{ID: "n", Status: "Active", Origin: origin}}}).Return(&library.BulkRestoreOutput{}, nil)
+				return library.Usecases{BulkRestore: usecase}
+			},
+			call: func(api *LibraryAPI) error {
+				origin := &NoteOriginRequest{Client: "Codex", Project: "api", Branch: "main", Commit: "abcdef0", At: 42}
+				return api.BulkRestore(BulkRestoreRequest{Notes: []RestoredNoteRequest{{NoteRequest: NoteRequest{ID: "n", Status: "Active"}, Origin: origin}}})
+			},
+		},
 		"when a bulk update fails": {
 			prepare: func(ctrl *gomock.Controller) library.Usecases {
 				usecase := mocks.NewMockBulkUpdateUsecase(ctrl)
