@@ -94,4 +94,16 @@ func TestAccountUseCases(t *testing.T) {
 	invalid := appcontext.NewFactory(nil, &integrations.Integrations{CloudAccount: stubSession{err: cloudaccount.ErrSettings}}, appcontext.Config{})
 	_, err = NewStartSignInUsecase(invalid).Execute(context.Background(), StartSignInInput{})
 	require.True(t, err.IsBasedOn(mappings.AccountSettingsInvalidError))
+
+	endpoints := appcontext.NewFactory(nil, &integrations.Integrations{CloudAccount: stubSession{}}, appcontext.Config{})
+	_, err = NewSetEndpointsUsecase(endpoints).Execute(context.Background(), SetEndpointsInput{CoreURL: "http://app.dotnote.localhost/link"})
+	require.True(t, err.IsBasedOn(mappings.AccountSettingsInvalidError))
+	_, err = NewSetEndpointsUsecase(endpoints).Execute(context.Background(), SetEndpointsInput{CoreURL: "https://core.example/config"})
+	require.True(t, err.IsBasedOn(mappings.AccountSettingsInvalidError))
+	saved, err := NewSetEndpointsUsecase(endpoints).Execute(context.Background(), SetEndpointsInput{CoreURL: "https://core.example/"})
+	require.Nil(t, err)
+	require.Equal(t, "https://core.example", saved.Data.CoreURL)
+	restored, err := NewSetEndpointsUsecase(endpoints).Execute(context.Background(), SetEndpointsInput{})
+	require.Nil(t, err)
+	require.Equal(t, domain.DefaultCoreURL, restored.Data.CoreURL)
 }

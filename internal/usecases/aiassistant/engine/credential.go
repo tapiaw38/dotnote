@@ -32,11 +32,11 @@ func (s *Service) accountCredential(provider Provider, account AccountSession) (
 	if account == nil || !account.SignedIn() {
 		return nil, "", apperrors.NewApplicationError(mappings.AIAccountNeededError, nil)
 	}
+	provider.URL = account.ChatCompletionsURL()
 	token, err := account.AccessToken(context.Background())
 	if err != nil || token == "" {
 		return nil, "", apperrors.NewApplicationError(mappings.AIAccountNeededError, err)
 	}
-	provider.URL = account.ChatCompletionsURL()
 	provider.Auth = "account"
 	return &provider, token, nil
 }

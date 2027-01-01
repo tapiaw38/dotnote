@@ -16,7 +16,7 @@ import (
 
 func (s *session) StartSignIn(ctx context.Context) (domain.DeviceChallenge, error) {
 	endpoints := s.Endpoints().WithDefaults()
-	if !domain.ValidServiceURL(endpoints.CoreURL) {
+	if !domain.ValidCoreURL(endpoints.CoreURL) {
 		return domain.DeviceChallenge{}, ErrSettings
 	}
 	discovered, linkURL, err := s.core.Config(ctx, endpoints.CoreURL)
@@ -66,7 +66,7 @@ func (s *session) PollSignIn(ctx context.Context) (domain.AccountIdentity, bool,
 	if current != deviceCode {
 		return domain.AccountIdentity{}, false, ErrDeviceIdle
 	}
-	if err := s.store(tokens, identity); err != nil {
+	if err := s.storeWhileCurrent(endpoints, deviceCode, tokens, identity); err != nil {
 		return domain.AccountIdentity{}, false, err
 	}
 	s.CancelSignIn()
@@ -77,7 +77,7 @@ func (s *session) PollSignIn(ctx context.Context) (domain.AccountIdentity, bool,
 	s.mu.Lock()
 	s.identity = me
 	s.mu.Unlock()
-	if err := s.ensureProfile(ctx, tokens.Access, me); err != nil {
+	if err := s.ensureProfile(ctx, endpoints, tokens.Access, me); err != nil {
 		return domain.AccountIdentity{}, false, err
 	}
 	return me, false, nil
@@ -90,6 +90,12 @@ func (s *session) CancelSignIn() {
 }
 
 func (s *session) SignOut() error {
+	s.refreshMu.Lock()
+	defer s.refreshMu.Unlock()
+	return s.dropSession()
+}
+
+func (s *session) dropSession() error {
 	s.CancelSignIn()
 	if err := s.secrets.Delete(refreshSecret); err != nil {
 		return ErrKeyring
@@ -116,8 +122,24 @@ func (s *session) store(tokens authapi.Tokens, identity domain.AccountIdentity) 
 	return nil
 }
 
-func (s *session) ensureProfile(ctx context.Context, token string, identity domain.AccountIdentity) error {
-	endpoints := s.Endpoints()
+func (s *session) storeWhileCurrent(endpoints domain.CloudEndpoints, deviceCode string, tokens authapi.Tokens, identity domain.AccountIdentity) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.endpoints != endpoints || s.deviceCode != deviceCode {
+		return ErrSettings
+	}
+	if err := s.secrets.Set(refreshSecret, tokens.Refresh); err != nil {
+		return ErrKeyring
+	}
+	s.access = tokens.Access
+	s.expires = tokenExpiry(tokens.Access)
+	if identity.ID != "" || identity.Email != "" {
+		s.identity = identity
+	}
+	return nil
+}
+
+func (s *session) ensureProfile(ctx context.Context, endpoints domain.CloudEndpoints, token string, identity domain.AccountIdentity) error {
 	err := s.core.GetProfile(ctx, endpoints.CoreURL, token)
 	if err == nil {
 		return nil

@@ -64,6 +64,46 @@ func TestCommitReturnsEarlierResultsOnLaterFailure(t *testing.T) {
 	}
 }
 
+func TestCoreURLChangeAfterTokenDoesNotSendBearerToTheNewHost(t *testing.T) {
+	next := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Authorization") != "" {
+			t.Errorf("new host received %s", r.Header.Get("Authorization"))
+		}
+		w.WriteHeader(http.StatusUnauthorized)
+	}))
+	defer next.Close()
+	seen := ""
+	current := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		seen = r.Header.Get("Authorization")
+		w.WriteHeader(http.StatusNotFound)
+		_, _ = fmt.Fprint(w, `{"code":"sync:library:not-found"}`)
+	}))
+	defer current.Close()
+	session := &switchingSession{url: current.URL, next: next.URL}
+	client := NewHTTPClient(session, current.Client())
+	library, err := client.GetLibrary(context.Background())
+	if err != nil || library != nil {
+		t.Fatal(library, err)
+	}
+	if seen != "Bearer previous-token" {
+		t.Fatal(seen)
+	}
+}
+
+type switchingSession struct {
+	url  string
+	next string
+}
+
+func (s *switchingSession) AccessToken(context.Context) (string, error) {
+	s.url = s.next
+	return "previous-token", nil
+}
+
+func (s *switchingSession) Endpoints() domain.CloudEndpoints {
+	return domain.CloudEndpoints{CoreURL: s.url}
+}
+
 func TestCoreLibraryNotFoundAndOversize(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/sync/library" {

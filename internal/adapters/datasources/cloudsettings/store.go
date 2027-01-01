@@ -33,7 +33,11 @@ func (s *Store) Load() (domain.CloudEndpoints, error) {
 	if err := json.Unmarshal(data, &raw); err != nil {
 		return domain.CloudEndpoints{}, err
 	}
-	return domain.CloudEndpoints{AuthURL: raw.AuthURL, CoreURL: raw.CoreURL}.WithDefaults(), nil
+	loaded := domain.CloudEndpoints{AuthURL: raw.AuthURL, CoreURL: raw.CoreURL}.WithDefaults()
+	if !domain.ValidCoreURL(loaded.CoreURL) {
+		return domain.CloudEndpoints{CoreURL: domain.DefaultCoreURL}, nil
+	}
+	return loaded, nil
 }
 
 func (s *Store) Save(endpoints domain.CloudEndpoints) error {

@@ -47,3 +47,40 @@ func TestValidServiceURLLocalhostNames(t *testing.T) {
 		t.Fatal("only loopback names may use plain http")
 	}
 }
+
+func TestValidCoreURLRejectsPathQueryAndFragment(t *testing.T) {
+	valid := []string{
+		"https://api.dotnoteapp.com",
+		"https://api.dotnoteapp.com/",
+		"http://127.0.0.1:18080",
+		"http://127.0.0.1:18080/",
+		"http://localhost:8081",
+	}
+	for _, raw := range valid {
+		if !ValidCoreURL(raw) {
+			t.Fatalf("expected core URL %q to be valid", raw)
+		}
+	}
+	invalid := []string{
+		"http://app.dotnote.localhost/link",
+		"https://api.dotnoteapp.com/config",
+		"https://api.dotnoteapp.com/?x=1",
+		"https://api.dotnoteapp.com/#core",
+		"https://api.dotnoteapp.com/link?code=ABCD",
+		"http://example.com",
+	}
+	for _, raw := range invalid {
+		if ValidCoreURL(raw) {
+			t.Fatalf("expected core URL %q to be rejected", raw)
+		}
+	}
+	if !ValidServiceURL("http://app.dotnote.localhost/link") {
+		t.Fatal("link URLs may keep a path")
+	}
+	if (CloudEndpoints{CoreURL: "https://api.dotnoteapp.com/link"}).Valid() {
+		t.Fatal("endpoints must reject a core URL path")
+	}
+	if !(CloudEndpoints{CoreURL: "https://api.dotnoteapp.com/"}).Valid() {
+		t.Fatal("endpoints must accept a trailing slash")
+	}
+}

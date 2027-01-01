@@ -26,6 +26,11 @@ const aiLabel = computed(() => {
   return `${formatUsd(ai.remainingMicroUsd)} remaining of ${formatUsd(ai.totalMicroUsd)}`
 })
 const profileError = computed(() => ui.prefsMessage || ui.error)
+const defaultCoreUrl = 'https://api.dotnoteapp.com'
+const customCoreUrl = computed(() => {
+  const saved = accountApi.session.coreUrl.replace(/\/$/, '')
+  return saved !== '' && saved !== defaultCoreUrl
+})
 
 function formatBytes(value: number) {
   if (value >= 1024 * 1024 * 1024)
@@ -42,6 +47,16 @@ async function saveCoreUrl() {
   storageMessage.value = ''
   try {
     await accountApi.saveEndpoints(coreUrl.value)
+    coreUrl.value = accountApi.session.coreUrl
+  } catch {
+    return
+  }
+}
+
+async function useDefaultCoreUrl() {
+  storageMessage.value = ''
+  try {
+    await accountApi.saveEndpoints('')
     coreUrl.value = accountApi.session.coreUrl
   } catch {
     return
@@ -76,6 +91,7 @@ async function checkStorage() {
 }
 
 onMounted(async () => {
+  ui.profileSurface = true
   try {
     await accountApi.load()
     coreUrl.value = accountApi.session.coreUrl
@@ -85,6 +101,7 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
+  ui.profileSurface = false
   if (accountApi.waiting) void accountApi.cancelSignIn()
 })
 </script>
@@ -159,9 +176,20 @@ onUnmounted(() => {
       Dotnote Core URL
       <input id="accountCoreUrl" v-model="coreUrl" spellcheck="false" />
     </label>
+    <p v-if="signedIn" id="accountCoreUrlNotice" class="dialog-hint">
+      Changing the Core URL signs you out.
+    </p>
     <div class="dialog-actions">
       <button id="saveAccountUrls" type="button" @click="saveCoreUrl">
         Save Core URL
+      </button>
+      <button
+        v-if="customCoreUrl"
+        id="useDefaultCoreUrl"
+        type="button"
+        @click="useDefaultCoreUrl"
+      >
+        Use default
       </button>
     </div>
   </details>

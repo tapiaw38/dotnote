@@ -36,6 +36,7 @@ func Open(profileDir, timezone string, secrets Secrets, events Events) (*Session
 		return nil, errors.New("temporary directory could not be prepared")
 	}
 	keyringstore.UseHost(secrets)
+	prepareNetwork()
 	session, err := compose(profile, lock, events)
 	if err != nil {
 		keyringstore.UseHost(nil)

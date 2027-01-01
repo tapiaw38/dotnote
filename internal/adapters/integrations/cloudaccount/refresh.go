@@ -44,7 +44,11 @@ func (s *session) token(ctx context.Context, force bool) (string, error) {
 	return s.rotate(ctx)
 }
 
+const refreshLimit = 20 * time.Second
+
 func (s *session) rotate(ctx context.Context) (string, error) {
+	refreshCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), refreshLimit)
+	defer cancel()
 	endpoints := s.Endpoints()
 	if !endpoints.Valid() || endpoints.AuthURL == "" {
 		return "", ErrSettings
@@ -57,10 +61,10 @@ func (s *session) rotate(ctx context.Context) (string, error) {
 		_ = s.clearMemory()
 		return "", ErrSignedOut
 	}
-	tokens, identity, err := s.auth.Refresh(ctx, endpoints.AuthURL, refresh)
+	tokens, identity, err := s.auth.Refresh(refreshCtx, endpoints.AuthURL, refresh)
 	if err != nil {
 		if errors.Is(err, authapi.ErrSessionRejected) {
-			_ = s.SignOut()
+			_ = s.dropSession()
 			return "", ErrSessionEnded
 		}
 		return "", err
@@ -81,17 +85,18 @@ func (s *session) clearMemory() error {
 }
 
 func (s *session) Account(ctx context.Context) (domain.CloudAccount, error) {
+	endpoints := s.Endpoints()
 	token, err := s.AccessToken(ctx)
 	if err != nil {
 		return domain.CloudAccount{}, err
 	}
-	account, err := s.loadAccount(ctx, token)
+	account, err := s.loadAccount(ctx, endpoints, token)
 	if errors.Is(err, coreapi.ErrUnauthorized) {
 		token, err = s.token(ctx, true)
 		if err != nil {
 			return domain.CloudAccount{}, err
 		}
-		account, err = s.loadAccount(ctx, token)
+		account, err = s.loadAccount(ctx, endpoints, token)
 	}
 	return account, err
 }

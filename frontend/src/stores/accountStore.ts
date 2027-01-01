@@ -57,7 +57,9 @@ export const useAccountStore = (service: AccountService) =>
 
     async function saveEndpoints(coreUrl: string) {
       const saved = await service.setEndpoints(coreUrl)
+      session.value = await service.session()
       session.value = { ...session.value, coreUrl: saved.coreUrl }
+      if (!session.value.signedIn) account.value = emptyAccount()
     }
 
     async function startSignIn() {

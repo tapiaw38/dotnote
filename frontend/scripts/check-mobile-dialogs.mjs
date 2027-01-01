@@ -26,13 +26,15 @@ const shots = '/tmp/claude-1000/s/749325122752/scratchpad/shots-dialogs'
 mkdirSync(shots, { recursive: true })
 
 const stub = `
-window.go=new Proxy({},{get:()=>new Proxy({},{get:(_,api)=>new Proxy({},{get:(_,m)=>async()=>{
+window.go=new Proxy({},{get:()=>new Proxy({},{get:(_,api)=>new Proxy({},{get:(_,m)=>async(...args)=>{
  if(m==='LoadLibrary') return {data:{notes:[{id:'n1',title:'Example',body:'Example text',status:'active',tags:[],revisions:[]}],notebooks:[{id:'b1',name:'Notebook'}],templates:[]}};
  if(['SearchNotes','ListTemplates','ListNotebookTemplates','Status'].includes(m)) return {data:[]};
  if(m==='GetWorkspaceSettings') return {data:{shortcuts:{}}};
  if(m==='GetOnboarding') return {data:{hidden:true,completed:[]}};
  if(m==='GetUIState') return {data:{}};
- if(m==='Session') return {data:{signedIn:false}};
+ if(m==='Session') return {data:{signedIn:false,coreUrl:window.__coreUrl||'https://api.dotnoteapp.com'}};
+ if(m==='SetEndpoints') { const next=args[0]&&args[0].coreUrl?args[0].coreUrl:'https://api.dotnoteapp.com'; window.__coreUrl=next; window.__savedCore=args[0]?args[0].coreUrl:''; return {data:{coreUrl:next}}; }
+ if(m==='StartSignIn') { if(window.__failSignIn) throw JSON.stringify({code:'account:connect:internal',message:'Could not reach Dotnote Cloud or the sign-in service. Try again later.'}); return {data:{userCode:'ABCD-EFGH',linkUrl:'https://app.dotnoteapp.com/link?code=ABCD-EFGH',interval:30}}; }
  if(m==='GetSyncStatus') return {data:{phase:'off',reason:'',pending:0,conflicts:0,skipped:0}};
  return {data:null};
 }})})});
@@ -184,6 +186,43 @@ try {
           assert.equal(await prefs.isVisible(), true)
         }
         await checkLayout(page, `preferences-${label.toLowerCase()}`, size)
+        if (label === 'Profile' && size.startsWith('390x844-light')) {
+          await prefs.locator('#accountAdvanced').evaluate((node) => {
+            node.open = true
+          })
+          assert.equal(await prefs.locator('#useDefaultCoreUrl').count(), 0)
+          await page.evaluate(async () => {
+            window.__coreUrl = 'http://app.dotnote.localhost/link'
+            const { useModalStore } = await import('/src/stores/modalStore.ts')
+            useModalStore().close()
+          })
+          await prefs.waitFor({ state: 'detached' })
+          await open(page, { kind: 'preferences', tab: 'profile' })
+          await prefs.locator('#accountAdvanced').evaluate((node) => {
+            node.open = true
+          })
+          await prefs.locator('#useDefaultCoreUrl').waitFor()
+          await page.evaluate(() => {
+            window.__failSignIn = true
+          })
+          await prefs.locator('#accountSignIn').click()
+          await prefs.locator('#accountError').waitFor()
+          assert.match(
+            await prefs.locator('#accountError').innerText(),
+            /Could not reach Dotnote Cloud/,
+          )
+          assert.equal(await prefs.locator('#themeMessage').count(), 0)
+          assert.equal(await page.locator('.notice-warning').count(), 0)
+          await prefs.locator('#useDefaultCoreUrl').click()
+          await page.waitForTimeout(200)
+          assert.equal(
+            await prefs.locator('#accountCoreUrl').inputValue(),
+            'https://api.dotnoteapp.com',
+          )
+          assert.equal(await page.evaluate(() => window.__savedCore), '')
+          assert.equal(await prefs.locator('#useDefaultCoreUrl').count(), 0)
+          await checkLayout(page, 'preferences-profile-default', size)
+        }
         await prefs.getByRole('button', { name: 'Back to preferences' }).click()
       }
       await prefs.getByRole('button', { name: 'Close preferences' }).click()

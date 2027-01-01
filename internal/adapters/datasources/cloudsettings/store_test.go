@@ -1,6 +1,7 @@
 package cloudsettings
 
 import (
+	"os"
 	"testing"
 
 	"dotnote/internal/domain"
@@ -23,4 +24,12 @@ func TestStoreRoundTrip(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, "https://auth.example", loaded.AuthURL)
 	require.Equal(t, "https://core.example", loaded.CoreURL)
+	require.NoError(t, store.Save(domain.CloudEndpoints{AuthURL: "https://auth.example", CoreURL: "http://app.dotnote.localhost/link"}))
+	loaded, err = store.Load()
+	require.NoError(t, err)
+	require.Empty(t, loaded.AuthURL)
+	require.Equal(t, domain.DefaultCoreURL, loaded.CoreURL)
+	saved, err := os.ReadFile(store.path)
+	require.NoError(t, err)
+	require.Contains(t, string(saved), "http://app.dotnote.localhost/link")
 }

@@ -78,7 +78,7 @@ func (e CloudEndpoints) WithDefaults() CloudEndpoints {
 
 func (e CloudEndpoints) Valid() bool {
 	normalized := e.Normalized()
-	if !ValidServiceURL(normalized.CoreURL) {
+	if !ValidCoreURL(normalized.CoreURL) {
 		return false
 	}
 	return normalized.AuthURL == "" || ValidServiceURL(normalized.AuthURL)
@@ -114,6 +114,17 @@ func LinkAddress(linkURL, userCode string) (string, bool) {
 	query.Set("code", userCode)
 	parsed.RawQuery = query.Encode()
 	return parsed.String(), true
+}
+
+func ValidCoreURL(raw string) bool {
+	if !ValidServiceURL(raw) {
+		return false
+	}
+	parsed, err := url.Parse(raw)
+	if err != nil {
+		return false
+	}
+	return parsed.Path == "" || parsed.Path == "/"
 }
 
 func ValidServiceURL(raw string) bool {

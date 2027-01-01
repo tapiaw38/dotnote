@@ -4,7 +4,7 @@ import { desktopService } from '../services/desktop/desktopService'
 import { useAccountStore } from '../stores/accountStore'
 import { useModalStore } from '../stores/modalStore'
 import { useUiStore } from '../stores/uiStore'
-import { errorMessage } from '../utils/errors'
+import { errorCode, errorMessage } from '../utils/errors'
 
 const pause = (seconds: number) =>
   new Promise((resolve) => {
@@ -24,7 +24,7 @@ export function useAccount() {
       ui.prefsMessage = ''
     } catch (error) {
       ui.prefsMessage = errorMessage(error)
-      ui.warn(ui.prefsMessage)
+      if (!ui.profileSurface) ui.warn(ui.prefsMessage)
       throw error
     }
   }
@@ -38,7 +38,12 @@ export function useAccount() {
         while (store.stillWaiting(started.token)) {
           await pause(started.challenge.interval)
           if (!store.stillWaiting(started.token)) return
-          const signedIn = await store.pollSignIn(started.token)
+          const signedIn = await store
+            .pollSignIn(started.token)
+            .catch((error) => {
+              if (errorCode(error).startsWith('account:connect')) return false
+              throw error
+            })
           if (signedIn) return
         }
       } catch (error) {

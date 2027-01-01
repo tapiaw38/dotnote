@@ -146,7 +146,12 @@ onBeforeUnmount(() => dialog.value?.close())
         <PrefAiProvider v-else-if="current === 'integrations'" />
         <PrefProfile v-else-if="current === 'profile'" />
         <PrefSync v-else-if="current === 'sync'" />
-        <p id="themeMessage" class="dialog-hint" role="status">
+        <p
+          v-if="current !== 'profile'"
+          id="themeMessage"
+          class="dialog-hint"
+          role="status"
+        >
           {{ ui.prefsMessage }}
         </p>
       </div>

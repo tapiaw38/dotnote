@@ -36,11 +36,17 @@ func (u *setEndpointsUsecase) Execute(_ context.Context, input SetEndpointsInput
 	}
 	current := app.Integrations.CloudAccount.Endpoints().WithDefaults()
 	endpoints := domain.CloudEndpoints{AuthURL: current.AuthURL, CoreURL: input.CoreURL}.WithDefaults()
-	if endpoints.CoreURL != current.CoreURL {
+	changed := endpoints.CoreURL != current.CoreURL
+	if changed {
 		endpoints.AuthURL = ""
 	}
-	if !endpoints.Valid() || !domain.ValidServiceURL(endpoints.CoreURL) {
+	if !endpoints.Valid() || !domain.ValidCoreURL(endpoints.CoreURL) {
 		return nil, apperrors.NewApplicationError(mappings.AccountSettingsInvalidError, nil)
+	}
+	if changed {
+		if err := app.Integrations.CloudAccount.SignOut(); err != nil {
+			return nil, mapError(err)
+		}
 	}
 	if app.Repositories != nil && app.Repositories.Cloud != nil {
 		if err := app.Repositories.Cloud.Save(endpoints); err != nil {

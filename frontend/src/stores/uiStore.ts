@@ -20,6 +20,7 @@ export const useUiStore = defineStore('ui', {
     titleFocus: 0,
     theme: 'system' as Theme,
     prefsMessage: '',
+    profileSurface: false,
     editorFocus: 0,
     focusSearch: 0,
     editorReload: 0,

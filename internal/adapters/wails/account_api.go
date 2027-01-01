@@ -73,7 +73,15 @@ func (a *AccountAPI) Account() (*account.AccountOutput, error) {
 
 func (a *AccountAPI) SetEndpoints(request AccountEndpointsRequest) (*account.EndpointsOutput, error) {
 	return respond(a.access, func(ctx context.Context) (*account.EndpointsOutput, apperrors.ApplicationError) {
-		return a.usecases.SetEndpoints.Execute(ctx, account.SetEndpointsInput{CoreURL: request.CoreURL})
+		before, err := a.usecases.GetSession.Execute(ctx, account.GetSessionInput{})
+		if err != nil {
+			return nil, err
+		}
+		out, err := a.usecases.SetEndpoints.Execute(ctx, account.SetEndpointsInput{CoreURL: request.CoreURL})
+		if err == nil && out != nil && before != nil && before.Data.CoreURL != out.Data.CoreURL && a.onSessionChanged != nil {
+			a.onSessionChanged()
+		}
+		return out, err
 	})
 }
 

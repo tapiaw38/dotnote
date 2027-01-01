@@ -41,6 +41,7 @@ func NewHTTPClient(session Session, base *http.Client) *HTTPClient {
 }
 
 func (c *HTTPClient) call(ctx context.Context, method, path string, payload, output any) error {
+	coreURL := c.session.Endpoints().CoreURL
 	token, err := c.session.AccessToken(ctx)
 	if err != nil {
 		if errors.Is(err, cloudaccount.ErrSignedOut) || errors.Is(err, cloudaccount.ErrSessionEnded) {
@@ -55,7 +56,7 @@ func (c *HTTPClient) call(ctx context.Context, method, path string, payload, out
 			return ErrObjectInvalid
 		}
 	}
-	status, raw, err := c.send(ctx, method, path, token, encoded, payload != nil)
+	status, raw, err := c.send(ctx, coreURL, method, path, token, encoded, payload != nil)
 	if err != nil {
 		return err
 	}
@@ -73,7 +74,7 @@ func (c *HTTPClient) call(ctx context.Context, method, path string, payload, out
 			}
 			return ErrTemporary
 		}
-		status, raw, err = c.send(ctx, method, path, token, encoded, payload != nil)
+		status, raw, err = c.send(ctx, coreURL, method, path, token, encoded, payload != nil)
 		if err != nil {
 			return err
 		}
@@ -87,12 +88,12 @@ func (c *HTTPClient) call(ctx context.Context, method, path string, payload, out
 	return nil
 }
 
-func (c *HTTPClient) send(ctx context.Context, method, path, token string, encoded []byte, hasBody bool) (int, []byte, error) {
+func (c *HTTPClient) send(ctx context.Context, coreURL, method, path, token string, encoded []byte, hasBody bool) (int, []byte, error) {
 	var body io.Reader
 	if hasBody {
 		body = bytes.NewReader(encoded)
 	}
-	req, err := http.NewRequestWithContext(ctx, method, c.session.Endpoints().CoreURL+path, body)
+	req, err := http.NewRequestWithContext(ctx, method, coreURL+path, body)
 	if err != nil {
 		return 0, nil, ErrTemporary
 	}
