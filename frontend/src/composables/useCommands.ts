@@ -181,6 +181,7 @@ export function useCommands() {
       case 'paste':
       case 'delete':
       case 'selectAll':
+      case 'find':
       case 'selectNextOccurrence':
       case 'selectAllOccurrences':
         return commands.editorBridge?.command(id)

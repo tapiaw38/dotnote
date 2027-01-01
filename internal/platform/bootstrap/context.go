@@ -38,6 +38,7 @@ import (
 	"dotnote/internal/adapters/integrations/webpage"
 	"dotnote/internal/adapters/markdown"
 	"dotnote/internal/platform/appcontext"
+	"dotnote/internal/platform/bootstrap/syncwiring"
 	"dotnote/internal/platform/config"
 	"dotnote/internal/usecases"
 	"dotnote/internal/usecases/agent/bridge"
@@ -58,11 +59,11 @@ type Context struct {
 	Agents          *bridge.Service
 	AgentSocket     *agentunix.Server
 	LocalAPI        *httpapi.Server
-	syncObserver    *syncObserver
+	syncObserver    *syncwiring.Observer
 }
 
 func build(profile config.Profile, library libraryrepo.Repository) *Context {
-	observer := &syncObserver{Repository: library}
+	observer := syncwiring.New(library)
 	library = observer
 	stores := &repositories.Repositories{
 		Library:     library,
@@ -136,7 +137,7 @@ func build(profile config.Profile, library libraryrepo.Repository) *Context {
 }
 
 func (c *Context) SetSyncEditListener(fn func()) {
-	c.syncObserver.setListener(fn)
+	c.syncObserver.SetListener(fn)
 }
 
 func (c *Context) Close() error {

@@ -50,6 +50,9 @@ func (s *session) rotate(ctx context.Context) (string, error) {
 		return "", ErrSettings
 	}
 	refresh, err := s.secrets.Get(refreshSecret)
+	if secretUnavailable(err) {
+		return "", ErrKeyring
+	}
 	if err != nil || refresh == "" {
 		_ = s.clearMemory()
 		return "", ErrSignedOut

@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { useAccount } from '../../composables/useAccount'
+import { usePlatform } from '../../composables/usePlatform'
 import { useUiStore } from '../../stores/uiStore'
 
 const accountApi = reactive(useAccount())
+const { isMobile } = usePlatform()
 const ui = useUiStore()
 const coreUrl = ref('')
 const storageMessage = ref('')
@@ -90,7 +92,8 @@ onUnmounted(() => {
 <template>
   <h3>Profile</h3>
   <p class="dialog-hint">
-    Sign in to Dotnote Cloud. Notes on this computer stay available when you are
+    Sign in to Dotnote Cloud. Notes on
+    {{ isMobile ? 'this device' : 'this computer' }} stay available when you are
     signed out. Cloud storage and Dotnote AI need this sign-in.
   </p>
   <p v-if="profileError" id="accountError" class="error" role="alert">

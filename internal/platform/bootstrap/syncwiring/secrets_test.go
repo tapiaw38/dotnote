@@ -1,4 +1,4 @@
-package wailsadapter
+package syncwiring
 
 import (
 	"context"
@@ -36,7 +36,7 @@ func (s *syncSessionStub) SignedIn() bool             { return s.signed }
 
 func TestSyncSessionTracksAccountAndNetworkErrors(t *testing.T) {
 	stub := &syncSessionStub{id: "first", signed: true}
-	session := syncSession{session: stub}
+	session := NewSession(stub)
 	id, err := session.CurrentUserID(context.Background())
 	if err != nil || id != "first" {
 		t.Fatal(id, err)

@@ -2,12 +2,15 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useAccount } from '../../composables/useAccount'
 import { useCloudSync } from '../../composables/useCloudSync'
+import { usePlatform } from '../../composables/usePlatform'
 import type { SyncSetup } from '../../types/cloudSync'
 import { errorMessage, unexpectedErrorMessage } from '../../utils/errors'
 import PrefSyncSetup from './PrefSyncSetup.vue'
+import MobileSyncOptions from '../mobile/MobileSyncOptions.vue'
 import PrefSyncActive from './PrefSyncActive.vue'
 
 const sync = useCloudSync()
+const { isMobile } = usePlatform()
 const account = useAccount()
 const mode = ref<SyncSetup['mode'] | null>(null)
 const recoveryCode = ref('')
@@ -124,6 +127,13 @@ onBeforeUnmount(() => {
     Your synced notes are encrypted. Dotnote cannot read them. Dotnote AI
     receives the text you ask it to process.
   </p>
+  <MobileSyncOptions
+    v-if="isMobile && !loading && !mode"
+    :enabled="sync.status.value.phase !== 'off'"
+    :busy="sync.busy.value"
+    @disable="complete(sync.disable, 'Could not turn off sync.')"
+    @enable="signedIn ? start() : sync.openProfile()"
+  />
   <p v-if="loading" class="dialog-hint" role="status">Loading sync…</p>
   <template v-else-if="!signedIn">
     <p v-if="error" class="error" role="alert">{{ error }}</p>
@@ -173,7 +183,7 @@ onBeforeUnmount(() => {
       recovered.
     </p>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
-    <div class="dialog-actions">
+    <div v-if="!isMobile" class="dialog-actions">
       <button
         type="button"
         class="primary"

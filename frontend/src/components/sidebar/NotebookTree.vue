@@ -146,6 +146,7 @@ function onKey(event: KeyboardEvent, id: string) {
         >
         <span class="count">{{ counts.get(row.book.id) ?? 0 }}</span>
       </button>
+      <slot name="row-action" :book="row.book"></slot>
       <span class="book-actions">
         <button
           type="button"

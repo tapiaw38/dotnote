@@ -1,5 +1,9 @@
 <script setup lang="ts">
 import { useModalStore } from '../../stores/modalStore'
+import { usePlatform } from '../../composables/usePlatform'
+import MobileContextMenu from '../mobile/MobileContextMenu.vue'
+import MobilePreferencesDialog from '../mobile/MobilePreferencesDialog.vue'
+import MobileNotebookName from '../mobile/MobileNotebookName.vue'
 import ActivityModal from './ActivityModal.vue'
 import AgentProposalsModal from './AgentProposalsModal.vue'
 import AgentReviewModal from './AgentReviewModal.vue'
@@ -24,6 +28,7 @@ import SaveTemplateModal from './SaveTemplateModal.vue'
 import TemplatePickerModal from './TemplatePickerModal.vue'
 
 const modal = useModalStore()
+const { isMobile } = usePlatform()
 </script>
 
 <template>
@@ -84,10 +89,25 @@ const modal = useModalStore()
       :note-id="modal.current.noteId"
       :index="modal.current.index"
     />
+    <MobileNotebookName
+      v-else-if="modal.current.kind === 'notebookName' && isMobile"
+      :parent-id="modal.current.parentId"
+      :rename-id="modal.current.renameId"
+    />
     <NotebookNameModal
       v-else-if="modal.current.kind === 'notebookName'"
       :parent-id="modal.current.parentId"
       :rename-id="modal.current.renameId"
+    />
+    <MobileContextMenu
+      v-else-if="modal.current.kind === 'notebookContext' && isMobile"
+      kind="notebook"
+      :id="modal.current.notebookId"
+    />
+    <MobileContextMenu
+      v-else-if="modal.current.kind === 'noteContext' && isMobile"
+      kind="note"
+      :id="modal.current.noteId"
     />
     <NotebookContextModal
       v-else-if="modal.current.kind === 'notebookContext'"
@@ -120,6 +140,10 @@ const modal = useModalStore()
     <ActivityModal v-else-if="modal.current.kind === 'activity'" />
     <AiEditModal v-else-if="modal.current.kind === 'ai'" />
     <LibraryModal v-else-if="modal.current.kind === 'library'" />
+    <MobilePreferencesDialog
+      v-else-if="modal.current.kind === 'preferences' && isMobile"
+      :tab="modal.current.tab"
+    />
     <PreferencesDialog
       v-else-if="modal.current.kind === 'preferences'"
       :tab="modal.current.tab"

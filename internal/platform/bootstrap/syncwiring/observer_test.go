@@ -1,4 +1,4 @@
-package bootstrap
+package syncwiring
 
 import (
 	"context"
@@ -23,9 +23,9 @@ func (observedRepository) ApplyRemote(context.Context, string, []domain.SyncBase
 }
 
 func TestObserverNotifiesLocalWritesButNotRemote(t *testing.T) {
-	observer := &syncObserver{Repository: observedRepository{}}
+	observer := New(observedRepository{})
 	count := 0
-	observer.setListener(func() { count++ })
+	observer.SetListener(func() { count++ })
 	if err := observer.UpdateLibrary(context.Background(), func(*domain.Library) (bool, error) { return true, nil }); err != nil {
 		t.Fatal(err)
 	}

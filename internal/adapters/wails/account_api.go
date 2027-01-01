@@ -13,8 +13,18 @@ type AccountAPI struct {
 	onSessionChanged func()
 }
 
+func NewAccountAPI(usecases account.Usecases) *AccountAPI {
+	return newAccountAPI(usecases, &profileAccess{})
+}
+
 func newAccountAPI(usecases account.Usecases, access *profileAccess) *AccountAPI {
 	return &AccountAPI{usecases: usecases, access: access}
+}
+
+func SetAccountSessionListener(api *AccountAPI, listener func()) {
+	if api != nil {
+		api.onSessionChanged = listener
+	}
 }
 
 func (a *AccountAPI) StartSignIn() (*account.SignInChallengeOutput, error) {

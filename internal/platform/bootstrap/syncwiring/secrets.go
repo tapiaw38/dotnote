@@ -1,4 +1,4 @@
-package wailsadapter
+package syncwiring
 
 import (
 	"context"
@@ -9,9 +9,13 @@ import (
 	"dotnote/internal/platform/synccrypto"
 )
 
-type syncSession struct{ session cloudaccount.Session }
+type Session struct{ session cloudaccount.Session }
 
-func (s syncSession) CurrentUserID(ctx context.Context) (string, error) {
+func NewSession(session cloudaccount.Session) Session {
+	return Session{session: session}
+}
+
+func (s Session) CurrentUserID(ctx context.Context) (string, error) {
 	identity, signed := s.session.Current()
 	if !signed {
 		return "", cloudaccount.ErrSignedOut
@@ -29,54 +33,64 @@ func (s syncSession) CurrentUserID(ctx context.Context) (string, error) {
 	return account.Identity.ID, nil
 }
 
-type syncSecrets struct {
+type Secrets struct {
 	profile string
-	session syncSession
+	session Session
 }
 
-func (s syncSecrets) store() (*synccloud.SecretStore, error) {
+func NewSecrets(profile string, session Session) Secrets {
+	return Secrets{profile: profile, session: session}
+}
+
+func (s Secrets) store() (*synccloud.SecretStore, error) {
 	id, err := s.session.CurrentUserID(context.Background())
 	if err != nil || id == "" {
 		return nil, synccloud.ErrSession
 	}
 	return synccloud.NewSecretStore(s.profile, id), nil
 }
-func (s syncSecrets) SaveLibraryKey(key synccrypto.LibraryKey) error {
+
+func (s Secrets) SaveLibraryKey(key synccrypto.LibraryKey) error {
 	store, err := s.store()
 	if err != nil {
 		return err
 	}
 	return store.SaveLibraryKey(key)
 }
-func (s syncSecrets) LoadLibraryKey() (synccrypto.LibraryKey, error) {
+
+func (s Secrets) LoadLibraryKey() (synccrypto.LibraryKey, error) {
 	store, err := s.store()
 	if err != nil {
 		return synccrypto.LibraryKey{}, err
 	}
 	return store.LoadLibraryKey()
 }
-func (s syncSecrets) DeleteLibraryKey() error {
+
+func (s Secrets) DeleteLibraryKey() error {
 	store, err := s.store()
 	if err != nil {
 		return err
 	}
 	return store.DeleteLibraryKey()
 }
-func (s syncSecrets) SaveRecoveryCode(code synccrypto.RecoveryCode) error {
+
+func (s Secrets) SaveRecoveryCode(code synccrypto.RecoveryCode) error {
 	store, err := s.store()
 	if err != nil {
 		return err
 	}
 	return store.SaveRecoveryCode(code)
 }
-func (s syncSecrets) LoadRecoveryCode() (synccrypto.RecoveryCode, error) {
+
+func (s Secrets) LoadRecoveryCode() (synccrypto.RecoveryCode, error) {
 	store, err := s.store()
 	if err != nil {
 		return synccrypto.RecoveryCode{}, err
 	}
 	return store.LoadRecoveryCode()
 }
-func (s syncSecrets) DeleteRecoveryCode() error {
+
+func (s Secrets) DeleteRecoveryCode() error {
 	store, err := s.store()
 	if err != nil {
 		return err

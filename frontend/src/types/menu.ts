@@ -1,4 +1,8 @@
-import type { EditorCommand } from '../editor/editor.types'
+import type {
+  BlockKind,
+  EditorCommand,
+  FormatKind,
+} from '../editor/editor.types'
 import type { CapturedRange } from '../editor/editor.types'
 export type ActionMenuItem =
   | { type: 'separator' }
@@ -23,6 +27,8 @@ export type EditorBridge = {
   undo: () => void
   redo: () => void
   command: (name: EditorCommand) => void
+  format: (kind: FormatKind) => void
+  block: (kind: BlockKind) => void
   focus: () => void
   goToLine: (line: number) => void
   selectLines: (from: number, to: number) => void

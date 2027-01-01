@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build",
+    "build:mobile": "vue-tsc --noEmit && vite build --mode mobile",
     "format": "prettier --write src",
     "format:check": "prettier --check src",
     "test:modal": "node scripts/check-modals.mjs && node scripts/check-workspace.mjs && node scripts/check-icons.mjs && node scripts/check-notes-list.mjs && node scripts/check-templates.mjs && node scripts/check-theme-menu.mjs",
@@ -15,6 +16,7 @@
     "test:images": "node scripts/check-images.mjs",
     "test:external": "node scripts/check-external.mjs",
     "test:cloud-sync": "node scripts/check-cloud-sync.mjs",
+    "test:mobile": "node scripts/check-mobile.mjs && node scripts/check-mobile-dialogs.mjs",
     "test:narrow": "node scripts/check-narrow.mjs",
     "test:remote": "node scripts/check-remote.mjs",
     "test:agent": "node scripts/check-agent.mjs",
@@ -23,6 +25,9 @@
     "test:vim": "node scripts/check-vim.mjs && node scripts/check-vim-latency.mjs && node scripts/check-vim-app.mjs && node scripts/check-vim-scope.mjs"
   },
   "dependencies": {
+    "@capacitor/app": "9.0.3",
+    "@capacitor/browser": "9.0.3",
+    "@capacitor/core": "9.2.1",
     "@codemirror/autocomplete": "^6.20.4",
     "@codemirror/commands": "6.11.2",
     "@codemirror/lang-css": "6.3.1",

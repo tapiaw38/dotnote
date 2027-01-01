@@ -20,6 +20,8 @@ export function useAccount() {
   async function run(task: () => Promise<void>) {
     try {
       await task()
+      if (ui.prefsMessage) ui.dismissWarning(ui.prefsMessage)
+      ui.prefsMessage = ''
     } catch (error) {
       ui.prefsMessage = errorMessage(error)
       ui.warn(ui.prefsMessage)

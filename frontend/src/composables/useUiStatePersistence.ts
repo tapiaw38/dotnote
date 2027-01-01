@@ -10,6 +10,7 @@ import { useAi } from './useAi'
 import { useEditorSettings } from './useEditorSettings'
 import { useLibrary } from './useLibrary'
 import { useNoteList } from './useNoteList'
+import { usePlatform } from './usePlatform'
 import { useSettings } from './useSettings'
 import { useTheme } from './useTheme'
 
@@ -23,6 +24,7 @@ export function useUiStatePersistence() {
   const agent = reactive(useAgent())
   const { loadOnboarding } = useSettings()
   const { setTheme } = useTheme()
+  const { has } = usePlatform()
   const { widths } = storeToRefs(ui)
   let restoring = true
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -162,7 +164,7 @@ export function useUiStatePersistence() {
       editor.loadSettings(),
       loadOnboarding(),
       ai.load(),
-      agent.load(),
+      has('AgentAPI') ? agent.load() : undefined,
     ])
     agent.subscribe()
     await restore()

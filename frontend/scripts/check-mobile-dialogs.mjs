@@ -1,0 +1,249 @@
+import { spawn } from 'node:child_process'
+import { existsSync, mkdirSync, readdirSync } from 'node:fs'
+import { homedir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import assert from 'node:assert/strict'
+import { chromium } from 'playwright-core'
+
+const port = '5231'
+const url = `http://localhost:${port}/`
+const vite = fileURLToPath(
+  new URL('../node_modules/vite/bin/vite.js', import.meta.url),
+)
+const cache = join(homedir(), '.cache/ms-playwright')
+const chrome =
+  process.env.CHROME ??
+  (existsSync(cache)
+    ? readdirSync(cache)
+        .filter((name) => /^chromium-\d+$/.test(name))
+        .sort()
+        .reverse()
+        .map((name) => join(cache, name, 'chrome-linux64/chrome'))
+        .find(existsSync)
+    : undefined)
+const shots = '/tmp/claude-1000/s/749325122752/scratchpad/shots-dialogs'
+mkdirSync(shots, { recursive: true })
+
+const stub = `
+window.go=new Proxy({},{get:()=>new Proxy({},{get:(_,api)=>new Proxy({},{get:(_,m)=>async()=>{
+ if(m==='LoadLibrary') return {data:{notes:[{id:'n1',title:'Example',body:'Example text',status:'active',tags:[],revisions:[]}],notebooks:[{id:'b1',name:'Notebook'}],templates:[]}};
+ if(['SearchNotes','ListTemplates','ListNotebookTemplates','Status'].includes(m)) return {data:[]};
+ if(m==='GetWorkspaceSettings') return {data:{shortcuts:{}}};
+ if(m==='GetOnboarding') return {data:{hidden:true,completed:[]}};
+ if(m==='GetUIState') return {data:{}};
+ if(m==='Session') return {data:{signedIn:false}};
+ if(m==='GetSyncStatus') return {data:{phase:'off',reason:'',pending:0,conflicts:0,skipped:0}};
+ return {data:null};
+}})})});
+window.runtime=new Proxy({},{get:(_,m)=>m==='EventsOnMultiple' ? ()=>()=>{} : ()=>{}});
+`
+
+async function waitServer() {
+  for (let i = 0; i < 80; i++) {
+    try {
+      if ((await fetch(url)).ok) return
+    } catch {}
+    await new Promise((resolve) => setTimeout(resolve, 250))
+  }
+  throw new Error('Vite did not start')
+}
+
+async function open(page, state) {
+  await page.evaluate(async (value) => {
+    const { useModalStore } = await import('/src/stores/modalStore.ts')
+    useModalStore().open(value)
+  }, state)
+  await page.locator('dialog[open]').waitFor()
+}
+
+async function checkLayout(page, name, size) {
+  const dialog = page.locator('dialog[open]').last()
+  const metrics = await dialog.evaluate((element) => {
+    const rect = element.getBoundingClientRect()
+    const buttons = [...element.querySelectorAll('button')]
+      .filter((item) => {
+        const style = getComputedStyle(item)
+        const box = item.getBoundingClientRect()
+        return (
+          style.display !== 'none' &&
+          style.visibility !== 'hidden' &&
+          box.width > 0 &&
+          box.height > 0
+        )
+      })
+      .map((item) => ({
+        label: item.getAttribute('aria-label') ?? item.textContent?.trim(),
+        height: item.getBoundingClientRect().height,
+      }))
+    const missingIcons = [...element.querySelectorAll('.ui-icon')]
+      .filter((icon) => {
+        const box = icon.getBoundingClientRect()
+        return (
+          box.width > 0 &&
+          box.height > 0 &&
+          getComputedStyle(icon).visibility !== 'hidden' &&
+          !getComputedStyle(icon).getPropertyValue('--glyph').trim()
+        )
+      })
+      .map((icon) => icon.getAttribute('data-icon'))
+    return {
+      left: rect.left,
+      right: rect.right,
+      width: innerWidth,
+      scroll: element.scrollWidth,
+      client: element.clientWidth,
+      buttons,
+      missingIcons,
+    }
+  })
+  assert.ok(
+    metrics.left >= -1 && metrics.right <= metrics.width + 1,
+    `${name} outside viewport: ${JSON.stringify(metrics)}`,
+  )
+  assert.ok(
+    metrics.scroll <= metrics.client + 1,
+    `${name} horizontal overflow: ${JSON.stringify(metrics)}`,
+  )
+  assert.ok(
+    metrics.buttons.every((button) => button.height >= 43),
+    `${name} small buttons: ${JSON.stringify(metrics.buttons)}`,
+  )
+  assert.deepEqual(metrics.missingIcons, [], `${name} icons without glyph`)
+  await page.screenshot({ path: join(shots, `${size}-${name}.png`) })
+}
+
+const processVite = spawn(
+  process.execPath,
+  [vite, '--mode', 'mobile', '--port', port, '--strictPort'],
+  { stdio: 'ignore' },
+)
+try {
+  await waitServer()
+  const browser = await chromium.launch({ executablePath: chrome })
+  try {
+    for (const [viewport, colorScheme] of [
+      [{ width: 390, height: 844 }, 'light'],
+      [{ width: 390, height: 844 }, 'dark'],
+      [{ width: 360, height: 640 }, 'light'],
+      [{ width: 360, height: 640 }, 'dark'],
+      [{ width: 360, height: 360 }, 'light'],
+      [{ width: 360, height: 360 }, 'dark'],
+    ]) {
+      const size = `${viewport.width}x${viewport.height}-${colorScheme}`
+      const page = await browser.newPage({
+        viewport,
+        colorScheme,
+        hasTouch: true,
+        isMobile: true,
+      })
+      await page.addInitScript(stub)
+      await page.goto(url)
+      await page.waitForSelector('.mobile-app', { state: 'attached' })
+      await page.evaluate(async () => {
+        const { setCapabilities } =
+          await import('/src/services/bridge/capabilities.ts')
+        setCapabilities([
+          'LibraryAPI',
+          'SettingsAPI',
+          'AIAPI',
+          'AccountAPI',
+          'CloudSyncAPI',
+          'MarkdownAPI',
+        ])
+      })
+      await open(page, { kind: 'preferences', tab: 'agent' })
+      const prefs = page.locator('#settingsDialog')
+      await prefs.getByRole('button', { name: /^UI theme/ }).waitFor()
+      for (const absent of ['Keybindings', 'Backup', 'Integrations', 'Library'])
+        assert.equal(
+          await prefs
+            .getByRole('button', { name: absent, exact: true })
+            .count(),
+          0,
+        )
+      await checkLayout(page, 'preferences-list', size)
+      for (const [label, selector] of [
+        ['Themes', /^UI theme/],
+        ['Editing', /^Editing/],
+        ['Markdown', /^Markdown/],
+        ['Notes', /^Notebook/],
+        ['AI', /^AI provider/],
+        ['Profile', /^Sign in/],
+        ['Sync', /^Data synchronization/],
+      ]) {
+        await prefs.getByRole('button', { name: selector }).click()
+        if (label === 'Notes') {
+          await prefs
+            .getByRole('combobox', { name: 'Default notebook', exact: true })
+            .tap()
+          await page
+            .locator('.mobile-menu-backdrop')
+            .tap({ position: { x: 10, y: 10 } })
+          assert.equal(await page.locator('.dn-select-panel').count(), 0)
+          assert.equal(await prefs.isVisible(), true)
+        }
+        await checkLayout(page, `preferences-${label.toLowerCase()}`, size)
+        await prefs.getByRole('button', { name: 'Back to preferences' }).click()
+      }
+      await prefs.getByRole('button', { name: 'Close preferences' }).click()
+      await page.evaluate(async () => {
+        const { createApp, h } = await import('/node_modules/.vite/deps/vue.js')
+        const { default: DnActionMenu } =
+          await import('/src/components/common/DnActionMenu.vue')
+        const host = document.createElement('div')
+        const anchor = document.createElement('button')
+        anchor.textContent = 'Underlying action'
+        anchor.style.cssText =
+          'position:fixed;top:0;left:0;width:90px;height:50px;z-index:1'
+        anchor.addEventListener('click', () => {
+          window.__underlyingClicked = true
+        })
+        document.body.append(anchor, host)
+        const menu = createApp({
+          render: () =>
+            h(DnActionMenu, {
+              anchor,
+              items: [{ id: 'a', label: 'Action' }],
+              onClose: () => menu.unmount(),
+            }),
+        })
+        menu.mount(host)
+      })
+      await page
+        .locator('.mobile-menu-backdrop')
+        .tap({ position: { x: 10, y: 10 } })
+      assert.equal(await page.locator('.dn-action-root').count(), 0)
+      assert.notEqual(
+        await page.evaluate(() => window.__underlyingClicked),
+        true,
+      )
+      await page.evaluate(() => {
+        document
+          .querySelectorAll('body > button')
+          .forEach((node) => node.remove())
+      })
+      for (const [name, state] of [
+        ['templates', { kind: 'templatePicker' }],
+        ['links', { kind: 'linkPicker', noteId: 'n1' }],
+        ['move', { kind: 'moveTarget', target: 'note', id: 'n1' }],
+        ['notebook-icon', { kind: 'notebookIcon', notebookId: 'b1' }],
+        ['notebook-name', { kind: 'notebookName', parentId: null }],
+        ['revisions', { kind: 'revisions', noteId: 'n1' }],
+        ['ai', { kind: 'ai' }],
+      ]) {
+        await open(page, state)
+        await checkLayout(page, name, size)
+        await page.evaluate(async () => {
+          ;(await import('/src/stores/modalStore.ts')).useModalStore().close()
+        })
+      }
+      await page.close()
+    }
+    console.log('PASS mobile preferences and dialogs')
+  } finally {
+    await browser.close()
+  }
+} finally {
+  processVite.kill()
+}

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive } from 'vue'
 import { useAccount } from '../../composables/useAccount'
+import { usePlatform } from '../../composables/usePlatform'
 import { useAiProviderForm } from '../../composables/useAiProviderForm'
 import DnDropdown from '../common/DnDropdown.vue'
 import AiAccountNotice from './AiAccountNotice.vue'
@@ -20,6 +21,7 @@ const {
   save,
 } = useAiProviderForm()
 const account = reactive(useAccount())
+const { isMobile } = usePlatform()
 const needsAccount = computed(
   () => current.value?.id === 'dotnote' && !account.session.signedIn,
 )
@@ -29,8 +31,11 @@ onMounted(() => account.load())
 <template>
   <h3>AI provider</h3>
   <p class="dialog-hint">
-    Connect an API key for editing with Ctrl+Enter. This is separate from the
-    MCP bridge below.
+    <template v-if="isMobile">Connect an API key for AI editing.</template>
+    <template v-else
+      >Connect an API key for editing with Ctrl+Enter. This is separate from the
+      MCP bridge below.</template
+    >
   </p>
   <div class="ai-provider-fields">
     <label>Provider</label>

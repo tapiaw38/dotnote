@@ -19,6 +19,10 @@ type JoinSyncRequest struct {
 	Code string `json:"code"`
 }
 
+func NewCloudSyncAPI(usecases cloudsync.Usecases) *CloudSyncAPI {
+	return newCloudSyncAPI(usecases, &profileAccess{})
+}
+
 func newCloudSyncAPI(usecases cloudsync.Usecases, access *profileAccess) *CloudSyncAPI {
 	return &CloudSyncAPI{usecases: usecases, access: access}
 }

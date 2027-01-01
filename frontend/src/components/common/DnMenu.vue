@@ -4,6 +4,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import NotebookIcon from './NotebookIcon.vue'
 import StatusMark from './StatusMark.vue'
 import UiIcon from './UiIcon.vue'
+import MobileMenuBackdrop from '../mobile/MobileMenuBackdrop.vue'
 import { fuzzyMatch } from '../../utils/fuzzy'
 import type { DnMenuEmits, DnMenuProps } from './DnMenu.types'
 
@@ -116,6 +117,7 @@ onBeforeUnmount(() => {
 
 <template>
   <Teleport :to="host">
+    <MobileMenuBackdrop @close="emit('close')" />
     <div
       ref="panel"
       class="dn-select-panel"

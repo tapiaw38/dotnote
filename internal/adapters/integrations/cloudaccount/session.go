@@ -77,8 +77,11 @@ func (s *session) ChatCompletionsURL() string {
 }
 
 func (s *session) SignedIn() bool {
-	_, signedIn := s.Current()
-	return signedIn
+	if _, signedIn := s.Current(); signedIn {
+		return true
+	}
+	_, err := s.secrets.Get(refreshSecret)
+	return secretUnavailable(err)
 }
 
 func (s *session) Current() (domain.AccountIdentity, bool) {
@@ -90,5 +93,12 @@ func (s *session) Current() (domain.AccountIdentity, bool) {
 		return identity, true
 	}
 	refresh, err := s.secrets.Get(refreshSecret)
+	if secretUnavailable(err) {
+		return identity, identity.ID != ""
+	}
 	return identity, err == nil && refresh != ""
+}
+
+func secretUnavailable(err error) bool {
+	return err != nil && !errors.Is(err, keyring.ErrNotFound) && !errors.Is(err, ErrSignedOut)
 }
