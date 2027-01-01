@@ -261,7 +261,7 @@ Igual que `practiq-be`:
 
 ```go
 var (
-	AIUsageLimitError    = define("ai:usage", KindForbidden, "You reached this month's Dotnote AI limit. Use your own API key or wait for the reset.")
+	AIUsageLimitError    = define("ai:usage", KindForbidden, "You reached this month's Dotnote AI limit. It resets on your next billing date.")
 	AIAccountNeededError = define("ai:account", KindUnauthorized, "Sign in to Dotnote Cloud to use Dotnote AI.")
 )
 ```
@@ -280,7 +280,7 @@ Dos repositorios nuevos, `dotnote-core-be` y `dotnote-core-fe` (P6), con `coren-
 | `GET plans`, `POST customers`, `POST subscriptions`, `GET/DELETE subscriptions/me` | Solo del lado del panel (C1) | Elegir, pagar y cancelar el plan desde el panel. |
 | Webhook del proveedor de pago | No existe (C2) | Alta, renovación, atraso y baja; la renovación carga los créditos del mes (C5). |
 | `POST sync/presign` | No existe | URLs firmadas de R2 bajo el ID de la persona; rechaza subidas que pasan la cuota (C3). |
-| `POST ai/chat/completions` | No existe | Proxy compatible con OpenAI que descuenta créditos con un movimiento `use`. |
+| `POST ai/chat/completions` | No existe | Proxy compatible con OpenAI hacia DeepSeek, OpenAI o Anthropic con las claves de Walter, guardadas solo en Core. Calcula el costo de cada pedido con los tokens que informa el proveedor y su precio por modelo, lo descuenta con un movimiento `use` y rechaza el pedido si la persona ya gastó los USD 2 del mes (D19). |
 
 #### Estructura de `dotnote-core-be`
 

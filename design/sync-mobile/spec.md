@@ -48,6 +48,7 @@ El editor ya resuelve ediciones concurrentes con un merge de tres vías por camp
 | D16 | La app y Dotnote Core se conectan con `auth-api-be` igual que Practiq: la app y el panel hacen login directo contra `auth-api-be`, y el backend valida el JWT, revisa la revocación y usa el claim `user_id` (el username de `auth-api-be`) como ID de la persona. | Mismo patrón probado en `practiq-fe` y `practiq-be`; detalle en [implementación](implementacion.md#cómo-se-conecta-dotnote-core-con-auth-api-be-d16). |
 | D17 | **Conflictos:** merge de tres vías por campo contra el ancestro común; si el mismo campo cambió de los dos lados, queda la versión con reloj mayor y la otra como copia en conflicto. | Walter dice que así lo maneja hoy, y el código lo confirma: el editor ya hace ese merge y guarda la copia en conflicto (`usecases/library/note_text.go`), y folder sync también deja copias. El sync extiende la misma regla entre dispositivos (R3). |
 | D18 | **Cifrado en tránsito (HTTPS) y en reposo (el de R2 y el del proveedor S3).** El cifrado de extremo a extremo queda para más adelante. | El de extremo a extremo complica Dotnote AI y la búsqueda del lado del servicio, y suma la recuperación de claves; se retoma cuando el sync esté estable. |
+| D19 | **Tope de Dotnote AI:** cada suscripción de AI incluye unos USD 2 por mes de costo en tokens, vendida a USD 4 por ahora. Las claves de los proveedores (DeepSeek, OpenAI o Anthropic) son de Walter y viven solo en Dotnote Core; la app llama a la AI a través de Core, que mide el costo en tokens de cada pedido por persona y corta al llegar a los USD 2 del mes. | Margen fijo y control del gasto del lado del servidor, sin exponer claves en la app. |
 
 ## Preguntas abiertas
 
@@ -55,7 +56,7 @@ Cada una cambia la implementación. Donde hay una recomendación está marcada c
 
 | # | Pregunta | Recomendación |
 |---|---|---|
-| P4 | **Tope de Dotnote AI:** unidad (tokens o pedidos), tamaño y qué pasa al llegar. | Medir en tokens, informar lo que queda en cada respuesta y, al llegar al tope, sugerir la clave propia en vez de cortar sin aviso. |
+| P4 | **Qué pasa al llegar al tope de Dotnote AI** (D19): bloquear hasta el mes siguiente, ofrecer la clave propia o vender más uso. | Avisar antes de llegar (por ejemplo al 80 por ciento) y, al llegar, ofrecer la clave propia; vender más uso puede esperar. |
 | P5 | **Precios, moneda y proveedor de pago.** Las referencias usan Stripe; falta decidir si se suma Mercado Pago para Argentina, y revisar si las tiendas permiten que una app sin compra interna remita a la web. | Stripe para empezar, como en las referencias, y Mercado Pago si el público es sobre todo argentino. Precios orientativos de D9 hasta probarlos. |
 | P6 | **Código de Dotnote Core:** abierto o cerrado. | Repositorios separados (`dotnote-core-be`, `dotnote-core-fe`), cerrados al principio. El protocolo de sync es abierto porque los adaptadores Git y S3 lo implementan en la app. |
 | P7 | **Git en mobile.** | Sí, con `go-git` (Go puro) y token HTTPS. Si suma demasiado al binario, dejar Git solo en escritorio en la primera versión. |
@@ -100,7 +101,7 @@ Se toman la estructura, los patrones y el modelo; el código de Dotnote Core se 
 | C2 | Webhook del proveedor de pago para alta, renovación, atraso y baja. | No existe en las referencias. |
 | C3 | Cuota de espacio por persona, 10 GB en Cloud Sync (D13), controlada al firmar cada subida. | No existe en las referencias. |
 | C4 | Planes con derechos (`sync`, `ai`) y un combo con los dos, para que la app pregunte por derechos y no por nombres. | En Coren un plan es una sola cosa. |
-| C5 | Créditos de Dotnote AI que se cargan cada mes al renovar la suscripción y se descuentan por uso. | Coren tiene los créditos y su historial, pero sin carga mensual. |
+| C5 | Créditos de Dotnote AI por el equivalente a unos USD 2 por mes (D19), cargados al renovar la suscripción y descontados por el costo real en tokens de cada pedido. | Coren tiene los créditos y su historial, pero sin carga mensual. |
 | C6 | Login de Google de la app con el flujo de Practiq (`auth/google/mobile/callback` y `poll`) y la página de retorno en el panel de Dotnote Core. | Coren usa un login de dispositivo propio; se deja de lado para seguir el patrón de Practiq (D16). |
 | C7 | Prueba gratis y bloqueo de cuentas. | Se toman de Coren. |
 
@@ -164,7 +165,7 @@ Se toman la estructura, los patrones y el modelo; el código de Dotnote Core se 
 ### R8. Dotnote AI
 
 - Aparece como un proveedor más en la lista de AI, junto a los actuales, y usa la sesión de la cuenta en vez de una API key.
-- Cada respuesta informa el uso restante del mes. Al llegar al tope, el error dice cuánto falta para que se renueve y ofrece usar una clave propia.
+- Dotnote Core mide cada pedido por el costo real en tokens del modelo usado y corta al llegar a unos USD 2 por persona y por mes (D19). Cada respuesta informa el uso restante del mes. Al llegar al tope, el error dice cuánto falta para que se renueve; qué más se ofrece queda en P4.
 - Traer la clave propia de Claude, OpenAI u otro proveedor sigue igual que hoy y sin costo.
 - Solo se envía al servicio el texto del pedido, como con cualquier otro proveedor. Nada queda guardado del lado del servicio más allá del conteo de uso.
 - **Aceptación:** con el servicio de prueba, reescribir y sugerir funcionan con Dotnote AI, el uso restante se ve en Preferences y el tope devuelve el error del catálogo con la opción de cambiar de proveedor.
