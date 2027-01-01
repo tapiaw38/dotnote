@@ -1,0 +1,146 @@
+# Dotnote — sincronización, servicios en la nube y app mobile
+
+**Estado:** propuesta para revisión · **Alcance:** sincronizar la biblioteca entre dispositivos, ofrecer Dotnote Cloud (sync y AI) como servicios pagos y sumar una app mobile para iOS y Android · **Documentos relacionados:** [implementación](implementacion.md), [front mobile](front-mobile.md).
+
+## Contexto
+
+Dotnote es local-first: cada perfil guarda su biblioteca en `library.sqlite` (esquema 2, `modernc.org/sqlite`, sin cgo), los adjuntos en `attachments/` direccionados por SHA-256 y los secretos en el keyring del sistema. Hoy existen tres formas de llevar notas fuera del equipo, ninguna pensada para varios dispositivos:
+
+- **Folder sync** (`usecases/foldersync`): sincroniza un cuaderno con una carpeta de `.md`, con versión común por archivo y copia en conflicto. Lee metadatos de Git (`datasources/gitrepo`) pero no hace commits ni push.
+- **Backups** (`usecases/backups`): snapshots completos del perfil, validados antes de restaurar.
+- **Publish** (`usecases/publish`): publica una nota como Gist.
+
+El editor ya resuelve ediciones concurrentes con un merge de tres vías por campo (`usecases/library/note_text.go`): si título o cuerpo cambiaron de los dos lados, la nota actual queda intacta y la edición se guarda como copia en conflicto. La sincronización reutiliza esa regla.
+
+## Objetivos
+
+- La misma biblioteca en el escritorio (Linux, Windows) y en el teléfono, con notas, cuadernos, plantillas propias, etiquetas, estados, revisiones, papelera y adjuntos.
+- Funcionar sin conexión en todos los dispositivos; sincronizar cuando hay red.
+- Un solo motor de sync con transportes intercambiables: Dotnote Cloud como camino principal, y Git o almacenamiento S3-compatible para quien quiera alojarlo por su cuenta.
+- Vender dos servicios separados, Cloud Sync y Dotnote AI, sin cerrar el código de la app.
+
+## Fuera de alcance
+
+- Edición colaborativa en tiempo real o bibliotecas compartidas entre personas.
+- Una app web.
+- Sincronizar estado local de un equipo: carpetas vinculadas, acceso de agentes y propuestas pendientes, terminal, enlaces de código, API local, atajos globales, preferencias de ventana.
+- Reescribir la lógica en JavaScript o TypeScript.
+
+## Decisiones tomadas
+
+| # | Decisión | Motivo |
+|---|---|---|
+| D1 | La app sigue siendo open source, con los servicios en la nube como producto pago. | Diferencial frente a apps de notas con sync pago y código cerrado. |
+| D2 | La app mobile reutiliza el frontend Vue actual dentro de Capacitor (iOS y Android). | Un solo frontend, mismos componentes y mismo editor. |
+| D3 | La lógica queda en Go. En mobile se compila con `gomobile bind` y se expone como plugin nativo de Capacitor, no como WebAssembly. | Reusar casos de uso, validaciones y SQLite tal cual. |
+| D4 | SQLite en mobile con `modernc.org/sqlite`, el mismo driver que ya usa el escritorio. | Go puro, compila cruzado sin toolchain C para Android e iOS. |
+| D5 | La sincronización es un puerto de la arquitectura hexagonal con tres adaptadores: Git, S3-compatible y Dotnote Cloud. | Self-hosting sin depender del servicio pago. |
+| D6 | Git queda como opción de self-hosting (GitHub, GitLab o cualquier remoto), no como camino principal. | El producto que se vende es Dotnote Cloud. Git aporta historial gratis para quien lo elija. |
+| D7 | S3-compatible cubre Cloudflare R2, Backblaze B2, MinIO y AWS S3. El historial lo maneja la app, porque el almacén solo guarda objetos. | Un adaptador, muchos proveedores. |
+| D8 | Dotnote Cloud guarda los datos en Cloudflare R2. | Almacenamiento barato y sin costo de egreso. |
+| D9 | Dos servicios separados: Cloud Sync (cerca de USD 4 por mes) y Dotnote AI (cerca de USD 4 por mes), con un combo de ambos (cerca de USD 7). | Cada persona paga lo que usa. Los precios son orientativos; ver P5. |
+| D10 | Dotnote AI usa un modelo open source barato (por ejemplo DeepSeek) con un tope de uso mensual. Traer la clave propia de Claude u OpenAI sigue siendo gratis, como hoy. | Costo predecible y AI incluida sin configurar nada. |
+
+## Preguntas abiertas
+
+Cada una cambia la implementación. Donde hay una recomendación está marcada como tal, no como decisión.
+
+| # | Pregunta | Recomendación |
+|---|---|---|
+| P1 | **Conflictos:** la misma nota editada en dos dispositivos sin conexión. | Reusar la regla del editor: merge de tres vías por campo contra el ancestro común; si el mismo campo cambió de los dos lados, gana la versión con reloj mayor y la otra queda como copia en conflicto. Nada se pierde y el usuario ya conoce ese comportamiento. Ver R3. |
+| P2 | **Cifrado de extremo a extremo** para Cloud y S3. | Activarlo por defecto en Dotnote Cloud (clave derivada de una frase de recuperación que nunca sale del dispositivo) y opcional en S3 y Git. Es el argumento de privacidad frente a la competencia, pero si se pierde la frase se pierden los datos. |
+| P3 | **Autenticación de la cuenta** de Dotnote Cloud. | Inicio de sesión con enlace por mail o código de dispositivo (device code flow), token de acceso corto y token de refresco guardado en el almacén de secretos. Sin contraseñas propias. |
+| P4 | **Tope de Dotnote AI:** unidad (tokens o pedidos), tamaño y qué pasa al llegar. | Medir en tokens, informar lo que queda en cada respuesta y, al llegar al tope, sugerir la clave propia en vez de cortar sin aviso. |
+| P5 | **Precios, moneda y cobro.** Apple y Google exigen su sistema de pagos para suscripciones digitales compradas dentro de la app y cobran entre 15 y 30 por ciento. | Vender en la web (Stripe o Paddle) y, en la app, solo iniciar sesión con una cuenta ya paga, si las reglas de cada tienda lo permiten en ese momento. Hay que revisarlo antes de publicar. |
+| P6 | **Código del servicio:** abierto o cerrado. | Repositorio separado (`dotnote-cloud`), cerrado al principio. El protocolo de sync es abierto porque los adaptadores Git y S3 lo implementan en la app. |
+| P7 | **Git en mobile.** | Sí, con `go-git` (Go puro) y token HTTPS. Si suma demasiado al binario, dejar Git solo en escritorio en la primera versión. |
+| P8 | **Cuota de almacenamiento** por plan y tamaño máximo de adjuntos (hoy 10 MB). | Definir junto con P5 y medir el tamaño real de bibliotecas de prueba. |
+| P9 | **Retención del historial** en S3 y Cloud. | Las 20 revisiones por nota que ya guarda la app viajan con la nota; los blobs sin referencia se borran a los 30 días. |
+| P10 | **Cuaderno vinculado a carpeta y sincronizado a la vez.** | Permitirlo: los cambios que trae el sync son escrituras normales de la biblioteca y folder sync los lleva a la carpeta como cualquier otra edición. Probar que no genere bucles. |
+
+## Requisitos y criterios de aceptación
+
+### R1. Sincronización opcional y sin cambios para quien no la usa
+
+- El sync está apagado por defecto. Con el sync apagado, la app se comporta exactamente como hoy y no hace ninguna conexión nueva.
+- Activarlo nunca borra datos locales. La primera sincronización de un dispositivo con un remoto que ya tiene datos une las dos bibliotecas; no reemplaza una por otra.
+- `library.sqlite` sigue siendo la fuente canónica de cada dispositivo. El esquema sube a 3 con una migración compatible que solo agrega tablas.
+- **Aceptación:** un perfil existente abre con la versión nueva, migra al esquema 3 sin tocar las notas y, con el sync apagado, pasa todos los tests actuales. Activar el sync contra un remoto con otra biblioteca deja las notas de ambas.
+
+### R2. Qué se sincroniza
+
+- Se sincronizan notas (con revisiones, etiquetas, estado, fijado, orden, papelera y origen de agente), cuadernos, plantillas propias, la actividad diaria y los adjuntos.
+- No se sincronizan: carpetas vinculadas, configuración y propuestas de agentes, proveedores y claves de AI, preferencias de ventana, atajos, terminal, API local ni el estado del propio sync.
+- Un borrado definitivo (vaciar la papelera) deja una marca de borrado sincronizable, porque hoy la fila desaparece y otro dispositivo la volvería a subir.
+- Los adjuntos viajan una sola vez por contenido, identificados por su SHA-256.
+- **Aceptación:** con dos perfiles de prueba, cada tipo de cambio de la lista hecho en uno aparece en el otro después de sincronizar, incluido vaciar la papelera. Ningún dato de la lista de exclusiones aparece en el remoto.
+
+### R3. Ediciones concurrentes y conflictos
+
+- Cada versión de una entidad guarda el hash de su contenido, la versión de la que parte y un reloj híbrido (hora más contador y dispositivo) para ordenar.
+- Si una versión parte de la otra, se aplica sin preguntar.
+- Si son concurrentes, se hace merge de tres vías por campo contra el ancestro común (título, cuerpo; etiquetas como conjunto; el resto de metadatos por campo, gana el reloj mayor).
+- Si el título o el cuerpo cambiaron de los dos lados, queda la versión con reloj mayor y la otra se guarda como copia en conflicto, igual que en el editor hoy. La copia nunca se sube a una carpeta vinculada hasta que el usuario la mueva.
+- Editar una nota en un dispositivo y borrarla en otro conserva la edición y la saca de la papelera.
+- **Aceptación:** tests de dos dispositivos para: edición en uno solo, ediciones en campos distintos (se unen), misma nota editada en los dos (una copia en conflicto), edición contra borrado (gana la edición) y tres dispositivos con cambios cruzados. Ninguno pierde texto.
+
+### R4. Puerto de sincronización y protocolo común
+
+- Un solo motor de sync habla con un puerto de almacenamiento remoto mínimo: leer, escribir, listar por prefijo y borrar objetos.
+- El formato remoto es el mismo para los tres adaptadores, versionado (`v1/`), y cada dispositivo escribe solo en su propio prefijo. Eso evita necesitar escrituras condicionales en S3 y conflictos de merge en Git.
+- El formato está documentado en el repositorio, para que cualquiera pueda implementar otro adaptador o auditar lo que se guarda.
+- **Aceptación:** la misma batería de tests de sync pasa contra un adaptador en memoria, contra MinIO y contra un repositorio Git local.
+
+### R5. Adaptador S3-compatible
+
+- Configuración: endpoint, región, bucket, prefijo, estilo de ruta (path-style), access key y secret key. La secret key va al almacén de secretos, nunca a un archivo.
+- Funciona con Cloudflare R2, Backblaze B2, MinIO y AWS S3.
+- Un botón Test connection escribe, lee y borra un objeto de prueba y explica el error en términos del usuario.
+- Solo HTTPS, salvo que el usuario marque de forma explícita un endpoint HTTP local (por ejemplo MinIO en su red).
+- **Aceptación:** sync entre dos perfiles contra MinIO en CI y una prueba manual documentada contra R2.
+
+### R6. Adaptador Git
+
+- Configuración: URL del remoto HTTPS, rama y token de acceso (al almacén de secretos).
+- Cada sincronización hace commit de los objetos del dispositivo y push; el historial del remoto es el historial de Git.
+- No usa el binario `git` del sistema en mobile.
+- **Aceptación:** sync entre dos perfiles contra un repositorio bare local en CI, sin conflictos de merge de Git.
+
+### R7. Dotnote Cloud (Cloud Sync)
+
+- Es el camino por defecto en la pantalla de sync: iniciar sesión y listo, sin configurar almacenamiento.
+- El servicio autentica, controla cuota y suscripción y entrega URLs firmadas para leer y escribir en R2. Los datos no pasan por el servidor de aplicación.
+- Con la suscripción vencida, los datos quedan disponibles para descargar durante un período de gracia y la app lo avisa; nada se borra sin avisar.
+- **Aceptación:** con un servicio de prueba local, un perfil inicia sesión, sincroniza, se le vence la suscripción, ve el aviso y puede seguir leyendo y exportando sus notas locales.
+
+### R8. Dotnote AI
+
+- Aparece como un proveedor más en la lista de AI, junto a los actuales, y usa la sesión de la cuenta en vez de una API key.
+- Cada respuesta informa el uso restante del mes. Al llegar al tope, el error dice cuánto falta para que se renueve y ofrece usar una clave propia.
+- Traer la clave propia de Claude, OpenAI u otro proveedor sigue igual que hoy y sin costo.
+- Solo se envía al servicio el texto del pedido, como con cualquier otro proveedor. Nada queda guardado del lado del servicio más allá del conteo de uso.
+- **Aceptación:** con el servicio de prueba, reescribir y sugerir funcionan con Dotnote AI, el uso restante se ve en Preferences y el tope devuelve el error del catálogo con la opción de cambiar de proveedor.
+
+### R9. App mobile
+
+- Capacitor con el frontend Vue actual, y el core en Go vía `gomobile` como plugin nativo.
+- Primera versión: cuadernos, lista de notas, editor, vista previa, búsqueda, etiquetas, estados, plantillas, adjuntos (ver y agregar fotos), papelera, revisiones, sync y AI.
+- Quedan para después o solo en escritorio: folder sync, terminal, puente de agentes y MCP, enlaces de código, API local, captura rápida, atajos globales, publicar Gists y backups locales automáticos.
+- Funciona sin conexión; sincroniza al abrir, al volver al primer plano y a pedido.
+- Detalle de pantallas y comportamiento en [front-mobile.md](front-mobile.md).
+- **Aceptación:** en un emulador Android y un simulador iOS, crear una nota sin conexión, sincronizarla al recuperar la red y verla en el escritorio; editar la misma nota en los dos sin conexión y obtener una copia en conflicto en ambos.
+
+### R10. Seguridad y privacidad
+
+- Secretos (claves S3, token de Git, sesión de Cloud, claves de AI) en el keyring del escritorio y en Keychain o Keystore en mobile. Nunca en archivos, `localStorage` ni logs.
+- Los mensajes de error siguen la regla del catálogo: en inglés y sin rutas, claves ni texto de notas.
+- El remoto nunca recibe secretos ni datos de la lista de exclusiones de R2.
+- **Aceptación:** un test revisa que los objetos subidos no contienen claves ni rutas del perfil, y que los errores de los adaptadores pasan por el catálogo.
+
+## Riesgos
+
+- **El core no compila hoy para mobile.** Los casos de uso importan adaptadores concretos y algunos `*_linux.go` usan D-Bus; Android cumple el tag `linux` de Go, así que esos archivos entrarían al binario de Android. Es el primer trabajo del plan.
+- **Reglas de las tiendas** sobre suscripciones (P5) pueden cambiar el modelo de cobro dentro de la app.
+- **Builds de iOS** requieren macOS y una cuenta de Apple Developer; hoy Dotnote se construye en Linux y Windows.
+- **Cifrado de extremo a extremo** (P2) agrega recuperación de claves, que es donde más datos se pierden en productos de este tipo.
+- **Carga de escritura** sobre `UpdateLibrary`: el sync escribe desde otro hilo mientras la UI, los agentes, folder sync y la terminal también escriben. Tiene que pasar por el mismo camino serializado.
