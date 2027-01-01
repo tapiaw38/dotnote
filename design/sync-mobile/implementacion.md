@@ -269,7 +269,7 @@ var (
 
 ### Servicio: Dotnote Core (D12)
 
-Dos repositorios nuevos, `dotnote-core-be` y `dotnote-core-fe` (P6), con `coren-app-be`, `coren-app-fe` y el dashboard de `gillie` como referencias de estructura, tipografía, componentes y modelo de suscripciones, y Practiq (`practiq-fe`, `practiq-be`) como referencia de login y de cómo se conectan los servicios con `auth-api-be` ([spec](spec.md#dotnote-core)). El backend no maneja usuarios ni contraseñas: confía en los tokens de `auth-api-be`, igual que Coren y `practiq-be`.
+Dos repositorios nuevos, `dotnote-core-be` y `dotnote-core-fe` (P6), con `coren-app-be` y `coren-app-fe` como referencia de estructura, tipografía, componentes y modelo de suscripciones, y Practiq (`practiq-fe`, `practiq-be`) como referencia de login y de cómo se conectan los servicios con `auth-api-be` ([spec](spec.md#dotnote-core)). El backend no maneja usuarios ni contraseñas: confía en los tokens de `auth-api-be`, igual que Coren y `practiq-be`.
 
 **Backend `dotnote-core-be`** (Go, Gin y Postgres, como la referencia):
 

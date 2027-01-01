@@ -86,10 +86,9 @@ Dotnote Core es el sistema nuevo del lado del servidor: un backend y un panel we
 
 ### Referencias
 
-No hay un repositorio llamado Gili Dashboard en la cuenta de GitHub; busqué `gillie`, `gillie-website`, `dashboard-api` y `payment-api-be`. Como referencia tomé los dos que más se acercan; si pensabas en otros, esta lista se corrige:
+La referencia es Coren, para la estructura, la tipografía, los componentes y el modelo de suscripciones:
 
 - **`coren-app-be` y `coren-app-fe`** (Go con Gin y Postgres; Vue con PrimeVue): perfil por persona atado al ID de `auth-api-be`, créditos con historial de movimientos (`add` y `use`), prueba gratis, bloqueo de cuentas, verificación de licencia, admin, login de dispositivo para una CLI, y en el panel los tipos y el servicio de planes, suscripciones y clientes con Stripe.
-- **`gillie`**: el dashboard de su carpeta `ui` como referencia de tipografía y componentes.
 
 Se toman la estructura, los patrones y el modelo; el código de Dotnote Core se escribe nuevo.
 
