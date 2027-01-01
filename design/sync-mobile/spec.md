@@ -44,6 +44,7 @@ El editor ya resuelve ediciones concurrentes con un merge de tres vías por camp
 | D12 | Las cuentas, los planes, las suscripciones, el cobro y la cuota de espacio los maneja **Dotnote Core**, un sistema nuevo con backend (`dotnote-core-be`) y panel web (`dotnote-core-fe`). Se apoya en `auth-api-be` para el login y toma como referencia proyectos anteriores para la estructura, la tipografía, los componentes y el modelo de suscripciones. | Un solo lugar para cuenta, plan y espacio, con piezas que ya están probadas. Ver [Dotnote Core](#dotnote-core). |
 | D13 | Cloud Sync incluye 10 GB de espacio por persona. | Número de Walter al día de hoy; se puede ajustar antes de lanzar. |
 | D14 | La suscripción se compra y se administra en el panel de Dotnote Core. La app solo inicia sesión y abre el panel para cambiar de plan. | El cobro vive en un solo lugar y no pasa por las tiendas. |
+| D15 | El backend de Dotnote Core sigue exactamente la arquitectura hexagonal de `auth-api-be` (no la de `auth-api`): handlers, casos de uso y repositorios con el mismo estilo. | Mismo estilo en todos los servicios propios; detalle en [implementación](implementacion.md#estructura-de-dotnote-core-be). |
 
 ## Preguntas abiertas
 
@@ -75,7 +76,7 @@ Revisado en las ramas `main` (cd60955) y `develop` (7a019f8, igual a `staging`).
 | A6 | El login con Google nativo valida el ID token contra un solo client ID. | Aceptar una lista de client IDs (web, Android, iOS) por aplicación. |
 | A7 | No hay endpoint para cerrar sesión en un dispositivo; solo cambiar o resetear la contraseña revoca todos los refresh tokens. | `POST auth/logout` que revoca el refresh token enviado. |
 | A8 | No hay límite de intentos en login, registro y reseteo de contraseña. | Límite por IP y por email antes de abrirlo a usuarios de Dotnote. |
-| A9 | El claim `user_id` lleva el username, no el ID. | Que Dotnote Cloud guarde los datos por el ID inmutable (claim `sub`), por si el username cambia. |
+| A9 | El claim `user_id` lleva el username, que por convención los otros servicios guardan como ID de la persona. | Confirmar que el username no puede cambiar; si puede, agregar el ID inmutable como `sub` y que Dotnote Core guarde los datos por ese. |
 | A10 | Las cuentas son las mismas para Practiq y Dotnote. | Decidir si una persona tiene una sola cuenta para los dos productos (simple) o si se separan por aplicación. |
 
 ## Dotnote Core

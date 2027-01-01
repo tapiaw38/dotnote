@@ -275,6 +275,27 @@ Dos repositorios nuevos, `dotnote-core-be` y `dotnote-core-fe` (P6), con `coren-
 | `POST sync/presign` | No existe | URLs firmadas de R2 bajo el ID de la persona; rechaza subidas que pasan la cuota (C3). |
 | `POST ai/chat/completions` | No existe | Proxy compatible con OpenAI que descuenta créditos con un movimiento `use`. |
 
+#### Estructura de `dotnote-core-be`
+
+Sigue exactamente la arquitectura hexagonal de `auth-api-be` (D15). Lo que eso fija, tomado de su código:
+
+| Capa | Dónde | Cómo |
+|---|---|---|
+| Entrada | `cmd/api` (`main.go`, `config.go`, `initialization.go`) | Arranca Gin, lee la configuración del entorno y arma dependencias. |
+| Rutas | `internal/adapters/web/routes.go` | Un grupo público y otro detrás de `AuthorizationMiddleware`. |
+| Handlers | `internal/adapters/web/handlers/<dominio>/<operación>.go` | `NewXHandler(usecase)` devuelve un `gin.HandlerFunc`; lee el usuario del contexto, llama a `Execute`, y ante error hace `appErr.Log(c)` y `c.JSON(appErr.StatusCode(), appErr)`. |
+| Middlewares | `internal/adapters/web/middlewares` | Valida el JWT de `auth-api-be` y el `token_version`, y deja `userID` y roles en el contexto. |
+| Integraciones | `internal/adapters/web/integrations/<nombre>` | Clientes de servicios externos: `auth-api-be`, proveedor de pago, R2, modelo de AI. |
+| Casos de uso | `internal/usecases/<dominio>/<operación>.go` | Interfaz `XUsecase` con `Execute(ctx, XInput) (*XOutput, apperrors.ApplicationError)`, constructor `NewXUsecase(contextFactory)`, `output_types.go` por dominio y registro en `usecases.go`. |
+| Repositorios | `internal/adapters/datasources/repositories/<dominio>` | Interfaz `Repository` con `*FilterOptions`, SQL directo sobre Postgres, mocks generados en `mocks/`. |
+| Dominio | `internal/domain` | Entidades sin dependencias (`Plan`, `Subscription`, `Customer`, `StorageUsage`, `CreditTransaction`). |
+| Plataforma | `internal/platform/{appcontext,config,database,errors,auth,utils}` | `appcontext.Factory` como contenedor de dependencias; errores en `errors/mappings/<dominio>.go` con su código y estado HTTP. |
+| Migraciones | `migrations/00000N_<nombre>.{up,down}.sql` | Con la CLI `migrate`, igual que en `auth-api-be`. |
+| Trabajos | `internal/adapters/queue`, `internal/adapters/workers` | Para el recálculo nocturno de espacio y los webhooks que conviene procesar aparte. |
+| Pruebas | junto a cada handler y caso de uso | Tablas de casos con `gomock` y `testify`; `make test`, `make gen-mocks`. |
+
+Dominios iniciales: `account`, `plan`, `subscription`, `payment`, `storage`, `sync`, `ai`, `device`.
+
 **Panel `dotnote-core-fe`** (Vue, con la tipografía y los componentes de las referencias): login y registro con `auth-api-be`, página de dispositivo para confirmar el login de la app, precios con los tres planes (Sync, AI, combo), suscripción actual con fecha de renovación y botón para cancelar, espacio usado de los 10 GB, uso de AI y admin.
 
 **Modelo de datos a sumar** (C1, C3, C4): `plans` (con derechos y cuota en bytes), `customers`, `subscriptions` (campos del panel: estado, período, `cancel_at_period_end`), y en el perfil `storage_quota_bytes` y `storage_used_bytes`. El uso se actualiza al confirmar cada subida firmada y se recalcula cada noche sobre R2.
