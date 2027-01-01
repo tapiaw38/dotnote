@@ -21,15 +21,14 @@ export function useAccount() {
     try {
       await task()
     } catch (error) {
-      ui.error = errorMessage(error)
-      ui.prefsMessage = ui.error
+      ui.prefsMessage = errorMessage(error)
+      ui.warn(ui.prefsMessage)
       throw error
     }
   }
 
   async function signIn() {
     ui.prefsMessage = ''
-    ui.error = ''
     await run(async () => {
       const started = await store.startSignIn()
       desktopService.openExternal(started.challenge.linkUrl)
