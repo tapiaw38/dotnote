@@ -325,7 +325,7 @@ Usuarios y roles quedan en `auth-api-be`, que ya tiene las tablas `users`, `role
 | `profiles` | `id` (el `user_id` de `auth-api-be`), email, nombre, teléfono, configuración del perfil (JSON con preferencias de la cuenta), `storage_quota_bytes`, `storage_used_bytes`, `trial_ends_at`, `is_blocked` | Una fila por persona con los datos de perfil que no son de login; `token_consumptions` y el resto de las tablas la referencian con `profile_id`. |
 | `plan_entitlements` | ID del plan en `payment-api-be`, derechos (`sync`, `ai`), cuota de espacio, tope de AI en USD | Traduce cada plan de `payment-api-be` a lo que habilita en Dotnote (C4). |
 | `subscription_states` | `profile_id`, ID de la suscripción en `payment-api-be`, estado, fin del período | Copia local del derecho vigente, actualizada por el aviso de `payment-api-be`, para no consultarlo en cada pedido. |
-| `ai_topups` | `profile_id`, monto en USD, saldo de tokens en micro-USD que suma, ID del pago en `payment-api-be`, fecha | Recargas de AI (D22). |
+| `ai_topups` | `profile_id`, monto pagado en USD, saldo de tokens que suma en micro-USD (la mitad de lo pagado, D22), ID del pago en `payment-api-be`, fecha | Recargas de AI. |
 | `ai_model_prices` | proveedor, modelo, precio por millón de tokens de entrada y de salida, vigente desde | Precio con el que se calcula cada pedido; se actualiza cuando el proveedor cambia precios. |
 | `token_consumptions` | `profile_id`, proveedor, modelo, tokens de entrada, tokens de salida, costo en micro-USD, ID del pedido, fecha | Una fila por pedido de AI; la suma del mes es lo que se compara con el tope (D19). |
 | `storage_objects` (opcional) | `profile_id`, clave en R2, tamaño, fecha | Para recalcular el espacio usado sin listar R2 entero. |
