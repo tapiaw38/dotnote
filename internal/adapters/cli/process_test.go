@@ -131,11 +131,17 @@ func call(t *testing.T, cwd, profile string, request commandclient.Request) comm
 	t.Helper()
 	raw, err := json.Marshal(request)
 	require.NoError(t, err)
-	cmd := exec.Command(os.Args[0], "-test.run=^TestCommandProcessHelper$")
-	cmd.Dir = cwd
-	cmd.Env = append(os.Environ(), "DOTNOTE_TEST_ROLE=call", "DOTNOTE_TEST_PROFILE="+profile, "DOTNOTE_TEST_REQUEST="+string(raw))
-	output, err := cmd.CombinedOutput()
-	require.NoError(t, err, string(output))
+	var output []byte
+	for deadline := time.Now().Add(time.Minute); ; {
+		cmd := exec.Command(os.Args[0], "-test.run=^TestCommandProcessHelper$")
+		cmd.Dir = cwd
+		cmd.Env = append(os.Environ(), "DOTNOTE_TEST_ROLE=call", "DOTNOTE_TEST_PROFILE="+profile, "DOTNOTE_TEST_REQUEST="+string(raw))
+		output, err = cmd.CombinedOutput()
+		require.NoError(t, err, string(output))
+		if !strings.Contains(string(output), "error: "+config.ErrProfileInUse.Error()) || time.Now().After(deadline) {
+			break
+		}
+	}
 	line, _, _ := strings.Cut(string(output), "\n")
 	var response commandclient.Response
 	require.NoError(t, json.Unmarshal([]byte(line), &response), string(output))
