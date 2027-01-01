@@ -9,7 +9,7 @@ require (
 	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/rivo/uniseg v0.4.7
 	github.com/stretchr/testify v1.12.1
-	github.com/wailsapp/wails/v2 v2.17.4
+	github.com/wailsapp/wails/v2 v2.17.6
 	github.com/yuin/goldmark v1.8.8
 	github.com/zalando/go-keyring v0.2.9
 	go.uber.org/mock v0.6.0
