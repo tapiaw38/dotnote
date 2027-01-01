@@ -144,8 +144,6 @@ Con W1, Core pasa a saber que ciertas entidades opacas son adjuntos sin usar, y 
 
 ## Criterios de aceptación
 
-
-
 1. Una foto JPEG de 4000 × 3000 px y unos 5 MB llega a la nube con el lado largo en 2000 px y menos de 1 MB. El archivo local sigue con su SHA-256 original.
 2. Una foto de celular con orientación EXIF llega derecha y sin GPS.
 3. Un PNG con transparencia conserva la transparencia. Un GIF animado llega igual que el original.
