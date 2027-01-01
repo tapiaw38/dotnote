@@ -275,12 +275,12 @@ Dos repositorios nuevos, `dotnote-core-be` y `dotnote-core-fe` (P6), con `coren-
 | Endpoint | En la referencia (Coren) | Uso |
 |---|---|---|
 | `GET profile`, `POST profile` | Existe como `users/me/bootstrap` | Perfil de la persona con el username de `auth-api-be` como ID, con la forma de `practiq-be`. |
-| `GET profile/account` | Existe como `users/me/license` | Plan, derechos (`sync`, `ai`), estado de la suscripción, fin de la prueba, espacio usado de los 10 GB y créditos de AI. |
-| `GET profile/credits` | Existe como `users/me/credits` | Uso de Dotnote AI en Preferences. |
+| `GET profile/account` | Existe como `users/me/license` | Plan, derechos (`sync`, `ai`), estado de la suscripción, fin de la prueba, espacio usado de los 10 GB y uso de AI del período. |
+| `GET profile/ai-usage` | Parecido a `users/me/credits` | Uso de Dotnote AI del período, sumado de `token_consumptions`, para Preferences. |
 | `GET plans`, `POST customers`, `POST subscriptions`, `GET/DELETE subscriptions/me` | Solo del lado del panel (C1) | Elegir, pagar y cancelar el plan desde el panel. |
-| Webhook del proveedor de pago | No existe (C2) | Alta, renovación, atraso y baja; la renovación carga los créditos del mes (C5). |
+| Webhook del proveedor de pago | No existe (C2) | Alta, renovación, atraso y baja; la renovación abre un período nuevo de uso de AI (C5). |
 | `POST sync/presign` | No existe | URLs firmadas de R2 bajo el ID de la persona; rechaza subidas que pasan la cuota (C3). |
-| `POST ai/chat/completions` | No existe | Proxy compatible con OpenAI hacia DeepSeek, OpenAI o Anthropic con las claves de Walter, guardadas solo en Core. Calcula el costo de cada pedido con los tokens que informa el proveedor y su precio por modelo, lo descuenta con un movimiento `use` y rechaza el pedido si la persona ya gastó los USD 2 del mes (D19). |
+| `POST ai/chat/completions` | No existe | Proxy compatible con OpenAI hacia DeepSeek, OpenAI o Anthropic con las claves de Walter, guardadas solo en Core. Calcula el costo de cada pedido con los tokens que informa el proveedor y su precio por modelo, lo guarda en `token_consumptions` y rechaza el pedido si la persona ya gastó los USD 2 del mes (D19). |
 
 #### Estructura de `dotnote-core-be`
 
@@ -295,7 +295,7 @@ Sigue exactamente la arquitectura hexagonal de `auth-api-be` (D15). Lo que eso f
 | Integraciones | `internal/adapters/web/integrations/<nombre>` | Clientes de servicios externos: `auth-api-be`, proveedor de pago, R2, modelo de AI. |
 | Casos de uso | `internal/usecases/<dominio>/<operación>.go` | Interfaz `XUsecase` con `Execute(ctx, XInput) (*XOutput, apperrors.ApplicationError)`, constructor `NewXUsecase(contextFactory)`, `output_types.go` por dominio y registro en `usecases.go`. |
 | Repositorios | `internal/adapters/datasources/repositories/<dominio>` | Interfaz `Repository` con `*FilterOptions`, SQL directo sobre Postgres, mocks generados en `mocks/`. |
-| Dominio | `internal/domain` | Entidades sin dependencias (`Plan`, `Subscription`, `Customer`, `StorageUsage`, `CreditTransaction`). |
+| Dominio | `internal/domain` | Entidades sin dependencias (`Profile`, `Plan`, `Subscription`, `Customer`, `ModelPrice`, `TokenConsumption`). |
 | Plataforma | `internal/platform/{appcontext,config,database,errors,auth,utils}` | `appcontext.Factory` como contenedor de dependencias; errores en `errors/mappings/<dominio>.go` con su código y estado HTTP. |
 | Migraciones | `migrations/00000N_<nombre>.{up,down}.sql` | Con la CLI `migrate`, igual que en `auth-api-be`. |
 | Trabajos | `internal/adapters/queue`, `internal/adapters/workers` | Para el recálculo nocturno de espacio y los webhooks que conviene procesar aparte. |
@@ -305,7 +305,28 @@ Dominios iniciales: `profile`, `plan`, `subscription`, `payment`, `storage`, `sy
 
 **Panel `dotnote-core-fe`** (Vue, con la tipografía y los componentes de las referencias): login, registro y recuperar contraseña contra `auth-api-be` igual que `practiq-fe` (servicio de auth, botón de Google con el cliente de código en modo popup, refresco con un solo pedido en curso), la página `/auth/mobile-callback` para el login de Google de la app, precios con los tres planes (Sync, AI, combo), suscripción actual con fecha de renovación y botón para cancelar, espacio usado de los 10 GB, uso de AI y admin. En el panel los tokens pueden vivir en `localStorage` como en Practiq; en la app van siempre al almacén de secretos.
 
-**Modelo de datos a sumar** (C1, C3, C4): `plans` (con derechos y cuota en bytes), `customers`, `subscriptions` (campos del panel: estado, período, `cancel_at_period_end`), y en el perfil `storage_quota_bytes` y `storage_used_bytes`. El uso se actualiza al confirmar cada subida firmada y se recalcula cada noche sobre R2.
+#### Modelo de datos de Dotnote Core (D20)
+
+Usuarios y roles quedan en `auth-api-be`, que ya tiene las tablas `users`, `roles` y `user_roles`. Dotnote Core no las copia: guarda el ID de `auth-api-be` en su tabla de perfiles, como hace Practiq.
+
+| Tabla | Campos principales | Para qué |
+|---|---|---|
+| `profiles` | `id` (el `user_id` de `auth-api-be`), email, nombre, `storage_quota_bytes`, `storage_used_bytes`, `trial_ends_at`, `is_blocked` | Una fila por persona; el resto de las tablas la referencian. |
+| `plans` | nombre, precio, moneda, intervalo, derechos (`sync`, `ai`), cuota de espacio, tope de AI en USD, activo | Sync, AI y combo (C4). |
+| `customers` | `profile_id`, ID del cliente en el proveedor de pago | Une a la persona con Stripe (o Mercado Pago). |
+| `subscriptions` | `profile_id`, `plan_id`, ID en el proveedor, estado, inicio y fin del período, `cancel_at_period_end` | Estado que actualiza el webhook (C1, C2). |
+| `ai_model_prices` | proveedor, modelo, precio por millón de tokens de entrada y de salida, vigente desde | Precio con el que se calcula cada pedido; se actualiza cuando el proveedor cambia precios. |
+| `token_consumptions` | `profile_id`, proveedor, modelo, tokens de entrada, tokens de salida, costo en micro-USD, ID del pedido, fecha | Una fila por pedido de AI; la suma del mes es lo que se compara con el tope (D19). |
+| `storage_objects` (opcional) | `profile_id`, clave en R2, tamaño, fecha | Para recalcular el espacio usado sin listar R2 entero. |
+
+**Cómo se mide la AI** (D19):
+
+1. Antes de cada pedido, Core suma `token_consumptions` de la persona en el período actual de su suscripción. Si ya llegó a unos USD 2, rechaza con `ai:usage`.
+2. Reenvía el pedido al proveedor con la clave de Walter.
+3. La respuesta trae los tokens de entrada y de salida. Core los multiplica por el precio del modelo en `ai_model_prices` y guarda una fila en `token_consumptions`.
+4. Devuelve la respuesta con el uso restante en `X-Dotnote-Usage-Remaining`.
+
+Un pedido puede pasar un poco el tope, porque el costo se conoce al final; para acotarlo, Core limita el máximo de tokens de salida cuando al usuario le queda poco. Qué pasa al llegar al tope sigue abierto (P4).
 
 Un servidor de prueba en Go dentro de este repositorio (por ejemplo `internal/adapters/integrations/cloudaccount/cloudfake`, usado solo desde tests) implementa esos endpoints, más los de `auth-api-be` que usa el cliente, contra `syncremote/memory` para los tests de integración.
 
