@@ -8,12 +8,13 @@ import {
   ref,
 } from 'vue'
 import { useLibrary } from '../../composables/useLibrary'
+import { useNoteList } from '../../composables/useNoteList'
 import { useModalStore } from '../../stores/modalStore'
 import UiIcon from '../common/UiIcon.vue'
 import type { MobileNotebookNameProps } from './MobileNotebookName.types'
 
 const props = defineProps<MobileNotebookNameProps>()
-const library = reactive(useLibrary())
+const library = reactive({ ...useLibrary(), ...useNoteList() })
 const modal = useModalStore()
 const dialog = ref<HTMLDialogElement | null>(null)
 const input = ref<HTMLInputElement | null>(null)
@@ -22,9 +23,10 @@ const name = ref(
     ? (library.notebooks.find((book) => book.id === props.renameId)?.name ?? '')
     : '',
 )
-const parent = computed(
-  () => library.notebooks.find((book) => book.id === props.parentId)?.name,
-)
+const parent = computed(() => {
+  const id = props.renameId ? null : (props.parentId ?? library.workspaceId)
+  return library.notebooks.find((book) => book.id === id)?.name
+})
 const busy = ref(false)
 async function save() {
   const value = name.value.trim()

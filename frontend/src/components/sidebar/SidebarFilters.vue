@@ -5,7 +5,9 @@ import { noteStatuses } from '../../types/library'
 import { useUiStore } from '../../stores/uiStore'
 import UiIcon from '../common/UiIcon.vue'
 import SidebarFilterList from './SidebarFilterList.vue'
+import type { SidebarFiltersProps } from './SidebarFilters.types'
 
+const props = defineProps<SidebarFiltersProps>()
 const store = reactive(useNoteList())
 const ui = useUiStore()
 const tagFilter = ref('')
@@ -21,6 +23,7 @@ const tagEntries = computed(() => {
   const query = tagFilter.value.trim().toLocaleLowerCase()
   return store.scopeTagCounts
     .filter(([name]) => name.toLocaleLowerCase().includes(query))
+    .sort(([, a], [, b]) => (props.tagsByCount ? b - a : 0))
     .map(([value, count]) => ({ value, count }))
 })
 </script>
@@ -69,6 +72,7 @@ const tagEntries = computed(() => {
       >
         <UiIcon name="search" />
       </button>
+      <slot name="tag-actions"></slot>
     </div>
   </div>
   <div v-show="ui.tagsOpen" id="tagSection">

@@ -93,6 +93,8 @@
 .m-list .note-item {
   min-height: 0;
   padding: 11px 18px 13px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 104px;
 }
 .m-list .note-item:hover {
   background: none;

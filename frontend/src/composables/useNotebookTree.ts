@@ -4,7 +4,10 @@ import type { NotebookRow } from '../types/library'
 import { computed, type Ref, reactive } from 'vue'
 import type { Notebook } from '../types/library'
 
-export function useNotebookTree(filter: Ref<string>) {
+export function useNotebookTree(
+  filter: Ref<string>,
+  byCount: () => boolean = () => false,
+) {
   const store = reactive({ ...useNoteList(), ...useLibrary() })
 
   const rows = computed<NotebookRow[]>(() => {
@@ -35,6 +38,11 @@ export function useNotebookTree(filter: Ref<string>) {
     }
     for (const list of children.values()) {
       list.sort((a, b) => {
+        if (byCount()) {
+          const counts = store.notebookCounts
+          const more = (counts.get(b.id) ?? 0) - (counts.get(a.id) ?? 0)
+          if (more) return more
+        }
         if (a.order != null && b.order != null && a.order !== b.order)
           return a.order - b.order
         if (a.order != null && b.order == null) return -1

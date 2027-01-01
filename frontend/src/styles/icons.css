@@ -48,6 +48,8 @@
 .ui-icon[data-icon='trash-2'] { --glyph: url('../assets/icons/lucide/trash-2.svg'); }
 .ui-icon[data-icon='x'] { --glyph: url('../assets/icons/lucide/x.svg'); }
 .ui-icon[data-icon='arrow-down-up'] { --glyph: url('../assets/icons/lucide/arrow-down-up.svg'); }
+.ui-icon[data-icon='arrow-down-a-z'] { --glyph: url('../assets/icons/lucide/arrow-down-a-z.svg'); }
+.ui-icon[data-icon='book-open-text'] { --glyph: url('../assets/icons/lucide/book-open-text.svg'); }
 .ui-icon[data-icon='pencil'] { --glyph: url('../assets/icons/lucide/pencil.svg'); }
 .ui-icon[data-icon='columns-2'] { --glyph: url('../assets/icons/lucide/columns-2.svg'); }
 .ui-icon[data-icon='eye'] { --glyph: url('../assets/icons/lucide/eye.svg'); }

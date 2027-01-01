@@ -57,6 +57,8 @@ export function useUiStatePersistence() {
       if (typeof state.statusesOpen === 'boolean')
         ui.statusesOpen = state.statusesOpen
       if (typeof state.tagsOpen === 'boolean') ui.tagsOpen = state.tagsOpen
+      ui.tagsByCount = state.tagsByCount === true
+      ui.notebooksByCount = state.notebooksByCount === true
       editor.setLineNumbers(state.lineNumbers === true)
       library.collapsed = Array.isArray(state.collapsed) ? state.collapsed : []
       library.notebookId = state.notebookId ?? null
@@ -114,6 +116,14 @@ export function useUiStatePersistence() {
     watch(
       () => ui.tagsOpen,
       (value) => save({ tagsOpen: value }),
+    )
+    watch(
+      () => ui.tagsByCount,
+      (value) => save({ tagsByCount: value }),
+    )
+    watch(
+      () => ui.notebooksByCount,
+      (value) => save({ notebooksByCount: value }),
     )
     watch(
       () => editor.lineNumbers,

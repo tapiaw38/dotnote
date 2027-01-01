@@ -7,11 +7,13 @@ import { useLibrary } from '../../composables/useLibrary'
 import { useNotebookTree } from '../../composables/useNotebookTree'
 import { useNoteList } from '../../composables/useNoteList'
 import { useModalStore } from '../../stores/modalStore'
+import { useUiStore } from '../../stores/uiStore'
 import { syncSummary } from '../../utils/syncSummary'
 import brandMark from '../../assets/icons/dotnote-orbit.svg'
 import UiIcon from '../common/UiIcon.vue'
 import NotebookTree from '../sidebar/NotebookTree.vue'
 import SidebarFilters from '../sidebar/SidebarFilters.vue'
+import MobileSortButton from './MobileSortButton.vue'
 import type { MobileDrawerEmits } from './MobileDrawer.types'
 
 const emit = defineEmits<MobileDrawerEmits>()
@@ -20,7 +22,8 @@ const account = reactive(useAccount())
 const sync = reactive(useCloudSync())
 const modal = useModalStore()
 const { run } = useCommands()
-const { rows } = useNotebookTree(ref(''))
+const ui = useUiStore()
+const tree = useNotebookTree(ref(''), () => ui.notebooksByCount)
 const noPaused = new Set<string>()
 const noBranches = new Map<string, string>()
 
@@ -29,6 +32,13 @@ const pinned = computed(
 )
 const workspace = computed(() =>
   store.notebooks.find((book) => book.id === store.workspaceId),
+)
+const rows = computed(() =>
+  workspace.value
+    ? tree.rows.value
+        .filter(({ book }) => book.id !== store.workspaceId)
+        .map((row) => ({ ...row, depth: row.depth - 1 }))
+    : tree.rows.value,
 )
 const signedIn = computed(() => account.session.signedIn)
 const summary = computed(() =>
@@ -75,7 +85,7 @@ onMounted(() => void account.load().catch(() => undefined))
         aria-label="Leave workspace"
         @click="store.leaveWorkspace"
       >
-        <UiIcon name="notebook" />
+        <UiIcon name="book-open-text" />
       </button>
       <UiIcon name="chevron-right" />
       <strong>{{ workspace.name }}</strong>
@@ -91,6 +101,7 @@ onMounted(() => void account.load().catch(() => undefined))
         <span class="count">{{ store.workspaceNotes.length }}</span>
       </button>
       <button
+        v-if="pinned || store.pinnedOnly"
         type="button"
         class="side-filter"
         :class="{ active: store.pinnedOnly }"
@@ -109,6 +120,11 @@ onMounted(() => void account.load().catch(() => undefined))
       </button>
       <div class="section-head">
         <span>Notebooks</span>
+        <MobileSortButton
+          v-model="ui.notebooksByCount"
+          label="Sort notebooks by number of notes"
+          icon="arrow-down-up"
+        />
         <button
           type="button"
           class="m-icon"
@@ -140,9 +156,22 @@ onMounted(() => void account.load().catch(() => undefined))
           </button>
         </template>
       </NotebookTree>
-      <p v-if="!rows.length" class="sidebar-no-results">No notebooks yet</p>
-      <div @click="onFilter"><SidebarFilters /></div>
+      <p v-if="!rows.length && !workspace" class="sidebar-no-results">
+        No notebooks yet
+      </p>
+      <div @click="onFilter">
+        <SidebarFilters :tags-by-count="ui.tagsByCount">
+          <template #tag-actions>
+            <MobileSortButton
+              v-model="ui.tagsByCount"
+              label="Sort tags by number of notes"
+              icon="arrow-down-a-z"
+            />
+          </template>
+        </SidebarFilters>
+      </div>
       <button
+        v-if="!workspace"
         type="button"
         class="side-filter m-trash"
         :class="{ active: store.collection === 'trash' }"

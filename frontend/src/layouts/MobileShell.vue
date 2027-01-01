@@ -32,7 +32,6 @@ watch(
       'drawer-open': navigation.drawerOpen,
       'drawer-dragging': swipe.dragging,
     }"
-    :style="swipe.style"
     @touchstart.passive="swipe.onTouchStart"
     @touchmove="swipe.onTouchMove"
     @touchend="swipe.onTouchEnd"
@@ -47,8 +46,13 @@ watch(
       @sync="navigation.syncNow(true)"
     />
     <MobileNote :inert="navigation.drawerOpen" @back="navigation.leaveNote" />
-    <div class="m-scrim" @click="navigation.closeDrawer"></div>
+    <div
+      class="m-scrim"
+      :style="swipe.style"
+      @click="navigation.closeDrawer"
+    ></div>
     <MobileDrawer
+      :style="swipe.style"
       :inert="!navigation.drawerOpen"
       @close="navigation.closeDrawer"
       @sync="navigation.syncNow(true)"

@@ -9,6 +9,8 @@ export const useUiStore = defineStore('ui', {
     widths: { sidebar: null, list: null } as Record<PaneName, number | null>,
     statusesOpen: true,
     tagsOpen: true,
+    tagsByCount: false,
+    notebooksByCount: false,
     maximized: false,
     notice: '',
     noticeLevel: 'success' as NoticeLevel,

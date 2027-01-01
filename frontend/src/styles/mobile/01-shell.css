@@ -82,6 +82,7 @@
   z-index: 3;
   background: rgb(0 0 0 / 0.5);
   opacity: 0;
+  will-change: opacity;
   pointer-events: none;
   transition: opacity 240ms ease;
 }
@@ -149,6 +150,11 @@
 .m-shell :is(.m-list, .m-drawer, .m-scrim),
 .m-shell :is(.m-list, .m-drawer) * {
   touch-action: pan-y;
+}
+@property --drawer {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
 }
 .m-shell.drawer-dragging .m-drawer {
   translate: calc((var(--drawer) - 1) * 100%) 0;
