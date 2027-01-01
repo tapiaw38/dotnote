@@ -4,6 +4,24 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [0.8.0] - 2027-01-01
+
+**Save a backup before updating.** The library database moves to a new version the first time Dotnote 0.8.0 opens it, and Dotnote 0.7.1 and earlier cannot open it afterwards. Dotnote does not save a copy for you at that step: use Library & backups first.
+
+### Added
+
+- Optional Dotnote account. Sign in through the browser from Preferences → Profile by approving a code. Without an account, Dotnote keeps working on this device as before.
+- Cloud Sync, in free beta, keeps notes, notebooks, templates and attachments available on your devices. They are encrypted on the device before upload, and other devices join with a recovery code. Without that code and an active device, the cloud copy cannot be recovered.
+- Edits to different parts of a note on two devices are merged. When they overlap, the other version is kept as a note marked “(conflicted copy)”.
+- Dotnote AI, in free beta, is an AI provider that uses your account instead of an API key. Text sent to it is processed by the AI service and is not end-to-end encrypted.
+- Profile shows your plan, Cloud Sync storage and remaining AI balance.
+- The Dotnote Core address can be changed in Profile → Advanced. Changing it signs you out first.
+- The core and interface used by the Android beta, which is published separately.
+
+### Fixed
+
+- Task checkboxes in the preview no longer show a bullet next to them.
+
 ## [0.7.1] - 2026-12-31
 
 ### Fixed
