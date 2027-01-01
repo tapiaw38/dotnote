@@ -100,7 +100,7 @@ v1/blobs/<sha256>                    contenido canónico de una versión o un ad
 
 - Un lote es inmutable; `seq` solo crece. Leer es listar `v1/log/*/` desde el cursor de cada dispositivo (`sync_cursors`).
 - Los blobs se escriben antes que el lote que los referencia, así un lote visible siempre apunta a blobs existentes.
-- Con cifrado activo (P2), blobs y lotes se cifran con XChaCha20-Poly1305 y una clave derivada con Argon2id; `format.json` guarda solo la sal y los parámetros. Los nombres de objeto no llevan títulos ni rutas.
+- Primera versión sin cifrado de extremo a extremo (D18): cifrado en tránsito con HTTPS y en reposo el del almacenamiento. `format.json` deja lugar para agregarlo después (por ejemplo XChaCha20-Poly1305 con clave derivada con Argon2id) sin cambiar el árbol. Los nombres de objeto no llevan títulos ni rutas.
 - El formato se documenta en `docs/sync-format.md` cuando se implemente.
 
 ### Puerto remoto (`internal/adapters/integrations/syncremote`)
@@ -167,7 +167,7 @@ Reglas:
 
 Un archivo por operación, con `Input`, `Output`, constructor y `//go:generate mockgen`:
 
-- `configure_target.go`, `test_target.go`, `enable.go`, `disable.go`, `sync_now.go`, `get_status.go`, `set_passphrase.go` (si P2 se aprueba), `output_types.go`, `usecases.go`.
+- `configure_target.go`, `test_target.go`, `enable.go`, `disable.go`, `sync_now.go`, `get_status.go`, `output_types.go`, `usecases.go`.
 
 ### Errores (`internal/platform/errors/mappings/sync.go`)
 
@@ -180,7 +180,6 @@ var (
 	SyncAccessDeniedError      = define("sync:access", KindUnauthorized, "The sync server rejected the credentials. Update them in Preferences.")
 	SyncInsecureEndpointError  = define("sync:endpoint", KindForbidden, "Use an HTTPS endpoint, or allow HTTP for a server on your network.")
 	SyncFormatUnsupportedError = define("sync:format", KindConflict, "This sync folder was written by a newer Dotnote. Update Dotnote to keep syncing.")
-	SyncPassphraseWrongError   = define("sync:passphrase", KindInvalid, "That recovery phrase does not unlock this library.")
 	SyncQuotaExceededError     = define("sync:quota", KindForbidden, "Your Dotnote Cloud storage is full.")
 	SyncNotEnabledError        = define("sync:state", KindConflict, "Sync is not turned on.")
 )
@@ -388,10 +387,9 @@ Cada uno deja `make test`, `make check-arch`, `npm run build`, `npm run format:c
 3. Formato `v1`, puerto `syncremote`, adaptador en memoria y motor con la batería de contrato.
 4. Casos de uso, errores, bindings Wails y panel de Preferences, con S3 como primer adaptador real y MinIO en CI.
 5. Adaptador Git.
-6. Cifrado de extremo a extremo (si P2 se aprueba).
-7. Cliente de `auth-api-be` y de Dotnote Core, cuenta, adaptador Cloud y Dotnote AI contra el servidor de prueba. Antes, publicar en `main` de `auth-api-be` lo que está en `develop` (A1) y tener C1 a C6 en Dotnote Core.
-8. Paquete `mobile/` y su build.
-9. App Capacitor (plan en [front-mobile.md](front-mobile.md)).
+6. Cliente de `auth-api-be` y de Dotnote Core, cuenta, adaptador Cloud y Dotnote AI contra el servidor de prueba. Antes, publicar en `main` de `auth-api-be` lo que está en `develop` (A1) y tener C1 a C6 en Dotnote Core.
+7. Paquete `mobile/` y su build.
+8. App Capacitor (plan en [front-mobile.md](front-mobile.md)).
 
 ## 9. Pruebas
 
@@ -399,7 +397,7 @@ Cada uno deja `make test`, `make check-arch`, `npm run build`, `npm run format:c
 - **Contrato de `syncremote.Store`:** una sola batería que corre contra memoria, MinIO y Git.
 - **Dos y tres dispositivos:** perfiles en `t.TempDir()` con reloj inyectado (`appcontext.Config.Now`) para forzar ediciones concurrentes y relojes desfasados.
 - **Sync y folder sync juntos:** un cuaderno vinculado que recibe cambios del sync escribe su carpeta una sola vez y no vuelve a subir el mismo cambio.
-- **Privacidad:** los objetos subidos no contienen claves, rutas del perfil ni, con cifrado activo, texto plano de notas.
+- **Privacidad:** los objetos subidos no contienen claves ni rutas del perfil.
 - **Procesos reales:** sumar el sync a la tabla de `TestWritesSurviveAnExternalConnection`, porque escribe desde otro hilo mientras la app tiene la base abierta.
 
 ## 10. Riesgos técnicos
@@ -407,4 +405,4 @@ Cada uno deja `make test`, `make check-arch`, `npm run build`, `npm run format:c
 - **Tamaño del binario mobile:** `modernc.org/sqlite` más `go-git` puede sumar varias decenas de MB por arquitectura. Medir después de la fase 8; si es mucho, Git queda solo en escritorio (P7).
 - **Relojes desfasados:** el reloj híbrido tolera desfase, pero un dispositivo con la hora muy adelantada ganaría todos los choques. `Observe` rechaza relojes remotos con más de 24 horas de adelanto (`ErrClockSkew`) y el estado lo muestra.
 - **Bibliotecas grandes:** el primer pull de una biblioteca de miles de notas; se mide con `design/index-benchmark.md` como referencia y se baja en paralelo con límite.
-- **Dependencias nuevas:** `minio-go`, `go-git` y una librería de cifrado. Cada una se justifica en su PR y se fija por versión.
+- **Dependencias nuevas:** `minio-go` y `go-git`. Cada una se justifica en su PR y se fija por versión.

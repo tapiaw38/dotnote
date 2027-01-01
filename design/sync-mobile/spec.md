@@ -46,6 +46,8 @@ El editor ya resuelve ediciones concurrentes con un merge de tres vías por camp
 | D14 | La suscripción se compra y se administra en el panel de Dotnote Core. La app solo inicia sesión y abre el panel para cambiar de plan. | El cobro vive en un solo lugar y no pasa por las tiendas. |
 | D15 | El backend de Dotnote Core sigue exactamente la arquitectura hexagonal de `auth-api-be` (no la de `auth-api`): handlers, casos de uso y repositorios con el mismo estilo. | Mismo estilo en todos los servicios propios; detalle en [implementación](implementacion.md#estructura-de-dotnote-core-be). |
 | D16 | La app y Dotnote Core se conectan con `auth-api-be` igual que Practiq: la app y el panel hacen login directo contra `auth-api-be`, y el backend valida el JWT, revisa la revocación y usa el claim `user_id` (el username de `auth-api-be`) como ID de la persona. | Mismo patrón probado en `practiq-fe` y `practiq-be`; detalle en [implementación](implementacion.md#cómo-se-conecta-dotnote-core-con-auth-api-be-d16). |
+| D17 | **Conflictos:** merge de tres vías por campo contra el ancestro común; si el mismo campo cambió de los dos lados, queda la versión con reloj mayor y la otra como copia en conflicto. | Walter dice que así lo maneja hoy, y el código lo confirma: el editor ya hace ese merge y guarda la copia en conflicto (`usecases/library/note_text.go`), y folder sync también deja copias. El sync extiende la misma regla entre dispositivos (R3). |
+| D18 | **Cifrado en tránsito (HTTPS) y en reposo (el de R2 y el del proveedor S3).** El cifrado de extremo a extremo queda para más adelante. | El de extremo a extremo complica Dotnote AI y la búsqueda del lado del servicio, y suma la recuperación de claves; se retoma cuando el sync esté estable. |
 
 ## Preguntas abiertas
 
@@ -53,8 +55,6 @@ Cada una cambia la implementación. Donde hay una recomendación está marcada c
 
 | # | Pregunta | Recomendación |
 |---|---|---|
-| P1 | **Conflictos:** la misma nota editada en dos dispositivos sin conexión. | Reusar la regla del editor: merge de tres vías por campo contra el ancestro común; si el mismo campo cambió de los dos lados, gana la versión con reloj mayor y la otra queda como copia en conflicto. Nada se pierde y el usuario ya conoce ese comportamiento. Ver R3. |
-| P2 | **Cifrado de extremo a extremo** para Cloud y S3. | Activarlo por defecto en Dotnote Cloud (clave derivada de una frase de recuperación que nunca sale del dispositivo) y opcional en S3 y Git. Es el argumento de privacidad frente a la competencia, pero si se pierde la frase se pierden los datos. |
 | P4 | **Tope de Dotnote AI:** unidad (tokens o pedidos), tamaño y qué pasa al llegar. | Medir en tokens, informar lo que queda en cada respuesta y, al llegar al tope, sugerir la clave propia en vez de cortar sin aviso. |
 | P5 | **Precios, moneda y proveedor de pago.** Las referencias usan Stripe; falta decidir si se suma Mercado Pago para Argentina, y revisar si las tiendas permiten que una app sin compra interna remita a la web. | Stripe para empezar, como en las referencias, y Mercado Pago si el público es sobre todo argentino. Precios orientativos de D9 hasta probarlos. |
 | P6 | **Código de Dotnote Core:** abierto o cerrado. | Repositorios separados (`dotnote-core-be`, `dotnote-core-fe`), cerrados al principio. El protocolo de sync es abierto porque los adaptadores Git y S3 lo implementan en la app. |
@@ -190,5 +190,5 @@ Se toman la estructura, los patrones y el modelo; el código de Dotnote Core se 
 - **El core no compila hoy para mobile.** Los casos de uso importan adaptadores concretos y algunos `*_linux.go` usan D-Bus; Android cumple el tag `linux` de Go, así que esos archivos entrarían al binario de Android. Es el primer trabajo del plan.
 - **Reglas de las tiendas** sobre suscripciones (P5) pueden cambiar el modelo de cobro dentro de la app.
 - **Builds de iOS** requieren macOS y una cuenta de Apple Developer; hoy Dotnote se construye en Linux y Windows.
-- **Cifrado de extremo a extremo** (P2) agrega recuperación de claves, que es donde más datos se pierden en productos de este tipo.
+- **Sin cifrado de extremo a extremo** en la primera versión (D18): el servicio y el almacenamiento podrían leer las notas. Hay que decirlo claro en la página de precios y en la política de privacidad.
 - **Carga de escritura** sobre `UpdateLibrary`: el sync escribe desde otro hilo mientras la UI, los agentes, folder sync y la terminal también escriben. Tiene que pasar por el mismo camino serializado.

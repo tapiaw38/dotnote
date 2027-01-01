@@ -113,7 +113,6 @@ CodeMirror 6 funciona en WebView móvil, con algunos cuidados:
   - **Manage plan** abre el panel de Dotnote Core en el navegador del sistema. Sin plan activo, la pantalla explica qué incluye cada plan y ofrece abrir el panel; no hay compra dentro de la app.
   - La sesión se renueva sola con el refresh token. Si el servicio la rechaza, la app lo dice, pausa el sync y vuelve a la pantalla de Sign in sin tocar las notas.
   - **Self-host:** S3-compatible (endpoint, región, bucket, prefijo, path-style, access key, secret key) o Git (URL, rama, token). Botón Test connection.
-- Si se aprueba el cifrado de extremo a extremo, un paso para crear o ingresar la frase de recuperación, con aviso claro de que sin ella no se recuperan los datos.
 - **Estado visible:** un indicador en la lista (sincronizado, sincronizando, pendiente, error) y pull-to-refresh para sincronizar ya.
 - **Conflictos:** las copias en conflicto aparecen con la misma marca que en escritorio y un filtro para verlas.
 - **Errores** con los textos del catálogo (`sync:*`, `account:*`), y un botón para ir a la configuración cuando el error es de credenciales o de sesión.
