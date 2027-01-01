@@ -175,8 +175,9 @@ func TestSecretsAndClosedCalls(t *testing.T) {
 }
 
 func TestCapabilities(t *testing.T) {
-	core, _, _ := openCore(t)
+	core, _, dir := openCore(t)
 	require.JSONEq(t, `["App","LibraryAPI","SettingsAPI","UIStateAPI","MarkdownAPI","AttachmentAPI","AIAPI","AccountAPI","CloudSyncAPI","WebPageAPI"]`, core.Capabilities())
-	profile := callData(t, core, "App.ProfilePath", `[]`)
-	require.Contains(t, string(profile), "/")
+	var profile string
+	require.NoError(t, json.Unmarshal(callData(t, core, "App.ProfilePath", `[]`), &profile))
+	require.Equal(t, dir, profile)
 }
