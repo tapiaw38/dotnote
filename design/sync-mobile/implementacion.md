@@ -314,7 +314,7 @@ Dominios iniciales: `profile`, `entitlement`, `payment` (cliente de `payment-api
 - Pagos únicos con Checkout Pro (`/payments/preferences`) y con medio guardado, y medios de pago guardados.
 - Webhook de Mercado Pago con autenticación, y separación por tenant en todas las tablas.
 
-Lo que falta para Dotnote: un tenant `dotnote` con sus planes (Sync, AI, combo), el aviso a Dotnote Core cuando cambia una suscripción o se paga una recarga, y un gateway para cobrar en dólares (P5). La moneda por defecto en el código es ARS.
+Lo que falta para Dotnote: un tenant `dotnote` con sus planes (Sync, AI, combo), el aviso a Dotnote Core cuando cambia una suscripción o se paga una recarga, y el gateway de Polar para cobrar en dólares (D23), en `src/gateways/polar` al lado de `src/gateways/mercadopago`, con checkout de suscripción, pago único para recargas y su webhook. La moneda por defecto en el código es ARS; los planes del tenant `dotnote` tienen precio en USD para Polar y en ARS para Mercado Pago.
 
 #### Modelo de datos de Dotnote Core (D20)
 
