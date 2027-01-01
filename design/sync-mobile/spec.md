@@ -62,6 +62,7 @@ Cada una cambia la implementación. Donde hay una recomendación está marcada c
 | P8 | **Tamaño máximo de adjuntos** (hoy 10 MB) y qué pasa al llegar a los 10 GB (D13). | Mantener 10 MB por adjunto; al llegar a la cuota, el sync deja de subir y la app lo avisa, sin borrar nada. |
 | P9 | **Retención del historial** en S3 y Cloud. | Las 20 revisiones por nota que ya guarda la app viajan con la nota; los blobs sin referencia se borran a los 30 días. |
 | P10 | **Cuaderno vinculado a carpeta y sincronizado a la vez.** | Permitirlo: los cambios que trae el sync son escrituras normales de la biblioteca y folder sync los lleva a la carpeta como cualquier otra edición. Probar que no genere bucles. |
+| P11 | **Dónde se despliega Dotnote Core.** | Empezar con los créditos de una cuenta nueva de AWS en plan pago con alerta de gasto, y pasar a un VPS barato cuando se terminen. Detalle y precios en [implementación](implementacion.md#6b-despliegue-de-dotnote-core). |
 
 ## Pendientes de `auth-api-be`
 

@@ -310,6 +310,30 @@ Dominios iniciales: `profile`, `plan`, `subscription`, `payment`, `storage`, `sy
 
 Un servidor de prueba en Go dentro de este repositorio (por ejemplo `internal/adapters/integrations/cloudaccount/cloudfake`, usado solo desde tests) implementa esos endpoints, más los de `auth-api-be` que usa el cliente, contra `syncremote/memory` para los tests de integración.
 
+## 6b. Despliegue de Dotnote Core
+
+**Estado:** recomendación, no decisión. Los precios y condiciones se revisaron el 1 de enero de 2027 en las fuentes de abajo y pueden cambiar.
+
+Piezas a desplegar:
+
+| Pieza | Dónde | Nota |
+|---|---|---|
+| `dotnote-core-be` | Un servidor chico con Docker, igual que `auth-api-be` y `practiq-be` | Un contenedor del backend y uno de Postgres con volumen y backup diario a R2. |
+| `dotnote-core-fe` | Hosting estático (el mismo servidor detrás del proxy, o un CDN) | Es un build de Vite. |
+| Notas, blobs y adjuntos | Cloudflare R2 (D8) | URLs firmadas desde el backend; sin costo de egreso. |
+| Login | `auth-api-be` donde ya corre para Practiq | Se reusa, con los pendientes A1 a A9. |
+| Dotnote AI | API del modelo elegido (por ejemplo DeepSeek) | El backend hace de proxy y cuenta créditos. |
+
+**Dónde correr el servidor:**
+
+- **Para arrancar, créditos de AWS.** Una cuenta nueva recibe hasta USD 200 en créditos: 100 al crearla y 100 más en tramos de 20 por actividades en la consola (lanzar una instancia EC2, crear un presupuesto, crear una base, usar Lambda, probar Bedrock). Los créditos vencen a los 12 meses. El plan gratis no genera cargos, pero termina a los seis meses o cuando se acaban los créditos y la cuenta se cierra si no se pasa al pago; el plan pago usa los mismos créditos, no vence y cobra cuando se terminan. Ya no existen las 750 horas gratis de EC2 por 12 meses para cuentas nuevas: el servidor gasta créditos. Recomendación: plan pago desde el principio, con un presupuesto y alerta de gasto, para que la cuenta no se cierre a los seis meses.
+- **Después, un VPS.** Hetzner subió precios en 2026: el CPX22 (2 vCPU, 4 GB) cuesta unos 19,99 euros por mes, y los planes más baratos (CX y CAX) figuran como no disponibles. Sirve de referencia para cuando se terminen los créditos; conviene comparar otros proveedores en ese momento.
+- Postgres dentro del mismo servidor para empezar, en vez de una base administrada, porque una base administrada gasta los créditos más rápido.
+
+**Puntos a definir:** dominio y certificados, dónde se guardan los secretos (`JWT_SECRET`, claves de R2 y del proveedor de pago), monitoreo y el costo real de R2 con la cuota de 10 GB por persona.
+
+Fuentes: [AWS Builder Center, 5 de septiembre de 2026](https://builder.aws.com/content/3Iv9tJEEumjb9aFubl1zmd53SlP/the-aws-free-tier-changed-what-every-new-account-gets-in-2026-and-the-five-things-to-set-up-on-day-one), [Findstack sobre Hetzner, actualizado el 11 de diciembre de 2026](https://findstack.com/resources/hetzner-price-increase-2026).
+
 ## 7. Fase 7: core mobile con gomobile
 
 ### Paquete `mobile/`
