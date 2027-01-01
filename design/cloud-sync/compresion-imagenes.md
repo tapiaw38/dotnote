@@ -22,6 +22,7 @@ Con el plan gratis de Dotnote Cloud (unos 250 MB, según Walter) unas pocas foto
 | C10 | La copia comprimida se codifica en JPEG (PNG si tiene transparencia), no en WebP. | Walter aceptó la recomendación (ex P1). |
 | C11 | En la nube va solo la copia de 2000 px, aunque el original quede en un solo equipo. | Walter aceptó la recomendación (ex P2). |
 | C12 | Las imágenes ya subidas a tamaño completo quedan como están; no hay botón para recomprimirlas. | Walter aceptó la recomendación (ex P3). |
+| C13 | Todo queda en este spec, incluida la parte de Core; no hay specs aparte en `dotnote-core-be` ni `dotnote-core-fe`. | Walter, misma llamada. |
 
 Lo demás de este documento es propuesta y está marcado así.
 
@@ -122,7 +123,7 @@ Revisé `mobile/` y `internal/platform/bootstrap/mobile/compose.go`: el teléfon
 
 ## Dotnote Core: panel web
 
-El panel de la cuenta es `dotnote-core-fe` (hoy en la rama `feat/dotnote-cloud`), con endpoints en `dotnote-core-be`, porque ahí vive la cuota. Esta sección queda acá hasta que Walter decida si va también en un spec propio de cada repo de Core.
+El panel de la cuenta es `dotnote-core-fe` (hoy en la rama `feat/dotnote-cloud`), con endpoints en `dotnote-core-be`, porque ahí vive la cuota. Por C13, esta sección es el spec de esa parte para los dos repos de Core.
 
 ### La restricción
 
@@ -173,7 +174,6 @@ Con W1, Core pasa a saber que ciertas entidades opacas son adjuntos sin usar, y 
 - **P10. Miniaturas en la web.** Para verlas, la web tendría que pedir el código de recuperación y descifrar en el navegador, lo que expone la clave a cualquier fallo del panel. Recomiendo que la web muestre solo cantidad y peso, y que las miniaturas queden en la app.
 - **P11. Aviso a Core.** ¿Se acepta que Core sepa qué entidades son adjuntos sin usar (W1), o la lista queda solo en la app y la web muestra únicamente el interruptor de compresión?
 - **P12. Preferencia entre web y apps.** ¿Alcanza con que gane el último que escribe, o la app debería avisar cuando alguien la cambió desde la web?
-- **P13. Specs de Core.** ¿La sección Dotnote Core queda solo acá, o también va a `dotnote-core-be` y `dotnote-core-fe`?
 
 ## Fuera de alcance
 
