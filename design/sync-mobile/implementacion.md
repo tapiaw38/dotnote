@@ -311,7 +311,7 @@ Usuarios y roles quedan en `auth-api-be`, que ya tiene las tablas `users`, `role
 
 | Tabla | Campos principales | Para qué |
 |---|---|---|
-| `profiles` | `id` (el `user_id` de `auth-api-be`), email, nombre, `storage_quota_bytes`, `storage_used_bytes`, `trial_ends_at`, `is_blocked` | Una fila por persona; el resto de las tablas la referencian. |
+| `profiles` | `id` (el `user_id` de `auth-api-be`), email, nombre, teléfono, configuración del perfil (JSON con preferencias de la cuenta), `storage_quota_bytes`, `storage_used_bytes`, `trial_ends_at`, `is_blocked` | Una fila por persona con los datos de perfil que no son de login; `token_consumptions` y el resto de las tablas la referencian con `profile_id`. |
 | `plans` | nombre, precio, moneda, intervalo, derechos (`sync`, `ai`), cuota de espacio, tope de AI en USD, activo | Sync, AI y combo (C4). |
 | `customers` | `profile_id`, ID del cliente en el proveedor de pago | Une a la persona con Stripe (o Mercado Pago). |
 | `subscriptions` | `profile_id`, `plan_id`, ID en el proveedor, estado, inicio y fin del período, `cancel_at_period_end` | Estado que actualiza el webhook (C1, C2). |
