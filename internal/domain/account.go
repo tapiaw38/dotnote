@@ -6,7 +6,7 @@ import (
 	"time"
 )
 
-const DefaultCoreURL = "http://127.0.0.1:18080"
+const DefaultCoreURL = "https://api.dotnoteapp.com"
 
 type CloudEndpoints struct {
 	AuthURL string

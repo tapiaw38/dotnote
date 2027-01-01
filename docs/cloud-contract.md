@@ -1,6 +1,6 @@
 # Dotnote Cloud client contract
 
-The desktop client talks to `auth-api-be` and Dotnote Core. The Core base URL is stored in the profile file `cloud-settings.json` and defaults to `http://127.0.0.1:18080`. The auth base URL is discovered from Core and stored in the same file for token refresh. The refresh token is stored only in the system keyring service `dotnote-cloud`. The access token and the device code stay in memory.
+The desktop client talks to `auth-api-be` and Dotnote Core. The Core base URL is stored in the profile file `cloud-settings.json` and defaults to `https://api.dotnoteapp.com`. A saved Core URL wins over that default. Only HTTPS URLs are valid, or HTTP on loopback. A development build can point at a local Core in Settings > Profile > Dotnote Core URL, for example `http://127.0.0.1:18080`. The auth base URL is discovered from Core and stored in the same file for token refresh. The refresh token is stored only in the system keyring service `dotnote-cloud`. The access token and the device code stay in memory.
 
 ## Sign-in
 
