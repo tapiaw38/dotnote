@@ -6,14 +6,13 @@ La app mobile es el mismo frontend de `frontend/` (Vue 3.5, TypeScript, Pinia, C
 
 ## 1. Decisiones y preguntas
 
-**Decidido:** Capacitor con el frontend Vue actual; core en Go como plugin nativo; funciona sin conexión; el sync y la AI son los de [spec](spec.md).
+**Decidido:** Capacitor con el frontend Vue actual; core en Go como plugin nativo; funciona sin conexión; el sync y la AI son los de [spec](spec.md). La suscripción se compra y se cambia en el panel de Dotnote Core, no dentro de la app (D14 del spec).
 
 **Abierto:**
 
 | # | Pregunta | Recomendación |
 |---|---|---|
 | M1 | ¿Tablet en la primera versión? | Sí con el layout de dos paneles que ya sale del diseño responsive; sin trabajo específico de iPad. |
-| M2 | ¿Compra de la suscripción dentro de la app? | Depende de P5 del spec. Primera versión: solo iniciar sesión con una cuenta existente. |
 | M3 | ¿Sync en segundo plano? | No en la primera versión: sync al abrir, al volver al primer plano, después de guardar y con pull-to-refresh. |
 | M4 | ¿Modo Vim en mobile? | No; se esconde la opción. |
 | M5 | ¿Builds de iOS? | Necesitan macOS, Xcode y cuenta de Apple Developer. Proponer un runner `macos-latest` en CI y firmar a mano las primeras versiones. |
@@ -110,7 +109,8 @@ CodeMirror 6 funciona en WebView móvil, con algunos cuidados:
 ## 8. Sync y cuenta
 
 - **Pantalla de sync** con dos caminos:
-  - **Dotnote Cloud (por defecto):** Sign in con `auth-api-be`: Continue with Google o email y contraseña, más Create account y Forgot password. En Android e iOS, Google usa el SDK nativo (`auth/google/native`); si no está disponible, abre el navegador del sistema con `@capacitor/browser` y espera el resultado por el poll del servicio. Después muestra nombre, plan, espacio usado y estado.
+  - **Dotnote Cloud (por defecto):** Sign in con `auth-api-be`: Continue with Google o email y contraseña, más Create account y Forgot password. En Android e iOS, Google usa el SDK nativo (`auth/google/native`); si no está disponible, abre el navegador del sistema con `@capacitor/browser` y espera el resultado por el poll del servicio. Después muestra nombre, plan, espacio usado de los 10 GB y estado.
+  - **Manage plan** abre el panel de Dotnote Core en el navegador del sistema. Sin plan activo, la pantalla explica qué incluye cada plan y ofrece abrir el panel; no hay compra dentro de la app.
   - La sesión se renueva sola con el refresh token. Si el servicio la rechaza, la app lo dice, pausa el sync y vuelve a la pantalla de Sign in sin tocar las notas.
   - **Self-host:** S3-compatible (endpoint, región, bucket, prefijo, path-style, access key, secret key) o Git (URL, rama, token). Botón Test connection.
 - Si se aprueba el cifrado de extremo a extremo, un paso para crear o ingresar la frase de recuperación, con aviso claro de que sin ella no se recuperan los datos.

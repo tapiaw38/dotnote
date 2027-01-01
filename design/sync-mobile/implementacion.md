@@ -224,7 +224,9 @@ En Dotnote:
 - `internal/adapters/integrations/authapi`: cliente HTTP de esos endpoints, con el mismo patrón que `practiq-be/internal/adapters/web/integrations/authapi`. La URL base es configurable para poder usar un servidor propio.
 - `internal/adapters/integrations/cloudaccount`: guarda la sesión, refresca el token de acceso un minuto antes de que venza (o al recibir 401) y consulta el estado de la suscripción y el uso de AI en Dotnote Cloud. Access token en memoria; refresh token en `keyring` con el servicio `dotnote-cloud`. En mobile, el mismo puerto `Secrets` lo implementa Keychain o Keystore.
 - Un refresh rechazado (vencido o reusado) cierra la sesión local, pausa el sync con `AccountSignedOutError` y pide iniciar sesión de nuevo; las notas locales no se tocan.
-- `internal/usecases/account`: `sign_in_password.go`, `start_google_sign_in.go`, `poll_google_sign_in.go`, `sign_in_google_native.go`, `register.go`, `request_password_reset.go`, `sign_out.go`, `get_account.go`.
+- **Escritorio:** login de dispositivo de Dotnote Core: la app pide un código, abre el panel de Dotnote Core en el navegador, la persona entra con `auth-api-be` y confirma, y la app consulta el poll hasta recibir la sesión (necesita C6). Email y contraseña quedan como alternativa dentro de la app.
+- **Mobile:** email y contraseña o Google nativo directo contra `auth-api-be`.
+- `internal/usecases/account`: `start_device_sign_in.go`, `poll_device_sign_in.go`, `sign_in_password.go`, `sign_in_google_native.go`, `sign_out.go`, `get_account.go`. Registrarse y recuperar la contraseña se hacen en el panel web.
 - Errores en `internal/platform/errors/mappings/account.go`, traduciendo los códigos de `auth-api-be`:
 
 ```go
@@ -256,16 +258,26 @@ var (
 )
 ```
 
-### Servicio (repositorio aparte, `dotnote-cloud`)
+### Servicio: Dotnote Core (D12)
 
-Queda fuera de este repositorio (P6). No maneja usuarios ni contraseñas: confía en los tokens de `auth-api-be`. Lo mínimo que la app necesita de él:
+Dos repositorios nuevos, `dotnote-core-be` y `dotnote-core-fe` (P6), con `coren-app-be`, `coren-app-fe` y el dashboard de `gillie` como referencias de estructura, tipografía, componentes y modelo de suscripciones ([spec](spec.md#dotnote-core)). El backend no maneja usuarios ni contraseñas: confía en los tokens de `auth-api-be`, igual que Coren y `practiq-be`.
 
-| Endpoint | Uso |
-|---|---|
-| `GET /v1/account` | Plan, estado de la suscripción, cuota usada, uso de AI. |
-| `POST /v1/sync/presign` | Lote de claves y operaciones, devuelve URLs firmadas de R2 limitadas al prefijo del usuario. |
-| `POST /v1/ai/chat/completions` | Proxy compatible con OpenAI hacia el modelo elegido, con conteo de tokens y tope mensual. |
-| Webhook del proveedor de pagos | Alta, baja y vencimiento de la suscripción. |
+**Backend `dotnote-core-be`** (Go, Gin y Postgres, como la referencia):
+
+| Endpoint | En la referencia (Coren) | Uso |
+|---|---|---|
+| `POST auth/device/request`, `GET auth/device/poll`, `POST auth/device/confirm` | Existe, en memoria (C6) | Login de la app de escritorio. |
+| `POST users/me/bootstrap` | Existe | Crea el perfil la primera vez que la persona entra. |
+| `GET users/me/license` | Existe | Pasa a `GET users/me/account`: plan, derechos (`sync`, `ai`), estado de la suscripción, fin de la prueba, espacio usado de los 10 GB y créditos de AI. |
+| `GET users/me/credits` | Existe | Uso de Dotnote AI en Preferences. |
+| `GET plans`, `POST customers`, `POST subscriptions`, `GET/DELETE subscriptions/me` | Solo del lado del panel (C1) | Elegir, pagar y cancelar el plan desde el panel. |
+| Webhook del proveedor de pago | No existe (C2) | Alta, renovación, atraso y baja; la renovación carga los créditos del mes (C5). |
+| `POST sync/presign` | No existe | URLs firmadas de R2 bajo el ID de la persona; rechaza subidas que pasan la cuota (C3). |
+| `POST ai/chat/completions` | No existe | Proxy compatible con OpenAI que descuenta créditos con un movimiento `use`. |
+
+**Panel `dotnote-core-fe`** (Vue, con la tipografía y los componentes de las referencias): login y registro con `auth-api-be`, página de dispositivo para confirmar el login de la app, precios con los tres planes (Sync, AI, combo), suscripción actual con fecha de renovación y botón para cancelar, espacio usado de los 10 GB, uso de AI y admin.
+
+**Modelo de datos a sumar** (C1, C3, C4): `plans` (con derechos y cuota en bytes), `customers`, `subscriptions` (campos del panel: estado, período, `cancel_at_period_end`), y en el perfil `storage_quota_bytes` y `storage_used_bytes`. El uso se actualiza al confirmar cada subida firmada y se recalcula cada noche sobre R2.
 
 Un servidor de prueba en Go dentro de este repositorio (por ejemplo `internal/adapters/integrations/cloudaccount/cloudfake`, usado solo desde tests) implementa esos endpoints, más los de `auth-api-be` que usa el cliente, contra `syncremote/memory` para los tests de integración.
 
@@ -324,7 +336,7 @@ Cada uno deja `make test`, `make check-arch`, `npm run build`, `npm run format:c
 4. Casos de uso, errores, bindings Wails y panel de Preferences, con S3 como primer adaptador real y MinIO en CI.
 5. Adaptador Git.
 6. Cifrado de extremo a extremo (si P2 se aprueba).
-7. Cliente de `auth-api-be`, cuenta, adaptador Cloud y Dotnote AI contra el servidor de prueba. Antes, publicar en `main` de `auth-api-be` lo que está en `develop` (A1).
+7. Cliente de `auth-api-be` y de Dotnote Core, cuenta, adaptador Cloud y Dotnote AI contra el servidor de prueba. Antes, publicar en `main` de `auth-api-be` lo que está en `develop` (A1) y tener C1 a C6 en Dotnote Core.
 8. Paquete `mobile/` y su build.
 9. App Capacitor (plan en [front-mobile.md](front-mobile.md)).
 

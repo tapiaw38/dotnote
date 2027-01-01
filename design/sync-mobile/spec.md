@@ -40,7 +40,10 @@ El editor ya resuelve ediciones concurrentes con un merge de tres vías por camp
 | D8 | Dotnote Cloud guarda los datos en Cloudflare R2. | Almacenamiento barato y sin costo de egreso. |
 | D9 | Dos servicios separados: Cloud Sync (cerca de USD 4 por mes) y Dotnote AI (cerca de USD 4 por mes), con un combo de ambos (cerca de USD 7). | Cada persona paga lo que usa. Los precios son orientativos; ver P5. |
 | D10 | Dotnote AI usa un modelo open source barato (por ejemplo DeepSeek) con un tope de uso mensual. Traer la clave propia de Claude u OpenAI sigue siendo gratis, como hoy. | Costo predecible y AI incluida sin configurar nada. |
-| D11 | El login de Dotnote Cloud usa `auth-api-be`, el servicio de autenticación propio que ya usa Practiq: email y contraseña, Google, token de acceso corto y token de refresco rotativo. | Reusar un servicio que ya existe y funciona en producción, en vez de armar otro. Lo que le falta está en [pendientes de `auth-api-be`](#pendientes-de-auth-api-be). |
+| D11 | El login de Dotnote Cloud y de Dotnote Core usa `auth-api-be`, el servicio de autenticación propio que ya usa Practiq: email y contraseña, SSO con Google, token de acceso corto y token de refresco rotativo. | Ya tiene SSO y funciona en producción con Practiq, así que no hace falta armar otro. Lo que le falta está en [pendientes de `auth-api-be`](#pendientes-de-auth-api-be). |
+| D12 | Las cuentas, los planes, las suscripciones, el cobro y la cuota de espacio los maneja **Dotnote Core**, un sistema nuevo con backend (`dotnote-core-be`) y panel web (`dotnote-core-fe`). Se apoya en `auth-api-be` para el login y toma como referencia proyectos anteriores para la estructura, la tipografía, los componentes y el modelo de suscripciones. | Un solo lugar para cuenta, plan y espacio, con piezas que ya están probadas. Ver [Dotnote Core](#dotnote-core). |
+| D13 | Cloud Sync incluye 10 GB de espacio por persona. | Número de Walter al día de hoy; se puede ajustar antes de lanzar. |
+| D14 | La suscripción se compra y se administra en el panel de Dotnote Core. La app solo inicia sesión y abre el panel para cambiar de plan. | El cobro vive en un solo lugar y no pasa por las tiendas. |
 
 ## Preguntas abiertas
 
@@ -51,10 +54,10 @@ Cada una cambia la implementación. Donde hay una recomendación está marcada c
 | P1 | **Conflictos:** la misma nota editada en dos dispositivos sin conexión. | Reusar la regla del editor: merge de tres vías por campo contra el ancestro común; si el mismo campo cambió de los dos lados, gana la versión con reloj mayor y la otra queda como copia en conflicto. Nada se pierde y el usuario ya conoce ese comportamiento. Ver R3. |
 | P2 | **Cifrado de extremo a extremo** para Cloud y S3. | Activarlo por defecto en Dotnote Cloud (clave derivada de una frase de recuperación que nunca sale del dispositivo) y opcional en S3 y Git. Es el argumento de privacidad frente a la competencia, pero si se pierde la frase se pierden los datos. |
 | P4 | **Tope de Dotnote AI:** unidad (tokens o pedidos), tamaño y qué pasa al llegar. | Medir en tokens, informar lo que queda en cada respuesta y, al llegar al tope, sugerir la clave propia en vez de cortar sin aviso. |
-| P5 | **Precios, moneda y cobro.** Apple y Google exigen su sistema de pagos para suscripciones digitales compradas dentro de la app y cobran entre 15 y 30 por ciento. | Vender en la web (Stripe o Paddle) y, en la app, solo iniciar sesión con una cuenta ya paga, si las reglas de cada tienda lo permiten en ese momento. Hay que revisarlo antes de publicar. |
-| P6 | **Código del servicio:** abierto o cerrado. | Repositorio separado (`dotnote-cloud`), cerrado al principio. El protocolo de sync es abierto porque los adaptadores Git y S3 lo implementan en la app. |
+| P5 | **Precios, moneda y proveedor de pago.** Las referencias usan Stripe; falta decidir si se suma Mercado Pago para Argentina, y revisar si las tiendas permiten que una app sin compra interna remita a la web. | Stripe para empezar, como en las referencias, y Mercado Pago si el público es sobre todo argentino. Precios orientativos de D9 hasta probarlos. |
+| P6 | **Código de Dotnote Core:** abierto o cerrado. | Repositorios separados (`dotnote-core-be`, `dotnote-core-fe`), cerrados al principio. El protocolo de sync es abierto porque los adaptadores Git y S3 lo implementan en la app. |
 | P7 | **Git en mobile.** | Sí, con `go-git` (Go puro) y token HTTPS. Si suma demasiado al binario, dejar Git solo en escritorio en la primera versión. |
-| P8 | **Cuota de almacenamiento** por plan y tamaño máximo de adjuntos (hoy 10 MB). | Definir junto con P5 y medir el tamaño real de bibliotecas de prueba. |
+| P8 | **Tamaño máximo de adjuntos** (hoy 10 MB) y qué pasa al llegar a los 10 GB (D13). | Mantener 10 MB por adjunto; al llegar a la cuota, el sync deja de subir y la app lo avisa, sin borrar nada. |
 | P9 | **Retención del historial** en S3 y Cloud. | Las 20 revisiones por nota que ya guarda la app viajan con la nota; los blobs sin referencia se borran a los 30 días. |
 | P10 | **Cuaderno vinculado a carpeta y sincronizado a la vez.** | Permitirlo: los cambios que trae el sync son escrituras normales de la biblioteca y folder sync los lleva a la carpeta como cualquier otra edición. Probar que no genere bucles. |
 
@@ -74,6 +77,31 @@ Revisado en las ramas `main` (cd60955) y `develop` (7a019f8, igual a `staging`).
 | A8 | No hay límite de intentos en login, registro y reseteo de contraseña. | Límite por IP y por email antes de abrirlo a usuarios de Dotnote. |
 | A9 | El claim `user_id` lleva el username, no el ID. | Que Dotnote Cloud guarde los datos por el ID inmutable (claim `sub`), por si el username cambia. |
 | A10 | Las cuentas son las mismas para Practiq y Dotnote. | Decidir si una persona tiene una sola cuenta para los dos productos (simple) o si se separan por aplicación. |
+
+## Dotnote Core
+
+Dotnote Core es el sistema nuevo del lado del servidor: un backend y un panel web. La app lo usa para la cuenta, el plan, el espacio, el sync en la nube y Dotnote AI. El login lo resuelve `auth-api-be` (D11); Dotnote Core confía en sus tokens y no guarda contraseñas.
+
+### Referencias
+
+No hay un repositorio llamado Gili Dashboard en la cuenta de GitHub; busqué `gillie`, `gillie-website`, `dashboard-api` y `payment-api-be`. Como referencia tomé los dos que más se acercan; si pensabas en otros, esta lista se corrige:
+
+- **`coren-app-be` y `coren-app-fe`** (Go con Gin y Postgres; Vue con PrimeVue): perfil por persona atado al ID de `auth-api-be`, créditos con historial de movimientos (`add` y `use`), prueba gratis, bloqueo de cuentas, verificación de licencia, admin, login de dispositivo para una CLI, y en el panel los tipos y el servicio de planes, suscripciones y clientes con Stripe.
+- **`gillie`**: el dashboard de su carpeta `ui` como referencia de tipografía y componentes.
+
+Se toman la estructura, los patrones y el modelo; el código de Dotnote Core se escribe nuevo.
+
+### Qué tiene que tener
+
+| # | Pieza | Nota sobre la referencia |
+|---|---|---|
+| C1 | Planes, clientes y suscripciones (`plans`, `customers`, `subscriptions`) con estado, período y `cancel_at_period_end`. | En Coren solo existen del lado del panel; el backend no los tiene. |
+| C2 | Webhook del proveedor de pago para alta, renovación, atraso y baja. | No existe en las referencias. |
+| C3 | Cuota de espacio por persona, 10 GB en Cloud Sync (D13), controlada al firmar cada subida. | No existe en las referencias. |
+| C4 | Planes con derechos (`sync`, `ai`) y un combo con los dos, para que la app pregunte por derechos y no por nombres. | En Coren un plan es una sola cosa. |
+| C5 | Créditos de Dotnote AI que se cargan cada mes al renovar la suscripción y se descuentan por uso. | Coren tiene los créditos y su historial, pero sin carga mensual. |
+| C6 | Login de dispositivo para la app de escritorio, con códigos guardados en Postgres o Redis y una sesión propia para el dispositivo emitida por `auth-api-be`. | En Coren los códigos viven en memoria y el dispositivo recibe el token de la sesión web, sin refresh token. |
+| C7 | Prueba gratis y bloqueo de cuentas. | Se toman de Coren. |
 
 ## Requisitos y criterios de aceptación
 
@@ -128,6 +156,7 @@ Revisado en las ramas `main` (cd60955) y `develop` (7a019f8, igual a `staging`).
 - Es el camino por defecto en la pantalla de sync: iniciar sesión y listo, sin configurar almacenamiento.
 - El inicio de sesión usa `auth-api-be` (D11): email y contraseña o Google, con token de acceso de 15 minutos y token de refresco rotativo de 30 días guardado en el almacén de secretos.
 - El servicio autentica, controla cuota y suscripción y entrega URLs firmadas para leer y escribir en R2. Los datos no pasan por el servidor de aplicación.
+- La cuota es de 10 GB por persona (D13), contando blobs y adjuntos. Al llegar, el servicio rechaza subidas con `sync:quota`, la app lo muestra y las notas locales siguen intactas.
 - Con la suscripción vencida, los datos quedan disponibles para descargar durante un período de gracia y la app lo avisa; nada se borra sin avisar.
 - **Aceptación:** con un servicio de prueba local, un perfil inicia sesión, sincroniza, se le vence la suscripción, ve el aviso y puede seguir leyendo y exportando sus notas locales.
 
