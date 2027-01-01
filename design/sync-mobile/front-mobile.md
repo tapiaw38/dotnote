@@ -18,6 +18,7 @@ La app mobile es el mismo frontend de `frontend/` (Vue 3.5, TypeScript, Pinia, C
 | M4 | ¿Modo Vim en mobile? | No; se esconde la opción. |
 | M5 | ¿Builds de iOS? | Necesitan macOS, Xcode y cuenta de Apple Developer. Proponer un runner `macos-latest` en CI y firmar a mano las primeras versiones. |
 | M6 | ¿Versión mínima? | Android 7 (API 24) e iOS 15, a confirmar según lo que pida la versión de Capacitor elegida. |
+| M7 | ¿Hace falta el plugin de Google Sign-In nativo? | Sí en Android e iOS, para no salir de la app; requiere que `auth-api-be` acepte sus client IDs (A6 del spec). |
 
 ## 2. Estructura del proyecto
 
@@ -109,12 +110,13 @@ CodeMirror 6 funciona en WebView móvil, con algunos cuidados:
 ## 8. Sync y cuenta
 
 - **Pantalla de sync** con dos caminos:
-  - **Dotnote Cloud (por defecto):** Sign in, código o enlace por mail, y listo. Muestra plan, espacio usado y estado.
+  - **Dotnote Cloud (por defecto):** Sign in con `auth-api-be`: Continue with Google o email y contraseña, más Create account y Forgot password. En Android e iOS, Google usa el SDK nativo (`auth/google/native`); si no está disponible, abre el navegador del sistema con `@capacitor/browser` y espera el resultado por el poll del servicio. Después muestra nombre, plan, espacio usado y estado.
+  - La sesión se renueva sola con el refresh token. Si el servicio la rechaza, la app lo dice, pausa el sync y vuelve a la pantalla de Sign in sin tocar las notas.
   - **Self-host:** S3-compatible (endpoint, región, bucket, prefijo, path-style, access key, secret key) o Git (URL, rama, token). Botón Test connection.
 - Si se aprueba el cifrado de extremo a extremo, un paso para crear o ingresar la frase de recuperación, con aviso claro de que sin ella no se recuperan los datos.
 - **Estado visible:** un indicador en la lista (sincronizado, sincronizando, pendiente, error) y pull-to-refresh para sincronizar ya.
 - **Conflictos:** las copias en conflicto aparecen con la misma marca que en escritorio y un filtro para verlas.
-- **Errores** con los textos del catálogo (`sync:*`, `account:*`), y un botón para ir a la configuración cuando el error es de credenciales.
+- **Errores** con los textos del catálogo (`sync:*`, `account:*`), y un botón para ir a la configuración cuando el error es de credenciales o de sesión.
 - Sin conexión no se muestra error: solo "pendiente" hasta que vuelve la red (`@capacitor/network`).
 
 ## 9. AI

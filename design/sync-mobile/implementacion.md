@@ -205,8 +205,47 @@ var (
 
 ### Cliente (en este repositorio)
 
-- `internal/adapters/integrations/cloudaccount`: inicio de sesión (P3), refresco de token, estado de la suscripción y uso de AI. Tokens en `keyring` con el servicio `dotnote-cloud`.
-- `internal/usecases/account`: `sign_in.go`, `complete_sign_in.go`, `sign_out.go`, `get_account.go`.
+### Login con `auth-api-be` (D11)
+
+El login es el servicio de autenticación que ya usa Practiq (`tapiaw38/auth-api-be`), no un endpoint propio de Dotnote Cloud. Lo que ofrece hoy en `develop` y `staging`:
+
+| Endpoint | Uso en Dotnote |
+|---|---|
+| `POST auth/register`, `GET auth/verify-email` | Crear cuenta con email y contraseña; la verificación llega por mail. |
+| `POST auth/login` | Email y contraseña. Devuelve `token` (JWT de 15 minutos) y `refresh_token` (30 días). |
+| `POST auth/google/native` | Mobile: el SDK de Google del teléfono entrega un ID token y el servicio lo cambia por la sesión (necesita A6). |
+| `POST auth/google/mobile/callback`, `GET auth/google/mobile/poll/:state` | Escritorio, y mobile sin SDK: la app abre el navegador en Google con un `state`, la página de retorno manda el código al servicio y la app consulta el poll hasta recibir la sesión (necesita A2, A3 y A4). |
+| `POST auth/refresh` | Rota el refresh token; si se reusa uno ya usado, revoca todas las sesiones de la persona. |
+| `POST auth/request-reset-password`, `POST auth/reset-password` | Recuperar la contraseña. |
+| `GET user/me` | Nombre, email y foto para la pantalla de cuenta. |
+
+En Dotnote:
+
+- `internal/adapters/integrations/authapi`: cliente HTTP de esos endpoints, con el mismo patrón que `practiq-be/internal/adapters/web/integrations/authapi`. La URL base es configurable para poder usar un servidor propio.
+- `internal/adapters/integrations/cloudaccount`: guarda la sesión, refresca el token de acceso un minuto antes de que venza (o al recibir 401) y consulta el estado de la suscripción y el uso de AI en Dotnote Cloud. Access token en memoria; refresh token en `keyring` con el servicio `dotnote-cloud`. En mobile, el mismo puerto `Secrets` lo implementa Keychain o Keystore.
+- Un refresh rechazado (vencido o reusado) cierra la sesión local, pausa el sync con `AccountSignedOutError` y pide iniciar sesión de nuevo; las notas locales no se tocan.
+- `internal/usecases/account`: `sign_in_password.go`, `start_google_sign_in.go`, `poll_google_sign_in.go`, `sign_in_google_native.go`, `register.go`, `request_password_reset.go`, `sign_out.go`, `get_account.go`.
+- Errores en `internal/platform/errors/mappings/account.go`, traduciendo los códigos de `auth-api-be`:
+
+```go
+var (
+	AccountCredentialsInvalidError = define("account:sign-in", KindUnauthorized, "The email or password is not correct.")
+	AccountEmailUnverifiedError    = define("account:verify", KindForbidden, "Confirm your email address, then sign in.")
+	AccountSignedOutError          = define("account:session", KindUnauthorized, "Your Dotnote Cloud session ended. Sign in again to keep syncing.")
+	AccountSignInTimeoutError      = define("account:google", KindConflict, "The Google sign-in was not finished in time. Try again.")
+	AccountServiceUnreachableError = define("account:connect", KindInternal, "Could not reach the sign-in service. Try again later.")
+)
+```
+
+### Cómo valida Dotnote Cloud la sesión
+
+- **Primera versión, igual que `practiq-be`:** valida el JWT con el `JWT_SECRET` compartido y revisa la revocación con `GET user/:id/token-version`, con caché de 60 segundos.
+- **Antes de abrir a usuarios:** A5, tokens con `aud` de Dotnote y firma asimétrica con JWKS, así el servicio de Dotnote no puede emitir tokens de Practiq ni al revés.
+- Los datos de cada persona en R2 van bajo su ID inmutable, no bajo el username (A9).
+- Los pendientes A1 a A10 están listados en el [spec](spec.md#pendientes-de-auth-api-be).
+
+### Resto del cliente
+
 - `syncremote/cloud` usa la sesión para pedir URLs firmadas.
 - **Dotnote AI:** se agrega como proveedor integrado en el catálogo de `aisettings`, con `Auth` de tipo cuenta. `aiprovider.Client` ya arma pedidos HTTP por proveedor; para este, la clave sale de la sesión de la cuenta en vez del keyring de AI. El endpoint es compatible con la API de OpenAI, así que no hace falta un formato nuevo. Los encabezados de respuesta `X-Dotnote-Usage-Remaining` y `X-Dotnote-Usage-Reset` llegan a la UI, y un 402 o 429 con código propio se mapea a:
 
@@ -219,17 +258,16 @@ var (
 
 ### Servicio (repositorio aparte, `dotnote-cloud`)
 
-Queda fuera de este repositorio (P6). Lo mínimo que la app necesita de él:
+Queda fuera de este repositorio (P6). No maneja usuarios ni contraseñas: confía en los tokens de `auth-api-be`. Lo mínimo que la app necesita de él:
 
 | Endpoint | Uso |
 |---|---|
-| `POST /v1/auth/device`, `POST /v1/auth/token`, `POST /v1/auth/refresh` | Inicio de sesión por código de dispositivo o enlace por mail. |
 | `GET /v1/account` | Plan, estado de la suscripción, cuota usada, uso de AI. |
 | `POST /v1/sync/presign` | Lote de claves y operaciones, devuelve URLs firmadas de R2 limitadas al prefijo del usuario. |
 | `POST /v1/ai/chat/completions` | Proxy compatible con OpenAI hacia el modelo elegido, con conteo de tokens y tope mensual. |
 | Webhook del proveedor de pagos | Alta, baja y vencimiento de la suscripción. |
 
-Un servidor de prueba en Go dentro de este repositorio (por ejemplo `internal/adapters/integrations/cloudaccount/cloudfake`, usado solo desde tests) implementa esos endpoints contra `syncremote/memory` para los tests de integración.
+Un servidor de prueba en Go dentro de este repositorio (por ejemplo `internal/adapters/integrations/cloudaccount/cloudfake`, usado solo desde tests) implementa esos endpoints, más los de `auth-api-be` que usa el cliente, contra `syncremote/memory` para los tests de integración.
 
 ## 7. Fase 7: core mobile con gomobile
 
@@ -286,7 +324,7 @@ Cada uno deja `make test`, `make check-arch`, `npm run build`, `npm run format:c
 4. Casos de uso, errores, bindings Wails y panel de Preferences, con S3 como primer adaptador real y MinIO en CI.
 5. Adaptador Git.
 6. Cifrado de extremo a extremo (si P2 se aprueba).
-7. Cuenta, adaptador Cloud y Dotnote AI contra el servidor de prueba.
+7. Cliente de `auth-api-be`, cuenta, adaptador Cloud y Dotnote AI contra el servidor de prueba. Antes, publicar en `main` de `auth-api-be` lo que está en `develop` (A1).
 8. Paquete `mobile/` y su build.
 9. App Capacitor (plan en [front-mobile.md](front-mobile.md)).
 

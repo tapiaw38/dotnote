@@ -40,6 +40,7 @@ El editor ya resuelve ediciones concurrentes con un merge de tres vías por camp
 | D8 | Dotnote Cloud guarda los datos en Cloudflare R2. | Almacenamiento barato y sin costo de egreso. |
 | D9 | Dos servicios separados: Cloud Sync (cerca de USD 4 por mes) y Dotnote AI (cerca de USD 4 por mes), con un combo de ambos (cerca de USD 7). | Cada persona paga lo que usa. Los precios son orientativos; ver P5. |
 | D10 | Dotnote AI usa un modelo open source barato (por ejemplo DeepSeek) con un tope de uso mensual. Traer la clave propia de Claude u OpenAI sigue siendo gratis, como hoy. | Costo predecible y AI incluida sin configurar nada. |
+| D11 | El login de Dotnote Cloud usa `auth-api-be`, el servicio de autenticación propio que ya usa Practiq: email y contraseña, Google, token de acceso corto y token de refresco rotativo. | Reusar un servicio que ya existe y funciona en producción, en vez de armar otro. Lo que le falta está en [pendientes de `auth-api-be`](#pendientes-de-auth-api-be). |
 
 ## Preguntas abiertas
 
@@ -49,7 +50,6 @@ Cada una cambia la implementación. Donde hay una recomendación está marcada c
 |---|---|---|
 | P1 | **Conflictos:** la misma nota editada en dos dispositivos sin conexión. | Reusar la regla del editor: merge de tres vías por campo contra el ancestro común; si el mismo campo cambió de los dos lados, gana la versión con reloj mayor y la otra queda como copia en conflicto. Nada se pierde y el usuario ya conoce ese comportamiento. Ver R3. |
 | P2 | **Cifrado de extremo a extremo** para Cloud y S3. | Activarlo por defecto en Dotnote Cloud (clave derivada de una frase de recuperación que nunca sale del dispositivo) y opcional en S3 y Git. Es el argumento de privacidad frente a la competencia, pero si se pierde la frase se pierden los datos. |
-| P3 | **Autenticación de la cuenta** de Dotnote Cloud. | Inicio de sesión con enlace por mail o código de dispositivo (device code flow), token de acceso corto y token de refresco guardado en el almacén de secretos. Sin contraseñas propias. |
 | P4 | **Tope de Dotnote AI:** unidad (tokens o pedidos), tamaño y qué pasa al llegar. | Medir en tokens, informar lo que queda en cada respuesta y, al llegar al tope, sugerir la clave propia en vez de cortar sin aviso. |
 | P5 | **Precios, moneda y cobro.** Apple y Google exigen su sistema de pagos para suscripciones digitales compradas dentro de la app y cobran entre 15 y 30 por ciento. | Vender en la web (Stripe o Paddle) y, en la app, solo iniciar sesión con una cuenta ya paga, si las reglas de cada tienda lo permiten en ese momento. Hay que revisarlo antes de publicar. |
 | P6 | **Código del servicio:** abierto o cerrado. | Repositorio separado (`dotnote-cloud`), cerrado al principio. El protocolo de sync es abierto porque los adaptadores Git y S3 lo implementan en la app. |
@@ -57,6 +57,23 @@ Cada una cambia la implementación. Donde hay una recomendación está marcada c
 | P8 | **Cuota de almacenamiento** por plan y tamaño máximo de adjuntos (hoy 10 MB). | Definir junto con P5 y medir el tamaño real de bibliotecas de prueba. |
 | P9 | **Retención del historial** en S3 y Cloud. | Las 20 revisiones por nota que ya guarda la app viajan con la nota; los blobs sin referencia se borran a los 30 días. |
 | P10 | **Cuaderno vinculado a carpeta y sincronizado a la vez.** | Permitirlo: los cambios que trae el sync son escrituras normales de la biblioteca y folder sync los lleva a la carpeta como cualquier otra edición. Probar que no genere bucles. |
+
+## Pendientes de `auth-api-be`
+
+Revisado en las ramas `main` (cd60955) y `develop` (7a019f8, igual a `staging`). Cada punto es un cambio en `auth-api-be`, no en Dotnote, y algunos también afectan a Practiq.
+
+| # | Punto | Propuesta |
+|---|---|---|
+| A1 | Refresh tokens, login con Google nativo y el flujo de Google para mobile están en `develop` y `staging`, no en `main`. | Publicar esa versión antes de integrar Dotnote. |
+| A2 | El flujo de Google para mobile tiene la URL de retorno fija en el dominio de Practiq. | Lista de URLs de retorno permitidas por aplicación, con una página de retorno para Dotnote. |
+| A3 | Las sesiones de ese flujo (callback y poll por `state`) viven en memoria: se pierden al reiniciar y no funcionan con más de una instancia. | Guardarlas en Postgres o Redis, con el mismo vencimiento de 5 minutos. |
+| A4 | El poll entrega los tokens a quien conozca el `state`. | `state` aleatorio largo generado por el cliente y PKCE, o un secreto de poll que solo conoce la app que empezó el login. |
+| A5 | Los JWT son HS256 con un secreto compartido y sin `aud` ni `iss`. Un token de Practiq serviría en Dotnote Cloud, y cualquier servicio con el secreto puede emitir tokens. | Agregar `aud` por aplicación y pasar a firma asimétrica (RS256 o EdDSA) con JWKS, para que Dotnote Cloud valide sin conocer el secreto. |
+| A6 | El login con Google nativo valida el ID token contra un solo client ID. | Aceptar una lista de client IDs (web, Android, iOS) por aplicación. |
+| A7 | No hay endpoint para cerrar sesión en un dispositivo; solo cambiar o resetear la contraseña revoca todos los refresh tokens. | `POST auth/logout` que revoca el refresh token enviado. |
+| A8 | No hay límite de intentos en login, registro y reseteo de contraseña. | Límite por IP y por email antes de abrirlo a usuarios de Dotnote. |
+| A9 | El claim `user_id` lleva el username, no el ID. | Que Dotnote Cloud guarde los datos por el ID inmutable (claim `sub`), por si el username cambia. |
+| A10 | Las cuentas son las mismas para Practiq y Dotnote. | Decidir si una persona tiene una sola cuenta para los dos productos (simple) o si se separan por aplicación. |
 
 ## Requisitos y criterios de aceptación
 
@@ -109,6 +126,7 @@ Cada una cambia la implementación. Donde hay una recomendación está marcada c
 ### R7. Dotnote Cloud (Cloud Sync)
 
 - Es el camino por defecto en la pantalla de sync: iniciar sesión y listo, sin configurar almacenamiento.
+- El inicio de sesión usa `auth-api-be` (D11): email y contraseña o Google, con token de acceso de 15 minutos y token de refresco rotativo de 30 días guardado en el almacén de secretos.
 - El servicio autentica, controla cuota y suscripción y entrega URLs firmadas para leer y escribir en R2. Los datos no pasan por el servidor de aplicación.
 - Con la suscripción vencida, los datos quedan disponibles para descargar durante un período de gracia y la app lo avisa; nada se borra sin avisar.
 - **Aceptación:** con un servicio de prueba local, un perfil inicia sesión, sincroniza, se le vence la suscripción, ve el aviso y puede seguir leyendo y exportando sus notas locales.
