@@ -22,7 +22,7 @@ Profile shows a Sign in button when there is no session. The client calls `GET {
 
 ## Dotnote AI
 
-Core now serves `POST {core}/ai/chat/completions`. The request is OpenAI-compatible chat completions and uses the account access token as `Authorization: Bearer`. The model ID must match a price configured in Core; the desktop default is `deepseek-chat`. The response body uses `choices[0].message.content`. Response headers `X-Dotnote-Usage-Remaining` (micro-USD) and `X-Dotnote-Usage-Reset` (UTC timestamp) are kept for Preferences. HTTP 402, or a body code `ai:usage`, means the monthly balance is used. HTTP 401, or `ai:account`, means the session is required. HTTP 403, or `ai:entitlement`, means the plan does not include Dotnote AI.
+Core now serves `POST {core}/ai/chat/completions`. The request is OpenAI-compatible chat completions and uses the account access token as `Authorization: Bearer`. The desktop always sends `dotnote-ai-chat`. Core picks the real model and reports `dotnote-ai-chat` in the response. The response body uses `choices[0].message.content`. Response headers `X-Dotnote-Usage-Remaining` (micro-USD) and `X-Dotnote-Usage-Reset` (UTC timestamp) are kept for Preferences. HTTP 402, or a body code `ai:usage`, means the monthly balance is used. HTTP 401, or `ai:account`, means the session is required. HTTP 403, or `ai:entitlement`, means the plan does not include Dotnote AI.
 
 ## Cloud storage
 

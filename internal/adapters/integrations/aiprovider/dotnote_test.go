@@ -63,7 +63,7 @@ func TestDotnoteAIMapsMissingPlan(t *testing.T) {
 	}))
 	defer server.Close()
 	_, err := NewClient(server.Client()).Complete(context.Background(), Request{
-		Provider: domain.AIProvider{ID: "dotnote", Auth: "account", Model: "deepseek-chat", URL: server.URL + "/ai/chat/completions"},
+		Provider: domain.AIProvider{ID: "dotnote", Auth: "account", Model: "dotnote-ai-chat", URL: server.URL + "/ai/chat/completions"},
 		Key:      "session-token", Prompt: "p",
 	})
 	require.ErrorIs(t, err, ErrEntitlement)

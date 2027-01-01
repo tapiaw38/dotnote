@@ -77,7 +77,7 @@ onMounted(() => account.load())
         @change="form.auth = $event"
       />
     </div>
-    <label>
+    <label v-if="current?.id !== 'dotnote'">
       Model ID
       <input
         id="aiModel"
@@ -87,7 +87,7 @@ onMounted(() => account.load())
         :disabled="!hasProvider || ai.busy"
       />
     </label>
-    <label>
+    <label v-if="current?.id !== 'dotnote'">
       Suggestion model ID
       <input
         id="aiFastModel"
