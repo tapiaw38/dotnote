@@ -1,6 +1,6 @@
 # Cloud Sync: compresión de imágenes y limpieza de adjuntos
 
-**Estado:** propuesta · **Fecha:** 1 de enero de 2027 · **Repo:** `dotnote` (cliente de escritorio y core de mobile; Core no cambia) · **Parte de:** [spec.md](spec.md), sección Adjuntos (fase 4).
+**Estado:** propuesta · **Fecha:** 1 de enero de 2027 · **Repos:** `dotnote` (escritorio y core de mobile); la sección Dotnote Core toca `dotnote-core-be` y `dotnote-core-fe` · **Parte de:** [spec.md](spec.md), sección Adjuntos (fase 4).
 
 ## Por qué
 
@@ -17,6 +17,11 @@ Con el plan gratis de Dotnote Cloud (unos 250 MB, según Walter) unas pocas foto
 | C5 | Cada equipo borra de su disco los adjuntos que ninguna nota usa desde hace unos días. | Walter aprobó sumarlo al spec. |
 | C6 | La papelera se vacía sola a los 30 días, para que sus imágenes no queden retenidas para siempre. | Walter aprobó sumarlo al spec. |
 | C7 | Revisar si mobile necesita lo mismo. | Walter. Resultado en la sección Mobile. |
+| C8 | En el panel web, un botón que busca las imágenes sin usar y permite borrarlas, con confirmación. | Walter, llamada del 1 de enero de 2027. |
+| C9 | En el panel web, un control para activar y desactivar la compresión. | Walter, misma llamada. |
+| C10 | La copia comprimida se codifica en JPEG (PNG si tiene transparencia), no en WebP. | Walter aceptó la recomendación (ex P1). |
+| C11 | En la nube va solo la copia de 2000 px, aunque el original quede en un solo equipo. | Walter aceptó la recomendación (ex P2). |
+| C12 | Las imágenes ya subidas a tamaño completo quedan como están; no hay botón para recomprimirlas. | Walter aceptó la recomendación (ex P3). |
 
 Lo demás de este documento es propuesta y está marcado así.
 
@@ -35,14 +40,14 @@ Lo demás de este documento es propuesta y está marcado así.
 ### Qué se comprime
 
 - **R1.** Solo JPEG, PNG y WebP estáticos. GIF queda igual, para no romper animaciones. Lo que no es imagen no se toca.
-- **R2.** Se achica para que el lado más largo mida como máximo **2000 px**, manteniendo la proporción. Nunca se agranda. (Propuesta de la llamada decía 2000 px de ancho; con el lado más largo también se achican las fotos verticales.)
+- **R2.** Se achica para que el lado más largo mida como máximo **2000 px**, manteniendo la proporción. Nunca se agranda. (En la llamada se habló de 2000 px de ancho; con el lado más largo también se achican las fotos verticales.)
 - **R3.** Antes de codificar se aplica la orientación EXIF, porque `image/jpeg` la ignora y las fotos de celular saldrían giradas. La copia comprimida no lleva metadatos: se van la ubicación GPS, la cámara y la fecha de la foto.
 - **R4.** Si la copia comprimida no ahorra al menos un 10 % respecto del original, se sube el original.
-- **R5.** Una imagen con transparencia conserva la transparencia (ver P1).
+- **R5.** Una imagen con transparencia conserva la transparencia (C10).
 
-### Formato (ver P1)
+### Formato (C10)
 
-En la llamada se propuso WebP. La biblioteca estándar de Go no tiene codificador WebP (`golang.org/x/image/webp` solo decodifica), así que WebP exige cgo con libwebp o una dependencia nueva. Recomiendo empezar con **JPEG calidad 80** para imágenes opacas y **PNG achicado** para las que tienen transparencia: todo con la biblioteca estándar, igual en Linux, Windows y el core de Android hecho con gomobile.
+**JPEG calidad 80** para imágenes opacas y **PNG achicado** para las que tienen transparencia, todo con la biblioteca estándar, igual en Linux, Windows y el core de Android hecho con gomobile. Se descartó WebP porque Go no trae codificador (`golang.org/x/image/webp` solo decodifica) y exigiría cgo con libwebp o una dependencia nueva.
 
 ### Dónde corre
 
@@ -77,7 +82,7 @@ En la llamada se propuso WebP. La biblioteca estándar de Go no tiene codificado
 - **R19.** En la sección Sync, en el estado Activo y en el paso que muestra el código del primer equipo, un check:
   - Texto: **Compress images before uploading**
   - Ayuda: *Photos are resized to 2000 px before they go to the cloud. The originals on this computer stay unchanged. Other devices get the smaller copy.*
-- **R20.** La preferencia es de cada equipo y no se sincroniza. Se guarda en `meta` como `sync_compress_images`; si no existe, vale activado.
+- **R20.** La preferencia es de la cuenta y se guarda en Core (W7), así el check de la app y el del panel web muestran lo mismo. Cada equipo guarda la última que leyó en `meta` como `sync_compress_images`, para trabajar sin conexión; si nunca leyó ninguna, vale activado.
 - **R21.** Contrato Wails: `SyncStatus` suma `compressImages` (boolean) y se agrega `SetSyncImageCompression(enabled)`. El evento `sync:status` lo lleva como el resto.
 
 ### Android
@@ -115,6 +120,30 @@ Revisé `mobile/` y `internal/platform/bootstrap/mobile/compose.go`: el teléfon
 - **M2.** En el teléfono no se confía en una tarea de fondo diaria, porque Android suspende la app. Se corre al abrir la sesión y cuando la app vuelve al frente, con el mismo límite de una vez por día. Hace falta exponer esa llamada en `mobile/` para que la app la dispare.
 - **M3.** La compresión (R1 a R18) también corre en el core, así que el teléfono comprime lo que sube con el mismo check.
 
+## Dotnote Core: panel web
+
+El panel de la cuenta es `dotnote-core-fe` (hoy en la rama `feat/dotnote-cloud`), con endpoints en `dotnote-core-be`, porque ahí vive la cuota. Esta sección queda acá hasta que Walter decida si va también en un spec propio de cada repo de Core.
+
+### La restricción
+
+Por el cifrado de extremo a extremo (spec.md, Cifrado; reemplaza a D18 del PR #27), Core no sabe qué entidad es un adjunto ni qué nota lo cita: solo ve IDs opacos, tamaños y fechas. Por eso Core no puede calcular por su cuenta qué imágenes sobran. Quien lo sabe es la app, que ya anota `unreferenced_since` en `sync_blobs` (`blob_retire.go`).
+
+### Propuesta
+
+- **W1. La app avisa qué sobra.** En cada escaneo de adjuntos, la app envía `PUT sync/unused` con hasta 1000 `{entity_id, since}` de adjuntos vivos que nadie cita. Reemplaza la lista anterior completa, así un adjunto que vuelve a citarse sale solo.
+- **W2. Tabla en Core** (migración `000004` de `dotnote-core-be`, junto a `sync_entities` y `sync_objects` de la `000002`): `sync_unused` (`profile_id`, `entity_id`, `since`, `reported_at`), PK (`profile_id`, `entity_id`). Core solo guarda IDs que existen y están vivos en `sync_entities`.
+- **W3. Qué muestra el panel.** En el Dashboard, debajo de la barra **Cloud Sync storage**, una tarjeta **Unused images** con la cantidad y lo que libera, sumando `size_bytes` de `sync_objects`. Sin nombres ni miniaturas, porque Core no puede descifrarlas.
+- **W4. Borrar ya.** El botón **Delete unused images** abre una confirmación: *This permanently deletes N images (X MB) from the cloud. This can't be undone.* Al confirmar, `POST sync/unused/delete` con los `entity_id` que mostró. Core, en una transacción con la fila de `sync_libraries` bloqueada, confirma un borrado por cada uno que siga en `sync_unused` y vivo, igual que `POST sync/commit` con `deleted: true`, y libera la cuota. Los que ya no están en la lista se saltean. Se permite también con el plan vencido, como `DELETE sync/library`.
+- **W5. La app se entera sola.** El borrado llega como un cambio más de `GET sync/changes`, y la app lo trata como un borrado de `blob_retire.go`. Si un equipo vuelve a citar ese adjunto y todavía tiene el archivo, lo vuelve a subir.
+- **W6. El mismo botón en la app.** La sección Sync de escritorio muestra la misma lista, con miniatura y la nota donde estuvo por última vez, porque la app sí tiene la clave. Borra con el mismo endpoint.
+- **W7. Compresión desde la web.** Un interruptor **Compress images before uploading** en el Dashboard. Core guarda `compress_images` (boolean, por defecto `true`) en `profiles`. `GET sync/library` lo devuelve y `PUT sync/preferences` lo cambia, desde la web o la app. Gana el último que escribe. La app lo lee en cada ciclo y lo aplica en la próxima subida.
+
+### Qué puede ver Core (cambio respecto de spec.md)
+
+Con W1, Core pasa a saber que ciertas entidades opacas son adjuntos sin usar, y desde cuándo. No ve su contenido, su nombre ni qué nota los citaba. Hay que decirlo en la política de privacidad y en la sección Sync (ver P11).
+
+## Criterios de aceptación
+
 
 
 1. Una foto JPEG de 4000 × 3000 px y unos 5 MB llega a la nube con el lado largo en 2000 px y menos de 1 MB. El archivo local sigue con su SHA-256 original.
@@ -127,24 +156,27 @@ Revisé `mobile/` y `internal/platform/bootstrap/mobile/compose.go`: el teléfon
 8. Un respaldo del segundo equipo, restaurado en un perfil temporal, muestra la imagen.
 9. Un cliente sin soporte de variantes cuenta la imagen como omitida y sigue sincronizando el texto.
 10. Si la compresión falla (imagen dañada), se sube el original y el sync no se pausa.
-11. Un adjunto que se saca de todas las notas sigue en el disco a los 6 días y ya no está a los 8, en un perfil temporal con reloj falso.
-12. Un adjunto citado solo por una revisión, o solo por una nota en la papelera, no se borra.
-13. Una nota con 31 días en la papelera se borra sola; una con 29 sigue ahí.
-14. El core de mobile corre la limpieza al abrir la sesión, probado desde `mobile/`.
-15. `make check-arch` pasa: sin comentarios y archivos de producción de hasta 200 líneas.
+11. El panel muestra la cantidad y el peso de las imágenes sin usar que informó la app; al confirmar el borrado, la cuota baja y el otro equipo recibe el borrado en el ciclo siguiente.
+12. Cambiar el interruptor en la web cambia el check de la app en el ciclo siguiente, y al revés.
+13. Un adjunto que se saca de todas las notas sigue en el disco a los 6 días y ya no está a los 8, en un perfil temporal con reloj falso.
+14. Un adjunto citado solo por una revisión, o solo por una nota en la papelera, no se borra.
+15. Una nota con 31 días en la papelera se borra sola; una con 29 sigue ahí.
+16. El core de mobile corre la limpieza al abrir la sesión, probado desde `mobile/`.
+17. `make check-arch` pasa: sin comentarios y archivos de producción de hasta 200 líneas.
 
 ## Preguntas abiertas
 
-- **P1. Formato.** JPEG 80 y PNG con la biblioteca estándar (recomendado), o WebP, que pesa un 25 a 35 % menos pero necesita cgo o una dependencia nueva.
-- **P2. El original vive en un solo equipo.** Si se pierde el equipo donde se adjuntó la foto, la nube solo tiene la copia reducida. Esto cambia el objetivo 4 del spec ("perder un equipo no pierde las notas"): las notas se conservan, pero las fotos quedan a 2000 px. ¿Se acepta, o se ofrece un modo "originales en la nube" en planes pagos?
-- **P3. Imágenes ya subidas.** Los adjuntos son inmutables, así que lo ya subido queda a tamaño completo. ¿Se deja así, o se suma un botón **Compress images already in the cloud** que las reemplaza y libera cuota?
 - **P4. Calidad y tamaño.** ¿2000 px y calidad 80, o valores configurables?
 - **P5. Orden de publicación.** ¿Una versión solo con la lectura de variantes y la siguiente con la compresión activada, o todo junto si todavía no hay nadie usando Cloud Sync?
 - **P6. Ahorro visible.** ¿Mostrar en la sección Sync cuánto espacio se ahorró?
 - **P7. HEIC.** ¿Convertir fotos HEIC de iPhone, que hoy ni siquiera se muestran como imagen?
 - **P8. Plazo en el disco.** ¿7 días sin uso, o menos?
 - **P9. Vaciado configurable.** ¿30 días fijos, o una opción en Preferences (30 días, 90 días, nunca)?
+- **P10. Miniaturas en la web.** Para verlas, la web tendría que pedir el código de recuperación y descifrar en el navegador, lo que expone la clave a cualquier fallo del panel. Recomiendo que la web muestre solo cantidad y peso, y que las miniaturas queden en la app.
+- **P11. Aviso a Core.** ¿Se acepta que Core sepa qué entidades son adjuntos sin usar (W1), o la lista queda solo en la app y la web muestra únicamente el interruptor de compresión?
+- **P12. Preferencia entre web y apps.** ¿Alcanza con que gane el último que escribe, o la app debería avisar cuando alguien la cambió desde la web?
+- **P13. Specs de Core.** ¿La sección Dotnote Core queda solo acá, o también va a `dotnote-core-be` y `dotnote-core-fe`?
 
 ## Fuera de alcance
 
-Comprimir el archivo local, video, PDF, el plazo de 30 días de la nube, y cambios en Core: la nube sigue viendo objetos cifrados de tamaño variable.
+Comprimir el archivo local, video, PDF, el plazo de 30 días de la nube, recomprimir lo ya subido (C12) y miniaturas en la web: la nube sigue viendo objetos cifrados de tamaño variable.
