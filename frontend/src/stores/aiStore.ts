@@ -10,6 +10,8 @@ export const useAiStore = (aiService: AiService) =>
         pending: '',
         suggestions: false,
         linkedContext: false,
+        usageRemaining: '',
+        usageReset: '',
         providers: [],
       } as AiState,
       busy: false,

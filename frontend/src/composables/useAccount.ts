@@ -1,0 +1,67 @@
+import { storeToRefs } from 'pinia'
+import { accountService } from '../services/account/accountService'
+import { desktopService } from '../services/desktop/desktopService'
+import { useAccountStore } from '../stores/accountStore'
+import { useModalStore } from '../stores/modalStore'
+import { useUiStore } from '../stores/uiStore'
+import { errorMessage } from '../utils/errors'
+
+const pause = (seconds: number) =>
+  new Promise((resolve) => {
+    setTimeout(resolve, seconds * 1000)
+  })
+
+export function useAccount() {
+  const ui = useUiStore()
+  const modal = useModalStore()
+  const store = useAccountStore(accountService)()
+  const { session, account, busy, waiting, challenge } = storeToRefs(store)
+
+  async function run(task: () => Promise<void>) {
+    try {
+      await task()
+    } catch (error) {
+      ui.error = errorMessage(error)
+      ui.prefsMessage = ui.error
+      throw error
+    }
+  }
+
+  async function signIn() {
+    ui.prefsMessage = ''
+    ui.error = ''
+    await run(async () => {
+      const started = await store.startSignIn()
+      desktopService.openExternal(started.challenge.linkUrl)
+      try {
+        while (store.stillWaiting(started.token)) {
+          await pause(started.challenge.interval)
+          if (!store.stillWaiting(started.token)) return
+          const signedIn = await store.pollSignIn(started.token)
+          if (signedIn) return
+        }
+      } catch (error) {
+        await store.cancelSignIn()
+        throw error
+      }
+    })
+  }
+
+  return {
+    session,
+    account,
+    busy,
+    waiting,
+    challenge,
+    load: () => run(store.load),
+    saveEndpoints: (coreUrl: string) => run(() => store.saveEndpoints(coreUrl)),
+    signIn,
+    cancelSignIn: () => run(store.cancelSignIn),
+    signOut: () => run(store.signOut),
+    checkStorage: () =>
+      run(async () => {
+        await store.checkStorage()
+      }),
+    openProfile: () => modal.open({ kind: 'preferences', tab: 'profile' }),
+  }
+}

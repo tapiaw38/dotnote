@@ -1,17 +1,26 @@
 <script setup lang="ts">
+import { useAccount } from '../../composables/useAccount'
 import { useAi } from '../../composables/useAi'
+import AiAccountNotice from '../preferences/AiAccountNotice.vue'
 import { useNoteList } from '../../composables/useNoteList'
-import { computed, ref, reactive } from 'vue'
+import { computed, onMounted, ref, reactive } from 'vue'
 import { getAiTarget, getEditorBridge } from '../../composables/useCommands'
 import { useModalStore } from '../../stores/modalStore'
-import { errorMessage } from '../../utils/errors'
+import { errorCode, errorMessage } from '../../utils/errors'
 import ModalForm from './ModalForm.vue'
 
 const ai = reactive(useAi())
+const account = reactive(useAccount())
 const library = reactive(useNoteList())
 const modal = useModalStore()
 const target = getAiTarget()
 const provider = computed(() => ai.activeProvider)
+const needsAccount = computed(
+  () =>
+    (provider.value?.id === 'dotnote' || provider.value?.auth === 'account') &&
+    !account.session.signedIn,
+)
+onMounted(() => account.load())
 
 const presets: [string, string][] = [
   ['Fix grammar', 'Fix spelling and grammar without changing the meaning.'],
@@ -46,6 +55,7 @@ const presets: [string, string][] = [
 
 const instruction = ref('')
 const status = ref('')
+const usageLimited = ref(false)
 const result = ref('')
 const pending = ref(false)
 const tooLong = (target?.text?.length ?? 0) > 16000
@@ -58,6 +68,7 @@ async function generate() {
   }
   pending.value = true
   result.value = ''
+  usageLimited.value = false
   status.value = `Waiting for ${provider.value.name}…`
   try {
     result.value = await ai.rewrite(
@@ -68,6 +79,7 @@ async function generate() {
     status.value = 'Review the result before applying it.'
   } catch (error) {
     status.value = errorMessage(error)
+    usageLimited.value = errorCode(error) === 'ai:usage:forbidden'
   } finally {
     pending.value = false
   }
@@ -110,6 +122,7 @@ function openSettings() {
     <p v-else-if="tooLong" class="dialog-hint">
       Select at most 16,000 characters and try again.
     </p>
+    <AiAccountNotice v-else-if="needsAccount" />
     <template v-else>
       <p class="dialog-hint">{{ provider.name }} · {{ provider.model }}</p>
       <p class="dialog-hint">
@@ -139,6 +152,14 @@ function openSettings() {
         </button>
       </div>
       <p class="dialog-hint" role="status">{{ status }}</p>
+      <button
+        v-if="usageLimited"
+        type="button"
+        class="primary"
+        @click="openSettings"
+      >
+        Change provider
+      </button>
       <pre v-if="result" class="ai-result">{{ result }}</pre>
       <div class="workspace-row">
         <div></div>

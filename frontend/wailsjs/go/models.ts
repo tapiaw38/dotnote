@@ -1,3 +1,461 @@
+export namespace account {
+	
+	export class AIUsageOutputData {
+	    allowanceMicroUsd: number;
+	    topUpMicroUsd: number;
+	    totalMicroUsd: number;
+	    usedMicroUsd: number;
+	    remainingMicroUsd: number;
+	    usedPercent: number;
+	    nearLimit: boolean;
+	    warningPercent: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new AIUsageOutputData(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.allowanceMicroUsd = source["allowanceMicroUsd"];
+	        this.topUpMicroUsd = source["topUpMicroUsd"];
+	        this.totalMicroUsd = source["totalMicroUsd"];
+	        this.usedMicroUsd = source["usedMicroUsd"];
+	        this.remainingMicroUsd = source["remainingMicroUsd"];
+	        this.usedPercent = source["usedPercent"];
+	        this.nearLimit = source["nearLimit"];
+	        this.warningPercent = source["warningPercent"];
+	    }
+	}
+	export class StorageOutputData {
+	    quotaBytes: number;
+	    usedBytes: number;
+	    availableBytes: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new StorageOutputData(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.quotaBytes = source["quotaBytes"];
+	        this.usedBytes = source["usedBytes"];
+	        this.availableBytes = source["availableBytes"];
+	    }
+	}
+	export class SubscriptionOutputData {
+	    state: string;
+	    status: string;
+	    gateway: string;
+	    // Go type: time
+	    accessUntil?: any;
+	
+	    static createFrom(source: any = {}) {
+	        return new SubscriptionOutputData(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.state = source["state"];
+	        this.status = source["status"];
+	        this.gateway = source["gateway"];
+	        this.accessUntil = this.convertValues(source["accessUntil"], null);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class PlanOutputData {
+	    code: string;
+	    name: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new PlanOutputData(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.code = source["code"];
+	        this.name = source["name"];
+	    }
+	}
+	export class IdentityOutputData {
+	    id: string;
+	    email: string;
+	    name: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new IdentityOutputData(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.email = source["email"];
+	        this.name = source["name"];
+	    }
+	}
+	export class AccountOutputData {
+	    signedIn: boolean;
+	    user: IdentityOutputData;
+	    plan?: PlanOutputData;
+	    entitlements: string[];
+	    subscription?: SubscriptionOutputData;
+	    // Go type: time
+	    trialEndsAt?: any;
+	    storage: StorageOutputData;
+	    ai: AIUsageOutputData;
+	
+	    static createFrom(source: any = {}) {
+	        return new AccountOutputData(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.signedIn = source["signedIn"];
+	        this.user = this.convertValues(source["user"], IdentityOutputData);
+	        this.plan = this.convertValues(source["plan"], PlanOutputData);
+	        this.entitlements = source["entitlements"];
+	        this.subscription = this.convertValues(source["subscription"], SubscriptionOutputData);
+	        this.trialEndsAt = this.convertValues(source["trialEndsAt"], null);
+	        this.storage = this.convertValues(source["storage"], StorageOutputData);
+	        this.ai = this.convertValues(source["ai"], AIUsageOutputData);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class AccountOutput {
+	    data: AccountOutputData;
+	
+	    static createFrom(source: any = {}) {
+	        return new AccountOutput(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.data = this.convertValues(source["data"], AccountOutputData);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	
+	export class EndpointsOutputData {
+	    coreUrl: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new EndpointsOutputData(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.coreUrl = source["coreUrl"];
+	    }
+	}
+	export class EndpointsOutput {
+	    data: EndpointsOutputData;
+	
+	    static createFrom(source: any = {}) {
+	        return new EndpointsOutput(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.data = this.convertValues(source["data"], EndpointsOutputData);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	
+	
+	
+	export class SessionOutputData {
+	    signedIn: boolean;
+	    user: IdentityOutputData;
+	    coreUrl: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new SessionOutputData(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.signedIn = source["signedIn"];
+	        this.user = this.convertValues(source["user"], IdentityOutputData);
+	        this.coreUrl = source["coreUrl"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class SessionOutput {
+	    data: SessionOutputData;
+	
+	    static createFrom(source: any = {}) {
+	        return new SessionOutput(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.data = this.convertValues(source["data"], SessionOutputData);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	
+	export class SignInChallengeOutputData {
+	    userCode: string;
+	    linkUrl: string;
+	    interval: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new SignInChallengeOutputData(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.userCode = source["userCode"];
+	        this.linkUrl = source["linkUrl"];
+	        this.interval = source["interval"];
+	    }
+	}
+	export class SignInChallengeOutput {
+	    data: SignInChallengeOutputData;
+	
+	    static createFrom(source: any = {}) {
+	        return new SignInChallengeOutput(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.data = this.convertValues(source["data"], SignInChallengeOutputData);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	
+	export class SignInPollOutputData {
+	    pending: boolean;
+	    signedIn: boolean;
+	    user: IdentityOutputData;
+	    coreUrl: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new SignInPollOutputData(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.pending = source["pending"];
+	        this.signedIn = source["signedIn"];
+	        this.user = this.convertValues(source["user"], IdentityOutputData);
+	        this.coreUrl = source["coreUrl"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class SignInPollOutput {
+	    data: SignInPollOutputData;
+	
+	    static createFrom(source: any = {}) {
+	        return new SignInPollOutput(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.data = this.convertValues(source["data"], SignInPollOutputData);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	
+	export class StorageCheckOutputData {
+	    ready: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new StorageCheckOutputData(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.ready = source["ready"];
+	    }
+	}
+	export class StorageCheckOutput {
+	    data: StorageCheckOutputData;
+	
+	    static createFrom(source: any = {}) {
+	        return new StorageCheckOutput(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.data = this.convertValues(source["data"], StorageCheckOutputData);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	
+	
+
+}
+
 export namespace agent {
 	
 	export class AcceptOutput {
@@ -462,6 +920,8 @@ export namespace aiassistant {
 	    suggestions: boolean;
 	    linkedContext: boolean;
 	    providers: ProviderOutputData[];
+	    usageRemaining?: string;
+	    usageReset?: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new StateOutputData(source);
@@ -474,6 +934,8 @@ export namespace aiassistant {
 	        this.suggestions = source["suggestions"];
 	        this.linkedContext = source["linkedContext"];
 	        this.providers = this.convertValues(source["providers"], ProviderOutputData);
+	        this.usageRemaining = source["usageRemaining"];
+	        this.usageReset = source["usageReset"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -1004,16 +1466,16 @@ export namespace capture {
 }
 
 export namespace codelinks {
-
+	
 	export class CodeEditorSettingsOutputData {
 	    editor: string;
 	    terminal: string;
 	    command: string;
-
+	
 	    static createFrom(source: any = {}) {
 	        return new CodeEditorSettingsOutputData(source);
 	    }
-
+	
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.editor = source["editor"];
@@ -1025,18 +1487,18 @@ export namespace codelinks {
 	    settings: CodeEditorSettingsOutputData;
 	    editors: string[];
 	    terminals: string[];
-
+	
 	    static createFrom(source: any = {}) {
 	        return new EditorOutputData(source);
 	    }
-
+	
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.settings = this.convertValues(source["settings"], CodeEditorSettingsOutputData);
 	        this.editors = source["editors"];
 	        this.terminals = source["terminals"];
 	    }
-
+	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
 		    if (!a) {
 		        return a;
@@ -1057,16 +1519,16 @@ export namespace codelinks {
 	}
 	export class EditorOutput {
 	    data: EditorOutputData;
-
+	
 	    static createFrom(source: any = {}) {
 	        return new EditorOutput(source);
 	    }
-
+	
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.data = this.convertValues(source["data"], EditorOutputData);
 	    }
-
+	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
 		    if (!a) {
 		        return a;
@@ -1085,16 +1547,16 @@ export namespace codelinks {
 		    return a;
 		}
 	}
-
+	
 	export class FolderOutputData {
 	    folder: string;
 	    linked: boolean;
 	    inherited: boolean;
-
+	
 	    static createFrom(source: any = {}) {
 	        return new FolderOutputData(source);
 	    }
-
+	
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.folder = source["folder"];
@@ -1104,16 +1566,16 @@ export namespace codelinks {
 	}
 	export class FolderOutput {
 	    data: FolderOutputData;
-
+	
 	    static createFrom(source: any = {}) {
 	        return new FolderOutput(source);
 	    }
-
+	
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.data = this.convertValues(source["data"], FolderOutputData);
 	    }
-
+	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
 		    if (!a) {
 		        return a;
@@ -1601,11 +2063,11 @@ export namespace library {
 	    branch: string;
 	    commit: string;
 	    at: number;
-
+	
 	    static createFrom(source: any = {}) {
 	        return new NoteOriginOutputData(source);
 	    }
-
+	
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.client = source["client"];
@@ -2265,7 +2727,7 @@ export namespace library {
 	
 	
 	
-
+	
 	export class ReorderNotebookOutput {
 	    data: number;
 	
@@ -3494,6 +3956,18 @@ export namespace wailsadapter {
 	        this.id = source["id"];
 	    }
 	}
+	export class AccountEndpointsRequest {
+	    coreUrl: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new AccountEndpointsRequest(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.coreUrl = source["coreUrl"];
+	    }
+	}
 	export class AddAttachmentRequest {
 	    name: string;
 	    data: number[];
@@ -3580,11 +4054,11 @@ export namespace wailsadapter {
 	    branch: string;
 	    commit: string;
 	    at: number;
-
+	
 	    static createFrom(source: any = {}) {
 	        return new NoteOriginRequest(source);
 	    }
-
+	
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.client = source["client"];
@@ -3858,11 +4332,11 @@ export namespace wailsadapter {
 	    editor: string;
 	    terminal: string;
 	    command: string;
-
+	
 	    static createFrom(source: any = {}) {
 	        return new CodeEditorRequest(source);
 	    }
-
+	
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.editor = source["editor"];
@@ -3873,11 +4347,11 @@ export namespace wailsadapter {
 	export class CodeFolderRequest {
 	    notebookId: string;
 	    folder: string;
-
+	
 	    static createFrom(source: any = {}) {
 	        return new CodeFolderRequest(source);
 	    }
-
+	
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.notebookId = source["notebookId"];
@@ -4386,11 +4860,11 @@ export namespace wailsadapter {
 	export class NoteLinkEvent {
 	    link: string;
 	    sequence: number;
-
+	
 	    static createFrom(source: any = {}) {
 	        return new NoteLinkEvent(source);
 	    }
-
+	
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.link = source["link"];
@@ -4416,11 +4890,11 @@ export namespace wailsadapter {
 	    notebookId: string;
 	    path: string;
 	    line: number;
-
+	
 	    static createFrom(source: any = {}) {
 	        return new OpenCodeRequest(source);
 	    }
-
+	
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.notebookId = source["notebookId"];
@@ -4686,7 +5160,7 @@ export namespace wailsadapter {
 	        this.index = source["index"];
 	    }
 	}
-
+	
 	export class ReviewProposalRequest {
 	    id: string;
 	

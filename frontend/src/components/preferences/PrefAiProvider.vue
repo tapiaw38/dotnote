@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import { computed, onMounted, reactive } from 'vue'
+import { useAccount } from '../../composables/useAccount'
 import { useAiProviderForm } from '../../composables/useAiProviderForm'
 import DnDropdown from '../common/DnDropdown.vue'
+import AiAccountNotice from './AiAccountNotice.vue'
 import PrefAiSuggestions from './PrefAiSuggestions.vue'
 
 const {
@@ -16,6 +19,11 @@ const {
   select,
   save,
 } = useAiProviderForm()
+const account = reactive(useAccount())
+const needsAccount = computed(
+  () => current.value?.id === 'dotnote' && !account.session.signedIn,
+)
+onMounted(() => account.load())
 </script>
 
 <template>
@@ -89,7 +97,8 @@ const {
         :disabled="!hasProvider || ai.busy"
       />
     </label>
-    <label>
+    <AiAccountNotice v-if="needsAccount" />
+    <label v-if="current?.auth !== 'account' && current?.id !== 'dotnote'">
       API key
       <input
         id="aiKey"
@@ -135,7 +144,7 @@ const {
       id="saveAiProvider"
       type="button"
       class="primary"
-      :disabled="ai.busy || !hasProvider"
+      :disabled="ai.busy || !hasProvider || needsAccount"
       @click="save"
     >
       Save &amp; use

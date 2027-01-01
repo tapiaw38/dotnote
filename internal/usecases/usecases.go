@@ -2,6 +2,7 @@ package usecases
 
 import (
 	"dotnote/internal/platform/appcontext"
+	"dotnote/internal/usecases/account"
 	"dotnote/internal/usecases/agent"
 	"dotnote/internal/usecases/aiassistant"
 	"dotnote/internal/usecases/attachments"
@@ -22,6 +23,7 @@ import (
 )
 
 type Usecases struct {
+	Account     account.Usecases
 	Library     library.Usecases
 	Profile     profiledata.Usecases
 	Attachments attachments.Usecases
@@ -43,6 +45,7 @@ type Usecases struct {
 
 func NewUsecases(contextFactory appcontext.Factory) Usecases {
 	return Usecases{
+		Account:     account.NewUsecases(contextFactory),
 		Library:     library.NewUsecases(contextFactory),
 		Profile:     profiledata.NewUsecases(contextFactory),
 		Attachments: attachments.NewUsecases(contextFactory),

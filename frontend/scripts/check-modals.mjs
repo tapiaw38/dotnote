@@ -52,6 +52,9 @@ window.go=new Proxy({},{get:(_,ns)=>new Proxy({},{get:(_,api)=>new Proxy({},{get
   if(m==='SaveNoteEdit') return new Promise(()=>{});
   if(m==='CreateNote') return {data:args[0]};
   if(api==='AIAPI'&&m==='Get') return {data:ai};
+  if(api==='AccountAPI'&&m==='Session') return {data:{signedIn:false,user:{id:'',email:'',name:''},coreUrl:'http://127.0.0.1:18080'}};
+  if(api==='AccountAPI'&&m==='CancelSignIn') return {data:{signedIn:false,user:{id:'',email:'',name:''},coreUrl:'http://127.0.0.1:18080'}};
+  if(api==='AccountAPI'&&m==='Account') return {data:{signedIn:false,user:{id:'',email:'',name:''},entitlements:[],storage:{quotaBytes:0,usedBytes:0,availableBytes:0},ai:{}}};
   if(m==='GetWorkspaceSettings') return {data:{order:'updated-desc',fontSize:14,previewFontSize:14,fontFamily:'mono',fontWeight:400,lineHeight:1.6,spellcheck:false,wrap:true,highlightActiveLine:true,statusBars:true,shortcuts:{}}};
   if(m==='LoadLibrary') return {data:lib};
   if(m==='SearchNotes') return {data:lib.notes};

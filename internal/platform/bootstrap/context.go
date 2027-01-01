@@ -10,6 +10,7 @@ import (
 	"dotnote/internal/adapters/datasources/aisettings"
 	attachmentsRepo "dotnote/internal/adapters/datasources/attachments"
 	"dotnote/internal/adapters/datasources/backupfiles"
+	"dotnote/internal/adapters/datasources/cloudsettings"
 	"dotnote/internal/adapters/datasources/documentfiles"
 	foldersyncstore "dotnote/internal/adapters/datasources/foldersync"
 	"dotnote/internal/adapters/datasources/gitrepo"
@@ -25,11 +26,15 @@ import (
 	"dotnote/internal/adapters/httpapi"
 	"dotnote/internal/adapters/integrations"
 	"dotnote/internal/adapters/integrations/aiprovider"
+	"dotnote/internal/adapters/integrations/authapi"
+	"dotnote/internal/adapters/integrations/cloudaccount"
 	"dotnote/internal/adapters/integrations/codeeditor"
+	"dotnote/internal/adapters/integrations/coreapi"
 	"dotnote/internal/adapters/integrations/github"
 	"dotnote/internal/adapters/integrations/indexstatus"
 	keyringstore "dotnote/internal/adapters/integrations/keyring"
 	"dotnote/internal/adapters/integrations/pdf"
+	"dotnote/internal/adapters/integrations/syncremote/cloud"
 	"dotnote/internal/adapters/integrations/webpage"
 	"dotnote/internal/adapters/markdown"
 	"dotnote/internal/platform/appcontext"
@@ -66,6 +71,7 @@ func build(profile config.Profile, library libraryrepo.Repository) *Context {
 		LocalAPI:    localapisettings.New(profile.Dir),
 		Templates:   templates.NewRepository(),
 		Terminal:    terminalsettings.New(profile.Dir),
+		Cloud:       cloudsettings.New(profile.Dir),
 	}
 	localAPI := httpapi.NewServer()
 	shortcutsService := globalshortcuts.New(profile.Dir)
@@ -87,7 +93,13 @@ func build(profile config.Profile, library libraryrepo.Repository) *Context {
 	clients.AgentSocket = agentSocket
 	backupService := backups.New(library, backupfiles.New(), stores.Attachments)
 	automaticBackup := backups.NewAutomatic(profile.Dir, backupService, backupfiles.New(), 650*time.Millisecond)
-	factory := appcontext.NewFactory(stores, clients, appcontext.Config{ProfileDir: profile.Dir}, appcontext.WithFolderSync(folderSyncService), appcontext.WithAgent(agentBridge), appcontext.WithBackups(backups.Backups{Service: backupService, Automatic: automaticBackup}), appcontext.WithAI(aiengine.New(aisettings.New(profile.Dir), keyringstore.New(profile.Dir), aiprovider.NewClient(nil))))
+	endpoints, _ := stores.Cloud.Load()
+	cloudSession := cloudaccount.New(authapi.NewClient(nil), coreapi.NewClient(nil), keyringstore.NewNamed("dotnote-cloud", profile.Dir), endpoints)
+	clients.CloudAccount = cloudSession
+	clients.CloudStore = cloud.New(cloudSession, coreapi.NewClient(nil), nil)
+	aiService := aiengine.New(aisettings.New(profile.Dir), keyringstore.New(profile.Dir), aiprovider.NewClient(nil))
+	aiService.SetAccount(cloudSession)
+	factory := appcontext.NewFactory(stores, clients, appcontext.Config{ProfileDir: profile.Dir}, appcontext.WithFolderSync(folderSyncService), appcontext.WithAgent(agentBridge), appcontext.WithBackups(backups.Backups{Service: backupService, Automatic: automaticBackup}), appcontext.WithAI(aiService))
 	operations := usecases.NewUsecases(factory)
 	localAPI.SetHandler(httpapi.NewRouter(localAPI, operations.Library))
 	agentSocket.SetUsecases(operations.Agent)
