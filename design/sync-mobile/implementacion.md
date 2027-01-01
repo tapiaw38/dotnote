@@ -261,7 +261,7 @@ Igual que `practiq-be`:
 
 ```go
 var (
-	AIUsageLimitError    = define("ai:usage", KindForbidden, "You reached this month's Dotnote AI limit. It resets on your next billing date.")
+	AIUsageLimitError    = define("ai:usage", KindForbidden, "You used this month's Dotnote AI balance. Buy more in your account, or wait for your next billing date.")
 	AIAccountNeededError = define("ai:account", KindUnauthorized, "Sign in to Dotnote Cloud to use Dotnote AI.")
 )
 ```
@@ -277,8 +277,8 @@ Dos repositorios nuevos, `dotnote-core-be` y `dotnote-core-fe` (P6), con `coren-
 | `GET profile`, `POST profile` | Existe como `users/me/bootstrap` | Perfil de la persona con el username de `auth-api-be` como ID, con la forma de `practiq-be`. |
 | `GET profile/account` | Existe como `users/me/license` | Plan, derechos (`sync`, `ai`), estado de la suscripción, fin de la prueba, espacio usado de los 10 GB y uso de AI del período. |
 | `GET profile/ai-usage` | Parecido a `users/me/credits` | Uso de Dotnote AI del período, sumado de `token_consumptions`, para Preferences. |
-| `GET plans`, `POST customers`, `POST subscriptions`, `GET/DELETE subscriptions/me` | Solo del lado del panel (C1) | Elegir, pagar y cancelar el plan desde el panel. |
-| Webhook del proveedor de pago | No existe (C2) | Alta, renovación, atraso y baja; la renovación abre un período nuevo de uso de AI (C5). |
+| Planes, suscripciones y recargas | En `payment-api-be` (D21) | Core llama a `payment-api-be` con el tenant `dotnote`: `GET /plans`, `POST /subscriptions/hosted` para abrir el cobro, `POST /subscriptions/{id}/cancel`, `GET /subscriptions/user/{user_id}/entitlement` para saber qué tiene la persona y `POST /payments/preferences` para una recarga. El `user_id` es el mismo de `auth-api-be`. |
+| `POST webhooks/payments` | No existe (C2) | Aviso de `payment-api-be` a Core cuando cambia una suscripción o se paga una recarga; la renovación abre un período nuevo de uso de AI y la recarga suma saldo. |
 | `POST sync/presign` | No existe | URLs firmadas de R2 bajo el ID de la persona; rechaza subidas que pasan la cuota (C3). |
 | `POST ai/chat/completions` | No existe | Proxy compatible con OpenAI hacia DeepSeek, OpenAI o Anthropic con las claves de Walter, guardadas solo en Core. Calcula el costo de cada pedido con los tokens que informa el proveedor y su precio por modelo, lo guarda en `token_consumptions` y rechaza el pedido si la persona ya gastó los USD 2 del mes (D19). |
 
@@ -295,15 +295,26 @@ Sigue exactamente la arquitectura hexagonal de `auth-api-be` (D15). Lo que eso f
 | Integraciones | `internal/adapters/web/integrations/<nombre>` | Clientes de servicios externos: `auth-api-be`, proveedor de pago, R2, modelo de AI. |
 | Casos de uso | `internal/usecases/<dominio>/<operación>.go` | Interfaz `XUsecase` con `Execute(ctx, XInput) (*XOutput, apperrors.ApplicationError)`, constructor `NewXUsecase(contextFactory)`, `output_types.go` por dominio y registro en `usecases.go`. |
 | Repositorios | `internal/adapters/datasources/repositories/<dominio>` | Interfaz `Repository` con `*FilterOptions`, SQL directo sobre Postgres, mocks generados en `mocks/`. |
-| Dominio | `internal/domain` | Entidades sin dependencias (`Profile`, `Plan`, `Subscription`, `Customer`, `ModelPrice`, `TokenConsumption`). |
+| Dominio | `internal/domain` | Entidades sin dependencias (`Profile`, `PlanEntitlement`, `SubscriptionState`, `ModelPrice`, `TokenConsumption`, `AITopUp`). |
 | Plataforma | `internal/platform/{appcontext,config,database,errors,auth,utils}` | `appcontext.Factory` como contenedor de dependencias; errores en `errors/mappings/<dominio>.go` con su código y estado HTTP. |
 | Migraciones | `migrations/00000N_<nombre>.{up,down}.sql` | Con la CLI `migrate`, igual que en `auth-api-be`. |
 | Trabajos | `internal/adapters/queue`, `internal/adapters/workers` | Para el recálculo nocturno de espacio y los webhooks que conviene procesar aparte. |
 | Pruebas | junto a cada handler y caso de uso | Tablas de casos con `gomock` y `testify`; `make test`, `make gen-mocks`. |
 
-Dominios iniciales: `profile`, `plan`, `subscription`, `payment`, `storage`, `sync`, `ai`.
+Dominios iniciales: `profile`, `entitlement`, `payment` (cliente de `payment-api-be`), `storage`, `sync`, `ai`.
 
 **Panel `dotnote-core-fe`** (Vue, con la tipografía y los componentes de las referencias): login, registro y recuperar contraseña contra `auth-api-be` igual que `practiq-fe` (servicio de auth, botón de Google con el cliente de código en modo popup, refresco con un solo pedido en curso), la página `/auth/mobile-callback` para el login de Google de la app, precios con los tres planes (Sync, AI, combo), suscripción actual con fecha de renovación y botón para cancelar, espacio usado de los 10 GB, uso de AI y admin. En el panel los tokens pueden vivir en `localStorage` como en Practiq; en la app van siempre al almacén de secretos.
+
+#### Cobro con `payment-api-be` (D21)
+
+`tapiaw38/payment-api-be`, rama `develop` (dc75a98, 1 de noviembre de 2026). Python con FastAPI, SQLAlchemy y Alembic, y la librería de Mercado Pago. `main` está atrasada. Lo que ya tiene:
+
+- Planes, suscripciones con preapproval de Mercado Pago, suscripción por checkout alojado, cambio de plan sin tarjeta, pausa, reanudación y cancelación.
+- Ciclos de cobro y un endpoint de derecho vigente por persona (`/subscriptions/user/{user_id}/entitlement`).
+- Pagos únicos con Checkout Pro (`/payments/preferences`) y con medio guardado, y medios de pago guardados.
+- Webhook de Mercado Pago con autenticación, y separación por tenant en todas las tablas.
+
+Lo que falta para Dotnote: un tenant `dotnote` con sus planes (Sync, AI, combo), el aviso a Dotnote Core cuando cambia una suscripción o se paga una recarga, y un gateway para cobrar en dólares (P5). La moneda por defecto en el código es ARS.
 
 #### Modelo de datos de Dotnote Core (D20)
 
@@ -312,21 +323,21 @@ Usuarios y roles quedan en `auth-api-be`, que ya tiene las tablas `users`, `role
 | Tabla | Campos principales | Para qué |
 |---|---|---|
 | `profiles` | `id` (el `user_id` de `auth-api-be`), email, nombre, teléfono, configuración del perfil (JSON con preferencias de la cuenta), `storage_quota_bytes`, `storage_used_bytes`, `trial_ends_at`, `is_blocked` | Una fila por persona con los datos de perfil que no son de login; `token_consumptions` y el resto de las tablas la referencian con `profile_id`. |
-| `plans` | nombre, precio, moneda, intervalo, derechos (`sync`, `ai`), cuota de espacio, tope de AI en USD, activo | Sync, AI y combo (C4). |
-| `customers` | `profile_id`, ID del cliente en el proveedor de pago | Une a la persona con Stripe (o Mercado Pago). |
-| `subscriptions` | `profile_id`, `plan_id`, ID en el proveedor, estado, inicio y fin del período, `cancel_at_period_end` | Estado que actualiza el webhook (C1, C2). |
+| `plan_entitlements` | ID del plan en `payment-api-be`, derechos (`sync`, `ai`), cuota de espacio, tope de AI en USD | Traduce cada plan de `payment-api-be` a lo que habilita en Dotnote (C4). |
+| `subscription_states` | `profile_id`, ID de la suscripción en `payment-api-be`, estado, fin del período | Copia local del derecho vigente, actualizada por el aviso de `payment-api-be`, para no consultarlo en cada pedido. |
+| `ai_topups` | `profile_id`, monto en USD, saldo de tokens en micro-USD que suma, ID del pago en `payment-api-be`, fecha | Recargas de AI (D22). |
 | `ai_model_prices` | proveedor, modelo, precio por millón de tokens de entrada y de salida, vigente desde | Precio con el que se calcula cada pedido; se actualiza cuando el proveedor cambia precios. |
 | `token_consumptions` | `profile_id`, proveedor, modelo, tokens de entrada, tokens de salida, costo en micro-USD, ID del pedido, fecha | Una fila por pedido de AI; la suma del mes es lo que se compara con el tope (D19). |
 | `storage_objects` (opcional) | `profile_id`, clave en R2, tamaño, fecha | Para recalcular el espacio usado sin listar R2 entero. |
 
 **Cómo se mide la AI** (D19):
 
-1. Antes de cada pedido, Core suma `token_consumptions` de la persona en el período actual de su suscripción. Si ya llegó a unos USD 2, rechaza con `ai:usage`.
+1. Antes de cada pedido, Core suma `token_consumptions` de la persona en el período actual y lo compara con los USD 2 del plan más las recargas de `ai_topups`. Si no queda saldo, rechaza con `ai:usage`.
 2. Reenvía el pedido al proveedor con la clave de Walter.
 3. La respuesta trae los tokens de entrada y de salida. Core los multiplica por el precio del modelo en `ai_model_prices` y guarda una fila en `token_consumptions`.
 4. Devuelve la respuesta con el uso restante en `X-Dotnote-Usage-Remaining`.
 
-Un pedido puede pasar un poco el tope, porque el costo se conoce al final; para acotarlo, Core limita el máximo de tokens de salida cuando al usuario le queda poco. Qué pasa al llegar al tope sigue abierto (P4).
+Un pedido puede pasar un poco el tope, porque el costo se conoce al final; para acotarlo, Core limita el máximo de tokens de salida cuando al usuario le queda poco. Al llegar al tope, la app ofrece abrir el panel para comprar una recarga (D22); montos y vencimiento de las recargas siguen abiertos (P4).
 
 Un servidor de prueba en Go dentro de este repositorio (por ejemplo `internal/adapters/integrations/cloudaccount/cloudfake`, usado solo desde tests) implementa esos endpoints, más los de `auth-api-be` que usa el cliente, contra `syncremote/memory` para los tests de integración.
 

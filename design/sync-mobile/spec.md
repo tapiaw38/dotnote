@@ -43,13 +43,15 @@ El editor ya resuelve ediciones concurrentes con un merge de tres vías por camp
 | D11 | El login de Dotnote Cloud y de Dotnote Core usa `auth-api-be`, el servicio de autenticación propio que ya usa Practiq: email y contraseña, SSO con Google, token de acceso corto y token de refresco rotativo. | Ya tiene SSO y funciona en producción con Practiq, así que no hace falta armar otro. Lo que le falta está en [pendientes de `auth-api-be`](#pendientes-de-auth-api-be). |
 | D12 | Las cuentas, los planes, las suscripciones, el cobro y la cuota de espacio los maneja **Dotnote Core**, un sistema nuevo con backend (`dotnote-core-be`) y panel web (`dotnote-core-fe`). Se apoya en `auth-api-be` para el login y toma como referencia proyectos anteriores para la estructura, la tipografía, los componentes y el modelo de suscripciones. | Un solo lugar para cuenta, plan y espacio, con piezas que ya están probadas. Ver [Dotnote Core](#dotnote-core). |
 | D13 | Cloud Sync incluye 10 GB de espacio por persona. | Número de Walter al día de hoy; se puede ajustar antes de lanzar. |
-| D14 | La suscripción se compra y se administra en el panel de Dotnote Core. La app solo inicia sesión y abre el panel para cambiar de plan. | El cobro vive en un solo lugar y no pasa por las tiendas. |
+| D14 | La suscripción y las recargas de AI se compran y se administran en el panel de Dotnote Core. La app solo inicia sesión y abre el panel. | El cobro vive en un solo lugar y no pasa por las tiendas. |
 | D15 | El backend de Dotnote Core sigue exactamente la arquitectura hexagonal de `auth-api-be` (no la de `auth-api`): handlers, casos de uso y repositorios con el mismo estilo. | Mismo estilo en todos los servicios propios; detalle en [implementación](implementacion.md#estructura-de-dotnote-core-be). |
 | D16 | La app y Dotnote Core se conectan con `auth-api-be` igual que Practiq: la app y el panel hacen login directo contra `auth-api-be`, y el backend valida el JWT, revisa la revocación y usa el claim `user_id` (el username de `auth-api-be`) como ID de la persona. | Mismo patrón probado en `practiq-fe` y `practiq-be`; detalle en [implementación](implementacion.md#cómo-se-conecta-dotnote-core-con-auth-api-be-d16). |
 | D17 | **Conflictos:** merge de tres vías por campo contra el ancestro común; si el mismo campo cambió de los dos lados, queda la versión con reloj mayor y la otra como copia en conflicto. | Walter dice que así lo maneja hoy, y el código lo confirma: el editor ya hace ese merge y guarda la copia en conflicto (`usecases/library/note_text.go`), y folder sync también deja copias. El sync extiende la misma regla entre dispositivos (R3). |
 | D18 | **Cifrado en tránsito (HTTPS) y en reposo (el de R2 y el del proveedor S3).** El cifrado de extremo a extremo queda para más adelante. | El de extremo a extremo complica Dotnote AI y la búsqueda del lado del servicio, y suma la recuperación de claves; se retoma cuando el sync esté estable. |
 | D19 | **Tope de Dotnote AI:** cada suscripción de AI incluye unos USD 2 por mes de costo en tokens, vendida a USD 4 por ahora. Las claves de los proveedores (DeepSeek, OpenAI o Anthropic) son de Walter y viven solo en Dotnote Core; la app llama a la AI a través de Core, que mide el costo en tokens de cada pedido por persona y corta al llegar a los USD 2 del mes. | Margen fijo y control del gasto del lado del servidor, sin exponer claves en la app. |
-| D20 | **Datos:** usuarios y roles quedan en `auth-api-be`. Dotnote Core tiene sus propias tablas: `profiles` con el ID de `auth-api-be` (como Practiq) y datos de perfil como teléfono y configuración, `token_consumptions` con el costo de cada pedido de AI, relacionada con `profiles`, y las de planes, clientes y suscripciones. | Sin copiar usuarios entre servicios; el detalle está en [implementación](implementacion.md#modelo-de-datos-de-dotnote-core-d20). |
+| D20 | **Datos:** usuarios y roles quedan en `auth-api-be`. Dotnote Core tiene sus propias tablas: `profiles` con el ID de `auth-api-be` (como Practiq) y datos de perfil como teléfono y configuración, `token_consumptions` con el costo de cada pedido de AI, relacionada con `profiles`, las recargas de AI y una copia del estado de la suscripción; planes y cobros viven en `payment-api-be` (D21). | Sin copiar usuarios entre servicios; el detalle está en [implementación](implementacion.md#modelo-de-datos-de-dotnote-core-d20). |
+| D21 | **Cobro con `payment-api-be`**, el microservicio de pagos propio (Python, FastAPI). Dotnote entra como un tenant más: ya maneja planes, suscripciones con Mercado Pago, cambio de plan, pausa, cancelación, ciclos de cobro, el derecho vigente de cada persona, pagos únicos y webhooks. | Reusar un servicio que ya cobra suscripciones, en vez de escribir el cobro en Dotnote Core. |
+| D22 | **Al llegar al tope de Dotnote AI, la persona compra más tokens.** Empieza con el plan de USD 4 y suma recargas de pago único, por ejemplo de USD 2, 5 y 10. Lo recargado se suma al saldo del período. | Ingreso extra por uso, sin cortar a quien usa mucho. |
 
 ## Preguntas abiertas
 
@@ -57,8 +59,8 @@ Cada una cambia la implementación. Donde hay una recomendación está marcada c
 
 | # | Pregunta | Recomendación |
 |---|---|---|
-| P4 | **Qué pasa al llegar al tope de Dotnote AI** (D19): bloquear hasta el mes siguiente, ofrecer la clave propia o vender más uso. | Avisar antes de llegar (por ejemplo al 80 por ciento) y, al llegar, ofrecer la clave propia; vender más uso puede esperar. |
-| P5 | **Precios, moneda y proveedor de pago.** Las referencias usan Stripe; falta decidir si se suma Mercado Pago para Argentina, y revisar si las tiendas permiten que una app sin compra interna remita a la web. | Stripe para empezar, como en las referencias, y Mercado Pago si el público es sobre todo argentino. Precios orientativos de D9 hasta probarlos. |
+| P4 | **Recargas de AI** (D22): montos finales (los de USD 2, 5 y 10 son ejemplos), si el monto pagado es igual al costo en tokens o lleva margen, y si lo recargado vence al fin del período o se acumula. | Mantener el mismo margen que el plan (pagar 4, recibir 2 de tokens) y que lo recargado no venza mientras la suscripción siga activa. |
+| P5 | **Cobro en dólares para el exterior.** `payment-api-be` solo integra Mercado Pago y su código usa pesos (ARS) por defecto. Stripe no abre cuentas a empresas de Argentina. | Sumar a `payment-api-be` un segundo gateway con un merchant of record que cobre en USD y pague a vendedores de Argentina: Polar lo hace (paga vía Stripe Connect Express a residentes y empresas de Argentina); Paddle y Lemon Squeezy, a confirmar. Mercado Pago queda para quien paga desde Argentina, en pesos. Revisar comisiones e impuestos antes de elegir. |
 | P6 | **Código de Dotnote Core:** abierto o cerrado. | Repositorios separados (`dotnote-core-be`, `dotnote-core-fe`), cerrados al principio. El protocolo de sync es abierto porque los adaptadores Git y S3 lo implementan en la app. |
 | P7 | **Git en mobile.** | Sí, con `go-git` (Go puro) y token HTTPS. Si suma demasiado al binario, dejar Git solo en escritorio en la primera versión. |
 | P8 | **Tamaño máximo de adjuntos** (hoy 10 MB) y qué pasa al llegar a los 10 GB (D13). | Mantener 10 MB por adjunto; al llegar a la cuota, el sync deja de subir y la app lo avisa, sin borrar nada. |
@@ -98,13 +100,16 @@ Se toman la estructura, los patrones y el modelo; el código de Dotnote Core se 
 
 | # | Pieza | Nota sobre la referencia |
 |---|---|---|
-| C1 | Planes, clientes y suscripciones (`plans`, `customers`, `subscriptions`) con estado, período y `cancel_at_period_end`. | En Coren solo existen del lado del panel; el backend no los tiene. |
-| C2 | Webhook del proveedor de pago para alta, renovación, atraso y baja. | No existe en las referencias. |
+| C1 | Planes, suscripciones, cambio de plan, pausa y cancelación. | Los resuelve `payment-api-be` (D21); Dotnote Core solo guarda qué plan corresponde a cada derecho y consulta el derecho vigente. |
+| C2 | Webhooks del proveedor de pago. | `payment-api-be` ya recibe los de Mercado Pago; falta que avise a Dotnote Core de cada cambio (alta, renovación, atraso, baja, recarga pagada). |
 | C3 | Cuota de espacio por persona, 10 GB en Cloud Sync (D13), controlada al firmar cada subida. | No existe en las referencias. |
 | C4 | Planes con derechos (`sync`, `ai`) y un combo con los dos, para que la app pregunte por derechos y no por nombres. | En Coren un plan es una sola cosa. |
 | C5 | Consumo de AI en `token_consumptions`, medido por el costo real en tokens de cada pedido y comparado con los USD 2 del mes (D19, D20). | Coren tiene los créditos y su historial, pero sin carga mensual. |
 | C6 | Login de Google de la app con el flujo de Practiq (`auth/google/mobile/callback` y `poll`) y la página de retorno en el panel de Dotnote Core. | Coren usa un login de dispositivo propio; se deja de lado para seguir el patrón de Practiq (D16). |
 | C7 | Prueba gratis y bloqueo de cuentas. | Se toman de Coren. |
+
+
+Fuentes del cobro en dólares, consultadas el 1 de enero de 2027: [países de Stripe](https://stripe.com/global), [países de pago de Polar](https://polar.sh/docs/merchant-of-record/supported-countries.md).
 
 ## Requisitos y criterios de aceptación
 
@@ -166,7 +171,7 @@ Se toman la estructura, los patrones y el modelo; el código de Dotnote Core se 
 ### R8. Dotnote AI
 
 - Aparece como un proveedor más en la lista de AI, junto a los actuales, y usa la sesión de la cuenta en vez de una API key.
-- Dotnote Core mide cada pedido por el costo real en tokens del modelo usado y corta al llegar a unos USD 2 por persona y por mes (D19). Cada respuesta informa el uso restante del mes. Al llegar al tope, el error dice cuánto falta para que se renueve; qué más se ofrece queda en P4.
+- Dotnote Core mide cada pedido por el costo real en tokens del modelo usado y corta al llegar a unos USD 2 por persona y por mes (D19). Cada respuesta informa el uso restante del mes. Al llegar al tope, el error dice cuánto falta para que se renueve y ofrece comprar una recarga (D22).
 - Traer la clave propia de Claude, OpenAI u otro proveedor sigue igual que hoy y sin costo.
 - Solo se envía al servicio el texto del pedido, como con cualquier otro proveedor. Nada queda guardado del lado del servicio más allá del conteo de uso.
 - **Aceptación:** con el servicio de prueba, reescribir y sugerir funcionan con Dotnote AI, el uso restante se ve en Preferences y el tope devuelve el error del catálogo con la opción de cambiar de proveedor.

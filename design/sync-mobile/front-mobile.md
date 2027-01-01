@@ -110,7 +110,7 @@ CodeMirror 6 funciona en WebView móvil, con algunos cuidados:
 
 - **Pantalla de sync** con dos caminos:
   - **Dotnote Cloud (por defecto):** Sign in con `auth-api-be`: Continue with Google o email y contraseña, más Create account y Forgot password. En Android e iOS, Google usa el SDK nativo (`auth/google/native`); si no está disponible, usa el mismo flujo que la app de Practiq: abre Google con `@capacitor/browser`, la página `/auth/mobile-callback` del panel de Dotnote Core manda el código a `auth-api-be` y la app espera la sesión por el poll. Después llama a `GET profile` de Dotnote Core y lo crea con `POST profile` si no existe, como `practiq-fe`. A diferencia de `practiq-fe`, los tokens no van a `localStorage` sino a Keychain o Keystore. Después muestra nombre, plan, espacio usado de los 10 GB y estado.
-  - **Manage plan** abre el panel de Dotnote Core en el navegador del sistema. Sin plan activo, la pantalla explica qué incluye cada plan y ofrece abrir el panel; no hay compra dentro de la app.
+  - **Manage plan** abre el panel de Dotnote Core en el navegador del sistema. Sin plan activo, la pantalla explica qué incluye cada plan y ofrece abrir el panel; no hay compra dentro de la app. Lo mismo al quedarse sin saldo de Dotnote AI: el aviso ofrece abrir el panel para comprar una recarga.
   - La sesión se renueva sola con el refresh token. Si el servicio la rechaza, la app lo dice, pausa el sync y vuelve a la pantalla de Sign in sin tocar las notas.
   - **Self-host:** S3-compatible (endpoint, región, bucket, prefijo, path-style, access key, secret key) o Git (URL, rama, token). Botón Test connection.
 - **Estado visible:** un indicador en la lista (sincronizado, sincronizando, pendiente, error) y pull-to-refresh para sincronizar ya.
