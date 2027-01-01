@@ -8,8 +8,9 @@ import (
 )
 
 type AccountAPI struct {
-	usecases account.Usecases
-	access   *profileAccess
+	usecases         account.Usecases
+	access           *profileAccess
+	onSessionChanged func()
 }
 
 func newAccountAPI(usecases account.Usecases, access *profileAccess) *AccountAPI {
@@ -24,7 +25,11 @@ func (a *AccountAPI) StartSignIn() (*account.SignInChallengeOutput, error) {
 
 func (a *AccountAPI) PollSignIn() (*account.SignInPollOutput, error) {
 	return respond(a.access, func(ctx context.Context) (*account.SignInPollOutput, apperrors.ApplicationError) {
-		return a.usecases.PollSignIn.Execute(ctx, account.PollSignInInput{})
+		out, err := a.usecases.PollSignIn.Execute(ctx, account.PollSignInInput{})
+		if err == nil && out != nil && out.Data.SignedIn && a.onSessionChanged != nil {
+			a.onSessionChanged()
+		}
+		return out, err
 	})
 }
 
@@ -36,7 +41,11 @@ func (a *AccountAPI) CancelSignIn() (*account.SessionOutput, error) {
 
 func (a *AccountAPI) SignOut() (*account.SessionOutput, error) {
 	return respond(a.access, func(ctx context.Context) (*account.SessionOutput, apperrors.ApplicationError) {
-		return a.usecases.SignOut.Execute(ctx, account.SignOutInput{})
+		out, err := a.usecases.SignOut.Execute(ctx, account.SignOutInput{})
+		if err == nil && a.onSessionChanged != nil {
+			a.onSessionChanged()
+		}
+		return out, err
 	})
 }
 

@@ -16,6 +16,7 @@ type Repository interface {
 	ReferenceName(source, id string) (string, bool)
 	Put(id string, data []byte) error
 	Verify(id string, data []byte) error
+	Has(id string) bool
 	Read(id string) ([]byte, error)
 	ReadMedia(id string) ([]byte, string, error)
 	ReferencedIDs(source string) []string

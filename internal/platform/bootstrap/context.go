@@ -34,7 +34,7 @@ import (
 	"dotnote/internal/adapters/integrations/indexstatus"
 	keyringstore "dotnote/internal/adapters/integrations/keyring"
 	"dotnote/internal/adapters/integrations/pdf"
-	"dotnote/internal/adapters/integrations/syncremote/cloud"
+	"dotnote/internal/adapters/integrations/synccloud"
 	"dotnote/internal/adapters/integrations/webpage"
 	"dotnote/internal/adapters/markdown"
 	"dotnote/internal/platform/appcontext"
@@ -58,9 +58,12 @@ type Context struct {
 	Agents          *bridge.Service
 	AgentSocket     *agentunix.Server
 	LocalAPI        *httpapi.Server
+	syncObserver    *syncObserver
 }
 
 func build(profile config.Profile, library libraryrepo.Repository) *Context {
+	observer := &syncObserver{Repository: library}
+	library = observer
 	stores := &repositories.Repositories{
 		Library:     library,
 		Attachments: attachmentsRepo.New(profile.Dir),
@@ -96,7 +99,7 @@ func build(profile config.Profile, library libraryrepo.Repository) *Context {
 	endpoints, _ := stores.Cloud.Load()
 	cloudSession := cloudaccount.New(authapi.NewClient(nil), coreapi.NewClient(nil), keyringstore.NewNamed("dotnote-cloud", profile.Dir), endpoints)
 	clients.CloudAccount = cloudSession
-	clients.CloudStore = cloud.New(cloudSession, coreapi.NewClient(nil), nil)
+	clients.CloudStore = synccloud.NewHTTPClient(cloudSession, nil)
 	aiService := aiengine.New(aisettings.New(profile.Dir), keyringstore.New(profile.Dir), aiprovider.NewClient(nil))
 	aiService.SetAccount(cloudSession)
 	factory := appcontext.NewFactory(stores, clients, appcontext.Config{ProfileDir: profile.Dir}, appcontext.WithFolderSync(folderSyncService), appcontext.WithAgent(agentBridge), appcontext.WithBackups(backups.Backups{Service: backupService, Automatic: automaticBackup}), appcontext.WithAI(aiService))
@@ -128,7 +131,12 @@ func build(profile config.Profile, library libraryrepo.Repository) *Context {
 		FolderSync:      folderSyncService,
 		Agents:          agentBridge,
 		AgentSocket:     agentSocket,
+		syncObserver:    observer,
 	}
+}
+
+func (c *Context) SetSyncEditListener(fn func()) {
+	c.syncObserver.setListener(fn)
 }
 
 func (c *Context) Close() error {

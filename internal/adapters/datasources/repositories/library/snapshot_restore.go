@@ -56,6 +56,9 @@ func (r *repository) RestoreSnapshotBytes(ctx context.Context, data []byte) erro
 	if err := prepareRestoreFile(ctx, tempName); err != nil {
 		return err
 	}
+	if err := clearRestoredSync(ctx, tempName); err != nil {
+		return err
+	}
 	wasOpen := r.db != nil
 	if wasOpen {
 		var busy, logFrames, checkpointed int

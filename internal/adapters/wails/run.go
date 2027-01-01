@@ -58,6 +58,7 @@ func Run(assets fs.FS, icon []byte, profile config.Profile, initial ...string) e
 	app.exportAPI = newExportAPI(application.Usecases.HTMLExport, access)
 	app.publishAPI = newPublishAPI(application.Usecases.Publish, access)
 	accountAPI := newAccountAPI(application.Usecases.Account, access)
+	cloudSyncAPI := app.wireCloudSync(application, profile.Dir, accountAPI, access)
 	application.LocalAPI.SetOnChange(func() {
 		if app.ctx != nil {
 			runtime.EventsEmit(app.ctx, "library:changed")
@@ -71,6 +72,7 @@ func Run(assets fs.FS, icon []byte, profile config.Profile, initial ...string) e
 		defer lock.Close()
 	}
 	defer func() { _ = application.Close() }()
+	defer app.cloudSync.Close()
 	if lock != nil && session.LockError == nil && session.RecoveryError == nil {
 		handler := commandhandler.Handler{Library: application.Usecases.Library, Terminal: application.Usecases.Terminal, OnChange: func() {
 			if app.ctx != nil {
@@ -106,7 +108,7 @@ func Run(assets fs.FS, icon []byte, profile config.Profile, initial ...string) e
 		EnableDefaultContextMenu: false,
 		DragAndDrop:              &options.DragAndDrop{EnableFileDrop: true},
 		Linux:                    &linux.Options{Icon: icon, WindowIsTranslucent: true},
-		Bind:                     []interface{}{app, newLibraryAPI(application.Usecases.Library, access), newSettingsAPI(application.Usecases.Profile, access), newUIStateAPI(application.Usecases.Profile, access), newMarkdownAPI(application.Usecases.Markdown, access), app.attachmentAPI, newLibraryIOAPI(application.Usecases.LibraryIO, access), app.backupAPI, newFolderSyncAPI(application.Usecases.FolderSync, access), newCodeLinksAPI(application.Usecases.CodeLinks.Folder, application.Usecases.CodeLinks.Editor, access), newAIAPI(application.Usecases.AI, access), accountAPI, app.dialogAPI, app.agentAPI, app.shortcutsAPI, app.exportAPI, app.publishAPI, app.httpAPI, newWebPageAPI(application.Usecases.WebPage, access), newTerminalAPI(application.Usecases.Terminal, access), NewCaptureAPI(capture.Usecases{})},
+		Bind:                     []interface{}{app, newLibraryAPI(application.Usecases.Library, access), newSettingsAPI(application.Usecases.Profile, access), newUIStateAPI(application.Usecases.Profile, access), newMarkdownAPI(application.Usecases.Markdown, access), app.attachmentAPI, newLibraryIOAPI(application.Usecases.LibraryIO, access), app.backupAPI, newFolderSyncAPI(application.Usecases.FolderSync, access), newCodeLinksAPI(application.Usecases.CodeLinks.Folder, application.Usecases.CodeLinks.Editor, access), newAIAPI(application.Usecases.AI, access), accountAPI, cloudSyncAPI, app.dialogAPI, app.agentAPI, app.shortcutsAPI, app.exportAPI, app.publishAPI, app.httpAPI, newWebPageAPI(application.Usecases.WebPage, access), newTerminalAPI(application.Usecases.Terminal, access), NewCaptureAPI(capture.Usecases{})},
 		OnStartup:                app.startup,
 		OnBeforeClose:            app.beforeClose,
 		OnShutdown:               app.shutdown,
@@ -142,6 +144,7 @@ func (a *App) startup(ctx context.Context) {
 		a.showProfileError(ctx, mappings.ProfileRecoveryError.Message)
 		return
 	}
+	a.startCloudSync(ctx)
 	if a.folderSync != nil {
 		a.folderSync.SetImportListener(func() {
 			runtime.EventsEmit(ctx, "folder-sync:import")
@@ -180,6 +183,7 @@ func (a *App) beforeClose(context.Context) bool {
 }
 
 func (a *App) shutdown(context.Context) {
+	a.stopCloudSync()
 	if a.agentAPI != nil {
 		a.agentAPI.shutdown()
 	}

@@ -14,6 +14,18 @@ func (s *session) AccessToken(ctx context.Context) (string, error) {
 	return s.token(ctx, false)
 }
 
+func (s *session) RefreshAccessToken(ctx context.Context, rejected string) (string, error) {
+	s.refreshMu.Lock()
+	defer s.refreshMu.Unlock()
+	s.mu.Lock()
+	current := s.access
+	s.mu.Unlock()
+	if current != "" && current != rejected {
+		return current, nil
+	}
+	return s.rotate(ctx)
+}
+
 func (s *session) token(ctx context.Context, force bool) (string, error) {
 	s.mu.Lock()
 	access, expires := s.access, s.expires

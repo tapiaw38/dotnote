@@ -10,6 +10,7 @@ import PrefKeybindings from '../preferences/PrefKeybindings.vue'
 import PrefLibrary from '../preferences/PrefLibrary.vue'
 import PrefNotes from '../preferences/PrefNotes.vue'
 import PrefProfile from '../preferences/PrefProfile.vue'
+import PrefSync from '../preferences/PrefSync.vue'
 import PrefPreview from '../preferences/PrefPreview.vue'
 import PrefThemes from '../preferences/PrefThemes.vue'
 import UiIcon from '../common/UiIcon.vue'
@@ -29,6 +30,7 @@ const tabs = [
   ['library', 'Library', 'notebook'],
   ['integrations', 'Integrations', 'plug'],
   ['profile', 'Profile', 'settings'],
+  ['sync', 'Sync', 'refresh-cw'],
   ['backup', 'Backup', 'download'],
 ] as const
 
@@ -91,6 +93,7 @@ onBeforeUnmount(() => dialog.value?.close())
           <PrefLibrary v-else-if="current === 'library'" />
           <PrefIntegrations v-else-if="current === 'integrations'" />
           <PrefProfile v-else-if="current === 'profile'" />
+          <PrefSync v-else-if="current === 'sync'" />
           <PrefBackup v-else />
           <p id="themeMessage" class="dialog-hint" role="status">
             {{ ui.prefsMessage }}

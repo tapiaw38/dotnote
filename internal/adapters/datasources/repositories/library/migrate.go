@@ -123,7 +123,7 @@ func prepareRestoreFile(ctx context.Context, path string) error {
 	}
 	defer db.Close()
 	db.SetMaxOpenConns(1)
-	if _, err := db.ExecContext(ctx, `PRAGMA journal_mode=DELETE; DROP TABLE IF EXISTS backup_attachments`); err != nil {
+	if _, err := db.ExecContext(ctx, `PRAGMA journal_mode=DELETE; DROP TABLE IF EXISTS backup_attachments; DROP TABLE IF EXISTS backup_missing_attachments`); err != nil {
 		return err
 	}
 	candidate := &repository{db: db}

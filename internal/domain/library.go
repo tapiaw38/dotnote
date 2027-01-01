@@ -76,6 +76,44 @@ func (l *Library) NotebookByID(id string) *Notebook {
 
 func (l *Library) HasNotebook(id string) bool { return l.NotebookByID(id) != nil }
 
+const (
+	SyncKindNote     = "note"
+	SyncKindNotebook = "notebook"
+	SyncKindTemplate = "template"
+)
+
+type SyncState struct {
+	Enabled   bool
+	UserID    string
+	LibraryID string
+	Cursor    int64
+}
+
+type SyncBase struct {
+	Kind     string
+	ID       string
+	Revision int64
+	BaseJSON string
+}
+
+type SyncKey struct {
+	Kind string
+	ID   string
+}
+
+type SyncPending struct {
+	Kind     string
+	ID       string
+	Stamp    int64
+	Revision int64
+	BaseJSON string
+	Note     *Note
+	Notebook *Notebook
+	Template *Template
+}
+
+type SyncApply func(*Library, []SyncBase) (*Library, []SyncBase, int64, []SyncKey, error)
+
 func (l *Library) NotebookSubtree(id string) map[string]bool {
 	subtree := map[string]bool{id: true}
 	for changed := true; changed; {

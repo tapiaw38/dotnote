@@ -2,7 +2,9 @@ package engine
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"os"
 	"sort"
 
 	"dotnote/internal/adapters/datasources/backupfiles"
@@ -49,30 +51,35 @@ func (s *Service) embedAttachments(ctx context.Context, raw []byte) ([]byte, err
 	if err != nil {
 		return nil, err
 	}
-	blobs, err := s.collectBlobs(attachmentIDs(lib, s.attachments), len(raw))
-	if err != nil || len(blobs) == 0 {
+	blobs, missing, err := s.collectBlobs(attachmentIDs(lib, s.attachments), len(raw))
+	if err != nil || (len(blobs) == 0 && len(missing) == 0) {
 		return raw, err
 	}
-	return s.files.Bundle(raw, blobs)
+	return s.files.Bundle(raw, blobs, missing)
 }
 
-func (s *Service) collectBlobs(ids []string, size int) ([]backupfiles.Blob, error) {
+func (s *Service) collectBlobs(ids []string, size int) ([]backupfiles.Blob, []string, error) {
 	blobs := make([]backupfiles.Blob, 0, len(ids))
+	missing := []string{}
 	for _, id := range ids {
 		data, err := s.attachments.Read(id)
+		if errors.Is(err, os.ErrNotExist) {
+			missing = append(missing, id)
+			continue
+		}
 		if err != nil {
-			return nil, apperrors.NewApplicationError(mappings.BackupAttachmentReadError, fmt.Errorf("attachment %s: %w", id, err))
+			return nil, nil, apperrors.NewApplicationError(mappings.BackupAttachmentReadError, fmt.Errorf("attachment %s: %w", id, err))
 		}
 		if err := s.attachments.Verify(id, data); err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		size += len(data)
 		if size > Limit {
-			return nil, errSize
+			return nil, nil, errSize
 		}
 		blobs = append(blobs, backupfiles.Blob{ID: id, Data: data})
 	}
-	return blobs, nil
+	return blobs, missing, nil
 }
 
 func (s *Service) readAttachments(raw []byte, lib *domain.Library) (map[string][]byte, error) {
@@ -97,7 +104,18 @@ func (s *Service) readAttachments(raw []byte, lib *domain.Library) (map[string][
 		}
 		blobs[blob.ID] = blob.Data
 	}
-	if len(blobs) != len(expected) {
+	absent, err := s.files.MissingAttachments(raw)
+	if err != nil {
+		return nil, err
+	}
+	noted := map[string]bool{}
+	for _, id := range absent {
+		if !expected[id] || blobs[id] != nil || noted[id] {
+			return nil, apperrors.NewApplicationError(mappings.BackupReferenceError, nil)
+		}
+		noted[id] = true
+	}
+	if len(blobs)+len(noted) != len(expected) {
 		return nil, apperrors.NewApplicationError(mappings.BackupMissingAttachmentsError, nil)
 	}
 	return blobs, nil

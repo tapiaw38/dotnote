@@ -32,6 +32,8 @@ var (
 	AIStatusError                   = define("ai:status", KindInternal, "The provider returned an unexpected status.")
 	AIUnexpectedError               = define("ai:operation", KindInternal, "The AI request failed.")
 	AIUsageLimitError               = define("ai:usage", KindForbidden, "You used this month's Dotnote AI balance. Buy more in your account, or wait for your next billing date.")
+	AIFreeUsageLimitError           = define("ai:free-usage", KindForbidden, "You used your free Dotnote AI balance. Paid plans are coming soon.")
 	AIAccountNeededError            = define("ai:account", KindUnauthorized, "Sign in to Dotnote Cloud in Preferences > Profile to use Dotnote AI.")
 	AIEntitlementError              = define("ai:entitlement", KindForbidden, "An active Dotnote AI plan is required.")
+	AIFreeMonthEndedError           = define("ai:free-month", KindForbidden, "Your free month has ended. Paid plans are coming soon.")
 )

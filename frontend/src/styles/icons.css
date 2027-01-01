@@ -25,6 +25,7 @@
 .ui-icon[data-icon='circle'] { --glyph: url('../assets/icons/lucide/circle.svg'); }
 .ui-icon[data-icon='compass'] { --glyph: url('../assets/icons/lucide/compass.svg'); }
 .ui-icon[data-icon='download'] { --glyph: url('../assets/icons/lucide/download.svg'); }
+.ui-icon[data-icon='refresh-cw'] { --glyph: url('../assets/icons/lucide/refresh-cw.svg'); }
 .ui-icon[data-icon='ellipsis'] { --glyph: url('../assets/icons/lucide/ellipsis.svg'); }
 .ui-icon[data-icon='file-text'] { --glyph: url('../assets/icons/lucide/file-text.svg'); }
 .ui-icon[data-icon='palette'] { --glyph: url('../assets/icons/chrome/palette.svg'); }

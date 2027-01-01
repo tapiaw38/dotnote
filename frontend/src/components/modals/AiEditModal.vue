@@ -79,7 +79,9 @@ async function generate() {
     status.value = 'Review the result before applying it.'
   } catch (error) {
     status.value = errorMessage(error)
-    usageLimited.value = errorCode(error) === 'ai:usage:forbidden'
+    usageLimited.value =
+      errorCode(error) === 'ai:usage:forbidden' ||
+      errorCode(error) === 'ai:free-usage:forbidden'
   } finally {
     pending.value = false
   }

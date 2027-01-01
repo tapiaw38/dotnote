@@ -14,6 +14,7 @@
     "test:slash": "node scripts/check-slash.mjs",
     "test:images": "node scripts/check-images.mjs",
     "test:external": "node scripts/check-external.mjs",
+    "test:cloud-sync": "node scripts/check-cloud-sync.mjs",
     "test:narrow": "node scripts/check-narrow.mjs",
     "test:remote": "node scripts/check-remote.mjs",
     "test:agent": "node scripts/check-agent.mjs",

@@ -1,3 +1,4 @@
+import { freshImage, retryImageEvent } from './imageRetry'
 import { EditorView, WidgetType } from '@codemirror/view'
 import { applyImageSize } from './imageSize'
 import { remoteImageBox } from '../preview/remoteImages'
@@ -28,26 +29,36 @@ export class ImageWidget extends WidgetType {
     const wrap = document.createElement('div')
     wrap.className = 'cm-image-widget'
     wrap.contentEditable = 'false'
-    const img = document.createElement('img')
-    img.className = 'cm-image-widget-img'
-    img.alt = this.alt
-    img.src = this.src.startsWith('/linked-media')
-      ? `${this.src}&t=${Date.now()}`
-      : this.src
     const measure = () => view.requestMeasure()
-    applyImageSize(img, this.width, this.height)
-    img.addEventListener('load', measure)
-    img.addEventListener('error', () => {
-      wrap.classList.add('is-missing')
-      img.remove()
-      measure()
+    const mount = (src: string) => {
+      const img = document.createElement('img')
+      img.className = 'cm-image-widget-img'
+      img.alt = this.alt
+      img.src = src
+      applyImageSize(img, this.width, this.height)
+      img.addEventListener('load', measure)
+      img.addEventListener('error', () => {
+        wrap.classList.add('is-missing')
+        img.remove()
+        measure()
+      })
+      img.addEventListener('dblclick', (event) => {
+        event.preventDefault()
+        event.stopPropagation()
+        this.open?.(img.getAttribute('src') ?? this.src, this.alt)
+      })
+      wrap.append(img)
+    }
+    mount(
+      this.src.startsWith('/linked-media')
+        ? `${this.src}&t=${Date.now()}`
+        : this.src,
+    )
+    wrap.addEventListener(retryImageEvent, () => {
+      if (!this.src.startsWith('/media/')) return
+      wrap.classList.remove('is-missing')
+      mount(freshImage(this.src))
     })
-    img.addEventListener('dblclick', (event) => {
-      event.preventDefault()
-      event.stopPropagation()
-      this.open?.(img.getAttribute('src') ?? this.src, this.alt)
-    })
-    wrap.append(img)
     return wrap
   }
 }

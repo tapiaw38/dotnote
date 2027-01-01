@@ -2,14 +2,13 @@ package library
 
 import (
 	"context"
-	"database/sql"
 	"errors"
 	"strings"
 
 	_ "modernc.org/sqlite"
 )
 
-const SchemaVersion = "2"
+const SchemaVersion = "3"
 
 const schema = `
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -87,6 +86,9 @@ func (r *repository) prepareSchema(ctx context.Context, existed bool) error {
 		if _, err := tx.ExecContext(ctx, schema); err != nil {
 			return err
 		}
+		if err := ensureSyncSchemaTx(ctx, tx); err != nil {
+			return err
+		}
 		if _, err := tx.ExecContext(ctx, `INSERT OR REPLACE INTO meta(key,value) VALUES('schema_version',?)`, SchemaVersion); err != nil {
 			return err
 		}
@@ -105,6 +107,9 @@ func (r *repository) prepareSchema(ctx context.Context, existed bool) error {
 			}
 			defer tx.Rollback()
 			if _, txErr = tx.ExecContext(ctx, schema); txErr != nil {
+				return txErr
+			}
+			if txErr = ensureSyncSchemaTx(ctx, tx); txErr != nil {
 				return txErr
 			}
 			if _, txErr = tx.ExecContext(ctx, `INSERT OR REPLACE INTO meta(key,value) VALUES('schema_version',?)`, SchemaVersion); txErr != nil {
@@ -129,6 +134,9 @@ func (r *repository) prepareSchema(ctx context.Context, existed bool) error {
 	if _, err := tx.ExecContext(ctx, schema); err != nil {
 		return err
 	}
+	if err := ensureSyncSchemaTx(ctx, tx); err != nil {
+		return err
+	}
 	if _, err := tx.ExecContext(ctx, `INSERT OR REPLACE INTO meta(key,value) VALUES('schema_version',?)`, SchemaVersion); err != nil {
 		return err
 	}
@@ -142,44 +150,16 @@ func (r *repository) prepareSchema(ctx context.Context, existed bool) error {
 }
 
 func (r *repository) ensureSchemaObjects(ctx context.Context) error {
-
-	_, err := r.db.ExecContext(ctx, schema)
-	return err
-}
-
-func (r *repository) writeMeta(ctx context.Context, key, value string) error {
-	_, err := r.db.ExecContext(ctx, `INSERT OR REPLACE INTO meta(key,value) VALUES(?,?)`, key, value)
-	return err
-}
-
-func (r *repository) readMeta(ctx context.Context, key string) (string, bool) {
-	var value string
-	if err := r.db.QueryRowContext(ctx, `SELECT value FROM meta WHERE key=?`, key).Scan(&value); err != nil {
-		return "", false
+	if _, err := r.db.ExecContext(ctx, schema); err != nil {
+		return err
 	}
-	return value, true
-}
-
-func (r *repository) hasCanonicalData(ctx context.Context) (bool, error) {
-	for _, key := range []string{"migrated_from_json", "initialized"} {
-		if _, ok := r.readMeta(ctx, key); ok {
-			return true, nil
-		}
+	tx, err := r.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
 	}
-	for _, table := range []string{"notes", "notebooks", "templates"} {
-		var n int
-		if err := r.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM `+table).Scan(&n); err != nil {
-			return false, err
-		}
-		if n > 0 {
-			return true, nil
-		}
+	defer tx.Rollback()
+	if err := ensureSyncSchemaTx(ctx, tx); err != nil {
+		return err
 	}
-	return false, nil
-}
-
-type queryer interface {
-	QueryContext(ctx context.Context, query string, args ...any) (*sql.Rows, error)
-	QueryRowContext(ctx context.Context, query string, args ...any) *sql.Row
-	ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error)
+	return tx.Commit()
 }

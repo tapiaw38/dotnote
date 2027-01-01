@@ -1,3 +1,4 @@
+import { retryFailedMedia } from '../editor/imageRetry'
 import { onBeforeUnmount, onMounted } from 'vue'
 import { folderSyncService } from '../services/folderSync/folderSyncService'
 import { libraryService } from '../services/library/libraryService'
@@ -38,6 +39,7 @@ export function useLibrarySync() {
     links.listen()
     const changed = () => {
       queued = true
+      retryFailedMedia()
       void refresh()
     }
     stop = folderSyncService.onImport(changed)

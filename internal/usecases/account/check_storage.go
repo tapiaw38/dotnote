@@ -38,7 +38,7 @@ func (u *checkStorageUsecase) Execute(ctx context.Context, _ CheckStorageInput) 
 	if !app.Integrations.CloudAccount.SignedIn() {
 		return nil, apperrors.NewApplicationError(mappings.AccountSessionRequiredError, nil)
 	}
-	if _, err := app.Integrations.CloudStore.List(ctx, "v1/", ""); err != nil {
+	if _, err := app.Integrations.CloudStore.GetLibrary(ctx); err != nil {
 		return nil, mapError(err)
 	}
 	return &StorageCheckOutput{Data: StorageCheckOutputData{Ready: true}}, nil

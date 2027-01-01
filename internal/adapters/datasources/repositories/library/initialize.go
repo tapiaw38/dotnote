@@ -53,6 +53,9 @@ func (r *repository) Initialize(ctx context.Context, lib *domain.Library) error 
 	if _, err := tx.ExecContext(ctx, `INSERT OR REPLACE INTO meta(key,value) VALUES('schema_version',?),('initialized','true')`, SchemaVersion); err != nil {
 		return err
 	}
+	if err := writeStarterIDsTx(ctx, tx, lib); err != nil {
+		return err
+	}
 	if parsed.hasTemplates {
 		if _, err := tx.ExecContext(ctx, `INSERT OR REPLACE INTO meta(key,value) VALUES('templates_present','true')`); err != nil {
 			return err

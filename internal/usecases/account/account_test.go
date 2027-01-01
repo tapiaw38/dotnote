@@ -7,8 +7,7 @@ import (
 	"dotnote/internal/adapters/integrations"
 	"dotnote/internal/adapters/integrations/authapi"
 	"dotnote/internal/adapters/integrations/cloudaccount"
-	"dotnote/internal/adapters/integrations/syncremote"
-	"dotnote/internal/adapters/integrations/syncremote/cloud"
+	"dotnote/internal/adapters/integrations/synccloud"
 	"dotnote/internal/domain"
 	"dotnote/internal/platform/appcontext"
 	"dotnote/internal/platform/errors/mappings"
@@ -53,13 +52,21 @@ func (s stubSession) SignedIn() bool             { return s.signed }
 
 type stubStore struct{ err error }
 
-func (s stubStore) Put(context.Context, string, []byte) error   { return s.err }
-func (s stubStore) Get(context.Context, string) ([]byte, error) { return nil, s.err }
-func (s stubStore) List(context.Context, string, string) ([]syncremote.Object, error) {
+func (s stubStore) GetLibrary(context.Context) (*synccloud.Library, error) { return nil, s.err }
+func (s stubStore) CreateLibrary(context.Context, synccloud.Library) (*synccloud.Library, error) {
 	return nil, s.err
 }
-func (s stubStore) Delete(context.Context, string) error { return s.err }
-func (s stubStore) Flush(context.Context, string) error  { return nil }
+func (s stubStore) DeleteLibrary(context.Context, string) error              { return s.err }
+func (s stubStore) Upload(context.Context, string, []synccloud.Object) error { return s.err }
+func (s stubStore) Commit(context.Context, string, []synccloud.Change) ([]synccloud.Result, error) {
+	return nil, s.err
+}
+func (s stubStore) Changes(context.Context, string, int64) (synccloud.ChangesPage, error) {
+	return synccloud.ChangesPage{}, s.err
+}
+func (s stubStore) Download(context.Context, string, []string) ([]synccloud.Object, error) {
+	return nil, s.err
+}
 
 func TestAccountUseCases(t *testing.T) {
 	expired := appcontext.NewFactory(nil, &integrations.Integrations{CloudAccount: stubSession{err: authapi.ErrDeviceExpired}}, appcontext.Config{})
@@ -80,7 +87,7 @@ func TestAccountUseCases(t *testing.T) {
 	require.Nil(t, err)
 	require.True(t, checked.Data.Ready)
 
-	signedOut := appcontext.NewFactory(nil, &integrations.Integrations{CloudAccount: stubSession{}, CloudStore: stubStore{err: cloud.ErrSignedOut}}, appcontext.Config{})
+	signedOut := appcontext.NewFactory(nil, &integrations.Integrations{CloudAccount: stubSession{}, CloudStore: stubStore{err: synccloud.ErrSession}}, appcontext.Config{})
 	_, err = NewCheckStorageUsecase(signedOut).Execute(context.Background(), CheckStorageInput{})
 	require.True(t, err.IsBasedOn(mappings.AccountSessionRequiredError))
 

@@ -22,20 +22,12 @@ Profile shows a Sign in button when there is no session. The client calls `GET {
 
 ## Dotnote AI
 
-Core now serves `POST {core}/ai/chat/completions`. The request is OpenAI-compatible chat completions and uses the account access token as `Authorization: Bearer`. The desktop always sends `dotnote-ai-chat`. Core picks the real model and reports `dotnote-ai-chat` in the response. The response body uses `choices[0].message.content`. Response headers `X-Dotnote-Usage-Remaining` (micro-USD) and `X-Dotnote-Usage-Reset` (UTC timestamp) are kept for Preferences. HTTP 402, or a body code `ai:usage`, means the monthly balance is used. HTTP 401, or `ai:account`, means the session is required. HTTP 403, or `ai:entitlement`, means the plan does not include Dotnote AI.
+Core now serves `POST {core}/ai/chat/completions`. The request is OpenAI-compatible chat completions and uses the account access token as `Authorization: Bearer`. The desktop always sends `dotnote-ai-chat`. Core picks the real model and reports `dotnote-ai-chat` in the response. The response body uses `choices[0].message.content`. Response headers `X-Dotnote-Usage-Remaining` (micro-USD) and `X-Dotnote-Usage-Reset` (UTC timestamp) are kept for Preferences. HTTP 402, or a body code `ai:usage`, means the monthly balance is used. `ai:usage:free` means the free Dotnote AI balance is used. HTTP 401, or `ai:account`, means the session is required. HTTP 403, or `ai:entitlement`, means the plan does not include Dotnote AI. `ai:entitlement:free-ended` means the free month has ended.
 
 ## Cloud storage
 
-`POST {core}/sync/presign` with bearer auth and body:
+Core provides `GET`, `POST` and `DELETE /sync/library`, `POST /sync/uploads`, `POST /sync/commit`, `GET /sync/changes`, and `POST /sync/downloads`. The client requests uploads, downloads and commits in batches of at most 100. `GET /sync/library` returning `sync:library:not-found` is a successful storage check with no library yet.
 
-```json
-{"operation":"write|read|delete|list","object_key":"v1/...","size_bytes":12}
-```
+Transfers use Core's signed URLs without sending the session token or following redirects. URLs must use HTTPS, or HTTP only on this computer. Downloads are size-limited and checked against `Content-Length`; a rejected expired URL is requested again once. The library key and recovery code are stored only in the system keyring under `dotnote-sync`, scoped to the profile and account.
 
-`size_bytes` is required for `write` and must be greater than zero. Success body:
-
-```json
-{"data":{"url":"https://...","method":"PUT","object_key":"{user}/v1/...","headers":{"Content-Length":"12"},"expires_at":"..."}}
-```
-
-The client then calls the signed URL directly. Signed URLs may include a query string and must use HTTPS, or HTTP only on this computer. A list URL returns S3 `ListObjectsV2` XML. Object keys in that XML include the user prefix; the client strips it and returns `v1/...` keys. Core signs one list page and does not accept a continuation token, so a truncated listing is treated as unreachable. Quota failures use HTTP 403 and code `sync:quota`. Missing or expired Cloud Sync access uses HTTP 403 and `sync:access:forbidden` or `sync:access:expired`.
+Quota failures use `sync:quota`. Missing or expired Cloud Sync access uses `sync:access:forbidden` or `sync:access:expired`. An ended free month with no subscription uses `sync:access:free-ended`. Missing or mismatched libraries and missing or invalid objects are reported separately.

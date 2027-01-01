@@ -68,3 +68,22 @@ func TestDotnoteAIMapsMissingPlan(t *testing.T) {
 	})
 	require.ErrorIs(t, err, ErrEntitlement)
 }
+
+func TestDotnoteAIMapsFreePlanErrors(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Authorization") == "Bearer ended" {
+			w.WriteHeader(http.StatusForbidden)
+			_, _ = w.Write([]byte(`{"code":"ai:entitlement:free-ended"}`))
+			return
+		}
+		w.WriteHeader(http.StatusPaymentRequired)
+		_, _ = w.Write([]byte(`{"code":"ai:usage:free"}`))
+	}))
+	defer server.Close()
+	client := NewClient(server.Client())
+	provider := domain.AIProvider{ID: "dotnote", Auth: "account", Model: "dotnote", URL: server.URL + "/ai/chat/completions"}
+	_, err := client.Complete(context.Background(), Request{Provider: provider, Key: "ended", Prompt: "p"})
+	require.ErrorIs(t, err, ErrFreeMonthEnded)
+	_, err = client.Complete(context.Background(), Request{Provider: provider, Key: "used", Prompt: "p"})
+	require.ErrorIs(t, err, ErrFreeUsageLimit)
+}

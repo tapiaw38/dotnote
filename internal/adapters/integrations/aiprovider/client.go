@@ -32,8 +32,10 @@ var (
 	ErrNoText          = errors.New("provider returned no text")
 	ErrTextTooLarge    = errors.New("generated text too large")
 	ErrUsageLimit      = errors.New("dotnote ai balance used")
+	ErrFreeUsageLimit  = errors.New("dotnote ai free balance used")
 	ErrAccountNeeded   = errors.New("dotnote ai needs an account")
 	ErrEntitlement     = errors.New("dotnote ai plan required")
+	ErrFreeMonthEnded  = errors.New("dotnote ai free month ended")
 )
 
 type (

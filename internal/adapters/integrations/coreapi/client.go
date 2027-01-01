@@ -10,13 +10,14 @@ import (
 )
 
 var (
-	ErrUnreachable  = errors.New("dotnote core unreachable")
-	ErrUnauthorized = errors.New("dotnote core rejected the session")
-	ErrNotFound     = errors.New("dotnote core profile missing")
-	ErrQuota        = errors.New("dotnote cloud storage is full")
-	ErrForbidden    = errors.New("dotnote core refused the request")
-	ErrExists       = errors.New("dotnote core profile already exists")
-	ErrInvalid      = errors.New("dotnote core response invalid")
+	ErrUnreachable    = errors.New("dotnote core unreachable")
+	ErrUnauthorized   = errors.New("dotnote core rejected the session")
+	ErrNotFound       = errors.New("dotnote core profile missing")
+	ErrQuota          = errors.New("dotnote cloud storage is full")
+	ErrForbidden      = errors.New("dotnote core refused the request")
+	ErrFreeMonthEnded = errors.New("dotnote core free month ended")
+	ErrExists         = errors.New("dotnote core profile already exists")
+	ErrInvalid        = errors.New("dotnote core response invalid")
 )
 
 type (

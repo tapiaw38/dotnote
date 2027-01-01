@@ -81,6 +81,8 @@ func statusError(status int, data []byte) error {
 		return ErrQuota
 	case payload.Code == "sync:request:invalid":
 		return ErrInvalid
+	case payload.Code == "sync:access:free-ended":
+		return ErrFreeMonthEnded
 	case payload.Code == "sync:access:forbidden" || payload.Code == "sync:access:expired":
 		return ErrForbidden
 	case status == http.StatusUnauthorized:

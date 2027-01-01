@@ -20,10 +20,14 @@ func responseError(request Request, status int, data []byte) error {
 	}
 	account := request.Provider.ID == "dotnote" || request.Provider.Auth == "account"
 	switch {
+	case code == "ai:usage:free":
+		return ErrFreeUsageLimit
 	case strings.HasPrefix(code, "ai:usage") || status == http.StatusPaymentRequired:
 		return ErrUsageLimit
 	case account && (status == http.StatusUnauthorized || strings.HasPrefix(code, "ai:account") || strings.HasPrefix(code, "account:")):
 		return ErrAccountNeeded
+	case code == "ai:entitlement:free-ended":
+		return ErrFreeMonthEnded
 	case account && (strings.HasPrefix(code, "ai:entitlement") || status == http.StatusForbidden):
 		return ErrEntitlement
 	}
