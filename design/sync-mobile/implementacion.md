@@ -224,9 +224,13 @@ En Dotnote:
 - `internal/adapters/integrations/authapi`: cliente HTTP de esos endpoints, con el mismo patrón que `practiq-be/internal/adapters/web/integrations/authapi`. La URL base es configurable para poder usar un servidor propio.
 - `internal/adapters/integrations/cloudaccount`: guarda la sesión, refresca el token de acceso un minuto antes de que venza (o al recibir 401) y consulta el estado de la suscripción y el uso de AI en Dotnote Cloud. Access token en memoria; refresh token en `keyring` con el servicio `dotnote-cloud`. En mobile, el mismo puerto `Secrets` lo implementa Keychain o Keystore.
 - Un refresh rechazado (vencido o reusado) cierra la sesión local, pausa el sync con `AccountSignedOutError` y pide iniciar sesión de nuevo; las notas locales no se tocan.
-- **Escritorio:** login de dispositivo de Dotnote Core: la app pide un código, abre el panel de Dotnote Core en el navegador, la persona entra con `auth-api-be` y confirma, y la app consulta el poll hasta recibir la sesión (necesita C6). Email y contraseña quedan como alternativa dentro de la app.
-- **Mobile:** email y contraseña o Google nativo directo contra `auth-api-be`.
-- `internal/usecases/account`: `start_device_sign_in.go`, `poll_device_sign_in.go`, `sign_in_password.go`, `sign_in_google_native.go`, `sign_out.go`, `get_account.go`. Registrarse y recuperar la contraseña se hacen en el panel web.
+- **Mismo flujo que Practiq (D16).** La app habla directo con `auth-api-be`, como `practiq-fe`:
+  - Email y contraseña con `POST auth/login`.
+  - Google en escritorio, y en mobile sin SDK, con el flujo que Practiq usa en su app: la app abre Google en el navegador con un `state` propio, la página `/auth/mobile-callback` del panel de Dotnote Core (copia de `GoogleMobileCallbackView.vue` de `practiq-fe`) manda `code` y `state` a `auth-api-be`, y la app consulta `auth/google/mobile/poll/:state` hasta recibir la sesión. Necesita A2, A3 y A4.
+  - Google nativo en mobile con `auth/google/native` (necesita A6).
+  - Refresco como `practiq-fe/src/api/request/server.ts`: se renueva si al token le queda menos de un minuto, con un solo refresco en curso aunque haya varias llamadas esperando.
+- Después del login, la app llama a `GET profile` de Dotnote Core y, si no existe, a `POST profile`, igual que `practiq-fe` con `practiq-be`.
+- `internal/usecases/account`: `sign_in_password.go`, `start_google_sign_in.go`, `poll_google_sign_in.go`, `sign_in_google_native.go`, `sign_out.go`, `get_account.go`. Registrarse y recuperar la contraseña se hacen en el panel web.
 - Errores en `internal/platform/errors/mappings/account.go`, traduciendo los códigos de `auth-api-be`:
 
 ```go
@@ -239,12 +243,17 @@ var (
 )
 ```
 
-### Cómo valida Dotnote Cloud la sesión
+### Cómo se conecta Dotnote Core con `auth-api-be` (D16)
 
-- **Primera versión, igual que `practiq-be`:** valida el JWT con el `JWT_SECRET` compartido y revisa la revocación con `GET user/:id/token-version`, con caché de 60 segundos.
+Igual que `practiq-be`:
+
+- **Identidad:** el claim `user_id` del JWT es el username de `auth-api-be`, y ese es el ID de la persona en Dotnote Core. La tabla `profiles` usa ese valor como clave primaria (como `user_profiles.id` en Practiq) y el resto de las tablas lo referencian. Los datos en R2 van bajo ese mismo ID.
+- **Middleware:** copia de `practiq-be/internal/adapters/web/middlewares/auth.go`: valida el JWT con el `JWT_SECRET` compartido y deja `userID` y roles en el contexto de Gin.
+- **Revocación:** como `practiq-be/internal/platform/revocation`, consulta `GET user/:id/token-version` de `auth-api-be` pasando el mismo bearer token, con caché de 60 segundos.
+- **Datos de otras personas:** nombres o emails se piden a `auth-api-be` (`user/batch`, `user/find-by-email`) con el bearer token de quien hace el pedido, como `practiq-be/internal/adapters/web/integrations/authapi`. Dotnote Core no copia esos datos.
+- **Configuración:** `AUTH_API_URL` y `JWT_SECRET`, con los mismos nombres que en `practiq-be`.
 - **Antes de abrir a usuarios:** A5, tokens con `aud` de Dotnote y firma asimétrica con JWKS, así el servicio de Dotnote no puede emitir tokens de Practiq ni al revés.
-- Los datos de cada persona en R2 van bajo su ID inmutable, no bajo el username (A9).
-- Los pendientes A1 a A10 están listados en el [spec](spec.md#pendientes-de-auth-api-be).
+- Los pendientes A1 a A9 están listados en el [spec](spec.md#pendientes-de-auth-api-be).
 
 ### Resto del cliente
 
@@ -260,16 +269,15 @@ var (
 
 ### Servicio: Dotnote Core (D12)
 
-Dos repositorios nuevos, `dotnote-core-be` y `dotnote-core-fe` (P6), con `coren-app-be`, `coren-app-fe` y el dashboard de `gillie` como referencias de estructura, tipografía, componentes y modelo de suscripciones ([spec](spec.md#dotnote-core)). El backend no maneja usuarios ni contraseñas: confía en los tokens de `auth-api-be`, igual que Coren y `practiq-be`.
+Dos repositorios nuevos, `dotnote-core-be` y `dotnote-core-fe` (P6), con `coren-app-be`, `coren-app-fe` y el dashboard de `gillie` como referencias de estructura, tipografía, componentes y modelo de suscripciones, y Practiq (`practiq-fe`, `practiq-be`) como referencia de login y de cómo se conectan los servicios con `auth-api-be` ([spec](spec.md#dotnote-core)). El backend no maneja usuarios ni contraseñas: confía en los tokens de `auth-api-be`, igual que Coren y `practiq-be`.
 
 **Backend `dotnote-core-be`** (Go, Gin y Postgres, como la referencia):
 
 | Endpoint | En la referencia (Coren) | Uso |
 |---|---|---|
-| `POST auth/device/request`, `GET auth/device/poll`, `POST auth/device/confirm` | Existe, en memoria (C6) | Login de la app de escritorio. |
-| `POST users/me/bootstrap` | Existe | Crea el perfil la primera vez que la persona entra. |
-| `GET users/me/license` | Existe | Pasa a `GET users/me/account`: plan, derechos (`sync`, `ai`), estado de la suscripción, fin de la prueba, espacio usado de los 10 GB y créditos de AI. |
-| `GET users/me/credits` | Existe | Uso de Dotnote AI en Preferences. |
+| `GET profile`, `POST profile` | Existe como `users/me/bootstrap` | Perfil de la persona con el username de `auth-api-be` como ID, con la forma de `practiq-be`. |
+| `GET profile/account` | Existe como `users/me/license` | Plan, derechos (`sync`, `ai`), estado de la suscripción, fin de la prueba, espacio usado de los 10 GB y créditos de AI. |
+| `GET profile/credits` | Existe como `users/me/credits` | Uso de Dotnote AI en Preferences. |
 | `GET plans`, `POST customers`, `POST subscriptions`, `GET/DELETE subscriptions/me` | Solo del lado del panel (C1) | Elegir, pagar y cancelar el plan desde el panel. |
 | Webhook del proveedor de pago | No existe (C2) | Alta, renovación, atraso y baja; la renovación carga los créditos del mes (C5). |
 | `POST sync/presign` | No existe | URLs firmadas de R2 bajo el ID de la persona; rechaza subidas que pasan la cuota (C3). |
@@ -294,9 +302,9 @@ Sigue exactamente la arquitectura hexagonal de `auth-api-be` (D15). Lo que eso f
 | Trabajos | `internal/adapters/queue`, `internal/adapters/workers` | Para el recálculo nocturno de espacio y los webhooks que conviene procesar aparte. |
 | Pruebas | junto a cada handler y caso de uso | Tablas de casos con `gomock` y `testify`; `make test`, `make gen-mocks`. |
 
-Dominios iniciales: `account`, `plan`, `subscription`, `payment`, `storage`, `sync`, `ai`, `device`.
+Dominios iniciales: `profile`, `plan`, `subscription`, `payment`, `storage`, `sync`, `ai`.
 
-**Panel `dotnote-core-fe`** (Vue, con la tipografía y los componentes de las referencias): login y registro con `auth-api-be`, página de dispositivo para confirmar el login de la app, precios con los tres planes (Sync, AI, combo), suscripción actual con fecha de renovación y botón para cancelar, espacio usado de los 10 GB, uso de AI y admin.
+**Panel `dotnote-core-fe`** (Vue, con la tipografía y los componentes de las referencias): login, registro y recuperar contraseña contra `auth-api-be` igual que `practiq-fe` (servicio de auth, botón de Google con el cliente de código en modo popup, refresco con un solo pedido en curso), la página `/auth/mobile-callback` para el login de Google de la app, precios con los tres planes (Sync, AI, combo), suscripción actual con fecha de renovación y botón para cancelar, espacio usado de los 10 GB, uso de AI y admin. En el panel los tokens pueden vivir en `localStorage` como en Practiq; en la app van siempre al almacén de secretos.
 
 **Modelo de datos a sumar** (C1, C3, C4): `plans` (con derechos y cuota en bytes), `customers`, `subscriptions` (campos del panel: estado, período, `cancel_at_period_end`), y en el perfil `storage_quota_bytes` y `storage_used_bytes`. El uso se actualiza al confirmar cada subida firmada y se recalcula cada noche sobre R2.
 

@@ -45,6 +45,7 @@ El editor ya resuelve ediciones concurrentes con un merge de tres vías por camp
 | D13 | Cloud Sync incluye 10 GB de espacio por persona. | Número de Walter al día de hoy; se puede ajustar antes de lanzar. |
 | D14 | La suscripción se compra y se administra en el panel de Dotnote Core. La app solo inicia sesión y abre el panel para cambiar de plan. | El cobro vive en un solo lugar y no pasa por las tiendas. |
 | D15 | El backend de Dotnote Core sigue exactamente la arquitectura hexagonal de `auth-api-be` (no la de `auth-api`): handlers, casos de uso y repositorios con el mismo estilo. | Mismo estilo en todos los servicios propios; detalle en [implementación](implementacion.md#estructura-de-dotnote-core-be). |
+| D16 | La app y Dotnote Core se conectan con `auth-api-be` igual que Practiq: la app y el panel hacen login directo contra `auth-api-be`, y el backend valida el JWT, revisa la revocación y usa el claim `user_id` (el username de `auth-api-be`) como ID de la persona. | Mismo patrón probado en `practiq-fe` y `practiq-be`; detalle en [implementación](implementacion.md#cómo-se-conecta-dotnote-core-con-auth-api-be-d16). |
 
 ## Preguntas abiertas
 
@@ -64,7 +65,7 @@ Cada una cambia la implementación. Donde hay una recomendación está marcada c
 
 ## Pendientes de `auth-api-be`
 
-Revisado en las ramas `main` (cd60955) y `develop` (7a019f8, igual a `staging`). Cada punto es un cambio en `auth-api-be`, no en Dotnote, y algunos también afectan a Practiq.
+Revisado en las ramas `main` (cd60955) y `develop` (7a019f8, igual a `staging`), junto con cómo lo usan `practiq-fe` y `practiq-be`. Cada punto es un cambio en `auth-api-be`, no en Dotnote, y algunos también afectan a Practiq.
 
 | # | Punto | Propuesta |
 |---|---|---|
@@ -76,8 +77,7 @@ Revisado en las ramas `main` (cd60955) y `develop` (7a019f8, igual a `staging`).
 | A6 | El login con Google nativo valida el ID token contra un solo client ID. | Aceptar una lista de client IDs (web, Android, iOS) por aplicación. |
 | A7 | No hay endpoint para cerrar sesión en un dispositivo; solo cambiar o resetear la contraseña revoca todos los refresh tokens. | `POST auth/logout` que revoca el refresh token enviado. |
 | A8 | No hay límite de intentos en login, registro y reseteo de contraseña. | Límite por IP y por email antes de abrirlo a usuarios de Dotnote. |
-| A9 | El claim `user_id` lleva el username, que por convención los otros servicios guardan como ID de la persona. | Confirmar que el username no puede cambiar; si puede, agregar el ID inmutable como `sub` y que Dotnote Core guarde los datos por ese. |
-| A10 | Las cuentas son las mismas para Practiq y Dotnote. | Decidir si una persona tiene una sola cuenta para los dos productos (simple) o si se separan por aplicación. |
+| A9 | Las cuentas son las mismas para Practiq y Dotnote. | Decidir si una persona tiene una sola cuenta para los dos productos (simple) o si se separan por aplicación. |
 
 ## Dotnote Core
 
@@ -101,7 +101,7 @@ Se toman la estructura, los patrones y el modelo; el código de Dotnote Core se 
 | C3 | Cuota de espacio por persona, 10 GB en Cloud Sync (D13), controlada al firmar cada subida. | No existe en las referencias. |
 | C4 | Planes con derechos (`sync`, `ai`) y un combo con los dos, para que la app pregunte por derechos y no por nombres. | En Coren un plan es una sola cosa. |
 | C5 | Créditos de Dotnote AI que se cargan cada mes al renovar la suscripción y se descuentan por uso. | Coren tiene los créditos y su historial, pero sin carga mensual. |
-| C6 | Login de dispositivo para la app de escritorio, con códigos guardados en Postgres o Redis y una sesión propia para el dispositivo emitida por `auth-api-be`. | En Coren los códigos viven en memoria y el dispositivo recibe el token de la sesión web, sin refresh token. |
+| C6 | Login de Google de la app con el flujo de Practiq (`auth/google/mobile/callback` y `poll`) y la página de retorno en el panel de Dotnote Core. | Coren usa un login de dispositivo propio; se deja de lado para seguir el patrón de Practiq (D16). |
 | C7 | Prueba gratis y bloqueo de cuentas. | Se toman de Coren. |
 
 ## Requisitos y criterios de aceptación
