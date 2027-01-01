@@ -23,6 +23,7 @@ Con el plan gratis de Dotnote Cloud (unos 250 MB, según Walter) unas pocas foto
 | C11 | En la nube va solo la copia de 2000 px, aunque el original quede en un solo equipo. | Walter aceptó la recomendación (ex P2). |
 | C12 | Las imágenes ya subidas a tamaño completo quedan como están; no hay botón para recomprimirlas. | Walter aceptó la recomendación (ex P3). |
 | C13 | Todo queda en este spec, incluida la parte de Core; no hay specs aparte en `dotnote-core-be` ni `dotnote-core-fe`. | Walter, misma llamada. |
+| C14 | La app le pasa a Core los IDs opacos de los adjuntos que sobran y su peso, sin nombre ni contenido. La web muestra cuántas imágenes sobran y cuánto ocupan, sin miniaturas, y el borrado sigue el mismo camino que la limpieza automática de `blob_retire.go`. | Walter eligió esta opción (ex P10 y P11). |
 
 Lo demás de este documento es propuesta y está marcado así.
 
@@ -133,7 +134,7 @@ Por el cifrado de extremo a extremo (spec.md, Cifrado; reemplaza a D18 del PR #2
 
 - **W1. La app avisa qué sobra.** En cada escaneo de adjuntos, la app envía `PUT sync/unused` con hasta 1000 `{entity_id, since}` de adjuntos vivos que nadie cita. Reemplaza la lista anterior completa, así un adjunto que vuelve a citarse sale solo.
 - **W2. Tabla en Core** (migración `000004` de `dotnote-core-be`, junto a `sync_entities` y `sync_objects` de la `000002`): `sync_unused` (`profile_id`, `entity_id`, `since`, `reported_at`), PK (`profile_id`, `entity_id`). Core solo guarda IDs que existen y están vivos en `sync_entities`.
-- **W3. Qué muestra el panel.** En el Dashboard, debajo de la barra **Cloud Sync storage**, una tarjeta **Unused images** con la cantidad y lo que libera, sumando `size_bytes` de `sync_objects`. Sin nombres ni miniaturas, porque Core no puede descifrarlas.
+- **W3. Qué muestra el panel.** En el Dashboard, debajo de la barra **Cloud Sync storage**, una tarjeta **Unused images** con la cantidad y lo que libera, sumando `size_bytes` de `sync_objects`. Sin nombres ni miniaturas, porque Core no puede descifrarlas y verlas en la web obligaría a descifrar en el navegador con el código de recuperación.
 - **W4. Borrar ya.** El botón **Delete unused images** abre una confirmación: *This permanently deletes N images (X MB) from the cloud. This can't be undone.* Al confirmar, `POST sync/unused/delete` con los `entity_id` que mostró. Core, en una transacción con la fila de `sync_libraries` bloqueada, confirma un borrado por cada uno que siga en `sync_unused` y vivo, igual que `POST sync/commit` con `deleted: true`, y libera la cuota. Los que ya no están en la lista se saltean. Se permite también con el plan vencido, como `DELETE sync/library`.
 - **W5. La app se entera sola.** El borrado llega como un cambio más de `GET sync/changes`, y la app lo trata como un borrado de `blob_retire.go`. Si un equipo vuelve a citar ese adjunto y todavía tiene el archivo, lo vuelve a subir.
 - **W6. El mismo botón en la app.** La sección Sync de escritorio muestra la misma lista, con miniatura y la nota donde estuvo por última vez, porque la app sí tiene la clave. Borra con el mismo endpoint.
@@ -141,7 +142,9 @@ Por el cifrado de extremo a extremo (spec.md, Cifrado; reemplaza a D18 del PR #2
 
 ### Qué puede ver Core (cambio respecto de spec.md)
 
-Con W1, Core pasa a saber que ciertas entidades opacas son adjuntos sin usar, y desde cuándo. No ve su contenido, su nombre ni qué nota los citaba. Hay que decirlo en la política de privacidad y en la sección Sync (ver P11).
+Con W1 (C14), Core pasa a saber que ciertas entidades opacas son adjuntos sin usar, y desde cuándo. No ve su contenido, su nombre ni qué nota los citaba. Hay que decirlo en la política de privacidad y en la sección Sync.
+
+**Alternativa descartada:** que la app informe solo el total (cantidad y peso) y que la web deje un pedido de borrado que ejecuta la próxima app abierta. Core no sabría cuáles son adjuntos, pero el espacio se liberaría recién al abrir una app.
 
 ## Criterios de aceptación
 
@@ -171,8 +174,6 @@ Con W1, Core pasa a saber que ciertas entidades opacas son adjuntos sin usar, y 
 - **P7. HEIC.** ¿Convertir fotos HEIC de iPhone, que hoy ni siquiera se muestran como imagen?
 - **P8. Plazo en el disco.** ¿7 días sin uso, o menos?
 - **P9. Vaciado configurable.** ¿30 días fijos, o una opción en Preferences (30 días, 90 días, nunca)?
-- **P10. Miniaturas en la web.** Para verlas, la web tendría que pedir el código de recuperación y descifrar en el navegador, lo que expone la clave a cualquier fallo del panel. Recomiendo que la web muestre solo cantidad y peso, y que las miniaturas queden en la app.
-- **P11. Aviso a Core.** ¿Se acepta que Core sepa qué entidades son adjuntos sin usar (W1), o la lista queda solo en la app y la web muestra únicamente el interruptor de compresión?
 - **P12. Preferencia entre web y apps.** ¿Alcanza con que gane el último que escribe, o la app debería avisar cuando alguien la cambió desde la web?
 
 ## Fuera de alcance
