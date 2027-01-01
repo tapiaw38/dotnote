@@ -10,6 +10,7 @@
 .markdown mark { padding: 0 2px; border-radius: 2px; background: color-mix(in srgb, #ffd33d 40%, transparent); color: inherit; }
 .markdown :is(sub, sup) { line-height: 0; }
 .markdown .md-task-check { accent-color: var(--accent); margin: 0 .2em 0 0; vertical-align: -.1em; }
+.markdown li:has(> input.md-task-check) { list-style: none; }
 .markdown .md-task-done, .editor-host .dn-md-task-done { text-decoration: line-through; }
 .markdown code { font: .91em var(--mono-font); background: var(--md-code-surface); border-radius: 3px; padding: 1px 3px; }
 .markdown pre { background: var(--md-code-surface); border: 1px solid var(--md-code-edge); border-radius: 5px; padding: 10px; overflow: auto; }
