@@ -45,6 +45,9 @@ func TestRenderPageSelfContainedAndLinkRewrite(t *testing.T) {
 	if !strings.Contains(html, "<style>") {
 		t.Fatal("CSS not inlined")
 	}
+	if !strings.Contains(html, ".markdown li:has(> input.md-task-check) { list-style: none; }") {
+		t.Fatal("task items keep their bullet")
+	}
 }
 
 func TestExportNotebookWritesFiles(t *testing.T) {

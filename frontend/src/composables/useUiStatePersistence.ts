@@ -10,6 +10,7 @@ import { useAi } from './useAi'
 import { useEditorSettings } from './useEditorSettings'
 import { useLibrary } from './useLibrary'
 import { useNoteList } from './useNoteList'
+import { usePlatform } from './usePlatform'
 import { useSettings } from './useSettings'
 import { useTheme } from './useTheme'
 
@@ -23,6 +24,7 @@ export function useUiStatePersistence() {
   const agent = reactive(useAgent())
   const { loadOnboarding } = useSettings()
   const { setTheme } = useTheme()
+  const { has } = usePlatform()
   const { widths } = storeToRefs(ui)
   let restoring = true
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -55,6 +57,8 @@ export function useUiStatePersistence() {
       if (typeof state.statusesOpen === 'boolean')
         ui.statusesOpen = state.statusesOpen
       if (typeof state.tagsOpen === 'boolean') ui.tagsOpen = state.tagsOpen
+      ui.tagsByCount = state.tagsByCount === true
+      ui.notebooksByCount = state.notebooksByCount === true
       editor.setLineNumbers(state.lineNumbers === true)
       library.collapsed = Array.isArray(state.collapsed) ? state.collapsed : []
       library.notebookId = state.notebookId ?? null
@@ -114,6 +118,14 @@ export function useUiStatePersistence() {
       (value) => save({ tagsOpen: value }),
     )
     watch(
+      () => ui.tagsByCount,
+      (value) => save({ tagsByCount: value }),
+    )
+    watch(
+      () => ui.notebooksByCount,
+      (value) => save({ notebooksByCount: value }),
+    )
+    watch(
       () => editor.lineNumbers,
       (value) => save({ lineNumbers: value }),
     )
@@ -162,7 +174,7 @@ export function useUiStatePersistence() {
       editor.loadSettings(),
       loadOnboarding(),
       ai.load(),
-      agent.load(),
+      has('AgentAPI') ? agent.load() : undefined,
     ])
     agent.subscribe()
     await restore()

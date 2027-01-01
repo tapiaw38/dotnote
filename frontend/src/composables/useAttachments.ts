@@ -4,7 +4,9 @@ import { dialogService } from '../services/dialogs/dialogService'
 import { useCommandStore } from '../stores/commandStore'
 import { useUiStore } from '../stores/uiStore'
 import { errorMessage, UserError } from '../utils/errors'
+import { pickFiles } from '../utils/pickFiles'
 import { useNoteList } from './useNoteList'
+import { usePlatform } from './usePlatform'
 
 export async function insertAttachments(
   read: () => Promise<string[]>,
@@ -35,7 +37,8 @@ export async function pickAttachment() {
   const ui = useUiStore()
   commands.attaching = true
   try {
-    return await attachmentService.pick()
+    if (!usePlatform().isMobile) return await attachmentService.pick()
+    return (await attachmentService.addFiles(await pickFiles())).join('\n')
   } catch (error) {
     ui.error = errorMessage(error)
     return ''
@@ -46,7 +49,13 @@ export async function pickAttachment() {
 
 export const attachCommands = {
   pick: () =>
-    insertAttachments(async () => [await attachmentService.pick()], true),
+    insertAttachments(
+      async () =>
+        usePlatform().isMobile
+          ? attachmentService.addFiles(await pickFiles())
+          : [await attachmentService.pick()],
+      true,
+    ),
   async pasteImage() {
     await insertAttachments(async () => {
       const items = await navigator.clipboard.read()

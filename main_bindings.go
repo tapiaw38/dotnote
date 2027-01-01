@@ -32,6 +32,8 @@ func main() {
 			&wailsadapter.FolderSyncAPI{},
 			&wailsadapter.CodeLinksAPI{},
 			&wailsadapter.AIAPI{},
+			&wailsadapter.AccountAPI{},
+			&wailsadapter.CloudSyncAPI{},
 			&wailsadapter.DialogAPI{},
 			&wailsadapter.AgentAPI{},
 			&wailsadapter.ShortcutsAPI{},

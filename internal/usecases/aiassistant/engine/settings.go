@@ -10,16 +10,20 @@ import (
 	"github.com/google/uuid"
 )
 
+const dotnoteModel = "dotnote-ai-chat"
+
 func (s *Service) normalize() {
-	out := []Provider{{ID: "anthropic", Name: "Anthropic (Claude)", Model: "claude-sonnet-4-6", FastModel: "claude-haiku-4-5"}, {ID: "openai", Name: "OpenAI (ChatGPT)", Model: "gpt-5-mini", FastModel: "gpt-5-mini"}}
+	out := []Provider{{ID: "anthropic", Name: "Anthropic (Claude)", Model: "claude-sonnet-4-6", FastModel: "claude-haiku-4-5"}, {ID: "openai", Name: "OpenAI (ChatGPT)", Model: "gpt-5-mini", FastModel: "gpt-5-mini"}, {ID: "dotnote", Name: "Dotnote AI", Model: dotnoteModel, FastModel: dotnoteModel, Auth: "account"}}
 	for _, p := range s.config.Providers {
 		if p.Custom && validModel(p.Model) && validURL(p.URL) && (p.Auth == "bearer" || p.Auth == "api-key") {
 			out = append(out, p)
-		} else if !p.Custom && (p.ID == "anthropic" || p.ID == "openai") {
+		} else if !p.Custom && (p.ID == "anthropic" || p.ID == "openai" || p.ID == "dotnote") {
 			for i := range out {
 				if out[i].ID == p.ID {
-					out[i].Model = p.Model
-					out[i].FastModel = p.FastModel
+					if p.ID != "dotnote" {
+						out[i].Model = p.Model
+						out[i].FastModel = p.FastModel
+					}
 					out[i].Configured = p.Configured
 					out[i].URL = p.URL
 					out[i].Auth = p.Auth
@@ -76,7 +80,14 @@ func (s *Service) Save(in SaveInput) (State, error) {
 		p.FastModel = in.Model
 	}
 	p.Model = in.Model
-	if strings.TrimSpace(in.Key) != "" {
+	if p.ID == "dotnote" {
+		if s.account == nil || !s.account.SignedIn() {
+			return s.state(), apperrors.NewApplicationError(mappings.AIAccountNeededError, nil)
+		}
+		p.Auth = "account"
+		p.Name = "Dotnote AI"
+		p.Model, p.FastModel = dotnoteModel, dotnoteModel
+	} else if strings.TrimSpace(in.Key) != "" {
 		if !validKey(strings.TrimSpace(in.Key)) {
 			return s.state(), apperrors.NewApplicationError(mappings.AIKeyInvalidError, nil)
 		}
@@ -120,7 +131,7 @@ func (s *Service) Remove(id string) (State, error) {
 	if p == nil {
 		return s.state(), apperrors.NewApplicationError(mappings.AIProviderNotFoundError, nil)
 	}
-	if p.Configured {
+	if p.Configured && p.ID != "dotnote" {
 		if err := s.secrets.Delete(id); err != nil {
 			return s.state(), apperrors.NewApplicationError(mappings.AIKeyRemoveError, nil)
 		}

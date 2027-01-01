@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { isSeparator } from '../../types/menu'
 import type { ActionMenuEntry, ActionMenuItem } from '../../types/menu'
 import DnMenuPanel from './DnMenuPanel.vue'
+import MobileMenuBackdrop from '../mobile/MobileMenuBackdrop.vue'
 import type { DnActionMenuEmits, DnActionMenuProps } from './DnActionMenu.types'
 
 const props = withDefaults(defineProps<DnActionMenuProps>(), { align: 'start' })
@@ -145,6 +146,8 @@ function onKeyDown(event: KeyboardEvent) {
 
 function onPointerDown(event: PointerEvent) {
   const target = event.target as Node
+  if (target instanceof Element && target.closest('.mobile-menu-backdrop'))
+    return
   if (root.value?.contains(target) || props.anchor?.contains(target)) return
   emit('close')
 }
@@ -177,6 +180,7 @@ onBeforeUnmount(() => {
 
 <template>
   <Teleport :to="host">
+    <MobileMenuBackdrop @close="emit('close')" />
     <div ref="root" class="dn-action-root" :style="position">
       <DnMenuPanel
         :items="items"

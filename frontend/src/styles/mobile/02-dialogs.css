@@ -1,0 +1,158 @@
+.mobile-app dialog[open] {
+  box-sizing: border-box;
+  max-width: 100vw;
+  max-height: 100dvh;
+  color: var(--ink);
+}
+
+.mobile-app dialog::backdrop {
+  background: rgb(0 0 0 / 0.48);
+}
+
+.mobile-app #settingsDialog[open],
+.mobile-app
+  #workspaceDialog[open]:has(
+    .template-picker,
+    .link-picker,
+    .revision-list,
+    .ai-edit
+  ) {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: var(--inset-top) var(--inset-right) 0 var(--inset-left);
+  border: 0;
+  border-radius: 0;
+}
+
+.mobile-app
+  #workspaceDialog[open]:not(
+    :has(.template-picker, .link-picker, .revision-list, .ai-edit)
+  ) {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: none;
+  max-height: min(90dvh, 720px);
+  margin: 0;
+  border: 0;
+  border-radius: 16px 16px 0 0;
+  padding-bottom: var(--inset-bottom);
+  background: var(--sidebar);
+}
+
+.mobile-app #workspaceDialog[open]::before,
+.mobile-app .dn-action-root::before,
+.mobile-app .dn-select-panel::before {
+  content: '';
+  display: block;
+  width: 36px;
+  height: 4px;
+  flex: none;
+  margin: 8px auto;
+  border-radius: 4px;
+  background: var(--muted);
+  opacity: 0.55;
+}
+
+.mobile-app #workspaceDialog[open] > #workspaceContent,
+.mobile-app #settingsDialog[open] > .preference-content {
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.mobile-app #workspaceDialog .modal-body,
+.mobile-app #workspaceDialog .modal-plain {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.mobile-app dialog :is(button, [role='button'], .dn-select-field),
+.mobile-app .dn-action-item,
+.mobile-app .dn-select-option {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.mobile-app
+  dialog
+  :is(input:not([type='checkbox']):not([type='radio']), textarea, select),
+.mobile-app .dn-select-search input {
+  box-sizing: border-box;
+  max-width: 100%;
+  font-size: 16px;
+}
+
+.mobile-app .mobile-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 29;
+  background: rgb(0 0 0 / 0.48);
+  touch-action: none;
+}
+
+.mobile-app .dn-action-root,
+.mobile-app .dn-select-panel {
+  position: fixed !important;
+  inset: auto 0 0 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-height: 80dvh !important;
+  padding-bottom: var(--inset-bottom);
+  border-radius: 16px 16px 0 0;
+  background: var(--menu-surface, var(--select-bg));
+  box-shadow: none;
+}
+
+.mobile-app .dn-action-root {
+  overflow-y: auto;
+}
+.mobile-app .dn-action-menu {
+  min-width: 0;
+  box-shadow: none;
+}
+.mobile-app .dn-action-item {
+  height: auto;
+  white-space: normal;
+}
+.mobile-app .dn-action-submenu {
+  position: relative;
+  inset: auto !important;
+  grid-column: 1 / -1;
+  width: 100%;
+}
+.mobile-app .dn-select-options {
+  min-height: 0;
+}
+.mobile-app .dn-select-option {
+  white-space: normal;
+}
+
+.mobile-app .template-picker {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: auto;
+}
+.mobile-app .template-picker-list,
+.mobile-app .template-picker-preview {
+  min-width: 0;
+  max-height: 35dvh;
+  overflow: auto;
+}
+.mobile-app
+  #workspaceDialog
+  :is(.workspace-row, .workspace-actions, .modal-footer) {
+  flex-wrap: wrap;
+}
+.mobile-app #workspaceDialog :is(pre, textarea, input) {
+  max-width: 100%;
+}

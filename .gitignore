@@ -28,3 +28,5 @@ frontend/package.json.md5
 
 # Coverage output
 coverage.out
+/frontend/dist-mobile/
+/mobile/build/

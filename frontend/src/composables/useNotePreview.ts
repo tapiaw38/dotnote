@@ -8,6 +8,7 @@ import { diagramService } from '../preview/diagramService'
 import { mathService } from '../preview/mathService'
 import { renderSwatches } from '../preview/swatchService'
 import { useUiStore } from '../stores/uiStore'
+import { markPreviewImage } from '../editor/imageRetry'
 import { sizeRenderedImages } from '../editor/imageSize'
 import { remoteAddress, remoteImageBox } from '../preview/remoteImages'
 
@@ -82,6 +83,10 @@ export function useNotePreview(target: Ref<HTMLElement | null>) {
           once: true,
         })
       }
+      for (const img of element.querySelectorAll<HTMLImageElement>(
+        'img[src^="/media/"]',
+      ))
+        markPreviewImage(img)
       await nextTick()
       if (html) {
         await highlighted

@@ -111,6 +111,89 @@ async function checkLinks(page, root, opens) {
   assert.equal(opened.length, expected * 3, `${opened}`)
 }
 
+async function checkTaskBullets(context, origin) {
+  const page = await context.newPage()
+  const html =
+    '<ul><li id="plain">plain</li><li id="task"><input type="checkbox" class="md-task-check" disabled> task</li><li id="parent">parent<ul><li id="child">child</li><li id="nested"><input type="checkbox" class="md-task-check" disabled> nested</li></ul></li><li id="late">later <span><input type="checkbox" class="md-task-check" disabled></span></li></ul><ol><li id="num">numbered</li></ol>'
+  await page.addInitScript((html) => {
+    const note = {
+      id: 'n',
+      notebookId: 'b',
+      title: 'Tasks',
+      body: 'x',
+      tags: [],
+      status: 'Active',
+      updatedAt: 1,
+      createdAt: 1,
+    }
+    const answers = {
+      LoadLibrary: { notebooks: [{ id: 'b', name: 'B' }], notes: [note] },
+      SearchNotes: [note],
+      ListTemplates: [],
+      ListNotebookTemplates: [],
+      IndexStatus: '',
+      Status: [],
+      GetUIState: { view: 'preview', noteId: 'n' },
+      RenderNote: html,
+    }
+    window.go = new Proxy(
+      {},
+      {
+        get: () =>
+          new Proxy(
+            {},
+            {
+              get: () =>
+                new Proxy(
+                  {},
+                  {
+                    get: (_, method) => async () => ({
+                      data: answers[method] ?? {},
+                    }),
+                  },
+                ),
+            },
+          ),
+      },
+    )
+    window.runtime = new Proxy({}, { get: () => () => () => {} })
+  }, html)
+  await page.goto(origin)
+  await page.locator('#preview #task').waitFor()
+  const shots = process.env.DOTNOTE_PREVIEW_SHOTS
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate((theme) => {
+      document.documentElement.dataset.theme = theme
+    }, theme)
+    const marks = await page.evaluate(() =>
+      Object.fromEntries(
+        ['plain', 'task', 'parent', 'child', 'nested', 'late', 'num'].map(
+          (id) => [
+            id,
+            getComputedStyle(document.getElementById(id)).listStyleType,
+          ],
+        ),
+      ),
+    )
+    assert.equal(marks.task, 'none', `${theme} task bullet`)
+    assert.equal(marks.nested, 'none', `${theme} nested task bullet`)
+    assert.equal(marks.plain, 'disc', `${theme} plain keeps its bullet`)
+    assert.equal(marks.parent, 'disc', `${theme} parent keeps its bullet`)
+    assert.equal(
+      marks.late,
+      'disc',
+      `${theme} nested checkbox keeps its bullet`,
+    )
+    assert.equal(marks.child, 'circle', `${theme} nested item keeps its bullet`)
+    assert.equal(marks.num, 'decimal', `${theme} numbered item`)
+    if (shots)
+      await page
+        .locator('#preview')
+        .screenshot({ path: `${shots}/tasks-${theme}.png` })
+  }
+  await page.close()
+}
+
 async function checkSyntaxAndLinks(context, origin) {
   const page = await context.newPage()
   const errors = []
@@ -163,9 +246,8 @@ async function checkSyntaxAndLinks(context, origin) {
     const { createPinia } = await import(
       main.match(/from "([^"]*pinia[^"]*)"/)[1]
     )
-    const { default: MarkdownView } = await import(
-      '/src/components/common/MarkdownView.vue'
-    )
+    const { default: MarkdownView } =
+      await import('/src/components/common/MarkdownView.vue')
     const host = document.createElement('div')
     host.id = 'second'
     host.style.cssText =
@@ -188,11 +270,18 @@ async function checkSyntaxAndLinks(context, origin) {
     link.click()
   })
   await page.waitForTimeout(500)
-  assert.deepEqual(await page.evaluate(() => ({ calls: window.codeCalls, editorCalls: window.editorCalls, error: document.querySelector('[role="alert"]')?.textContent })), {
-    calls: [{ notebookId: 'b', path: 'internal/auth/session.go', line: 42 }],
-    editorCalls: 1,
-    error: undefined,
-  })
+  assert.deepEqual(
+    await page.evaluate(() => ({
+      calls: window.codeCalls,
+      editorCalls: window.editorCalls,
+      error: document.querySelector('[role="alert"]')?.textContent,
+    })),
+    {
+      calls: [{ notebookId: 'b', path: 'internal/auth/session.go', line: 42 }],
+      editorCalls: 1,
+      error: undefined,
+    },
+  )
   assert.deepEqual(await page.evaluate(() => window.codeCalls[0]), {
     notebookId: 'b',
     path: 'internal/auth/session.go',
@@ -201,7 +290,8 @@ async function checkSyntaxAndLinks(context, origin) {
   await page.evaluate(() => {
     const code = document.createElement('div')
     code.className = 'md-code'
-    code.innerHTML = '<pre data-filename="src/main.go" data-line="17"><code></code></pre><span class="md-code-file">src/main.go</span>'
+    code.innerHTML =
+      '<pre data-filename="src/main.go" data-line="17"><code></code></pre><span class="md-code-file">src/main.go</span>'
     document.querySelector('#preview').append(code)
     code.querySelector('.md-code-file').click()
   })
@@ -213,7 +303,9 @@ async function checkSyntaxAndLinks(context, origin) {
   })
   await page.evaluate(() => {
     window.mockEditor = ''
-    document.querySelector('#preview a[href="internal/auth/session.go#L42-L60"]').click()
+    document
+      .querySelector('#preview a[href="internal/auth/session.go#L42-L60"]')
+      .click()
   })
   await page.locator('#settingsDialog').waitFor()
   assert.equal(await page.locator('#settingsDialog').isVisible(), true)
@@ -223,7 +315,9 @@ async function checkSyntaxAndLinks(context, origin) {
   await page.evaluate(() => {
     window.mockEditor = 'code'
     window.mockFolder = ''
-    const link = document.querySelector('#preview a[href="internal/auth/session.go#L42-L60"]')
+    const link = document.querySelector(
+      '#preview a[href="internal/auth/session.go#L42-L60"]',
+    )
     link.click()
   })
   await page.waitForTimeout(500)
@@ -237,7 +331,11 @@ async function checkSyntaxAndLinks(context, origin) {
     document.querySelector('#preview').append(link)
     link.click()
   })
-  await page.waitForFunction(async () => (await import('/src/composables/useNoteList.ts')).useNoteList().noteId.value === '00000000-0000-4000-8000-000000000002')
+  await page.waitForFunction(
+    async () =>
+      (await import('/src/composables/useNoteList.ts')).useNoteList().noteId
+        .value === '00000000-0000-4000-8000-000000000002',
+  )
   assert.equal(await page.evaluate(() => window.codeCalls.length), 2)
   assert.equal(await page.evaluate(() => window.opened.length), 12)
 
@@ -276,9 +374,8 @@ async function checkSyntaxAndLinks(context, origin) {
   })
 
   const frame = await page.evaluate(async () => {
-    const { diagramService, diagramFrame } = await import(
-      '/src/preview/diagramService.ts'
-    )
+    const { diagramService, diagramFrame } =
+      await import('/src/preview/diagramService.ts')
     const svg = await diagramService.renderSvg(
       'flowchart TD\n A[go]\n click A href "https://example.com/diagram"',
       false,
@@ -318,21 +415,28 @@ try {
   )
   await page.goto(url)
   const result = await page.evaluate(async () => {
-    const { parseColor, renderSwatches } = await import('/src/preview/swatchService.ts')
+    const { parseColor, renderSwatches } =
+      await import('/src/preview/swatchService.ts')
     const { mathService } = await import('/src/preview/mathService.ts')
     const { createPreviewFind } = await import('/src/preview/findService.ts')
     const { activityStreaks } = await import('/src/utils/activity.ts')
     const { commandRegistry } = await import('/src/menus/commands.ts')
     const { appMenuItems } = await import('/src/menus/appMenu.ts')
-    const { noteLinkText, parseNoteLink } = await import('/src/utils/noteLinks.ts')
-    const collectMenuIds = (items) => items.flatMap((item) =>
-      item.type === 'separator' ? [] : [
-        ...(item.id ? [item.id] : []),
-        ...(item.items ? collectMenuIds(item.items) : []),
-      ],
-    )
+    const { noteLinkText, parseNoteLink } =
+      await import('/src/utils/noteLinks.ts')
+    const collectMenuIds = (items) =>
+      items.flatMap((item) =>
+        item.type === 'separator'
+          ? []
+          : [
+              ...(item.id ? [item.id] : []),
+              ...(item.items ? collectMenuIds(item.items) : []),
+            ],
+      )
     const menuIds = [...new Set(collectMenuIds(appMenuItems))]
-    const missingLabels = menuIds.filter((id) => !commandRegistry.some((c) => c.id === id && c.label))
+    const missingLabels = menuIds.filter(
+      (id) => !commandRegistry.some((c) => c.id === id && c.label),
+    )
     const root = document.getElementById('root')
     root.innerHTML = `
       <p>Inline <span class="math" data-tex="e^{i\\pi}">$e^{i\\pi}$</span> and invalid <span class="math" data-tex="\\frac{1">$\\frac{1$</span></p>
@@ -347,9 +451,11 @@ try {
     const mathError = Boolean(root.querySelector('.math.math-error'))
     const codeText = root.querySelector('pre code')?.textContent ?? ''
     const swatches = root.querySelectorAll('.color-swatch').length
-    const includeHasSwatch = Boolean([...root.querySelectorAll('code')]
-      .find((el) => el.textContent === '#include')
-      ?.nextElementSibling?.classList.contains('color-swatch'))
+    const includeHasSwatch = Boolean(
+      [...root.querySelectorAll('code')]
+        .find((el) => el.textContent === '#include')
+        ?.nextElementSibling?.classList.contains('color-swatch'),
+    )
     const { codeService } = await import('/src/preview/codeService.ts')
     const technical = document.createElement('div')
     technical.className = 'markdown'
@@ -362,7 +468,10 @@ try {
     document.body.append(technical)
     let copiedCode = ''
     let copyWorks = false
-    await codeService.render(technical, async (text) => { copiedCode = text; return copyWorks })
+    await codeService.render(technical, async (text) => {
+      copiedCode = text
+      return copyWorks
+    })
     const boxes = [...technical.querySelectorAll('.md-code')]
     const copy = boxes[0].querySelector('.md-code-copy')
     copy.click()
@@ -400,16 +509,30 @@ try {
       const found = [across, finder.search('one\nreturn'), finder.search('70')]
       finder.clear()
       window.Highlight = saved
-      return { found, native: finder.usesHighlight(), intact: technical.textContent === before }
+      return {
+        found,
+        native: finder.usesHighlight(),
+        intact: technical.textContent === before,
+      }
     }
     const code = {
-      heads: boxes.map((box) => [...(box.querySelector('.md-code-head')?.children ?? [])].map((part) => part.textContent).join(' ')),
+      heads: boxes.map((box) =>
+        [...(box.querySelector('.md-code-head')?.children ?? [])]
+          .map((part) => part.textContent)
+          .join(' '),
+      ),
       text: boxes[0].querySelector('code').textContent,
       keywords: boxes.map((box) => box.querySelectorAll('.tok-keyword').length),
-      firstLine: boxes[0].querySelector('pre').style.getPropertyValue('--md-first-line'),
+      firstLine: boxes[0]
+        .querySelector('pre')
+        .style.getPropertyValue('--md-first-line'),
       rows: boxes[0].querySelectorAll('.md-code-row').length,
-      numbered: boxes.map((box) => box.querySelector('pre').classList.contains('md-code-numbered')),
-      mermaidUntouched: Boolean(technical.querySelector(':scope > pre > code.language-mermaid')),
+      numbered: boxes.map((box) =>
+        box.querySelector('pre').classList.contains('md-code-numbered'),
+      ),
+      mermaidUntouched: Boolean(
+        technical.querySelector(':scope > pre > code.language-mermaid'),
+      ),
       copiedCode,
       failedCopy,
       copied: copy.title,
@@ -418,7 +541,8 @@ try {
       fallback: findAcross(false),
     }
     const exported = document.createElement('div')
-    exported.innerHTML = '<pre><code class="language-go">func main() {}</code></pre>'
+    exported.innerHTML =
+      '<pre><code class="language-go">func main() {}</code></pre>'
     await codeService.render(exported)
     code.exportButtons = exported.querySelectorAll('button').length
     code.exportKeywords = exported.querySelectorAll('.tok-keyword').length
@@ -433,7 +557,7 @@ try {
     const streakInput = {}
     for (let i = 1; i <= 4; i++) {
       const d = new Date(2026, 4, 14 - i)
-      const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
       streakInput[key] = { created: 1, edited: 0 }
     }
     const streaks = activityStreaks(streakInput, today)
@@ -444,11 +568,18 @@ try {
     const source = document.createElement('div')
     document.body.append(source)
     source.addEventListener('dragstart', (event) => {
-      if (source.dataset.text) event.dataTransfer.setData('text/plain', source.dataset.text)
+      if (source.dataset.text)
+        event.dataTransfer.setData('text/plain', source.dataset.text)
     })
     const dragFrom = (text) => {
       source.dataset.text = text
-      source.dispatchEvent(new DragEvent('dragstart', { dataTransfer: new DataTransfer(), bubbles: true, cancelable: true }))
+      source.dispatchEvent(
+        new DragEvent('dragstart', {
+          dataTransfer: new DataTransfer(),
+          bubbles: true,
+          cancelable: true,
+        }),
+      )
     }
     const stopSharing = shareDragText((text) => sent.push(text))
     dragFrom('[Año: está — ñ 🚀](dotnote:x)')
@@ -458,16 +589,34 @@ try {
     source.remove()
     // Right click on a tag offers its name; a status has no such menu.
     const { createApp } = await import('/@id/vue')
-    const { default: SidebarFilterList } = await import('/src/components/sidebar/SidebarFilterList.vue')
+    const { default: SidebarFilterList } =
+      await import('/src/components/sidebar/SidebarFilterList.vue')
     let copied = null
-    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (text) => { copied = text; return Promise.resolve() } } })
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: (text) => {
+          copied = text
+          return Promise.resolve()
+        },
+      },
+    })
     const menus = {}
     for (const kind of ['tag', 'status']) {
       const host = document.createElement('div')
       document.body.append(host)
-      const list = createApp(SidebarFilterList, { id: kind, kind, entries: [{ value: kind === 'tag' ? 'diseño 🚀' : 'Active', count: 1 }], activeValue: '' })
+      const list = createApp(SidebarFilterList, {
+        id: kind,
+        kind,
+        entries: [{ value: kind === 'tag' ? 'diseño 🚀' : 'Active', count: 1 }],
+        activeValue: '',
+      })
       list.mount(host)
-      host.querySelector('button').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))
+      host
+        .querySelector('button')
+        .dispatchEvent(
+          new MouseEvent('contextmenu', { bubbles: true, cancelable: true }),
+        )
       const item = document.querySelector('.cm-gutter-menu button')
       menus[kind] = item?.textContent ?? null
       item?.click()
@@ -477,14 +626,32 @@ try {
     // A paused link is announced once per interruption, never when the window
     // opens onto one that was already paused.
     // The very pinia module the store imports, or it would not see this one.
-    const storeSource = await (await fetch('/src/stores/folderSyncStore.ts')).text()
-    const { createPinia, setActivePinia } = await import(storeSource.match(/from "([^"]*pinia[^"]*)"/)[1])
+    const storeSource = await (
+      await fetch('/src/stores/folderSyncStore.ts')
+    ).text()
+    const { createPinia, setActivePinia } = await import(
+      storeSource.match(/from "([^"]*pinia[^"]*)"/)[1]
+    )
     setActivePinia(createPinia())
-    const { useFolderSyncStore } = await import('/src/stores/folderSyncStore.ts')
+    const { useFolderSyncStore } =
+      await import('/src/stores/folderSyncStore.ts')
     const sync = useFolderSyncStore({ suggest: async () => [] })()
-    const link = (notebookId, state) => ({ notebookId, state, folder: '/p/' + notebookId, conflicts: 0, lastError: '', only: [] })
+    const link = (notebookId, state) => ({
+      notebookId,
+      state,
+      folder: '/p/' + notebookId,
+      conflicts: 0,
+      lastError: '',
+      only: [],
+    })
     const notices = []
-    for (const states of [['paused', 'active'], ['paused', 'paused'], ['paused', 'paused'], ['paused', 'active'], ['paused', 'paused']]) {
+    for (const states of [
+      ['paused', 'active'],
+      ['paused', 'paused'],
+      ['paused', 'paused'],
+      ['paused', 'active'],
+      ['paused', 'paused'],
+    ]) {
       sync.apply([link('old', states[0]), link('new', states[1])])
       notices.push(sync.notices.map((n) => n.notebookId).join(','))
     }
@@ -492,8 +659,13 @@ try {
     sync.apply([link('old', 'paused'), link('new', 'paused')])
     notices.push(sync.notices.map((n) => n.notebookId).join(','))
     const pausedMarks = [...sync.paused].join(',')
-    const headingLink = noteLinkText({ id: '00000000-0000-4000-8000-000000000001', title: 'Plan' }, { id: 'deploy', text: 'Deploy' })
-    const parsedHeading = parseNoteLink(headingLink.slice(headingLink.indexOf('](') + 2, -1))
+    const headingLink = noteLinkText(
+      { id: '00000000-0000-4000-8000-000000000001', title: 'Plan' },
+      { id: 'deploy', text: 'Deploy' },
+    )
+    const parsedHeading = parseNoteLink(
+      headingLink.slice(headingLink.indexOf('](') + 2, -1),
+    )
     return {
       code,
       notices,
@@ -511,7 +683,12 @@ try {
       codeText,
       swatches,
       includeHasSwatch,
-      colors: [parseColor('#65cfb2'), parseColor('rgb(1, 2, 3)'), parseColor('hsl(120, 50%, 50%)'), parseColor('#include')],
+      colors: [
+        parseColor('#65cfb2'),
+        parseColor('rgb(1, 2, 3)'),
+        parseColor('hsl(120, 50%, 50%)'),
+        parseColor('#include'),
+      ],
       count,
       first,
       second,
@@ -520,9 +697,17 @@ try {
     }
   })
   const { code } = result
-  assert.deepEqual(code.heads, ['src/<b>.ts sums TypeScript', 'Go', 'nothing', ''])
+  assert.deepEqual(code.heads, [
+    'src/<b>.ts sums TypeScript',
+    'Go',
+    'nothing',
+    '',
+  ])
   assert.equal(code.text, 'const total = 1 // one\n\nreturn "a < b"')
-  assert.ok(code.keywords[0] >= 2 && code.keywords[1] === 1, `keywords ${code.keywords}`)
+  assert.ok(
+    code.keywords[0] >= 2 && code.keywords[1] === 1,
+    `keywords ${code.keywords}`,
+  )
   assert.deepEqual(code.keywords.slice(2), [0, 0])
   assert.deepEqual([code.firstLine, code.rows], ['69', 3])
   assert.deepEqual(code.numbered, [true, true, true, false])
@@ -530,9 +715,21 @@ try {
   assert.equal(code.copiedCode, code.text)
   assert.deepEqual([code.failedCopy, code.copied], ['Copy code', 'Copied'])
   for (const unicode of code.unicode)
-    assert.deepEqual(unicode, { found: [2, 1, 1, 1, 0, 1], marked: 'İ', intact: true })
-  assert.deepEqual(code.native, { found: [1, 0, 0], native: true, intact: true })
-  assert.deepEqual(code.fallback, { found: [1, 0, 0], native: false, intact: true })
+    assert.deepEqual(unicode, {
+      found: [2, 1, 1, 1, 0, 1],
+      marked: 'İ',
+      intact: true,
+    })
+  assert.deepEqual(code.native, {
+    found: [1, 0, 0],
+    native: true,
+    intact: true,
+  })
+  assert.deepEqual(code.fallback, {
+    found: [1, 0, 0],
+    native: false,
+    intact: true,
+  })
   assert.deepEqual([code.exportButtons, code.exportKeywords], [0, 1])
   assert.ok(result.katexCount >= 2, `katex rendered ${result.katexCount}`)
   assert.equal(result.mathError, true)
@@ -540,7 +737,11 @@ try {
   assert.equal(result.swatches, 3)
   assert.equal(result.includeHasSwatch, false)
   assert.equal(result.colors[3], null)
-  assert.deepEqual(result.colors.slice(0, 3), ['#65cfb2', 'rgb(1, 2, 3)', 'hsl(120, 50%, 50%)'])
+  assert.deepEqual(result.colors.slice(0, 3), [
+    '#65cfb2',
+    'rgb(1, 2, 3)',
+    'hsl(120, 50%, 50%)',
+  ])
   assert.equal(result.count, 2)
   assert.equal(result.first, 0)
   assert.equal(result.second, 1)
@@ -550,7 +751,10 @@ try {
   assert.equal(result.streaks.longest, 4)
   assert.equal(result.emptyStreaks.current, 0)
   assert.equal(result.emptyStreaks.longest, 0)
-  assert.equal(result.headingLink, '[Plan › Deploy](dotnote:00000000-0000-4000-8000-000000000001#deploy)')
+  assert.equal(
+    result.headingLink,
+    '[Plan › Deploy](dotnote:00000000-0000-4000-8000-000000000001#deploy)',
+  )
   assert.equal(result.headingAnchor, 'deploy')
   assert.deepEqual(result.notices, ['', 'new', 'new', '', 'new', ''])
   assert.equal(result.pausedMarks, 'old,new')
@@ -593,22 +797,77 @@ try {
     host.style.width = '600px'
     return { wide, narrow, again: boxes() }
   })
-  const wide = [[400, 300], [500, 375], [500, 100], [160, 120], [300, 225], [400, 300]]
+  const wide = [
+    [400, 300],
+    [500, 375],
+    [500, 100],
+    [160, 120],
+    [300, 225],
+    [400, 300],
+  ]
   assert.deepEqual(sized.wide, wide)
-  assert.deepEqual(sized.narrow, [[300, 225], [300, 225], [300, 60], [160, 120], [150, 113], [300, 225]])
+  assert.deepEqual(sized.narrow, [
+    [300, 225],
+    [300, 225],
+    [300, 60],
+    [160, 120],
+    [150, 113],
+    [300, 225],
+  ])
   assert.deepEqual(sized.again, wide)
   const app = await browser.newPage({ viewport: { width: 1000, height: 420 } })
   await app.addInitScript(() => {
-    const note = { id: 'n', notebookId: 'b', title: 'Notes', body: 'x', tags: [], status: 'Active', updatedAt: 1, createdAt: 1 }
+    const note = {
+      id: 'n',
+      notebookId: 'b',
+      title: 'Notes',
+      body: 'x',
+      tags: [],
+      status: 'Active',
+      updatedAt: 1,
+      createdAt: 1,
+    }
     const html = `<p>Claim<sup id="dn-fnref:1"><a href="#dn-fn:1" class="footnote-ref" role="doc-noteref">1</a></sup></p>${'<p>text</p>'.repeat(40)}<div class="footnotes" role="doc-endnotes"><hr><ol><li id="dn-fn:1"><p>Reason <a href="#dn-fnref:1" class="footnote-backref" role="doc-backlink">back</a></p></li></ol></div>`
-    const answers = { LoadLibrary: { notebooks: [{ id: 'b', name: 'B' }], notes: [note] }, SearchNotes: [note], ListTemplates: [], ListNotebookTemplates: [], IndexStatus: '', Status: [], GetUIState: { view: 'preview', noteId: 'n' }, RenderNote: html }
-    window.go = new Proxy({}, { get: () => new Proxy({}, { get: () => new Proxy({}, { get: (_, method) => async () => ({ data: answers[method] ?? {} }) }) }) })
+    const answers = {
+      LoadLibrary: { notebooks: [{ id: 'b', name: 'B' }], notes: [note] },
+      SearchNotes: [note],
+      ListTemplates: [],
+      ListNotebookTemplates: [],
+      IndexStatus: '',
+      Status: [],
+      GetUIState: { view: 'preview', noteId: 'n' },
+      RenderNote: html,
+    }
+    window.go = new Proxy(
+      {},
+      {
+        get: () =>
+          new Proxy(
+            {},
+            {
+              get: () =>
+                new Proxy(
+                  {},
+                  {
+                    get: (_, method) => async () => ({
+                      data: answers[method] ?? {},
+                    }),
+                  },
+                ),
+            },
+          ),
+      },
+    )
     window.runtime = new Proxy({}, { get: () => () => () => {} })
   })
   await app.goto(server.resolvedUrls.local[0])
-  const scroll = () => app.locator('#preview').evaluate((node) => node.scrollTop)
+  const scroll = () =>
+    app.locator('#preview').evaluate((node) => node.scrollTop)
   await app.locator('.footnote-ref').click()
-  assert.ok(await scroll() > 200, 'a footnote reference scrolls to its definition')
+  assert.ok(
+    (await scroll()) > 200,
+    'a footnote reference scrolls to its definition',
+  )
   await app.locator('.footnote-backref').click()
   assert.equal(await scroll(), 0, 'the back link returns to the reference')
   assert.equal(await app.getByText('Heading not found').count(), 0)
@@ -618,6 +877,11 @@ try {
     server.resolvedUrls.local[0],
   )
   console.log('Preview link, tag and contrast checks passed')
+  await checkTaskBullets(
+    await browser.newContext(),
+    server.resolvedUrls.local[0],
+  )
+  console.log('Preview task bullets stay off their own items')
 } finally {
   await browser?.close()
   await server.close()

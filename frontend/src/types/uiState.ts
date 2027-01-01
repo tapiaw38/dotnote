@@ -11,6 +11,8 @@ export type UiStateDocument = {
   lineNumbers?: boolean
   statusesOpen?: boolean
   tagsOpen?: boolean
+  tagsByCount?: boolean
+  notebooksByCount?: boolean
   collapsed?: string[]
   notebookId?: string | null
   noteId?: string | null

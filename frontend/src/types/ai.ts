@@ -15,6 +15,8 @@ export type AiState = {
   suggestions: boolean
   linkedContext: boolean
   providers: AiProvider[]
+  usageRemaining: string
+  usageReset: string
 }
 
 export type AiSaveInput = {

@@ -6,6 +6,8 @@ export function useEditorBridge(created: MarkdownEditor) {
     undo: () => created.undo(),
     redo: () => created.redo(),
     command: (name) => created.command(name),
+    format: (kind) => created.format(kind),
+    block: (kind) => created.block(kind),
     focus: () => created.focus(),
     goToLine: (line) => created.goToLine(line),
     selectLines: (from, to) => created.selectLines(from, to),

@@ -22,6 +22,8 @@ const toState = (value: RawState | null | undefined): AiState => {
     pending: raw.pending ?? '',
     suggestions: raw.suggestions === true,
     linkedContext: raw.linkedContext === true,
+    usageRemaining: raw.usageRemaining ?? '',
+    usageReset: raw.usageReset ?? '',
     providers: (raw.providers ?? []).map((provider) => ({
       id: provider.id,
       name: provider.name,

@@ -1,0 +1,197 @@
+.m-note {
+  padding-top: var(--inset-top);
+}
+.m-note-head {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 0 0 52px;
+  padding: 0 6px;
+  border-bottom: 1px solid var(--line);
+}
+.m-note-head .m-back {
+  margin-right: auto;
+}
+.m-save-failed {
+  margin-right: 8px;
+  color: var(--error-ink);
+  font-size: 13px;
+}
+.m-empty {
+  margin: auto;
+  padding: 24px;
+  color: var(--muted);
+  font-size: 16px;
+  text-align: center;
+}
+.m-note .editor {
+  --note-inset: 18px;
+}
+.m-note .editor-meta {
+  gap: 8px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+.m-note .title-input {
+  min-height: 44px;
+  font-size: 23px;
+  font-weight: 600;
+}
+.m-note .properties {
+  gap: 4px 12px;
+}
+.m-note .properties,
+.m-note .properties label {
+  font-size: 14px;
+}
+.m-note .properties > * {
+  min-height: 44px;
+}
+.m-note .properties .ui-icon {
+  width: 15px;
+  height: 15px;
+}
+.m-note .dn-select {
+  min-height: 44px;
+}
+.m-note .tags-row label,
+.m-note .tags-row #noteTags {
+  font-size: 16px;
+}
+.m-note .tags-row #noteTags {
+  min-height: 44px;
+}
+.m-note .tags-row .chip {
+  padding: 0 9px;
+  font-size: 13px;
+  line-height: 24px;
+}
+.m-note .tag-remove {
+  min-width: 28px;
+  min-height: 24px;
+  font-size: 16px;
+}
+.m-note .editor-host .cm-scroller {
+  font-size: max(16px, var(--editor-font-size, 16px));
+  overscroll-behavior: contain;
+}
+.m-note .editor-host .cm-content {
+  padding-bottom: 40vh;
+}
+.m-note .dn-selection-toolbar {
+  display: none !important;
+}
+.m-note .markdown {
+  padding-inline: 18px;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.m-note .preview-side {
+  border: 0;
+}
+.m-note .collection-detail {
+  min-height: 0;
+  overflow-y: auto;
+  padding-inline: 18px;
+  padding-bottom: var(--inset-bottom);
+}
+.m-note .collection-actions button {
+  min-height: 44px;
+  padding-inline: 18px;
+  font-size: 15px;
+}
+.m-bar {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  min-height: 50px;
+  padding: 0 6px var(--inset-bottom);
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+.m-reading {
+  justify-content: space-around;
+}
+.m-format {
+  padding-left: 0;
+}
+.m-hide-keyboard {
+  border-right: 1px solid var(--line);
+  border-radius: 0;
+}
+.m-format-scroll {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.m-format-scroll::-webkit-scrollbar {
+  display: none;
+}
+.m-note .cm-panels {
+  background: var(--surface);
+  color: var(--ink);
+}
+.m-note .cm-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto 44px;
+  gap: 6px;
+  padding: 8px 4px 8px 10px;
+}
+.m-note .cm-search :is(br, label, [name='select']) {
+  display: none;
+}
+.m-note .cm-search .cm-textfield {
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  font-size: 16px;
+}
+.m-note .cm-search .cm-button {
+  min-height: 44px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: none;
+  font-size: 14px;
+  text-transform: capitalize;
+}
+.m-note
+  .cm-search
+  :is([name='search'], [name='prev'], [name='next'], [name='close']) {
+  grid-row: 1;
+}
+.m-note .cm-search :is([name='replace'], [name='replaceAll']) {
+  grid-row: 2;
+}
+.m-note .cm-search [name='prev'] {
+  grid-column: 2;
+}
+.m-note .cm-search [name='next'] {
+  grid-column: 3;
+}
+.m-note .cm-search button[name='replaceAll'] {
+  grid-column: 3 / 5;
+  margin-right: 6px;
+}
+.m-note .cm-search [name='close'] {
+  position: static;
+  grid-column: 4;
+  width: 44px;
+  height: 44px;
+  font-size: 22px;
+  color: var(--muted);
+}
+.m-note .preview-find-bar button,
+.m-note .preview-find-bar input {
+  min-height: 44px;
+  min-width: 44px;
+  font-size: 16px;
+}

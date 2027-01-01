@@ -32,7 +32,8 @@ func (c *client) Complete(ctx context.Context, request Request) (string, error) 
 		return "", err
 	}
 	defer response.Body.Close()
-	payload, err := readPayload(response)
+	c.rememberUsage(response)
+	payload, err := readPayload(request, response)
 	if err != nil {
 		return "", err
 	}
@@ -73,13 +74,13 @@ func statusError(status int) error {
 	return &StatusError{Status: status}
 }
 
-func readPayload(response *http.Response) (map[string]any, error) {
-	if response.StatusCode < 200 || response.StatusCode >= 300 {
-		return nil, statusError(response.StatusCode)
-	}
+func readPayload(request Request, response *http.Response) (map[string]any, error) {
 	data, err := io.ReadAll(io.LimitReader(response.Body, maxResponseBytes+1))
 	if err != nil || len(data) > maxResponseBytes {
 		return nil, ErrOversized
+	}
+	if response.StatusCode < 200 || response.StatusCode >= 300 {
+		return nil, responseError(request, response.StatusCode, data)
 	}
 	var payload map[string]any
 	if json.Unmarshal(data, &payload) != nil {
@@ -102,7 +103,7 @@ func extractText(request Request, payload map[string]any) string {
 	switch {
 	case request.Provider.ID == anthropicID:
 		return joinText(list(payload["content"]), "text")
-	case request.Provider.Custom:
+	case request.Provider.Custom || request.Provider.ID == "dotnote" || request.Provider.Auth == "account":
 		choices := list(payload["choices"])
 		if len(choices) == 0 {
 			return ""

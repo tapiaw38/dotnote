@@ -10,6 +10,14 @@ import {
 const sizeLimit = 10 * 1024 * 1024
 const batchLimit = 24 * 1024 * 1024
 
+async function readFile(file: File) {
+  try {
+    return Array.from(new Uint8Array(await file.arrayBuffer()))
+  } catch {
+    throw new UserError(`"${file.name}" could not be read. Choose it again.`)
+  }
+}
+
 export const attachmentService = {
   pick: async () => (await PickAttachment()).data,
   save: async (uri: string, name: string) =>
@@ -29,7 +37,7 @@ export const attachmentService = {
     }
     const links: string[] = []
     for (const file of files) {
-      const bytes = Array.from(new Uint8Array(await file.arrayBuffer()))
+      const bytes = await readFile(file)
       links.push((await AddAttachment({ name: file.name, data: bytes })).data)
     }
     return links

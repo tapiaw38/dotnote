@@ -1,0 +1,28 @@
+.mobile-app .m-context {
+  display: grid;
+  padding: 4px 0 8px;
+}
+.mobile-app .m-context button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 52px;
+  padding: 0 18px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 16px;
+  text-align: left;
+}
+.mobile-app .m-context button:active {
+  background: var(--hover);
+}
+.mobile-app .m-context .ui-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--muted);
+}
+.mobile-app .m-context .danger,
+.mobile-app .m-context .danger .ui-icon {
+  color: var(--error-ink);
+}

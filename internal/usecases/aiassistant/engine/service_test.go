@@ -133,7 +133,7 @@ func TestSaveUsesKeyringAndCustomAuth(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if state.Active == "" || !state.Providers[2].Custom || strings.Contains(mustJSON(state), "custom-secret") {
+	if state.Active == "" || !state.Providers[3].Custom || strings.Contains(mustJSON(state), "custom-secret") {
 		t.Fatalf("unsafe state %+v", state)
 	}
 	if err = svc.Test(context.Background(), state.Active); err != nil {
@@ -222,7 +222,7 @@ func TestImportedProviderAwaitsKeyThenBecomesActive(t *testing.T) {
 	repo := &memoryRepo{cfg: Config{Pending: "custom-x", PendingSuggestions: true, Providers: []Provider{{ID: "custom-x", Name: "Azure OpenAI", URL: "https://example.invalid/v1/chat/completions", Auth: "api-key", Custom: true, Model: "m-model", FastModel: "m-fast"}}}}
 	s := New(repo, &memorySecrets{}, aiprovider.NewClient(nil))
 	st := s.Get()
-	if st.Active != "" || st.Pending != "custom-x" || len(st.Providers) != 3 {
+	if st.Active != "" || st.Pending != "custom-x" || len(st.Providers) != 4 {
 		t.Fatalf("state=%+v", st)
 	}
 	if _, err := s.Save(SaveInput{Provider: "custom-x", Model: "m-model"}); err == nil {

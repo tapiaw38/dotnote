@@ -1,3 +1,5 @@
+//go:build !android && !ios
+
 package wailsadapter
 
 import (
@@ -8,6 +10,7 @@ import (
 	"time"
 
 	"dotnote/internal/adapters/capturesocket"
+	"dotnote/internal/usecases/cloudsync"
 )
 
 type App struct {
@@ -26,6 +29,8 @@ type App struct {
 	publishAPI      *PublishAPI
 	httpAPI         *HTTPAPI
 	localAPIServer  interface{ Stop() error }
+	cloudSync       *cloudsync.Service
+	syncEvents      *syncEvents
 	captureHost     *capturesocket.Host
 	noteLinks       noteLinkQueue
 	captureMu       sync.Mutex

@@ -7,6 +7,7 @@ import type { useFolderSync } from '../useFolderSync'
 import type { useLibrary } from '../useLibrary'
 import type { useNoteSave } from '../useNoteSave'
 import type { useNoteList } from '../useNoteList'
+import { usePlatform } from '../usePlatform'
 
 type Library = UnwrapNestedRefs<
   ReturnType<typeof useLibrary> &
@@ -26,6 +27,7 @@ type Deps = {
 
 export function useEditorWatchers(deps: Deps) {
   const { library, settings, ai, sync, ui, editor, revealAgentChanges } = deps
+  const { isMobile } = usePlatform()
 
   watch(
     () => library.noteId,
@@ -55,7 +57,9 @@ export function useEditorWatchers(deps: Deps) {
   )
   watch(
     () => ui.editorFocus,
-    () => editor.value?.focus(),
+    () => {
+      if (!isMobile) editor.value?.focus()
+    },
   )
   watch(
     () => ui.editorReload,

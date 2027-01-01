@@ -3,6 +3,7 @@ package integrations
 import (
 	"dotnote/internal/adapters/integrations/agentsocket"
 	"dotnote/internal/adapters/integrations/captureclient"
+	"dotnote/internal/adapters/integrations/cloudaccount"
 	"dotnote/internal/adapters/integrations/codeeditor"
 	"dotnote/internal/adapters/integrations/github"
 	"dotnote/internal/adapters/integrations/globalhotkeys"
@@ -10,11 +11,14 @@ import (
 	"dotnote/internal/adapters/integrations/keyring"
 	"dotnote/internal/adapters/integrations/localapi"
 	"dotnote/internal/adapters/integrations/pdf"
+	"dotnote/internal/adapters/integrations/synccloud"
 	"dotnote/internal/adapters/integrations/webpage"
 	"dotnote/internal/adapters/markdown"
 )
 
 type Integrations struct {
+	CloudAccount    cloudaccount.Session
+	CloudStore      synccloud.Client
 	IndexStatus     indexstatus.Monitor
 	LocalAPI        localapi.Server
 	LocalAPISecrets keyring.Secrets

@@ -71,6 +71,20 @@ func (mr *MockRepositoryMockRecorder) AddWithCommit(name, data, commit any) *gom
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AddWithCommit", reflect.TypeOf((*MockRepository)(nil).AddWithCommit), name, data, commit)
 }
 
+// Has mocks base method.
+func (m *MockRepository) Has(id string) bool {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Has", id)
+	ret0, _ := ret[0].(bool)
+	return ret0
+}
+
+// Has indicates an expected call of Has.
+func (mr *MockRepositoryMockRecorder) Has(id any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Has", reflect.TypeOf((*MockRepository)(nil).Has), id)
+}
+
 // MatchesImageExtension mocks base method.
 func (m *MockRepository) MatchesImageExtension(name string, data []byte) bool {
 	m.ctrl.T.Helper()

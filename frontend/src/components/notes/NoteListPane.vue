@@ -11,6 +11,7 @@ import { useUiStore } from '../../stores/uiStore'
 import AgentActivityPanel from '../sidebar/AgentActivityPanel.vue'
 import DnMenu from '../common/DnMenu.vue'
 import PaneSplitter from '../common/PaneSplitter.vue'
+import CloudSyncIndicator from '../common/CloudSyncIndicator.vue'
 import ListFilterMenu from './ListFilterMenu.vue'
 import NoteListHeader from './NoteListHeader.vue'
 import NoteListItems from './NoteListItems.vue'
@@ -117,6 +118,7 @@ function pickSort(value: string) {
     </div>
     <div class="list-foot">
       <span id="visibleCount">{{ countLabel }}</span>
+      <CloudSyncIndicator />
       <button
         v-if="store.bulkUndo"
         id="undoBulk"

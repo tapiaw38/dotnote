@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { MarkdownPreviewExpose } from './MarkdownPreview.types'
 import { usePreview } from '../../composables/usePreview'
 import { useEditorSettings } from '../../composables/useEditorSettings'
 import { useLibrary } from '../../composables/useLibrary'
@@ -36,6 +37,7 @@ const {
   stepFind,
   onFindKey,
 } = usePreviewFind(article, () => settings.previewHtml, preview.createFind)
+defineExpose<MarkdownPreviewExpose>({ openFind })
 const { onPreviewKeydown, resetPreviewKeys, follow } = usePreviewNavigation({
   article,
   vimMode: () => settings.settings.vimMode,

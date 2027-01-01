@@ -2,6 +2,7 @@ package library_test
 
 import (
 	"context"
+	"strconv"
 	"testing"
 	"time"
 
@@ -166,9 +167,9 @@ func TestReadersNeverSeeHalfOfAnUpdate(t *testing.T) {
 	app, _ := openSharedProfile(t)
 	done := make(chan error, 1)
 	go func() {
-		for range 60 {
+		for turn := range 60 {
 			err := app.UpdateLibrary(ctx, func(lib *domain.Library) (bool, error) {
-				id := time.Now().Format(time.RFC3339Nano)
+				id := strconv.Itoa(turn)
 				lib.Notebooks = append(lib.Notebooks, domain.Notebook{ID: id, Name: id})
 				lib.Notes = append(lib.Notes, domain.Note{ID: id, NotebookID: &id, Title: id, Tags: []string{}, Status: domain.NoteStatusActive, UpdatedAt: 3})
 				return true, nil

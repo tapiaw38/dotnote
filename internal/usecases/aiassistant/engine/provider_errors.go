@@ -21,6 +21,11 @@ var providerErrors = []struct {
 	{aiprovider.ErrInvalidResponse, mappings.AIResponseInvalidError},
 	{aiprovider.ErrNoText, mappings.AINoTextError},
 	{aiprovider.ErrTextTooLarge, mappings.AITextTooLargeError},
+	{aiprovider.ErrUsageLimit, mappings.AIUsageLimitError},
+	{aiprovider.ErrFreeUsageLimit, mappings.AIFreeUsageLimitError},
+	{aiprovider.ErrAccountNeeded, mappings.AIAccountNeededError},
+	{aiprovider.ErrEntitlement, mappings.AIEntitlementError},
+	{aiprovider.ErrFreeMonthEnded, mappings.AIFreeMonthEndedError},
 }
 
 func providerError(err error) error {

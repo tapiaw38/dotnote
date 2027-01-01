@@ -1,6 +1,10 @@
 <script setup lang="ts">
+import { computed, onMounted, reactive } from 'vue'
+import { useAccount } from '../../composables/useAccount'
+import { usePlatform } from '../../composables/usePlatform'
 import { useAiProviderForm } from '../../composables/useAiProviderForm'
 import DnDropdown from '../common/DnDropdown.vue'
+import AiAccountNotice from './AiAccountNotice.vue'
 import PrefAiSuggestions from './PrefAiSuggestions.vue'
 
 const {
@@ -16,13 +20,22 @@ const {
   select,
   save,
 } = useAiProviderForm()
+const account = reactive(useAccount())
+const { isMobile } = usePlatform()
+const needsAccount = computed(
+  () => current.value?.id === 'dotnote' && !account.session.signedIn,
+)
+onMounted(() => account.load())
 </script>
 
 <template>
   <h3>AI provider</h3>
   <p class="dialog-hint">
-    Connect an API key for editing with Ctrl+Enter. This is separate from the
-    MCP bridge below.
+    <template v-if="isMobile">Connect an API key for AI editing.</template>
+    <template v-else
+      >Connect an API key for editing with Ctrl+Enter. This is separate from the
+      MCP bridge below.</template
+    >
   </p>
   <div class="ai-provider-fields">
     <label>Provider</label>
@@ -69,7 +82,7 @@ const {
         @change="form.auth = $event"
       />
     </div>
-    <label>
+    <label v-if="current?.id !== 'dotnote'">
       Model ID
       <input
         id="aiModel"
@@ -79,7 +92,7 @@ const {
         :disabled="!hasProvider || ai.busy"
       />
     </label>
-    <label>
+    <label v-if="current?.id !== 'dotnote'">
       Suggestion model ID
       <input
         id="aiFastModel"
@@ -89,7 +102,8 @@ const {
         :disabled="!hasProvider || ai.busy"
       />
     </label>
-    <label>
+    <AiAccountNotice v-if="needsAccount" />
+    <label v-if="current?.auth !== 'account' && current?.id !== 'dotnote'">
       API key
       <input
         id="aiKey"
@@ -135,7 +149,7 @@ const {
       id="saveAiProvider"
       type="button"
       class="primary"
-      :disabled="ai.busy || !hasProvider"
+      :disabled="ai.busy || !hasProvider || needsAccount"
       @click="save"
     >
       Save &amp; use

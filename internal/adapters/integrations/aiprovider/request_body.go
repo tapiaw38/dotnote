@@ -31,7 +31,7 @@ func build(request Request) wireRequest {
 	switch {
 	case request.Provider.ID == anthropicID:
 		return anthropicRequest(request)
-	case request.Provider.Custom:
+	case request.Provider.Custom || request.Provider.ID == "dotnote" || request.Provider.Auth == "account":
 		return chatRequest(request)
 	}
 	return responsesRequest(request)

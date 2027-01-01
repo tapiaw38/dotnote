@@ -28,8 +28,9 @@ type BackupFiles interface {
 	ReadBackup(path string, limit int64) ([]byte, error)
 	WriteBackup(path string, data []byte, replace bool) error
 	WriteRecovery(profile, name string, data []byte) (string, error)
-	Bundle(raw []byte, blobs []backupfiles.Blob) ([]byte, error)
+	Bundle(raw []byte, blobs []backupfiles.Blob, missing []string) ([]byte, error)
 	Unbundle(raw []byte) ([]backupfiles.Blob, error)
+	MissingAttachments(raw []byte) ([]string, error)
 }
 type AttachmentFiles interface {
 	Read(string) ([]byte, error)

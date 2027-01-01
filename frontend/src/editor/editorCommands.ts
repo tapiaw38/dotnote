@@ -6,6 +6,7 @@ import type {
   FormatKind,
   MarkdownEditor,
 } from './editor.types'
+import { applyBlock } from './blockFormat'
 import { format } from './format'
 import { createCommandRunner } from './nativeCommands'
 
@@ -22,6 +23,7 @@ export function createEditorCommands(
   | 'typeText'
   | 'insertBlock'
   | 'format'
+  | 'block'
   | 'undo'
   | 'redo'
   | 'command'
@@ -89,6 +91,11 @@ export function createEditorCommands(
     },
     format(kind: FormatKind) {
       if (session.activeId !== null && format(view, kind)) view.focus()
+    },
+    block(kind) {
+      if (session.activeId === null) return
+      applyBlock(view, kind)
+      view.focus()
     },
     undo() {
       undo(view)

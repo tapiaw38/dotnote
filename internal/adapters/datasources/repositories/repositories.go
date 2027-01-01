@@ -2,6 +2,7 @@ package repositories
 
 import (
 	"dotnote/internal/adapters/datasources/attachments"
+	"dotnote/internal/adapters/datasources/cloudsettings"
 	"dotnote/internal/adapters/datasources/documentfiles"
 	"dotnote/internal/adapters/datasources/localapisettings"
 	"dotnote/internal/adapters/datasources/markdownio"
@@ -21,4 +22,5 @@ type Repositories struct {
 	LocalAPI    localapisettings.Repository
 	Templates   templates.Repository
 	Terminal    terminalsettings.Repository
+	Cloud       *cloudsettings.Store
 }

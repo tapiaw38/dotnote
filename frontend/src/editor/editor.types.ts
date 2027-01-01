@@ -5,6 +5,17 @@ import type { WrapMode } from './wrapping'
 
 export type FormatKind = 'bold' | 'italic' | 'code' | 'strikethrough'
 
+export type BlockKind =
+  | 'heading'
+  | 'quote'
+  | 'bullet'
+  | 'ordered'
+  | 'task'
+  | 'indent'
+  | 'outdent'
+  | 'link'
+  | 'fence'
+
 export type EditorPreferences = {
   wrap: boolean
   wrapMode?: WrapMode
@@ -57,6 +68,7 @@ export type EditorCommand =
   | 'paste'
   | 'delete'
   | 'selectAll'
+  | 'find'
   | 'selectNextOccurrence'
   | 'selectAllOccurrences'
 
@@ -118,6 +130,7 @@ export type MarkdownEditor = {
   insertBlock: (text: string) => void
   typeText: (text: string) => void
   format: (kind: FormatKind) => void
+  block: (kind: BlockKind) => void
   undo: () => void
   redo: () => void
   command: (name: EditorCommand) => void

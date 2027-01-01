@@ -12,6 +12,10 @@ type WebPageAPI struct {
 	access   *profileAccess
 }
 
+func NewWebPageAPI(usecases webpage.Usecases) *WebPageAPI {
+	return newWebPageAPI(usecases, &profileAccess{})
+}
+
 func newWebPageAPI(usecases webpage.Usecases, access *profileAccess) *WebPageAPI {
 	return &WebPageAPI{usecases: usecases, access: access}
 }

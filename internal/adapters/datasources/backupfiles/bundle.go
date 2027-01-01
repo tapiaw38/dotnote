@@ -16,7 +16,7 @@ type Blob struct {
 	Data []byte
 }
 
-func (s *Store) Bundle(raw []byte, blobs []Blob) ([]byte, error) {
+func (s *Store) Bundle(raw []byte, blobs []Blob, missing []string) ([]byte, error) {
 	return withSnapshot(raw, func(db *sql.DB) error {
 		if _, err := db.Exec(`PRAGMA journal_mode=DELETE`); err != nil {
 			return err
@@ -32,6 +32,16 @@ func (s *Store) Bundle(raw []byte, blobs []Blob) ([]byte, error) {
 		for _, blob := range blobs {
 			if _, err := tx.Exec(`INSERT INTO backup_attachments(id,data) VALUES (?,?)`, blob.ID, blob.Data); err != nil {
 				return err
+			}
+		}
+		if len(missing) > 0 {
+			if _, err := tx.Exec(`CREATE TABLE backup_missing_attachments (id TEXT PRIMARY KEY)`); err != nil {
+				return err
+			}
+			for _, id := range missing {
+				if _, err := tx.Exec(`INSERT INTO backup_missing_attachments(id) VALUES (?)`, id); err != nil {
+					return err
+				}
 			}
 		}
 		return tx.Commit()
@@ -64,6 +74,34 @@ func (s *Store) Unbundle(raw []byte) ([]Blob, error) {
 		return rows.Err()
 	})
 	return blobs, err
+}
+
+func (s *Store) MissingAttachments(raw []byte) ([]string, error) {
+	var ids []string
+	_, err := withSnapshot(raw, func(db *sql.DB) error {
+		var table int
+		err := db.QueryRow(`SELECT 1 FROM sqlite_master WHERE type='table' AND name='backup_missing_attachments'`).Scan(&table)
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		rows, err := db.Query(`SELECT id FROM backup_missing_attachments`)
+		if err != nil {
+			return err
+		}
+		defer rows.Close()
+		for rows.Next() {
+			var id string
+			if err := rows.Scan(&id); err != nil {
+				return err
+			}
+			ids = append(ids, id)
+		}
+		return rows.Err()
+	})
+	return ids, err
 }
 
 func withSnapshot(raw []byte, use func(*sql.DB) error) ([]byte, error) {

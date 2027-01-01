@@ -15,11 +15,13 @@ type (
 	}
 
 	StateOutputData struct {
-		Active        string               `json:"active"`
-		Pending       string               `json:"pending,omitempty"`
-		Suggestions   bool                 `json:"suggestions"`
-		LinkedContext bool                 `json:"linkedContext"`
-		Providers     []ProviderOutputData `json:"providers"`
+		Active         string               `json:"active"`
+		Pending        string               `json:"pending,omitempty"`
+		Suggestions    bool                 `json:"suggestions"`
+		LinkedContext  bool                 `json:"linkedContext"`
+		Providers      []ProviderOutputData `json:"providers"`
+		UsageRemaining string               `json:"usageRemaining,omitempty"`
+		UsageReset     string               `json:"usageReset,omitempty"`
 	}
 )
 
@@ -28,5 +30,5 @@ func toStateOutputData(state engine.State) StateOutputData {
 	for _, provider := range state.Providers {
 		providers = append(providers, ProviderOutputData(provider))
 	}
-	return StateOutputData{Active: state.Active, Pending: state.Pending, Suggestions: state.Suggestions, LinkedContext: state.LinkedContext, Providers: providers}
+	return StateOutputData{Active: state.Active, Pending: state.Pending, Suggestions: state.Suggestions, LinkedContext: state.LinkedContext, Providers: providers, UsageRemaining: state.UsageRemaining, UsageReset: state.UsageReset}
 }

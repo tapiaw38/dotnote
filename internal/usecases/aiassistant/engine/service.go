@@ -13,11 +13,13 @@ import (
 type Provider = domain.AIProvider
 
 type State struct {
-	Active        string     `json:"active"`
-	Pending       string     `json:"pending,omitempty"`
-	Suggestions   bool       `json:"suggestions"`
-	LinkedContext bool       `json:"linkedContext"`
-	Providers     []Provider `json:"providers"`
+	Active         string     `json:"active"`
+	Pending        string     `json:"pending,omitempty"`
+	Suggestions    bool       `json:"suggestions"`
+	LinkedContext  bool       `json:"linkedContext"`
+	Providers      []Provider `json:"providers"`
+	UsageRemaining string     `json:"usageRemaining,omitempty"`
+	UsageReset     string     `json:"usageReset,omitempty"`
 }
 
 type Config = domain.AIConfig
@@ -33,11 +35,20 @@ type Secrets interface {
 	Delete(string) error
 }
 
+type AccountSession interface {
+	AccessToken(context.Context) (string, error)
+	ChatCompletionsURL() string
+	SignedIn() bool
+}
+
 type Service struct {
 	mu            sync.Mutex
 	repo          Repository
 	secrets       Secrets
 	client        aiprovider.Client
+	account       AccountSession
+	usageRemain   string
+	usageReset    string
 	config        Config
 	busy          bool
 	suggestCancel context.CancelFunc
@@ -79,6 +90,12 @@ func New(repo Repository, secrets Secrets, provider aiprovider.Client) *Service 
 	return s
 }
 
+func (s *Service) SetAccount(account AccountSession) {
+	s.mu.Lock()
+	s.account = account
+	s.mu.Unlock()
+}
+
 func (s *Service) provider(id string) *Provider {
 	for i := range s.config.Providers {
 		if s.config.Providers[i].ID == id {
@@ -91,7 +108,7 @@ func (s *Service) provider(id string) *Provider {
 func (s *Service) Get() State { s.mu.Lock(); defer s.mu.Unlock(); return s.state() }
 
 func (s *Service) state() State {
-	return State{Active: s.config.Active, Pending: s.config.Pending, Suggestions: s.config.Suggestions, LinkedContext: s.config.LinkedContext, Providers: append([]Provider(nil), s.config.Providers...)}
+	return State{Active: s.config.Active, Pending: s.config.Pending, Suggestions: s.config.Suggestions, LinkedContext: s.config.LinkedContext, Providers: append([]Provider(nil), s.config.Providers...), UsageRemaining: s.usageRemain, UsageReset: s.usageReset}
 }
 
 func (s *Service) SetSuggestions(enabled bool) (State, error) {
@@ -136,22 +153,6 @@ func (s *Service) Test(ctx context.Context, id string) error {
 	return err
 }
 
-func (s *Service) requestCredential(id string) (*Provider, string, error) {
-	s.mu.Lock()
-	p := s.provider(id)
-	if p == nil || !p.Configured {
-		s.mu.Unlock()
-		return nil, "", apperrors.NewApplicationError(mappings.AINotConfiguredError, nil)
-	}
-	copy := *p
-	s.mu.Unlock()
-	key, err := s.secrets.Get(id)
-	if err != nil || !validKey(key) {
-		return nil, "", apperrors.NewApplicationError(mappings.AIKeyUnreadableError, nil)
-	}
-	return &copy, key, nil
-}
-
 func (s *Service) request(ctx context.Context, p Provider, key, prompt string, test bool) (string, error) {
 	request := aiprovider.Request{Provider: p, Key: key, System: rewritePrompt, Prompt: prompt}
 	if test {
@@ -160,12 +161,4 @@ func (s *Service) request(ctx context.Context, p Provider, key, prompt string, t
 		request.System = "This is a connection test. Do not use any tools."
 	}
 	return s.complete(ctx, request)
-}
-
-func (s *Service) complete(ctx context.Context, request aiprovider.Request) (string, error) {
-	text, err := s.client.Complete(ctx, request)
-	if err != nil {
-		return "", providerError(err)
-	}
-	return text, nil
 }

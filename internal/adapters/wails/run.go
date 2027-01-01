@@ -1,13 +1,11 @@
+//go:build !android && !ios
+
 package wailsadapter
 
 import (
-	"context"
-	apperrors "dotnote/internal/platform/errors"
-	"dotnote/internal/platform/errors/mappings"
 	"io/fs"
 	"log"
 	"os"
-	"time"
 
 	assetsadapter "dotnote/internal/adapters/assets"
 	"dotnote/internal/adapters/capturesocket"
@@ -57,6 +55,8 @@ func Run(assets fs.FS, icon []byte, profile config.Profile, initial ...string) e
 	app.shortcutsAPI = newShortcutsAPI(application.Usecases.Shortcuts, access)
 	app.exportAPI = newExportAPI(application.Usecases.HTMLExport, access)
 	app.publishAPI = newPublishAPI(application.Usecases.Publish, access)
+	accountAPI := newAccountAPI(application.Usecases.Account, access)
+	cloudSyncAPI := app.wireCloudSync(application, profile.Dir, accountAPI, access)
 	application.LocalAPI.SetOnChange(func() {
 		if app.ctx != nil {
 			runtime.EventsEmit(app.ctx, "library:changed")
@@ -70,6 +70,7 @@ func Run(assets fs.FS, icon []byte, profile config.Profile, initial ...string) e
 		defer lock.Close()
 	}
 	defer func() { _ = application.Close() }()
+	defer app.cloudSync.Close()
 	if lock != nil && session.LockError == nil && session.RecoveryError == nil {
 		handler := commandhandler.Handler{Library: application.Usecases.Library, Terminal: application.Usecases.Terminal, OnChange: func() {
 			if app.ctx != nil {
@@ -105,7 +106,7 @@ func Run(assets fs.FS, icon []byte, profile config.Profile, initial ...string) e
 		EnableDefaultContextMenu: false,
 		DragAndDrop:              &options.DragAndDrop{EnableFileDrop: true},
 		Linux:                    &linux.Options{Icon: icon, WindowIsTranslucent: true},
-		Bind:                     []interface{}{app, newLibraryAPI(application.Usecases.Library, access), newSettingsAPI(application.Usecases.Profile, access), newUIStateAPI(application.Usecases.Profile, access), newMarkdownAPI(application.Usecases.Markdown, access), app.attachmentAPI, newLibraryIOAPI(application.Usecases.LibraryIO, access), app.backupAPI, newFolderSyncAPI(application.Usecases.FolderSync, access), newCodeLinksAPI(application.Usecases.CodeLinks.Folder, application.Usecases.CodeLinks.Editor, access), newAIAPI(application.Usecases.AI, access), app.dialogAPI, app.agentAPI, app.shortcutsAPI, app.exportAPI, app.publishAPI, app.httpAPI, newWebPageAPI(application.Usecases.WebPage, access), newTerminalAPI(application.Usecases.Terminal, access), NewCaptureAPI(capture.Usecases{})},
+		Bind:                     []interface{}{app, newLibraryAPI(application.Usecases.Library, access), newSettingsAPI(application.Usecases.Profile, access), newUIStateAPI(application.Usecases.Profile, access), newMarkdownAPI(application.Usecases.Markdown, access), app.attachmentAPI, newLibraryIOAPI(application.Usecases.LibraryIO, access), app.backupAPI, newFolderSyncAPI(application.Usecases.FolderSync, access), newCodeLinksAPI(application.Usecases.CodeLinks.Folder, application.Usecases.CodeLinks.Editor, access), newAIAPI(application.Usecases.AI, access), accountAPI, cloudSyncAPI, app.dialogAPI, app.agentAPI, app.shortcutsAPI, app.exportAPI, app.publishAPI, app.httpAPI, newWebPageAPI(application.Usecases.WebPage, access), newTerminalAPI(application.Usecases.Terminal, access), NewCaptureAPI(capture.Usecases{})},
 		OnStartup:                app.startup,
 		OnBeforeClose:            app.beforeClose,
 		OnShutdown:               app.shutdown,
@@ -114,81 +115,4 @@ func Run(assets fs.FS, icon []byte, profile config.Profile, initial ...string) e
 			OnSecondInstanceLaunch: app.focus,
 		},
 	})
-}
-
-func (a *App) startup(ctx context.Context) {
-	a.ctx = ctx
-	if a.profileAccess != nil {
-		a.profileAccess.ctx = ctx
-	}
-	if a.attachmentAPI != nil {
-		a.attachmentAPI.start(ctx)
-	}
-	if a.backupAPI != nil {
-		a.backupAPI.start(ctx)
-	}
-	if a.agentAPI != nil {
-		a.agentAPI.start(ctx)
-	}
-	if a.profileLockErr != nil {
-		a.profileAccess.unavailable = true
-		apperrors.NewApplicationError(mappings.ProfileAccessLockedError, a.profileLockErr).Log(ctx)
-		a.showProfileError(ctx, mappings.ProfileAccessLockedError.Message)
-		return
-	}
-	if a.recoveryErr != nil {
-		apperrors.NewApplicationError(mappings.ProfileRecoveryError, a.recoveryErr).Log(ctx)
-		a.showProfileError(ctx, mappings.ProfileRecoveryError.Message)
-		return
-	}
-	if a.folderSync != nil {
-		a.folderSync.SetImportListener(func() {
-			runtime.EventsEmit(ctx, "folder-sync:import")
-		})
-		a.folderSync.SetStateListener(func() {
-			runtime.EventsEmit(ctx, "folder-sync:state")
-		})
-		a.folderSync.StartPolling(2 * time.Second)
-	}
-	if a.agentAPI != nil {
-		a.agentAPI.restoreSaved()
-	}
-	if a.httpAPI != nil {
-		a.httpAPI.restoreSaved()
-	}
-	if a.hasCLIFlag("--quick-note") {
-		go func() {
-			time.Sleep(400 * time.Millisecond)
-			a.spawnCapture()
-		}()
-	}
-}
-
-func (a *App) showProfileError(ctx context.Context, message string) {
-	_, _ = runtime.MessageDialog(ctx, runtime.MessageDialogOptions{Type: runtime.ErrorDialog, Title: "Dotnote", Message: message})
-}
-
-func (a *App) beforeClose(context.Context) bool {
-	if a.folderSync != nil {
-		a.folderSync.StopPolling()
-	}
-	if a.automaticBackup != nil {
-		a.automaticBackup.Flush()
-	}
-	return false
-}
-
-func (a *App) shutdown(context.Context) {
-	if a.agentAPI != nil {
-		a.agentAPI.shutdown()
-	}
-	if a.localAPIServer != nil {
-		_ = a.localAPIServer.Stop()
-	}
-	if a.folderSync != nil {
-		a.folderSync.StopPolling()
-	}
-	if a.automaticBackup != nil {
-		a.automaticBackup.Flush()
-	}
 }

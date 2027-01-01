@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"sync"
 	"time"
 
 	"dotnote/internal/domain"
@@ -30,6 +31,11 @@ var (
 	ErrInvalidResponse = errors.New("provider response invalid")
 	ErrNoText          = errors.New("provider returned no text")
 	ErrTextTooLarge    = errors.New("generated text too large")
+	ErrUsageLimit      = errors.New("dotnote ai balance used")
+	ErrFreeUsageLimit  = errors.New("dotnote ai free balance used")
+	ErrAccountNeeded   = errors.New("dotnote ai needs an account")
+	ErrEntitlement     = errors.New("dotnote ai plan required")
+	ErrFreeMonthEnded  = errors.New("dotnote ai free month ended")
 )
 
 type (
@@ -47,7 +53,12 @@ type (
 		Complete(context.Context, Request) (string, error)
 	}
 
-	client struct{ http *http.Client }
+	client struct {
+		http      *http.Client
+		usageMu   sync.Mutex
+		remaining string
+		reset     string
+	}
 )
 
 func (e *StatusError) Error() string { return fmt.Sprintf("provider returned HTTP %d", e.Status) }
@@ -59,4 +70,17 @@ func NewClient(base *http.Client) Client {
 	safe := *base
 	safe.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 	return &client{http: &safe}
+}
+
+func (c *client) LastUsage() (string, string) {
+	c.usageMu.Lock()
+	defer c.usageMu.Unlock()
+	return c.remaining, c.reset
+}
+
+func (c *client) rememberUsage(response *http.Response) {
+	c.usageMu.Lock()
+	c.remaining = response.Header.Get("X-Dotnote-Usage-Remaining")
+	c.reset = response.Header.Get("X-Dotnote-Usage-Reset")
+	c.usageMu.Unlock()
 }

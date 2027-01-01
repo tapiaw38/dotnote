@@ -52,6 +52,11 @@ window.go=new Proxy({},{get:(_,ns)=>new Proxy({},{get:(_,api)=>new Proxy({},{get
   if(m==='SaveNoteEdit') return new Promise(()=>{});
   if(m==='CreateNote') return {data:args[0]};
   if(api==='AIAPI'&&m==='Get') return {data:ai};
+  if(api==='AccountAPI'&&m==='Session') return {data:{signedIn:false,user:{id:'',email:'',name:''},coreUrl:window.__coreUrl||'http://127.0.0.1:18080'}};
+  if(api==='AccountAPI'&&m==='SetEndpoints') { const next=args[0]&&args[0].coreUrl?args[0].coreUrl:'https://api.dotnoteapp.com'; window.__coreUrl=next; window.__savedCore=args[0]?args[0].coreUrl:''; return {data:{coreUrl:next}}; }
+  if(api==='AccountAPI'&&m==='StartSignIn') { if(window.__failSignIn) throw JSON.stringify({code:'account:connect:internal',message:'Could not reach Dotnote Cloud or the sign-in service. Try again later.'}); return {data:{userCode:'ABCD-EFGH',linkUrl:'https://app.dotnoteapp.com/link?code=ABCD-EFGH',interval:30}}; }
+  if(api==='AccountAPI'&&m==='CancelSignIn') return {data:{signedIn:false,user:{id:'',email:'',name:''},coreUrl:window.__coreUrl||'http://127.0.0.1:18080'}};
+  if(api==='AccountAPI'&&m==='Account') return {data:{signedIn:false,user:{id:'',email:'',name:''},entitlements:[],storage:{quotaBytes:0,usedBytes:0,availableBytes:0},ai:{}}};
   if(m==='GetWorkspaceSettings') return {data:{order:'updated-desc',fontSize:14,previewFontSize:14,fontFamily:'mono',fontWeight:400,lineHeight:1.6,spellcheck:false,wrap:true,highlightActiveLine:true,statusBars:true,shortcuts:{}}};
   if(m==='LoadLibrary') return {data:lib};
   if(m==='SearchNotes') return {data:lib.notes};
@@ -833,6 +838,54 @@ async function checkMoveFromSearch(browser, theme) {
   await context.close()
 }
 
+async function checkDefaultCoreUrl(browser) {
+  const context = await browser.newContext({ viewport: normalViewport })
+  await context.addInitScript(stub)
+  const page = await context.newPage()
+  await page.goto(url)
+  await page.waitForSelector('#app', { timeout: 10000 })
+  await page.evaluate(async () => {
+    window.__coreUrl = 'http://127.0.0.1:18080'
+    ;(await import('/src/stores/modalStore.ts')).useModalStore().open({ kind: 'preferences', tab: 'profile' })
+  })
+  await page.locator('#accountAdvanced').evaluate((node) => { node.open = true })
+  await page.locator('#useDefaultCoreUrl').waitFor()
+  const shown = await page.locator('#useDefaultCoreUrl').innerText()
+  await page.evaluate(() => { window.__failSignIn = true })
+  await page.locator('#accountSignIn').click()
+  await page.locator('#accountError').waitFor()
+  const accountError = await page.locator('#accountError').innerText()
+  const advancedError = await page.locator('#themeMessage').count()
+  const toast = await page.locator('.notice-warning').count()
+  await page.locator('#useDefaultCoreUrl').click()
+  await page.waitForTimeout(200)
+  const restored = await page.locator('#accountCoreUrl').inputValue()
+  const saved = await page.evaluate(() => window.__savedCore)
+  const hidden = await page.locator('#useDefaultCoreUrl').count()
+  report(
+    shown.trim() === 'Use default' && restored === 'https://api.dotnoteapp.com' && saved === '' && hidden === 0,
+    'Use default restores the default Core URL',
+    `${shown} ${restored} ${saved} ${hidden}`,
+  )
+  report(
+    accountError.includes('Could not reach Dotnote Cloud') && advancedError === 0 && toast === 0,
+    'Profile shows the sign-in error once',
+    `${accountError} ${advancedError} ${toast}`,
+  )
+  await page.evaluate(async () => {
+    window.__coreUrl = 'https://api.dotnoteapp.com'
+    ;(await import('/src/stores/modalStore.ts')).useModalStore().close()
+  })
+  await page.locator('#settingsDialog').waitFor({ state: 'detached' })
+  await page.evaluate(async () => {
+    ;(await import('/src/stores/modalStore.ts')).useModalStore().open({ kind: 'preferences', tab: 'profile' })
+  })
+  await page.locator('#accountAdvanced').evaluate((node) => { node.open = true })
+  const absent = await page.locator('#useDefaultCoreUrl').count()
+  report(absent === 0, 'Use default stays hidden for the default Core URL', String(absent))
+  await context.close()
+}
+
 async function main() {
   const vite = spawn(process.execPath, [viteBin, '--port', port, '--strictPort'], {
     stdio: 'ignore',
@@ -843,6 +896,7 @@ async function main() {
     await waitForServer()
     mkdirSync(shots, { recursive: true })
     const browser = await chromium.launch({ executablePath: chromePath() })
+    await checkDefaultCoreUrl(browser)
     for (const theme of ['light', 'dark']) {
       const context = await browser.newContext({
         viewport: normalViewport,

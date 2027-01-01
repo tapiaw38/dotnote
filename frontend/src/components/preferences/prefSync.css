@@ -1,0 +1,13 @@
+.sync-code {
+  padding: 0.75rem;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  background: var(--list);
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  user-select: all;
+}
+
+.dialog-actions + .dialog-actions {
+  margin-top: 0.5rem;
+}

@@ -20,8 +20,8 @@ type NoteText struct {
 
 func mergeText(current, base, edit NoteText) (NoteText, bool) {
 	title, titleOK := mergeField(current.Title, base.Title, edit.Title)
-	body, bodyOK := mergeField(current.Body, base.Body, edit.Body)
-	return NoteText{Title: title, Body: body}, titleOK && bodyOK
+	body, bodyOK := domain.MergeSyncText(base.Body, current.Body, edit.Body)
+	return NoteText{Title: title, Body: body}, titleOK && bodyOK && len(body) <= domain.MaxNoteBytes
 }
 
 func mergeField(current, base, edit string) (string, bool) {
