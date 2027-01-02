@@ -4,6 +4,25 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [0.8.2] - 2027-01-02
+
+### Added
+
+- Change the size of an image from the editor or the preview: click it and choose Auto, Small, Half or Full, or drag its corner. Hold Shift to snap to 25, 50, 75 or 100%.
+- Mermaid diagrams can be resized from the preview. The width is saved in the note, as in ` ```mermaid w:480 `, and HTML and PDF exports use it.
+- In the Android beta, touch and hold a note to share it with another app, copy its content or copy its public link.
+
+### Changed
+
+- In Preferences, actions that delete data are shown in red, and Cancel comes before the main action when setting up Sync.
+- In the Android beta, menus and dialogs close by dragging them down or tapping outside, and Preferences buttons are the same size.
+
+### Fixed
+
+- In the Android beta, the back button closes an open selector instead of the whole Preferences screen.
+- In the Android beta, you can scroll a note with your finger over a diagram.
+- The image compression option in Sync is aligned with its text.
+
 ## [0.8.1] - 2027-01-02
 
 **Save a backup before updating.** The library database moves to a new version, and Dotnote 0.8.0 and earlier cannot open it afterwards. Update every synced device: 0.8.0 and earlier cannot download compressed images.
