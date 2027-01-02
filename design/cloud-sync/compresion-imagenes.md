@@ -24,6 +24,8 @@ Con el plan gratis de Dotnote Cloud (unos 250 MB, según Walter) unas pocas foto
 | C12 | Las imágenes ya subidas a tamaño completo quedan como están; no hay botón para recomprimirlas. | Walter aceptó la recomendación (ex P3). |
 | C13 | Todo queda en este spec, incluida la parte de Core; no hay specs aparte en `dotnote-core-be` ni `dotnote-core-fe`. | Walter, misma llamada. |
 | C14 | La app le pasa a Core los IDs opacos de los adjuntos que sobran y su peso, sin nombre ni contenido. La web muestra cuántas imágenes sobran y cuánto ocupan, sin miniaturas, y el borrado sigue el mismo camino que la limpieza automática de `blob_retire.go`. | Walter eligió esta opción (ex P10 y P11). |
+| C15 | La compresión se hace antes del cifrado. | Walter, misma llamada. |
+| C16 | Compresión y lectura de variantes salen juntas en una sola versión, sin versión de transición, porque todavía no hay usuarios de Cloud Sync. | Walter, misma llamada (ex P5). |
 
 Lo demás de este documento es propuesta y está marcado así.
 
@@ -54,6 +56,7 @@ Lo demás de este documento es propuesta y está marcado así.
 ### Dónde corre
 
 - **R6.** La compresión corre en `uploadBlob`, justo antes de `EncodeBlob`, a través de un puerto nuevo `ImageShrinker` en `internal/adapters/integrations/imageshrink`. El dominio no importa paquetes de imagen.
+- **R6b.** La compresión ocurre antes de `EncodeBlob` y de `synccrypto.Seal` (C15). Un objeto cifrado no se puede achicar: sus bytes no se distinguen de datos al azar. Un test verifica que lo que se sella ya es la copia comprimida.
 - **R7.** Si la compresión falla por cualquier motivo, se sube el original y se sigue. Nunca frena la sincronización.
 - **R8.** Si el check está apagado, se sube el original, como hoy.
 
@@ -67,7 +70,7 @@ Lo demás de este documento es propuesta y está marcado así.
   ```
 
   Al recibirla se exige que la entidad coincida con `id`, que el SHA-256 de los bytes coincida con `stored` y que el tipo real de imagen coincida con la extensión de `stored`.
-- **R11.** Un cliente viejo rechaza `kind: "image-variant"` como contenido inválido: lo cuenta como omitido y no pausa el sync, porque `format` sigue en 1. Igual conviene publicar primero una versión que sepa leer la variante y recién después activar la compresión (ver P5).
+- **R11.** Un cliente viejo rechaza `kind: "image-variant"` como contenido inválido: lo cuenta como omitido y no pausa el sync, porque `format` sigue en 1. Como todavía no hay usuarios, la lectura de variantes y la compresión salen juntas (C16).
 
 ### Qué ve el otro equipo
 
@@ -169,7 +172,6 @@ Con W1 (C14), Core pasa a saber que ciertas entidades opacas son adjuntos sin us
 ## Preguntas abiertas
 
 - **P4. Calidad y tamaño.** ¿2000 px y calidad 80, o valores configurables?
-- **P5. Orden de publicación.** ¿Una versión solo con la lectura de variantes y la siguiente con la compresión activada, o todo junto si todavía no hay nadie usando Cloud Sync?
 - **P6. Ahorro visible.** ¿Mostrar en la sección Sync cuánto espacio se ahorró?
 - **P7. HEIC.** ¿Convertir fotos HEIC de iPhone, que hoy ni siquiera se muestran como imagen?
 - **P8. Plazo en el disco.** ¿7 días sin uso, o menos?
