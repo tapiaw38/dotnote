@@ -1,6 +1,6 @@
 # Diseño: limpieza de adjuntos sin carreras
 
-Completa las reglas L1 a L9 de [compresion-imagenes.md](compresion-imagenes.md). Tarea C del [plan](imagenes-plan.md).
+Completa las reglas L1 a L9 de [compresion-imagenes.md](compresion-imagenes.md).
 
 ## Borrado
 

@@ -1,6 +1,6 @@
 # Cloud Sync: compresión de imágenes y limpieza de adjuntos
 
-**Estado:** en desarrollo, revisado contra el código · **Plan:** [imagenes-plan.md](imagenes-plan.md) · **Fecha:** 1 de enero de 2027 · **Repos:** `dotnote` (escritorio y core de mobile); la sección Dotnote Core toca `dotnote-core-be` y `dotnote-core-fe` · **Parte de:** [spec.md](spec.md), sección Adjuntos (fase 4).
+**Estado:** en desarrollo, revisado contra el código · **Fecha:** 1 de enero de 2027 · **Repos:** `dotnote` (escritorio y core de mobile); la sección Dotnote Core toca `dotnote-core-be` y `dotnote-core-fe` · **Parte de:** [spec.md](spec.md), sección Adjuntos (fase 4).
 
 ## Por qué
 
