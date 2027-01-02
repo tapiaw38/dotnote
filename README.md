@@ -4,7 +4,7 @@ A local-first Markdown notes app for Linux (Wayland and X11) and Windows, built 
 
 ## Features
 
-- **Organization:** nested notebooks with icons, tags, statuses (Active, On hold, Completed, Dropped), pinned notes, trash, and revisions compared with the current note.
+- **Organization:** nested notebooks with icons, tags, statuses (Active, On hold, Completed, Dropped), pinned notes, trash that empties after 30 days, and revisions compared with the current note.
 - **Workspaces:** focus the whole window on one notebook and the notebooks inside it.
 - **Note list:** task progress and highlighted search matches.
 - **Editor:** Markdown with edit, split and preview views; focus mode; optional Vim mode; several cursors; list indentation with `Tab`; tables, task lists, alerts, `$$…$$` math, Mermaid diagrams and emoji.
@@ -13,8 +13,9 @@ A local-first Markdown notes app for Linux (Wayland and X11) and Windows, built 
 - **Templates** for notes and notebooks.
 - **Import and export:** Markdown files or folders, HTML export and publishing as a GitHub Gist.
 - **Folder sync:** keep a notebook and a folder of `.md` files in step, both ways.
+- **Cloud Sync (free beta):** keep notes and attachments on several devices, encrypted before they leave yours. It needs a Dotnote account, which is optional.
 - **Agents over MCP** (Claude Code, Codex and others), with change approval.
-- **Optional AI:** suggestions and editing with Anthropic, OpenAI or an OpenAI-compatible provider. Linked notes are only used as context if you turn it on.
+- **Optional AI:** suggestions and editing with Anthropic, OpenAI, an OpenAI-compatible provider or Dotnote AI. `Tab` accepts a suggestion; in the Android beta, tap it. Linked notes are only used as context if you turn it on.
 - **Backups**, manual and automatic.
 
 ## Install
@@ -143,6 +144,22 @@ Link a folder from a notebook's menu; its `.md` files and the notes are kept ide
 - If both sides change the same note, it is marked as a conflict and both versions are kept. The conflict clears once they match again.
 - If the folder disappears (branch switch, folder moved or archived), the link pauses and the sidebar says so. It resumes on its own if the folder comes back at the same path, or you can pick the new location without losing the last common version.
 - If a file that was already synced goes missing, it is not recreated and the note is not deleted. The note offers “Recreate file” or “Stop syncing this note”.
+
+## Cloud Sync
+
+Sign in from Preferences → Profile, then open Preferences → Sync. The first device creates a recovery code, and other devices join with it. Keep that code: without it and an active device, the cloud copy cannot be recovered.
+
+- **When it runs:** when Dotnote opens, a few seconds after an edit, every minute while it is open, and with **Sync now**.
+- **Conflicts:** edits to different parts of a note are merged. If they overlap, the other version is kept as a “(conflicted copy)”.
+- **Images:** they are resized to 2000 px and compressed before they are encrypted and uploaded. The device where you added a picture keeps the original; other devices get the compressed one. You can turn this off in Sync.
+- **Unused images:** Sync lists cloud images that no note uses, so you can delete them.
+
+The server cannot read your notes or images. It does see their size, when they change, and which encrypted files are unused. Use the same Dotnote version on every device: 0.8.0 and earlier cannot download compressed images.
+
+## Automatic cleanup
+
+- Notes are deleted 30 days after they go to the trash. Notes that were already there when you updated get 30 days from the update, and so do the notes in a backup you restore.
+- Attachments on this device are deleted after 30 days without use. A note, one of its revisions, a template or a pending agent proposal counts as use.
 
 ## Agents (MCP)
 
@@ -293,7 +310,7 @@ The full rules and the order for building a feature are in [`AGENTS.md`](AGENTS.
 
 ## Support Dotnote
 
-Dotnote is free and open source. Donations help pay for the domain, development and the sync service we plan to build.
+Dotnote is free and open source. Donations help pay for the domain, development and the sync service.
 
 **[♥ Sponsor on GitHub](https://github.com/sponsors/tapiaw38)** (monthly or one-time, in US dollars)
 

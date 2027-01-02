@@ -4,6 +4,19 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+**Save a backup before updating.** The library database moves to a new version, and Dotnote 0.8.0 and earlier cannot open it afterwards. Update every synced device: 0.8.0 and earlier cannot download compressed images.
+
+### Added
+
+- Images are resized to 2000 px and compressed before Cloud Sync uploads them. The device that added a picture keeps the original. It is on by default and can be turned off in Sync.
+- Sync lists cloud images that no note uses, and can delete them.
+- In the Android beta, tapping an AI suggestion accepts it.
+
+### Changed
+
+- Notes are deleted 30 days after they go to the trash. For notes already there, the 30 days start with this update.
+- Attachments that nothing uses are removed from the device after 30 days.
+
 ## [0.8.0] - 2027-01-01
 
 **Save a backup before updating.** The library database moves to a new version the first time Dotnote 0.8.0 opens it, and Dotnote 0.7.1 and earlier cannot open it afterwards. Dotnote does not save a copy for you at that step: use Library & backups first.
