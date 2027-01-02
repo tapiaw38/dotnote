@@ -1,0 +1,30 @@
+.mobile-app .preference-content .dialog-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.mobile-app .preference-content .dialog-actions + .dialog-actions {
+  margin-top: 8px;
+}
+.mobile-app .preference-content .dialog-actions > button {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+}
+.mobile-app
+  .preference-content
+  .dialog-actions
+  > button:last-child:nth-child(odd),
+.mobile-app
+  .preference-content
+  .dialog-actions:has(> .primary:last-child)
+  > button:not(.primary):nth-last-child(2):nth-child(odd),
+.mobile-app .preference-content .dialog-actions > .primary {
+  grid-column: 1 / -1;
+}
+.mobile-app .preference-content .dialog-actions > .primary {
+  order: 1;
+}

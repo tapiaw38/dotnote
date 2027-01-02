@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useCloudSync } from '../../composables/useCloudSync'
+import { usePlatform } from '../../composables/usePlatform'
 
 const sync = useCloudSync()
+const { isMobile } = usePlatform()
 const error = ref('')
 
 async function change(event: Event) {
@@ -19,7 +21,7 @@ async function change(event: Event) {
 
 <template>
   <div class="compression">
-    <label class="compression-label">
+    <label class="preference-check">
       <input
         type="checkbox"
         :checked="sync.status.value.compressImages"
@@ -30,7 +32,8 @@ async function change(event: Event) {
     </label>
     <p class="dialog-hint">
       Photos are resized to 2000 px before they go to the cloud. The originals
-      on this computer stay unchanged. Other devices get the smaller copy.
+      on this {{ isMobile ? 'device' : 'computer' }} stay unchanged. Other
+      devices get the smaller copy.
     </p>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
   </div>
@@ -39,13 +42,5 @@ async function change(event: Event) {
 <style scoped>
 .compression {
   margin: 1rem 0;
-}
-.compression-label {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-.compression-label input {
-  flex: none;
 }
 </style>

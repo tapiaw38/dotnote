@@ -21,7 +21,8 @@ const book = computed(() =>
     ? store.notebooks.find((item) => item.id === props.id)
     : undefined,
 )
-const { copyLink } = useNoteCopy(note)
+const { copyLink, copyContent, copyPublishedLink, shareNote } =
+  useNoteCopy(note)
 const title = computed(() =>
   note.value ? note.value.title || 'Untitled note' : (book.value?.name ?? ''),
 )
@@ -43,6 +44,11 @@ const noteActions = () => [
     run: () => modal.open({ kind: 'moveTarget', target: 'note', id: props.id }),
   },
   { icon: 'copy', label: 'Duplicate', run: onNote(store.duplicateSelected) },
+  { icon: 'share-2', label: 'Share', run: shareNote },
+  { icon: 'clipboard', label: 'Copy content', run: copyContent },
+  ...(note.value?.published
+    ? [{ icon: 'link', label: 'Copy public link', run: copyPublishedLink }]
+    : []),
   { icon: 'link', label: 'Copy Markdown link', run: copyLink },
   {
     icon: 'trash-2',

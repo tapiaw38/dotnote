@@ -6,6 +6,7 @@ import StatusMark from './StatusMark.vue'
 import UiIcon from './UiIcon.vue'
 import MobileMenuBackdrop from '../mobile/MobileMenuBackdrop.vue'
 import { fuzzyMatch } from '../../utils/fuzzy'
+import { useSheetSwipe } from '../../composables/useSheetSwipe'
 import type { DnMenuEmits, DnMenuProps } from './DnMenu.types'
 
 const props = withDefaults(defineProps<DnMenuProps>(), { variant: 'menu' })
@@ -15,6 +16,7 @@ const host = computed<HTMLElement | string>(
   () => props.anchor?.closest('dialog') ?? 'body',
 )
 const panel = ref<HTMLElement | null>(null)
+const swipe = useSheetSwipe(panel, () => emit('close'))
 const query = ref('')
 const active = ref(
   Math.max(
@@ -130,7 +132,10 @@ onBeforeUnmount(() => {
         maxHeight: position.maxHeight,
       }"
     >
-      <div v-if="heading" class="dn-select-heading">{{ heading }}</div>
+      <div class="sheet-handle" aria-hidden="true" v-on="swipe"></div>
+      <div v-if="heading" class="dn-select-heading" v-on="swipe">
+        {{ heading }}
+      </div>
       <label v-if="searchPlaceholder" class="dn-select-search">
         <UiIcon name="search" />
         <input

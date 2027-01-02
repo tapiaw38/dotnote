@@ -1,4 +1,5 @@
 import type { ComputedRef } from 'vue'
+import { shareService } from '../services/bridge/shareService'
 import { useUiStore } from '../stores/uiStore'
 import type { Note } from '../types/library'
 import { errorMessage } from '../utils/errors'
@@ -30,6 +31,32 @@ export function useNoteCopy(note: ComputedRef<Note | undefined>) {
     note.value
       ? copy(`dotnote:${note.value.id}`, 'Note address copied.')
       : undefined
+  const copyContent = () =>
+    note.value ? copy(note.value.body, 'Note copied.') : undefined
 
-  return { copyID, copyPublishedLink, copyLink, copyAddress }
+  async function shareNote() {
+    const current = note.value
+    if (!current) return
+    if (shareService.tooLong(current.body)) {
+      ui.warn('This note is too long to share. Use Copy content instead.')
+      return
+    }
+    try {
+      await shareService.shareText(
+        current.title || 'Untitled note',
+        current.body,
+      )
+    } catch (error) {
+      ui.warn(errorMessage(error))
+    }
+  }
+
+  return {
+    copyID,
+    copyPublishedLink,
+    copyLink,
+    copyAddress,
+    copyContent,
+    shareNote,
+  }
 }

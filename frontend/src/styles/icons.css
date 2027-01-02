@@ -82,3 +82,5 @@
 .ui-icon[data-icon='ellipsis-vertical'] { --glyph: url('../assets/icons/lucide/ellipsis-vertical.svg'); }
 .ui-icon[data-icon='notebook-pen'] { --glyph: url('../assets/icons/lucide/notebook-pen.svg'); }
 .ui-icon[data-icon='bold'] { --glyph: url('../assets/icons/lucide/bold.svg'); }
+.ui-icon[data-icon='share-2'] { --glyph: url('../assets/icons/lucide/share-2.svg'); }
+.ui-icon[data-icon='clipboard'] { --glyph: url('../assets/icons/lucide/clipboard.svg'); }

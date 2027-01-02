@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
 
-const port = '5231'
+const port = process.env.PORT ?? '5231'
 const url = `http://localhost:${port}/`
 const vite = fileURLToPath(
   new URL('../node_modules/vite/bin/vite.js', import.meta.url),
@@ -26,6 +26,15 @@ const shots = '/tmp/claude-1000/s/749325122752/scratchpad/shots-dialogs'
 mkdirSync(shots, { recursive: true })
 
 const stub = `
+window.__nativeListeners = {};
+window.Capacitor = {
+  PluginHeaders: [{name:'App', methods:[{name:'addListener', rtype:'callback'}, {name:'removeListener', rtype:'callback'}]}],
+  nativeCallback: (plugin, method, options, callback) => {
+    if (plugin === 'App' && method === 'addListener') window.__nativeListeners[options.eventName] = callback;
+    if (plugin === 'App' && method === 'removeListener') delete window.__nativeListeners[options.eventName];
+    return options.eventName;
+  },
+};
 window.go=new Proxy({},{get:()=>new Proxy({},{get:(_,api)=>new Proxy({},{get:(_,m)=>async(...args)=>{
  if(m==='LoadLibrary') return {data:{notes:[{id:'n1',title:'Example',body:'Example text',status:'active',tags:[],revisions:[]}],notebooks:[{id:'b1',name:'Notebook'}],templates:[]}};
  if(['SearchNotes','ListTemplates','ListNotebookTemplates','Status'].includes(m)) return {data:[]};
@@ -57,6 +66,53 @@ async function open(page, state) {
     useModalStore().open(value)
   }, state)
   await page.locator('dialog[open]').waitFor()
+}
+
+async function swipe(page, selector, distance, cancel = false) {
+  await page.locator(selector).evaluate(
+    (element, { distance, cancel }) => {
+      const rect = element.getBoundingClientRect()
+      const x = rect.left + rect.width / 2
+      const y = rect.top + 10
+      const fire = (type, at, ended = false) => {
+        const touch = new Touch({
+          identifier: 1,
+          target: element,
+          clientX: x,
+          clientY: at,
+        })
+        element.dispatchEvent(
+          new TouchEvent(type, {
+            bubbles: true,
+            cancelable: true,
+            touches: ended ? [] : [touch],
+            changedTouches: [touch],
+          }),
+        )
+      }
+      fire('touchstart', y)
+      fire('touchmove', y + distance)
+      fire(cancel ? 'touchcancel' : 'touchend', y + distance, true)
+    },
+    { distance, cancel },
+  )
+}
+
+async function realSwipe(page, selector, distance, hold = 0) {
+  const box = await page.locator(selector).boundingBox()
+  assert.ok(box, `missing ${selector}`)
+  const x = box.x + box.width / 2
+  const y = box.y + Math.min(10, box.height / 2)
+  const client = await page.context().newCDPSession(page)
+  const touch = (type, points) =>
+    client.send('Input.dispatchTouchEvent', { type, touchPoints: points })
+  const point = (at) => [{ x, y: at, id: 1 }]
+  await touch('touchStart', point(y))
+  if (hold) await page.waitForTimeout(hold)
+  for (const fraction of [0.1, 0.35, 0.7, 1])
+    await touch('touchMove', point(y + distance * fraction))
+  await touch('touchEnd', [])
+  await client.detach()
 }
 
 async function checkLayout(page, name, size) {
@@ -184,6 +240,28 @@ try {
             .tap({ position: { x: 10, y: 10 } })
           assert.equal(await page.locator('.dn-select-panel').count(), 0)
           assert.equal(await prefs.isVisible(), true)
+          await prefs
+            .getByRole('combobox', { name: 'Default notebook', exact: true })
+            .tap()
+          if (size === '390x844-light' && process.env.CAPTURAS_A)
+            await page.screenshot({
+              path: join(process.env.CAPTURAS_A, 'selector.png'),
+            })
+          await realSwipe(page, '.dn-select-panel .sheet-handle', 120)
+          assert.equal(await page.locator('.dn-select-panel').count(), 0)
+          await prefs
+            .getByRole('combobox', { name: 'Default notebook', exact: true })
+            .tap()
+          await page.waitForFunction(
+            () => typeof window.__nativeListeners.backButton === 'function',
+          )
+          await page.evaluate(() =>
+            window.__nativeListeners.backButton({ canGoBack: false }),
+          )
+          await page
+            .locator('.dn-select-panel')
+            .waitFor({ state: 'detached', timeout: 3000 })
+          assert.equal(await prefs.isVisible(), true)
         }
         await checkLayout(page, `preferences-${label.toLowerCase()}`, size)
         if (label === 'Profile' && size.startsWith('390x844-light')) {
@@ -226,29 +304,128 @@ try {
         await prefs.getByRole('button', { name: 'Back to preferences' }).click()
       }
       await prefs.getByRole('button', { name: 'Close preferences' }).click()
+      if (size === '390x844-light') {
+        await page.evaluate(async () => {
+          const { createApp, h, ref } =
+            await import('/node_modules/.vite/deps/vue.js')
+          const { default: ModalForm } =
+            await import('/src/components/modals/ModalForm.vue')
+          const { default: DnMenu } =
+            await import('/src/components/common/DnMenu.vue')
+          const host = document.createElement('div')
+          document.body.append(host)
+          const app = createApp({
+            setup() {
+              const anchor = ref(null)
+              const shown = ref(false)
+              return () =>
+                h(
+                  ModalForm,
+                  {
+                    title: 'Short dialog',
+                    form: false,
+                    onClose: () => {
+                      window.__shortClosed = true
+                    },
+                  },
+                  {
+                    default: () => [
+                      h(
+                        'button',
+                        {
+                          ref: anchor,
+                          onClick: () => {
+                            shown.value = true
+                          },
+                        },
+                        'Open selector',
+                      ),
+                      shown.value &&
+                        h(DnMenu, {
+                          anchor: anchor.value,
+                          items: Array.from({ length: 30 }, (_, i) => ({
+                            value: String(i),
+                            label: `Option ${i}`,
+                          })),
+                          onPick: () => {
+                            shown.value = false
+                          },
+                          onClose: () => {
+                            shown.value = false
+                          },
+                        }),
+                    ],
+                  },
+                )
+            },
+          })
+          app.mount(host)
+          window.__unmountShort = () => {
+            app.unmount()
+            host.remove()
+          }
+        })
+        await page.getByRole('button', { name: 'Open selector' }).tap()
+        const option = page.locator('.dn-select-option').first()
+        const bounds = await option.boundingBox()
+        const dialogBounds = await page
+          .locator('#workspaceDialog')
+          .boundingBox()
+        assert.ok(
+          bounds.y + bounds.height < dialogBounds.y,
+          'option must be above dialog',
+        )
+        await option.tap()
+        assert.notEqual(await page.evaluate(() => window.__shortClosed), true)
+        assert.equal(await page.locator('#workspaceDialog').count(), 1)
+        await page.getByRole('button', { name: 'Open selector' }).tap()
+        await realSwipe(page, '.dn-select-option:nth-child(7)', -120)
+        await page.waitForTimeout(300)
+        assert.ok(
+          (await page
+            .locator('.dn-select-options')
+            .evaluate((el) => el.scrollTop)) > 0,
+          'long list must scroll',
+        )
+        assert.equal(await page.locator('.dn-select-panel').count(), 1)
+        assert.equal(await page.locator('#workspaceDialog').count(), 1)
+        await page.evaluate(() => window.__unmountShort())
+      }
       await page.evaluate(async () => {
         const { createApp, h } = await import('/node_modules/.vite/deps/vue.js')
         const { default: DnActionMenu } =
           await import('/src/components/common/DnActionMenu.vue')
+        const { noteToolsMenuItems } =
+          await import('/src/menus/noteToolsMenu.ts')
+        const items = noteToolsMenuItems({ pinned: false }).filter(
+          (item) => !['export', 'pasteImage'].includes(item.id),
+        )
         const host = document.createElement('div')
         const anchor = document.createElement('button')
         anchor.textContent = 'Underlying action'
         anchor.style.cssText =
-          'position:fixed;top:0;left:0;width:90px;height:50px;z-index:1'
+          'position:fixed;top:0;left:0;width:90px;height:50px;z-index:1;opacity:0'
         anchor.addEventListener('click', () => {
           window.__underlyingClicked = true
         })
         document.body.append(anchor, host)
-        const menu = createApp({
-          render: () =>
-            h(DnActionMenu, {
-              anchor,
-              items: [{ id: 'a', label: 'Action' }],
-              onClose: () => menu.unmount(),
-            }),
-        })
-        menu.mount(host)
+        window.__openTestAction = () => {
+          const menu = createApp({
+            render: () =>
+              h(DnActionMenu, {
+                anchor,
+                items,
+                onClose: () => menu.unmount(),
+              }),
+          })
+          menu.mount(host)
+        }
+        window.__openTestAction()
       })
+      await swipe(page, '.dn-action-root .sheet-handle', 15)
+      assert.equal(await page.locator('.dn-action-root').count(), 1)
+      await swipe(page, '.dn-action-root .sheet-handle', 100, true)
+      assert.equal(await page.locator('.dn-action-root').count(), 1)
       await page
         .locator('.mobile-menu-backdrop')
         .tap({ position: { x: 10, y: 10 } })
@@ -257,11 +434,59 @@ try {
         await page.evaluate(() => window.__underlyingClicked),
         true,
       )
+      await page.evaluate(() => window.__openTestAction())
+      if (size === '390x844-light' && process.env.CAPTURAS_A)
+        await page.screenshot({
+          path: join(process.env.CAPTURAS_A, 'acciones.png'),
+        })
+      await realSwipe(page, '.dn-action-root .sheet-handle', 160)
+      assert.equal(await page.locator('.dn-action-root').count(), 0)
+      await page.evaluate(async () => {
+        const { createApp, h } = await import('/node_modules/.vite/deps/vue.js')
+        const { default: ModalForm } =
+          await import('/src/components/modals/ModalForm.vue')
+        const host = document.createElement('div')
+        document.body.append(host)
+        const app = createApp({
+          render: () =>
+            h(ModalForm, {
+              title: 'Locked',
+              locked: true,
+              onClose: () => {
+                window.__lockedClosed = true
+              },
+            }),
+        })
+        app.mount(host)
+        window.__unmountLocked = () => {
+          app.unmount()
+          host.remove()
+        }
+      })
+      await swipe(page, '#workspaceDialog .sheet-handle', 300)
+      await page.mouse.click(5, 5)
+      assert.notEqual(await page.evaluate(() => window.__lockedClosed), true)
+      assert.equal(await page.locator('#workspaceDialog').count(), 1)
+      await page.evaluate(() => window.__unmountLocked())
       await page.evaluate(() => {
         document
           .querySelectorAll('body > button')
           .forEach((node) => node.remove())
       })
+      if (size === '390x844-light') {
+        await open(page, { kind: 'noteContext', noteId: 'n1' })
+        await page.locator('.m-context').waitFor()
+        if (process.env.CAPTURAS_A)
+          await page.screenshot({
+            path: join(process.env.CAPTURAS_A, 'menu-largo.png'),
+          })
+        const height = await page
+          .locator('#workspaceDialog')
+          .evaluate((el) => el.offsetHeight)
+        assert.ok(45 < height * 0.25, 'flick must be below distance threshold')
+        await realSwipe(page, '#workspaceDialog .workspace-head', 45, 300)
+        assert.equal(await page.locator('#workspaceDialog').count(), 0)
+      }
       for (const [name, state] of [
         ['templates', { kind: 'templatePicker' }],
         ['links', { kind: 'linkPicker', noteId: 'n1' }],
@@ -273,6 +498,11 @@ try {
       ]) {
         await open(page, state)
         await checkLayout(page, name, size)
+        if (name === 'move') {
+          await swipe(page, '#workspaceDialog .sheet-handle', 300)
+          assert.equal(await page.locator('#workspaceDialog').count(), 0)
+          continue
+        }
         await page.evaluate(async () => {
           ;(await import('/src/stores/modalStore.ts')).useModalStore().close()
         })
