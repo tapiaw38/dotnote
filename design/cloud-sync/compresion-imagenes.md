@@ -1,6 +1,6 @@
 # Cloud Sync: compresión de imágenes y limpieza de adjuntos
 
-**Estado:** propuesta · **Fecha:** 1 de enero de 2027 · **Repos:** `dotnote` (escritorio y core de mobile); la sección Dotnote Core toca `dotnote-core-be` y `dotnote-core-fe` · **Parte de:** [spec.md](spec.md), sección Adjuntos (fase 4).
+**Estado:** en desarrollo, revisado contra el código · **Plan:** [imagenes-plan.md](imagenes-plan.md) · **Fecha:** 1 de enero de 2027 · **Repos:** `dotnote` (escritorio y core de mobile); la sección Dotnote Core toca `dotnote-core-be` y `dotnote-core-fe` · **Parte de:** [spec.md](spec.md), sección Adjuntos (fase 4).
 
 ## Por qué
 
@@ -47,11 +47,13 @@ Lo demás de este documento es propuesta y está marcado así.
 - **R2.** Se achica para que el lado más largo mida como máximo **2000 px**, manteniendo la proporción. Nunca se agranda. (En la llamada se habló de 2000 px de ancho; con el lado más largo también se achican las fotos verticales.)
 - **R3.** Antes de codificar se aplica la orientación EXIF, porque `image/jpeg` la ignora y las fotos de celular saldrían giradas. La copia comprimida no lleva metadatos: se van la ubicación GPS, la cámara y la fecha de la foto.
 - **R4.** Si la copia comprimida no ahorra al menos un 10 % respecto del original, se sube el original.
+- **R4b.** Antes de decodificar se leen las medidas con `image.DecodeConfig`. Con más de **40 megapíxeles** se sube el original. Un PNG de 27 KB puede medir 9000 × 9000 px y ocupar 324 MB al decodificarse, y quedarse sin memoria no es un error que R7 pueda atrapar.
+- **R4c.** El perfil de color ICC de un JPEG se copia a la copia, porque sin él las fotos Display P3 se ven apagadas. Un PNG con perfil ICC o animado (`acTL`) y un WebP con perfil ICC se suben sin tocar. El ICC no lleva datos personales.
 - **R5.** Una imagen con transparencia conserva la transparencia (C10).
 
 ### Formato (C10)
 
-**JPEG calidad 80** para imágenes opacas y **PNG achicado** para las que tienen transparencia, todo con la biblioteca estándar, igual en Linux, Windows y el core de Android hecho con gomobile. Se descartó WebP porque Go no trae codificador (`golang.org/x/image/webp` solo decodifica) y exigiría cgo con libwebp o una dependencia nueva.
+**JPEG calidad 80** para imágenes opacas y **PNG achicado** para las que tienen transparencia. Codifica la biblioteca estándar y achica `golang.org/x/image/draw`, módulo que ya es dependencia; igual en Linux, Windows y el core de Android hecho con gomobile. Se descartó WebP porque Go no trae codificador (`golang.org/x/image/webp` solo decodifica) y exigiría cgo con libwebp o una dependencia nueva.
 
 ### Dónde corre
 
@@ -74,13 +76,14 @@ Lo demás de este documento es propuesta y está marcado así.
 
 ### Qué ve el otro equipo
 
-- **R12.** Guarda la copia como un adjunto normal, con su propio nombre real (`<stored>`), así `Store.Read` y `Verify` no cambian.
+- **R12.** Guarda la copia como un adjunto normal, con su propio nombre real (`<stored>`), así `Store.Read` y `Verify` no cambian: siguen exigiendo que el contenido coincida con el nombre.
 - **R13.** Anota en `library.sqlite` la tabla nueva `attachment_aliases` (`source_id` PK, `stored_id`). La migración (esquema 4) solo agrega esa tabla.
-- **R14.** Al resolver `dotnote-asset:<id>`, `Has` y `Read` buscan primero el archivo `<id>`. Si no está, siguen el alias. Así la nota se ve igual, nadie reescribe su texto y no aparecen conflictos.
+- **R14.** Los alias se resuelven con una operación nueva, `Resolve(id)`, que devuelve el ID del archivo real: `<id>` si está en disco y, si no, el del alias. `Has`, `Read`, `Put` y `Verify` no siguen alias: `Put` compara con `Read`, y fallaría por choque de hash al recibir el original (R16); los respaldos hacen `Read` y luego `Verify` con el mismo ID, y fallarían enteros. Así la nota se ve igual, nadie reescribe su texto y no aparecen conflictos.
+- **R14b.** Todo el que lee un adjunto citado usa primero `Resolve` y toma tipo y extensión del ID real, porque un `.png` puede tener detrás un `.jpg`: `/media/`, exportar a HTML, exportar a Markdown, **Save as**, la lectura de adjuntos por agentes (MCP) y los respaldos. `/media/` responde `no-store` cuando usó un alias, para que R16 se vea sin esperar un año de caché.
 - **R15.** `planBlobs` cuenta un adjunto con alias como presente, para no volver a bajarlo en cada ciclo.
 - **R16.** Si más tarde ese equipo recibe el original (por ejemplo, alguien vuelve a adjuntar la misma foto ahí), se usa el original y el alias queda sin efecto.
 - **R17.** Si ese equipo tiene que volver a subir el adjunto (vencieron los 30 días sin referencias y alguien lo volvió a citar), sube la copia que tiene, con la misma cabecera, sin recomprimir.
-- **R18.** Los respaldos incluyen la tabla de alias, y restaurar la acepta. **Save as** sobre un adjunto con alias guarda la copia comprimida, con la extensión de la copia.
+- **R18.** Los respaldos guardan el archivo real detrás del alias, con su propio ID, además de la tabla. Al restaurar, lo esperado se calcula con los alias del respaldo. Un respaldo sin alias se restaura igual que hoy. **Save as** sobre un adjunto con alias guarda la copia comprimida, con la extensión de la copia.
 
 ### Pantalla
 
@@ -104,16 +107,17 @@ El teléfono usa el mismo core de Go, así que hereda la compresión sin código
 
 ### Propuesta
 
-- **L1. Qué cuenta como usado en el disco.** El cuerpo de las notas, incluidas las de la papelera, el cuerpo de sus revisiones, las plantillas y el archivo guardado detrás de un alias (R13) cuando su original está citado. Las revisiones cuentan acá, aunque no cuenten en la nube, porque restaurar una revisión no debe dejar una imagen rota; es el mismo criterio que ya usa `backups/engine/snapshot_attachments.go`. Durante la implementación hay que confirmar si las propuestas de agentes pendientes citan adjuntos y, si es así, sumarlas.
-- **L2. Cuándo se borra.** Un archivo que nadie usa anota la fecha en la tabla nueva `attachment_orphans` (`id` PK, `unreferenced_since`), en la misma migración del esquema 4. A los **7 días** sin uso se borra del disco (ver P8). Si vuelve a citarse antes, se quita la fila. El plazo cubre el caso de adjuntar una imagen y guardar la nota segundos después, o pegarla en otra nota tras sacarla de una.
+- **L1. Qué cuenta como usado en el disco.** El cuerpo de las notas, incluidas las de la papelera, el cuerpo de sus revisiones, las plantillas y el archivo guardado detrás de un alias (R13) cuando su original está citado. Las revisiones cuentan acá, aunque no cuenten en la nube, porque restaurar una revisión no debe dejar una imagen rota; es el mismo criterio que ya usa `backups/engine/snapshot_attachments.go`. Las propuestas de agentes pendientes también cuentan: `agent-proposals.json` guarda el cuerpo nuevo completo (`After`) y puede citar adjuntos. Si no se puede leer alguna de estas fuentes, esa pasada no borra nada.
+- **L2. Cuándo se borra.** Un archivo que nadie usa anota la fecha en la tabla nueva `attachment_orphans` (`id` PK, `unreferenced_since`), en la misma migración del esquema 4. A los **30 días** sin uso se borra del disco (ex P8). Con Cloud Sync apagado, el disco tiene la única copia; con Cloud Sync activo, tiene la única copia en tamaño completo (C3), y bajarla de la nube no la recupera. Si vuelve a citarse antes, se quita la fila. El plazo cubre el caso de adjuntar una imagen y guardar la nota segundos después, o pegarla en otra nota tras sacarla de una.
 - **L3. Cuándo corre.** Junto con el escaneo que ya existe: al abrir el perfil, cuando cambió la biblioteca y una vez por día. No depende de que Cloud Sync esté activo.
 - **L4. Seguridad.** Nunca borra un archivo con nombre que no sea un ID válido, nunca sigue enlaces simbólicos y nunca borra mientras corre un respaldo o una restauración del mismo perfil. Un error al borrar se registra y se reintenta en la pasada siguiente, sin frenar nada.
-- **L5. Orden con la nube.** Borrar del disco no toca la nube. Si la copia de la nube sigue viva y otra nota vuelve a citar el adjunto, se baja de nuevo; si ya pasaron los 30 días, se pierde. Con 7 días en el disco y 30 en la nube, el disco siempre se limpia antes.
+- **L5. Orden con la nube.** Borrar del disco no toca la nube. Si la copia de la nube sigue viva y otra nota vuelve a citar el adjunto, se baja de nuevo; si ya pasaron los 30 días, se pierde. Los dos plazos son de 30 días.
 
 ### Vaciado automático de la papelera
 
 - **L6.** Una nota con `DeletedAt` de hace más de **30 días** se borra en forma permanente, por la misma vía que **Delete permanently** (ver P9).
-- **L7.** Corre al abrir el perfil y una vez por día. Como `DeletedAt` viaja con la nota, todos los equipos calculan la misma fecha. Si un equipo la borra y otro la editó mientras tanto, rige la regla del spec: se conserva la edición.
+- **L6b.** El plazo se cuenta desde lo último entre `DeletedAt` y `trash_purge_from`, una fecha en `meta` que se fija la primera vez que corre esta versión y cada vez que se restaura un respaldo. Sin eso, la actualización borraría en el primer arranque las notas que ya llevaban más de 30 días en la papelera, y restaurar un respaldo viejo para recuperar una nota la borraría enseguida.
+- **L7.** Corre al abrir el perfil y una vez por día. `trash_purge_from` es de cada equipo; el primero que llega al plazo borra para todos. Si un equipo la borra y otro la editó mientras tanto, rige la regla del spec: se conserva la edición.
 - **L8.** Al borrarse la nota, sus imágenes dejan de estar usadas y siguen el camino de L2 en el disco y de `blob_retire.go` en la nube.
 - **L9.** La vista Trash avisa: *Notes in the trash are deleted after 30 days.*
 
@@ -135,13 +139,13 @@ Por el cifrado de extremo a extremo (spec.md, Cifrado; reemplaza a D18 del PR #2
 
 ### Propuesta
 
-- **W1. La app avisa qué sobra.** En cada escaneo de adjuntos, la app envía `PUT sync/unused` con hasta 1000 `{entity_id, since}` de adjuntos vivos que nadie cita. Reemplaza la lista anterior completa, así un adjunto que vuelve a citarse sale solo.
-- **W2. Tabla en Core** (migración `000004` de `dotnote-core-be`, junto a `sync_entities` y `sync_objects` de la `000002`): `sync_unused` (`profile_id`, `entity_id`, `since`, `reported_at`), PK (`profile_id`, `entity_id`). Core solo guarda IDs que existen y están vivos en `sync_entities`.
+- **W1. La app avisa qué sobra.** En cada escaneo de adjuntos, la app envía `PUT sync/unused` con hasta 1000 `{entity_id, revision, since}`, los más viejos primero, de adjuntos vivos que nadie cita. Reemplaza la lista anterior completa, así un adjunto que vuelve a citarse sale solo.
+- **W2. Tabla en Core** (migración `000004` de `dotnote-core-be`, junto a `sync_entities` y `sync_objects` de la `000002`): `sync_unused` (`profile_id`, `entity_id`, `revision`, `since`, `reported_at`), PK (`profile_id`, `entity_id`). Core solo guarda IDs que existen y están vivos en `sync_entities`.
 - **W3. Qué muestra el panel.** En el Dashboard, debajo de la barra **Cloud Sync storage**, una tarjeta **Unused images** con la cantidad y lo que libera, sumando `size_bytes` de `sync_objects`. Sin nombres ni miniaturas, porque Core no puede descifrarlas y verlas en la web obligaría a descifrar en el navegador con el código de recuperación.
-- **W4. Borrar ya.** El botón **Delete unused images** abre una confirmación: *This permanently deletes N images (X MB) from the cloud. This can't be undone.* Al confirmar, `POST sync/unused/delete` con los `entity_id` que mostró. Core, en una transacción con la fila de `sync_libraries` bloqueada, confirma un borrado por cada uno que siga en `sync_unused` y vivo, igual que `POST sync/commit` con `deleted: true`, y libera la cuota. Los que ya no están en la lista se saltean. Se permite también con el plan vencido, como `DELETE sync/library`.
+- **W4. Borrar ya.** El botón **Delete unused images** abre una confirmación: *This permanently deletes N images (X MB) from the cloud. This can't be undone.* Al confirmar, `POST sync/unused/delete` con los `{entity_id, revision}` que mostró. Si la revisión cambió desde el informe, el adjunto volvió a subirse y se saltea. Core, en una transacción con la fila de `sync_libraries` bloqueada, confirma un borrado por cada uno que siga en `sync_unused` y vivo, igual que `POST sync/commit` con `deleted: true`, y libera la cuota. Los que ya no están en la lista se saltean. Se permite también con el plan vencido, como `DELETE sync/library`.
 - **W5. La app se entera sola.** El borrado llega como un cambio más de `GET sync/changes`, y la app lo trata como un borrado de `blob_retire.go`. Si un equipo vuelve a citar ese adjunto y todavía tiene el archivo, lo vuelve a subir.
-- **W6. El mismo botón en la app.** La sección Sync de escritorio muestra la misma lista, con miniatura y la nota donde estuvo por última vez, porque la app sí tiene la clave. Borra con el mismo endpoint.
-- **W7. Compresión desde la web.** Un interruptor **Compress images before uploading** en el Dashboard. Core guarda `compress_images` (boolean, por defecto `true`) en `profiles`. `GET sync/library` lo devuelve y `PUT sync/preferences` lo cambia, desde la web o la app. Gana el último que escribe. La app lo lee en cada ciclo y lo aplica en la próxima subida.
+- **W6. El mismo botón en la app.** La sección Sync de escritorio muestra la misma lista, con miniatura y la nota donde estuvo por última vez, porque la app sí tiene la clave. Borra con el mismo endpoint. El ID opaco no se puede invertir: la app lo calcula para los archivos del disco y los citados por revisiones. Si no encuentra el archivo, muestra *Not on this device*.
+- **W7. Compresión desde la web.** Un interruptor **Compress images before uploading** en el Dashboard. Core guarda `compress_images` (boolean, por defecto `true`) en `profiles`. `GET sync/library` lo devuelve. `GET` y `PUT sync/preferences` lo leen y cambian, también antes de crear la biblioteca. Gana el último que escribe. La app lo lee en cada ciclo y lo aplica en la próxima subida.
 
 ### Qué puede ver Core (cambio respecto de spec.md)
 
@@ -163,20 +167,28 @@ Con W1 (C14), Core pasa a saber que ciertas entidades opacas son adjuntos sin us
 10. Si la compresión falla (imagen dañada), se sube el original y el sync no se pausa.
 11. El panel muestra la cantidad y el peso de las imágenes sin usar que informó la app; al confirmar el borrado, la cuota baja y el otro equipo recibe el borrado en el ciclo siguiente.
 12. Cambiar el interruptor en la web cambia el check de la app en el ciclo siguiente, y al revés.
-13. Un adjunto que se saca de todas las notas sigue en el disco a los 6 días y ya no está a los 8, en un perfil temporal con reloj falso.
+13. Un adjunto que se saca de todas las notas sigue en el disco a los 29 días y ya no está a los 31, en un perfil temporal con reloj falso.
 14. Un adjunto citado solo por una revisión, o solo por una nota en la papelera, no se borra.
 15. Una nota con 31 días en la papelera se borra sola; una con 29 sigue ahí.
 16. El core de mobile corre la limpieza al abrir la sesión, probado desde `mobile/`.
-17. `make check-arch` pasa: sin comentarios y archivos de producción de hasta 200 líneas.
+17. Con un PNG original que llegó como copia JPEG: la vista previa, exportar a HTML y a Markdown, **Save as** y la lectura por MCP entregan el tipo JPEG; y adjuntar después el original funciona.
+18. Una imagen de más de 40 megapíxeles se sube sin decodificarla.
+19. Al actualizar con una nota de 90 días en la papelera, la nota sigue ahí y se borra 30 días después. Lo mismo al restaurar un respaldo.
+20. Un adjunto citado solo por una propuesta de agente pendiente no se borra.
+21. `make check-arch` pasa: sin comentarios y archivos de producción de hasta 200 líneas.
 
-## Preguntas abiertas
+## Valores elegidos para empezar
 
-- **P4. Calidad y tamaño.** ¿2000 px y calidad 80, o valores configurables?
-- **P6. Ahorro visible.** ¿Mostrar en la sección Sync cuánto espacio se ahorró?
-- **P7. HEIC.** ¿Convertir fotos HEIC de iPhone, que hoy ni siquiera se muestran como imagen?
-- **P8. Plazo en el disco.** ¿7 días sin uso, o menos?
-- **P9. Vaciado configurable.** ¿30 días fijos, o una opción en Preferences (30 días, 90 días, nunca)?
-- **P12. Preferencia entre web y apps.** ¿Alcanza con que gane el último que escribe, o la app debería avisar cuando alguien la cambió desde la web?
+Walter puede cambiarlos; ninguno obliga a rehacer trabajo.
+
+- **P4.** 2000 px y calidad 80, fijos.
+- **P6.** No se muestra el ahorro en esta versión.
+- **P7.** HEIC queda fuera.
+- **P8.** 30 días en el disco, no 7 (ver L2).
+- **P9.** 30 días fijos en la papelera.
+- **P12.** Gana el último que escribe, sin aviso.
+
+**Límite conocido:** el tope de 10 MiB se aplica al adjuntar, antes de comprimir. Una foto de 12 MB se sigue rechazando.
 
 ## Fuera de alcance
 

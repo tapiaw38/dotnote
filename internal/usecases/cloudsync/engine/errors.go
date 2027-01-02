@@ -22,6 +22,7 @@ var (
 	ErrContent         = errors.New("cloud sync content rejected")
 	ErrLibraryChanged  = errors.New("cloud library changed")
 	ErrAccountChanged  = errors.New("cloud sync account changed")
+	ErrUnavailable     = errors.New("cloud sync feature unavailable")
 )
 
 type halt struct {

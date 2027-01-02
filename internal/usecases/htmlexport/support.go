@@ -7,7 +7,7 @@ import (
 )
 
 func render(app *appcontext.Context, page Page, pages []Page) (string, apperrors.ApplicationError) {
-	rendered, err := renderer{app.Repositories.Attachments}.renderPage(page, pages)
+	rendered, err := renderer{citedReader(app)}.renderPage(page, pages)
 	if err != nil {
 		return "", apperrors.NewApplicationError(mappings.ExportRenderError, err)
 	}

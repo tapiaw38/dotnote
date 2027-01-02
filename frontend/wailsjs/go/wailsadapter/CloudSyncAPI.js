@@ -14,6 +14,10 @@ export function DeleteCloudCopy() {
   return window['go']['wailsadapter']['CloudSyncAPI']['DeleteCloudCopy']();
 }
 
+export function DeleteUnusedImages(arg1) {
+  return window['go']['wailsadapter']['CloudSyncAPI']['DeleteUnusedImages'](arg1);
+}
+
 export function DisableSync() {
   return window['go']['wailsadapter']['CloudSyncAPI']['DisableSync']();
 }
@@ -26,8 +30,16 @@ export function JoinSync(arg1) {
   return window['go']['wailsadapter']['CloudSyncAPI']['JoinSync'](arg1);
 }
 
+export function ListUnusedImages() {
+  return window['go']['wailsadapter']['CloudSyncAPI']['ListUnusedImages']();
+}
+
 export function ResumeSync() {
   return window['go']['wailsadapter']['CloudSyncAPI']['ResumeSync']();
+}
+
+export function SetSyncImageCompression(arg1) {
+  return window['go']['wailsadapter']['CloudSyncAPI']['SetSyncImageCompression'](arg1);
 }
 
 export function ShowSyncRecoveryCode() {

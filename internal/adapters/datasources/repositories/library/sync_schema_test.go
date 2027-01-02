@@ -53,7 +53,7 @@ func TestSchemaTwoMigratesWithoutRewritingNoteJSON(t *testing.T) {
 	assert.Equal(t, before, noteJSON(t, migrated))
 	var version string
 	require.NoError(t, migrated.DB.QueryRow(`SELECT value FROM meta WHERE key='schema_version'`).Scan(&version))
-	assert.Equal(t, "3", version)
+	assert.Equal(t, libraryrepo.SchemaVersion, version)
 	var tables int
 	require.NoError(t, migrated.DB.QueryRow(`SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('sync_entities','sync_dirty','sync_inflight')`).Scan(&tables))
 	assert.Equal(t, 3, tables)

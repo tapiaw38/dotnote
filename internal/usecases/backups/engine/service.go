@@ -7,6 +7,7 @@ import (
 	"dotnote/internal/platform/errors/mappings"
 	"errors"
 	"os"
+	"sync"
 	"time"
 
 	"dotnote/internal/domain"
@@ -31,6 +32,7 @@ type BackupFiles interface {
 	Bundle(raw []byte, blobs []backupfiles.Blob, missing []string) ([]byte, error)
 	Unbundle(raw []byte) ([]backupfiles.Blob, error)
 	MissingAttachments(raw []byte) ([]string, error)
+	AttachmentAliases(raw []byte) (map[string]string, error)
 }
 type AttachmentFiles interface {
 	Read(string) ([]byte, error)
@@ -39,6 +41,7 @@ type AttachmentFiles interface {
 	ReferencedIDs(string) []string
 }
 type Service struct {
+	operation   sync.Mutex
 	library     LibraryFiles
 	files       BackupFiles
 	attachments AttachmentFiles
@@ -52,6 +55,8 @@ func New(library LibraryFiles, files BackupFiles, attachments AttachmentFiles) *
 func (s *Service) HasLibrary() error { return s.library.HasLibrary(context.Background()) }
 
 func (s *Service) Create(ctx context.Context, path string, replace bool) error {
+	s.operation.Lock()
+	defer s.operation.Unlock()
 	if s.library.OwnsFile(path) {
 		return apperrors.NewApplicationError(mappings.BackupLiveLibraryError, nil)
 	}
@@ -95,6 +100,8 @@ func (s *Service) Read(ctx context.Context, path string) (*domain.Library, error
 }
 
 func (s *Service) Restore(ctx context.Context, path, profile string) (string, error) {
+	s.operation.Lock()
+	defer s.operation.Unlock()
 	raw, err := s.readBackup(path)
 	if err != nil {
 		return "", err

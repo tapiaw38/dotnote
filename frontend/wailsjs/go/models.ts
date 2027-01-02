@@ -1468,6 +1468,7 @@ export namespace capture {
 export namespace cloudsync {
 	
 	export class StatusOutputData {
+	    compressImages: boolean;
 	    phase: string;
 	    reason: string;
 	    lastSyncedAt?: number;
@@ -1481,6 +1482,7 @@ export namespace cloudsync {
 	
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.compressImages = source["compressImages"];
 	        this.phase = source["phase"];
 	        this.reason = source["reason"];
 	        this.lastSyncedAt = source["lastSyncedAt"];
@@ -1591,6 +1593,52 @@ export namespace cloudsync {
 		    return a;
 		}
 	}
+	export class DeleteUnusedData {
+	    deleted: number;
+	    skipped: number;
+	    freedBytes: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new DeleteUnusedData(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.deleted = source["deleted"];
+	        this.skipped = source["skipped"];
+	        this.freedBytes = source["freedBytes"];
+	    }
+	}
+	export class DeleteUnusedImagesOutput {
+	    data: DeleteUnusedData;
+	
+	    static createFrom(source: any = {}) {
+	        return new DeleteUnusedImagesOutput(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.data = this.convertValues(source["data"], DeleteUnusedData);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
 	export class DisableSyncOutput {
 	    data: StatusOutputData;
 	
@@ -1681,11 +1729,127 @@ export namespace cloudsync {
 		    return a;
 		}
 	}
+	export class UnusedImage {
+	    entityId: string;
+	    revision: number;
+	    sizeBytes: number;
+	    since: number;
+	    attachmentId: string;
+	    noteTitle: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new UnusedImage(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.entityId = source["entityId"];
+	        this.revision = source["revision"];
+	        this.sizeBytes = source["sizeBytes"];
+	        this.since = source["since"];
+	        this.attachmentId = source["attachmentId"];
+	        this.noteTitle = source["noteTitle"];
+	    }
+	}
+	export class UnusedImagesData {
+	    count: number;
+	    bytes: number;
+	    items: UnusedImage[];
+	
+	    static createFrom(source: any = {}) {
+	        return new UnusedImagesData(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.count = source["count"];
+	        this.bytes = source["bytes"];
+	        this.items = this.convertValues(source["items"], UnusedImage);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class ListUnusedImagesOutput {
+	    data: UnusedImagesData;
+	
+	    static createFrom(source: any = {}) {
+	        return new ListUnusedImagesOutput(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.data = this.convertValues(source["data"], UnusedImagesData);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
 	export class ResumeSyncOutput {
 	    data: StatusOutputData;
 	
 	    static createFrom(source: any = {}) {
 	        return new ResumeSyncOutput(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.data = this.convertValues(source["data"], StatusOutputData);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class SetSyncImageCompressionOutput {
+	    data: StatusOutputData;
+	
+	    static createFrom(source: any = {}) {
+	        return new SetSyncImageCompressionOutput(source);
 	    }
 	
 	    constructor(source: any = {}) {
@@ -1815,6 +1979,21 @@ export namespace cloudsync {
 		    }
 		    return a;
 		}
+	}
+	
+	export class UnusedImageRef {
+	    entityId: string;
+	    revision: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new UnusedImageRef(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.entityId = source["entityId"];
+	        this.revision = source["revision"];
+	    }
 	}
 
 }

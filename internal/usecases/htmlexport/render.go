@@ -63,14 +63,27 @@ func (s renderer) embedImages(rendered string) (string, error) {
 			return match
 		}
 		id := groups[1]
-		data, err := s.attachments.Read(id)
+		real := id
+		if resolver, ok := s.attachments.(interface {
+			Resolve(string) (string, bool, error)
+		}); ok {
+			resolved, _, resolveErr := resolver.Resolve(id)
+			if resolveErr != nil {
+				if firstErr == nil {
+					firstErr = resolveErr
+				}
+				return match
+			}
+			real = resolved
+		}
+		data, err := s.attachments.Read(real)
 		if err != nil {
 			if firstErr == nil {
 				firstErr = err
 			}
 			return match
 		}
-		mime := mimeType(id)
+		mime := mimeType(real)
 		return fmt.Sprintf(`src="data:%s;base64,%s"`, mime, base64.StdEncoding.EncodeToString(data))
 	})
 	if firstErr != nil && !errors.Is(firstErr, os.ErrNotExist) {

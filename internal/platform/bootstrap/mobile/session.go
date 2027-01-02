@@ -1,6 +1,7 @@
 package mobile
 
 import (
+	"context"
 	"os"
 
 	attachmentsRepo "dotnote/internal/adapters/datasources/attachments"
@@ -8,6 +9,7 @@ import (
 	keyringstore "dotnote/internal/adapters/integrations/keyring"
 	wailsadapter "dotnote/internal/adapters/wails"
 	backups "dotnote/internal/usecases/backups/engine"
+	"dotnote/internal/usecases/cleanup"
 	"dotnote/internal/usecases/cloudsync"
 )
 
@@ -37,11 +39,21 @@ type Session struct {
 	library     libraryrepo.Repository
 	sync        *cloudsync.Service
 	backup      *backups.Automatic
+	cleanup     *cleanup.Scheduler
 	lock        *os.File
 }
 
 func (s *Session) Media(id string) ([]byte, string, error) {
-	return s.media.ReadMedia(id)
+	real, _, err := attachmentsRepo.ResolveCited(s.media, func(sourceID string) (string, bool, error) {
+		if s.library == nil {
+			return "", false, nil
+		}
+		return s.library.AttachmentAlias(context.Background(), sourceID)
+	}, id)
+	if err != nil {
+		return nil, "", err
+	}
+	return s.media.ReadMedia(real)
 }
 
 func (s *Session) Pause() {
@@ -51,9 +63,19 @@ func (s *Session) Pause() {
 	s.backup.Flush()
 }
 
+func (s *Session) Resume() {
+	if s != nil && s.cleanup != nil {
+		s.cleanup.Resume()
+	}
+}
+
 func (s *Session) Close() error {
 	if s == nil {
 		return nil
+	}
+	if s.cleanup != nil {
+		s.cleanup.Close()
+		s.cleanup = nil
 	}
 	if s.sync != nil {
 		s.sync.Close()

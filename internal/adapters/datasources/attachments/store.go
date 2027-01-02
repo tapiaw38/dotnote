@@ -75,7 +75,7 @@ func (s *Store) Put(id string, data []byte) error {
 		if string(existing) != string(data) {
 			return errors.New("attachment hash collision")
 		}
-		return nil
+		return touchExisting(target)
 	} else if !errors.Is(err, os.ErrNotExist) {
 		return err
 	}

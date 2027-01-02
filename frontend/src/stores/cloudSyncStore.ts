@@ -1,11 +1,12 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import type { CloudSyncService } from '../services/cloudSync/cloudSyncService'
-import type { SyncStatus } from '../types/cloudSync'
+import type { SyncStatus, UnusedImageRef } from '../types/cloudSync'
 
 export const useCloudSyncStore = (service: CloudSyncService) =>
   defineStore('cloudSync', () => {
     const status = ref<SyncStatus>({
+      compressImages: true,
       phase: 'off',
       reason: '',
       lastSyncedAt: null,
@@ -53,6 +54,14 @@ export const useCloudSyncStore = (service: CloudSyncService) =>
       resume: () => run(service.resume),
       cancel: () => service.cancel(),
       syncNow: () => run(service.syncNow),
+      setImageCompression: (enabled: boolean) =>
+        run(async () => {
+          await service.setImageCompression(enabled)
+          status.value = { ...status.value, compressImages: enabled }
+        }),
+      listUnusedImages: () => run(service.listUnusedImages),
+      deleteUnusedImages: (items: UnusedImageRef[]) =>
+        run(() => service.deleteUnusedImages(items)),
       recoveryCode: () => run(service.recoveryCode),
       disable: () => run(service.disable),
       deleteCloudCopy: () => run(service.deleteCloudCopy),

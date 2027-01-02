@@ -71,6 +71,36 @@ func (mr *MockRepositoryMockRecorder) ApplyRemote(arg0, arg1, arg2, arg3 any) *g
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ApplyRemote", reflect.TypeOf((*MockRepository)(nil).ApplyRemote), arg0, arg1, arg2, arg3)
 }
 
+// AttachmentAlias mocks base method.
+func (m *MockRepository) AttachmentAlias(arg0 context.Context, arg1 string) (string, bool, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "AttachmentAlias", arg0, arg1)
+	ret0, _ := ret[0].(string)
+	ret1, _ := ret[1].(bool)
+	ret2, _ := ret[2].(error)
+	return ret0, ret1, ret2
+}
+
+// AttachmentAlias indicates an expected call of AttachmentAlias.
+func (mr *MockRepositoryMockRecorder) AttachmentAlias(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AttachmentAlias", reflect.TypeOf((*MockRepository)(nil).AttachmentAlias), arg0, arg1)
+}
+
+// CleanAttachments mocks base method.
+func (m *MockRepository) CleanAttachments(arg0 context.Context, arg1 func(*domain.Library, map[string]string, map[string]int64) (library.AttachmentCleanupChanges, error)) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CleanAttachments", arg0, arg1)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// CleanAttachments indicates an expected call of CleanAttachments.
+func (mr *MockRepositoryMockRecorder) CleanAttachments(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CleanAttachments", reflect.TypeOf((*MockRepository)(nil).CleanAttachments), arg0, arg1)
+}
+
 // ClearSyncInflight mocks base method.
 func (m *MockRepository) ClearSyncInflight(arg0 context.Context, arg1, arg2 string) error {
 	m.ctrl.T.Helper()
@@ -406,6 +436,20 @@ func (mr *MockRepositoryMockRecorder) OwnsFile(arg0 any) *gomock.Call {
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "OwnsFile", reflect.TypeOf((*MockRepository)(nil).OwnsFile), arg0)
 }
 
+// PurgeTrash mocks base method.
+func (m *MockRepository) PurgeTrash(arg0 context.Context, arg1 time.Time) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "PurgeTrash", arg0, arg1)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// PurgeTrash indicates an expected call of PurgeTrash.
+func (mr *MockRepositoryMockRecorder) PurgeTrash(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "PurgeTrash", reflect.TypeOf((*MockRepository)(nil).PurgeTrash), arg0, arg1)
+}
+
 // ReadRaw mocks base method.
 func (m *MockRepository) ReadRaw(arg0 context.Context) ([]byte, error) {
 	m.ctrl.T.Helper()
@@ -433,6 +477,20 @@ func (m *MockRepository) RestoreSnapshotBytes(arg0 context.Context, arg1 []byte)
 func (mr *MockRepositoryMockRecorder) RestoreSnapshotBytes(arg0, arg1 any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RestoreSnapshotBytes", reflect.TypeOf((*MockRepository)(nil).RestoreSnapshotBytes), arg0, arg1)
+}
+
+// SaveAttachmentAlias mocks base method.
+func (m *MockRepository) SaveAttachmentAlias(arg0 context.Context, arg1, arg2 string) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "SaveAttachmentAlias", arg0, arg1, arg2)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// SaveAttachmentAlias indicates an expected call of SaveAttachmentAlias.
+func (mr *MockRepositoryMockRecorder) SaveAttachmentAlias(arg0, arg1, arg2 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SaveAttachmentAlias", reflect.TypeOf((*MockRepository)(nil).SaveAttachmentAlias), arg0, arg1, arg2)
 }
 
 // SaveLastSyncedAt mocks base method.

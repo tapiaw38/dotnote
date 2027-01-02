@@ -825,6 +825,8 @@ async function checkMoveFromSearch(browser, theme) {
   for (const collection of ['#openTrash', '#openTemplates']) {
     await page.locator(collection).click()
     await page.waitForTimeout(250)
+    const notice = await page.getByText('Notes in the trash are deleted after 30 days.').count()
+    report(notice === (collection === '#openTrash' ? 1 : 0), `[${theme}] Trash retention notice is scoped to Trash`)
     await pickNotebook(page, 'website', 'Shift+Enter')
     const inside = await listState(page)
     report(

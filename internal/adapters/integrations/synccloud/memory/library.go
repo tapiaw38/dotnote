@@ -14,6 +14,11 @@ func (c *Client) GetLibrary(ctx context.Context) (*synccloud.Library, error) {
 	var out *synccloud.Library
 	if s.library != nil {
 		copy := *s.library
+		enabled := true
+		if s.compressOn {
+			enabled = s.compress
+		}
+		copy.CompressImages = &enabled
 		out = &copy
 	}
 	s.mu.Unlock()

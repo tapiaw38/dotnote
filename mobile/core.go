@@ -33,7 +33,11 @@ type Core struct {
 }
 
 func Open(profileDir string, timezone string, secrets SecretStore, events EventSink) (*Core, error) {
-	session, err := bootstrap.Open(profileDir, timezone, secrets, events)
+	return openWithClock(profileDir, timezone, secrets, events, time.Now)
+}
+
+func openWithClock(profileDir string, timezone string, secrets SecretStore, events EventSink, now func() time.Time) (*Core, error) {
+	session, err := bootstrap.OpenWithClock(profileDir, timezone, secrets, events, now)
 	if err != nil {
 		return nil, openError(err)
 	}
@@ -59,6 +63,14 @@ func (c *Core) Media(id string) (*Media, error) {
 		return nil, apperrors.NewApplicationError(mappings.MobileMediaMissingError, err)
 	}
 	return &Media{Data: data, Type: mime}, nil
+}
+
+func (c *Core) Resume() {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	if !c.closed && c.session != nil {
+		c.session.Resume()
+	}
 }
 
 func (c *Core) Pause() {

@@ -18,6 +18,8 @@ type (
 		GetLibrary(context.Context) (*domain.Library, error)
 		SaveLibrary(context.Context, *domain.Library) error
 		UpdateLibrary(context.Context, func(*domain.Library) (bool, error)) error
+		PurgeTrash(context.Context, time.Time) error
+		CleanAttachments(context.Context, func(*domain.Library, map[string]string, map[string]int64) (AttachmentCleanupChanges, error)) error
 		Initialize(context.Context, *domain.Library) error
 		GetNote(context.Context, GetNoteFilterOptions) (*domain.Note, error)
 		ListNotes(context.Context, ListNotesFilterOptions) ([]domain.Note, error)
@@ -48,6 +50,8 @@ type (
 		ListSyncBlobs(context.Context) ([]SyncBlob, error)
 		SaveSyncBlob(context.Context, string, SyncBlob) error
 		SetSyncBlobUnreferenced(context.Context, string, string, int64) error
+		SaveAttachmentAlias(context.Context, string, string) error
+		AttachmentAlias(context.Context, string) (string, bool, error)
 		DatabaseBytes(context.Context) ([]byte, error)
 		OwnsFile(string) bool
 		ReadRaw(context.Context) ([]byte, error)

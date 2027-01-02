@@ -43,6 +43,9 @@ func (s *Store) add(name string, data []byte) (id, label string, created bool, e
 		if !bytes.Equal(existing, data) {
 			return "", "", false, errors.New("attachment hash collision or damaged file")
 		}
+		if err := touchExisting(target); err != nil {
+			return "", "", false, err
+		}
 		return id, label, false, nil
 	} else if !errors.Is(err, os.ErrNotExist) {
 		return "", "", false, err

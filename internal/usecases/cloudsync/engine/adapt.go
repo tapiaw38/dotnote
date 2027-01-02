@@ -16,7 +16,7 @@ func (c cloudClient) GetLibrary(ctx context.Context) (*RemoteLibrary, error) {
 	if err != nil || remote == nil {
 		return nil, mapCloud(err)
 	}
-	return &RemoteLibrary{LibraryID: remote.LibraryID, KeyID: remote.KeyID, RecoverySalt: remote.RecoverySalt, WrappedKey: remote.WrappedKey, LastSeq: remote.LastSeq}, nil
+	return &RemoteLibrary{LibraryID: remote.LibraryID, KeyID: remote.KeyID, RecoverySalt: remote.RecoverySalt, WrappedKey: remote.WrappedKey, LastSeq: remote.LastSeq, CompressImages: remote.CompressImages}, nil
 }
 
 func (c cloudClient) CreateLibrary(ctx context.Context, lib RemoteLibrary) (*RemoteLibrary, error) {
@@ -106,6 +106,8 @@ func mapCloud(err error) error {
 		return ErrObjectInvalid
 	case errors.Is(err, synccloud.ErrKeyring):
 		return ErrKeyring
+	case errors.Is(err, synccloud.ErrUnavailable):
+		return ErrUnavailable
 	default:
 		return err
 	}

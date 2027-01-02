@@ -9,13 +9,19 @@ export function ConfirmSyncSetup(arg1:wailsadapter.ConfirmSyncSetupRequest):Prom
 
 export function DeleteCloudCopy():Promise<cloudsync.DeleteCloudCopyOutput>;
 
+export function DeleteUnusedImages(arg1:Array<cloudsync.UnusedImageRef>):Promise<cloudsync.DeleteUnusedImagesOutput>;
+
 export function DisableSync():Promise<cloudsync.DisableSyncOutput>;
 
 export function GetSyncStatus():Promise<cloudsync.GetSyncStatusOutput>;
 
 export function JoinSync(arg1:wailsadapter.JoinSyncRequest):Promise<cloudsync.JoinSyncOutput>;
 
+export function ListUnusedImages():Promise<cloudsync.ListUnusedImagesOutput>;
+
 export function ResumeSync():Promise<cloudsync.ResumeSyncOutput>;
+
+export function SetSyncImageCompression(arg1:boolean):Promise<cloudsync.SetSyncImageCompressionOutput>;
 
 export function ShowSyncRecoveryCode():Promise<cloudsync.ShowSyncRecoveryCodeOutput>;
 

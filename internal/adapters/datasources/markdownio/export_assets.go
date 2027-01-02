@@ -25,7 +25,17 @@ func (a *exportAssets) rewrite(body, noteDir string) (string, error) {
 		}
 		file, ok := a.written[id]
 		if !ok && !a.missing[id] {
-			data, err := a.store.Read(id)
+			real := id
+			if resolver, ok := a.store.(interface {
+				Resolve(string) (string, bool, error)
+			}); ok {
+				resolved, _, resolveErr := resolver.Resolve(id)
+				if resolveErr != nil {
+					return "", resolveErr
+				}
+				real = resolved
+			}
+			data, err := a.store.Read(real)
 			if err != nil {
 				if errors.Is(err, os.ErrNotExist) {
 					a.missing[id] = true
@@ -40,7 +50,7 @@ func (a *exportAssets) rewrite(body, noteDir string) (string, error) {
 				}
 				a.parent = folder
 			}
-			file = filepath.Join(a.parent, id)
+			file = filepath.Join(a.parent, real)
 			if err := fsutil.WriteFile(file, data); err != nil {
 				return "", err
 			}

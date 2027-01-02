@@ -51,14 +51,24 @@ func (s *Service) readAttachment(lib *domain.Library, input map[string]any) (att
 	if !found {
 		return attachmentReadResult{}, "", apperrors.NewApplicationError(mappings.AgentAttachmentNotFoundError, nil)
 	}
-	data, err := s.attachments.Read(id)
+	real := id
+	if resolver, ok := s.attachments.(interface {
+		Resolve(string) (string, bool, error)
+	}); ok {
+		resolved, _, resolveErr := resolver.Resolve(id)
+		if resolveErr != nil {
+			return attachmentReadResult{}, "", apperrors.NewApplicationError(mappings.AgentAttachmentNotFoundError, nil)
+		}
+		real = resolved
+	}
+	data, err := s.attachments.Read(real)
 	if err != nil {
 		return attachmentReadResult{}, "", apperrors.NewApplicationError(mappings.AgentAttachmentNotFoundError, nil)
 	}
 	if len(data) > maxAgentAttachmentRead {
 		return attachmentReadResult{}, "", apperrors.NewApplicationError(mappings.AgentAttachmentReadSizeInvalidError, nil)
 	}
-	kind, mime := attachmentContentType(id, data)
+	kind, mime := attachmentContentType(real, data)
 	result := attachmentReadResult{Name: name, MIMEType: mime, Size: len(data), Kind: kind}
 	if kind == "image" || kind == "text" {
 		result.Data = data

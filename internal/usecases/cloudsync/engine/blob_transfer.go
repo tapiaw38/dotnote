@@ -2,6 +2,7 @@ package engine
 
 import (
 	"context"
+	"errors"
 
 	"dotnote/internal/adapters/datasources/repositories/library"
 	"dotnote/internal/domain"
@@ -21,23 +22,22 @@ func (e *Engine) downloadBlob(ctx context.Context, state domain.SyncState, userI
 	if err != nil {
 		return false, nil
 	}
-	got, data, err := synccodec.DecodeBlob(plain)
-	if err != nil || got != id || key.BlobEntityID(got) != row.EntityID {
+	content, err := synccodec.DecodeAttachment(plain)
+	if err != nil || content.ID != id || key.BlobEntityID(content.ID) != row.EntityID {
 		return false, nil
 	}
-	if err := e.files.Put(id, data); err != nil {
+	if err := e.storeDownload(ctx, id, content); err != nil {
+		if errors.Is(err, errSkipBlob) {
+			return false, nil
+		}
 		return false, err
 	}
 	return true, nil
 }
 
 func (e *Engine) uploadBlob(ctx context.Context, state domain.SyncState, userID string, key synccrypto.LibraryKey, id string, row library.SyncBlob) (bool, error) {
-	data, err := e.files.Read(id)
-	if err != nil {
-		return false, nil
-	}
-	plain, err := synccodec.EncodeBlob(id, data)
-	if err != nil {
+	_, plain, _, err := e.uploadBytes(ctx, id)
+	if err != nil || len(plain) == 0 {
 		return false, nil
 	}
 	objectID, err := synccrypto.GenerateObjectID()

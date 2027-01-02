@@ -27,5 +27,5 @@ func (e *syncEvents) emit(name string, value ...interface{}) {
 }
 func (e *syncEvents) changed() { e.emit("library:changed") }
 func (e *syncEvents) status(status engine.Status) {
-	e.emit("sync:status", cloudsync.StatusOutputData{Phase: status.Phase, Reason: status.Reason, LastSyncedAt: status.LastSyncedAt, Pending: status.Pending, Conflicts: status.Conflicts, Skipped: status.Skipped})
+	e.emit("sync:status", cloudsync.StatusOutputData{CompressImages: status.CompressImages, Phase: status.Phase, Reason: status.Reason, LastSyncedAt: status.LastSyncedAt, Pending: status.Pending, Conflicts: status.Conflicts, Skipped: status.Skipped})
 }

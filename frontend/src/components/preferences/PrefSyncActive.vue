@@ -3,6 +3,8 @@ import { nextTick, onBeforeUnmount, ref } from 'vue'
 import { useCloudSync } from '../../composables/useCloudSync'
 import type { SyncPauseHelp } from '../../types/cloudSync'
 import PrefSyncStatus from './PrefSyncStatus.vue'
+import PrefSyncCompression from './PrefSyncCompression.vue'
+import PrefSyncUnused from './PrefSyncUnused.vue'
 import { errorMessage, unexpectedErrorMessage } from '../../utils/errors'
 import type { PrefSyncActiveEmits } from './PrefSyncActive.types'
 
@@ -94,6 +96,8 @@ onBeforeUnmount(() => {
     @action="pauseAction"
     @retry="act(sync.syncNow, 'Could not resume sync.')"
   />
+  <PrefSyncCompression />
+  <PrefSyncUnused />
   <p v-if="error" class="error" role="alert">{{ error }}</p>
   <div class="dialog-actions">
     <button

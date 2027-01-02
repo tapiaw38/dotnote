@@ -64,11 +64,12 @@ type ChangesPage struct {
 }
 
 type RemoteLibrary struct {
-	LibraryID    string
-	KeyID        string
-	RecoverySalt string
-	WrappedKey   string
-	LastSeq      int64
+	LibraryID      string
+	KeyID          string
+	RecoverySalt   string
+	WrappedKey     string
+	LastSeq        int64
+	CompressImages *bool
 }
 
 type Client interface {
@@ -111,4 +112,17 @@ type Files interface {
 	Read(string) ([]byte, error)
 	Put(string, []byte) error
 	ReferencedIDs(string) []string
+}
+
+type ImageShrinker interface {
+	Shrink([]byte) ([]byte, bool, error)
+}
+
+type ImageCompression interface {
+	Enabled() bool
+}
+
+type AttachmentAliases interface {
+	SaveAttachmentAlias(context.Context, string, string) error
+	AttachmentAlias(context.Context, string) (string, bool, error)
 }

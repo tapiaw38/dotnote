@@ -112,5 +112,5 @@ func (s *Service) createOrAdopt(ctx context.Context, userID string, setup *setup
 }
 
 func statusData(status engine.Status) StatusOutputData {
-	return StatusOutputData{Phase: status.Phase, Reason: status.Reason, LastSyncedAt: status.LastSyncedAt, Pending: status.Pending, Conflicts: status.Conflicts, Skipped: status.Skipped}
+	return StatusOutputData{CompressImages: status.CompressImages, Phase: status.Phase, Reason: status.Reason, LastSyncedAt: status.LastSyncedAt, Pending: status.Pending, Conflicts: status.Conflicts, Skipped: status.Skipped}
 }

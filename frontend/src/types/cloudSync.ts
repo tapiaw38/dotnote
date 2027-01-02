@@ -16,12 +16,34 @@ export type SyncReason =
   | 'unknown'
 
 export type SyncStatus = {
+  compressImages: boolean
   phase: SyncPhase
   reason: SyncReason
   lastSyncedAt: number | null
   pending: number
   conflicts: number
   skipped: number
+}
+
+export type UnusedImage = {
+  entityId: string
+  revision: number
+  sizeBytes: number
+  since: number
+  attachmentId: string
+  noteTitle: string
+}
+
+export type UnusedImages = {
+  count: number
+  bytes: number
+  items: UnusedImage[]
+}
+export type UnusedImageRef = { entityId: string; revision: number }
+export type DeleteUnusedResult = {
+  deleted: number
+  skipped: number
+  freedBytes: number
 }
 
 export type SyncSetup = {

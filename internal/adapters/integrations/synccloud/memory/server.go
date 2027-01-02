@@ -10,12 +10,16 @@ import (
 type Hook func(context.Context, string, string) error
 
 type Server struct {
-	mu       sync.Mutex
-	library  *synccloud.Library
-	entities map[string]synccloud.RemoteChange
-	objects  map[string]*object
-	quota    int64
-	hook     Hook
+	mu         sync.Mutex
+	library    *synccloud.Library
+	entities   map[string]synccloud.RemoteChange
+	objects    map[string]*object
+	quota      int64
+	hook       Hook
+	compress   bool
+	compressOn bool
+	unused     []synccloud.UnusedItem
+	reportedAt int64
 }
 
 type object struct {

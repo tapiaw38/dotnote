@@ -42,7 +42,11 @@ func (u *saveAttachmentUsecase) Execute(ctx context.Context, input SaveAttachmen
 	if id == "" {
 		return nil, apperrors.NewApplicationError(mappings.AttachmentLinkInvalidError, nil)
 	}
-	data, err := app.Repositories.Attachments.Read(id)
+	real, aliased, err := resolveSaved(app, id)
+	if err != nil {
+		return nil, apperrors.NewApplicationError(mappings.AttachmentGetQueryError, err)
+	}
+	data, err := app.Repositories.Attachments.Read(real)
 	if errors.Is(err, os.ErrNotExist) {
 		return nil, apperrors.NewApplicationError(mappings.AttachmentGetNotFoundError, err)
 	}
@@ -51,7 +55,9 @@ func (u *saveAttachmentUsecase) Execute(ctx context.Context, input SaveAttachmen
 	}
 	defaultName := safeAttachmentName(input.Name)
 	if defaultName == "" {
-		defaultName = id
+		defaultName = real
+	} else if aliased {
+		defaultName = replaceExtension(defaultName, real)
 	}
 	path, err := input.ChoosePath(defaultName)
 	if err != nil {

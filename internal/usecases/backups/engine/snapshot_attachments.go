@@ -51,18 +51,19 @@ func (s *Service) embedAttachments(ctx context.Context, raw []byte) ([]byte, err
 	if err != nil {
 		return nil, err
 	}
-	blobs, missing, err := s.collectBlobs(attachmentIDs(lib, s.attachments), len(raw))
+	blobs, missing, err := s.collectBlobs(ctx, attachmentIDs(lib, s.attachments), len(raw))
 	if err != nil || (len(blobs) == 0 && len(missing) == 0) {
 		return raw, err
 	}
 	return s.files.Bundle(raw, blobs, missing)
 }
 
-func (s *Service) collectBlobs(ids []string, size int) ([]backupfiles.Blob, []string, error) {
+func (s *Service) collectBlobs(ctx context.Context, ids []string, size int) ([]backupfiles.Blob, []string, error) {
 	blobs := make([]backupfiles.Blob, 0, len(ids))
 	missing := []string{}
+	stored := map[string]bool{}
 	for _, id := range ids {
-		data, err := s.attachments.Read(id)
+		real, data, err := s.readCited(ctx, id)
 		if errors.Is(err, os.ErrNotExist) {
 			missing = append(missing, id)
 			continue
@@ -70,53 +71,49 @@ func (s *Service) collectBlobs(ids []string, size int) ([]backupfiles.Blob, []st
 		if err != nil {
 			return nil, nil, apperrors.NewApplicationError(mappings.BackupAttachmentReadError, fmt.Errorf("attachment %s: %w", id, err))
 		}
-		if err := s.attachments.Verify(id, data); err != nil {
+		if err := s.attachments.Verify(real, data); err != nil {
 			return nil, nil, err
 		}
+		if stored[real] {
+			continue
+		}
+		stored[real] = true
 		size += len(data)
 		if size > Limit {
 			return nil, nil, errSize
 		}
-		blobs = append(blobs, backupfiles.Blob{ID: id, Data: data})
+		blobs = append(blobs, backupfiles.Blob{ID: real, Data: data})
 	}
 	return blobs, missing, nil
 }
 
-func (s *Service) readAttachments(raw []byte, lib *domain.Library) (map[string][]byte, error) {
-	if s.attachments == nil {
-		return nil, nil
+func (s *Service) readCited(ctx context.Context, id string) (string, []byte, error) {
+	data, err := s.attachments.Read(id)
+	if err == nil {
+		return id, data, nil
 	}
-	expected := map[string]bool{}
-	for _, id := range attachmentIDs(lib, s.attachments) {
-		expected[id] = true
+	if !errors.Is(err, os.ErrNotExist) {
+		return "", nil, err
 	}
-	stored, err := s.files.Unbundle(raw)
-	if err != nil {
-		return nil, err
+	aliases, ok := s.library.(interface {
+		AttachmentAlias(context.Context, string) (string, bool, error)
+	})
+	if !ok {
+		return "", nil, err
 	}
-	blobs := map[string][]byte{}
-	for _, blob := range stored {
-		if !expected[blob.ID] || blobs[blob.ID] != nil {
-			return nil, apperrors.NewApplicationError(mappings.BackupReferenceError, nil)
-		}
-		if err := s.attachments.Verify(blob.ID, blob.Data); err != nil {
-			return nil, err
-		}
-		blobs[blob.ID] = blob.Data
+	stored, found, aliasErr := aliases.AttachmentAlias(ctx, id)
+	if aliasErr != nil {
+		return "", nil, aliasErr
 	}
-	absent, err := s.files.MissingAttachments(raw)
-	if err != nil {
-		return nil, err
+	if !found {
+		return "", nil, err
 	}
-	noted := map[string]bool{}
-	for _, id := range absent {
-		if !expected[id] || blobs[id] != nil || noted[id] {
-			return nil, apperrors.NewApplicationError(mappings.BackupReferenceError, nil)
-		}
-		noted[id] = true
+	data, readErr := s.attachments.Read(stored)
+	if errors.Is(readErr, os.ErrNotExist) {
+		return "", nil, os.ErrNotExist
 	}
-	if len(blobs)+len(noted) != len(expected) {
-		return nil, apperrors.NewApplicationError(mappings.BackupMissingAttachmentsError, nil)
+	if readErr != nil {
+		return "", nil, readErr
 	}
-	return blobs, nil
+	return stored, data, nil
 }

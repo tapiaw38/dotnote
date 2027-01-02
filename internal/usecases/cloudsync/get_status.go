@@ -27,5 +27,5 @@ func (u *getSyncStatusUsecase) Execute(ctx context.Context, _ GetSyncStatusInput
 	if err != nil {
 		return nil, apperrors.Wrap(mappings.UnexpectedError, err)
 	}
-	return &GetSyncStatusOutput{Data: StatusOutputData{Phase: status.Phase, Reason: status.Reason, LastSyncedAt: status.LastSyncedAt, Pending: status.Pending, Conflicts: status.Conflicts, Skipped: status.Skipped}}, nil
+	return &GetSyncStatusOutput{Data: statusData(status)}, nil
 }
