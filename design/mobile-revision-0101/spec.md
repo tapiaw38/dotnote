@@ -116,24 +116,30 @@ Un solo comportamiento para las tres piezas, así todos los sheets actúan igual
 
 ### Cambio
 
+Forma de redimensionar decidida por Walter en la llamada del 02/01. Todas las vías escriben el mismo `w:` en el Markdown, con los mismos tres tamaños en los dos lados para que una nota se vea igual en el escritorio y en el teléfono. Los textos de la interfaz quedan en inglés: Small (`w:240`), Half (`w:50%`) y Full (`w:100%`), los mismos que ya usa `imageToolbar.ts`, más Auto para quitar el tamaño.
+
 **Escritorio (editor y vista previa):**
 
-1. Handles en las esquinas inferiores de la imagen (y del contenedor de un diagrama en la vista previa) al pasar el mouse o seleccionarla. Arrastrar cambia el ancho en vivo, con el alto automático.
-2. Al soltar, se escribe `w:NNN` en el texto alternativo (o en la línea del bloque Mermaid) con la misma función `withSize` que usa `imageToolbar.ts`, que conviene mover a `imageSize.ts` para compartirla. Un solo cambio en el historial, para que Deshacer lo revierta de una vez.
-3. Con Shift, redondear a porcentajes (25, 50, 75, 100%). Doble clic en el handle vuelve a Auto.
-4. En la vista previa, el cambio se aplica al texto de la nota. Si la nota es de solo lectura (revisiones, papelera), no se muestran handles.
+1. **Clic en la imagen:** la selecciona y muestra handles en las esquinas. Arrastrar una esquina cambia el ancho en vivo, con el alto automático para mantener la proporción.
+2. **Clic derecho en la imagen:** menú contextual con Small, Half, Full y Auto como atajos, sin arrastrar. Usa `DnActionMenu`, como los otros menús contextuales.
+3. Al soltar un handle o elegir un tamaño, se escribe `w:NNN` (píxeles) o `w:NN%` en el texto alternativo, con la misma función `withSize` que usa `imageToolbar.ts`, que conviene mover a `imageSize.ts` para compartirla. Es un solo cambio en el historial, para que Deshacer lo revierta de una vez.
+4. Con Shift mientras se arrastra, redondear a 25, 50, 75 o 100%.
+5. En la vista previa, el cambio se aplica al texto de la nota. Si la nota es de solo lectura (revisiones, papelera), no hay handles ni menú de tamaño.
 
-**Mobile:**
+**Mobile (editor y vista previa):**
 
-1. Sin handles: con el dedo son difíciles de agarrar y chocan con el scroll.
-2. Mantener presionada una imagen o un diagrama, en el editor o en la vista previa, abre un bottom sheet (el del punto 2) con Auto, Small, Half y Full, y "Open image" (el `ZoomViewer` que ya existe).
-3. Los mismos tamaños que el toolbar de escritorio, para que una nota se vea igual en los dos lados.
+1. **Tocar la imagen:** muestra una barrita flotante arriba de la imagen con Small, Half y Full, más Auto y "Open image" (abre el `ZoomViewer` que ya existe). Tocar afuera o hacer scroll la esconde.
+2. Sin handles ni clic derecho: con el dedo los handles son difíciles de agarrar y chocan con el scroll, y mantener presionado ya se usa en otras partes de la app.
+3. En el editor, la barrita reemplaza al tooltip actual de `imageToolbar.ts` en mobile, que hoy solo aparece si el cursor queda dentro del Markdown de la imagen.
+
+**Diagramas Mermaid:** el mismo comportamiento donde se muestran dibujados, es decir, en la vista previa. El iframe del diagrama no recibe toques ni clics (`docs/preview.md`), así que los handles, el clic derecho y la barrita van en el contenedor que lo envuelve. El tamaño se escribe en la línea de apertura del bloque (` ```mermaid w:480 `). En el editor, Mermaid sigue como código y no se redimensiona.
 
 **Exportar:** `preview/exportRenderer.ts` tiene que respetar `w:` en imágenes y diagramas al exportar HTML o PDF.
 
 ### Criterios de aceptación
 
-- Redimensionar en escritorio deja `w:` en el Markdown y Deshacer lo revierte en un paso.
+- En escritorio, arrastrar una esquina o elegir un tamaño con clic derecho deja `w:` en el Markdown, y Deshacer lo revierte en un paso.
+- En el celular, tocar una imagen o un diagrama muestra la barrita con los tamaños, y elegir uno deja el mismo `w:`.
 - La misma nota se ve con el mismo ancho en el editor, la vista previa, mobile y la exportación.
 - Un diagrama Mermaid con `w:` se dibuja con ese ancho y el SVG no se deforma.
 - Tests de `imageSize.ts` para el token en bloques Mermaid y de la función compartida `withSize`.
