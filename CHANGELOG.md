@@ -4,6 +4,8 @@ All notable changes to Dotnote are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [0.8.1] - 2027-01-02
+
 **Save a backup before updating.** The library database moves to a new version, and Dotnote 0.8.0 and earlier cannot open it afterwards. Update every synced device: 0.8.0 and earlier cannot download compressed images.
 
 ### Added
