@@ -39,7 +39,7 @@ function svgBox(svg: string) {
   return { width: 320, height: 180 }
 }
 
-export function diagramFrame(svg: string) {
+export function diagramFrame(svg: string, fill = false) {
   const { width, height } = svgBox(svg)
   const scheme = cssToken(
     getComputedStyle(document.documentElement).colorScheme || 'light',
@@ -53,13 +53,13 @@ export function diagramFrame(svg: string) {
   iframe.title = 'Diagram'
   iframe.tabIndex = -1
   iframe.style.width = '100%'
-  iframe.style.maxWidth = `${width}px`
+  iframe.style.maxWidth = fill ? '100%' : `${width}px`
   iframe.style.aspectRatio = `${width} / ${height}`
   iframe.style.height = 'auto'
   iframe.style.border = '0'
   iframe.style.pointerEvents = 'none'
   iframe.style.background = 'transparent'
-  iframe.srcdoc = `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${frameCsp}"><style>html,body{margin:0;background:transparent;color-scheme:${scheme};font-family:${font}}svg{display:block;max-width:100%;height:auto}</style>${svg}`
+  iframe.srcdoc = `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${frameCsp}"><style>html,body{margin:0;background:transparent;color-scheme:${scheme};font-family:${font}}svg{display:block;${fill ? 'width:100%!important;max-width:100%!important' : 'max-width:100%'};height:auto}</style>${svg}`
   return iframe
 }
 
@@ -85,7 +85,12 @@ function attachPanZoom(box: HTMLElement) {
     apply()
   })
   box.addEventListener('pointerdown', (event) => {
-    if (event.button !== 0) return
+    if (
+      event.button !== 0 ||
+      (event.target instanceof Element &&
+        event.target.closest('.dn-image-controls, .dn-image-resize'))
+    )
+      return
     dragging = true
     sx = event.clientX - tx
     sy = event.clientY - ty
@@ -98,6 +103,7 @@ function attachPanZoom(box: HTMLElement) {
     apply()
   })
   box.addEventListener('pointerup', () => (dragging = false))
+  box.addEventListener('pointercancel', () => (dragging = false))
 }
 
 export const diagramService = {
@@ -128,8 +134,21 @@ export const diagramService = {
         if (!stillCurrent() || !pre.isConnected) return
         const box = document.createElement('div')
         box.className = 'mermaid-diagram'
-        box.append(diagramFrame(svg))
         box.dataset.mermaidSource = source
+        for (const name of ['data-md-start', 'data-md-end', 'data-width']) {
+          const value = pre.getAttribute(name)
+          if (value !== null) box.setAttribute(name, value)
+        }
+        const width = box.dataset.width ?? ''
+        const sized =
+          /^\d{1,4}%?$/.test(width) &&
+          Number.parseInt(width) > 0 &&
+          (!width.endsWith('%') || Number.parseInt(width) <= 100)
+        box.append(diagramFrame(svg, sized))
+        if (sized) {
+          box.style.width = width.endsWith('%') ? width : `${width}px`
+          box.style.maxWidth = '100%'
+        }
         box.setAttribute('role', 'img')
         box.setAttribute('aria-label', 'Diagram')
         attachPanZoom(box)

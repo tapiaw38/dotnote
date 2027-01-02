@@ -65,6 +65,7 @@ func New() *Adapter {
 				util.Prioritized(mergeTextTransformer{}, 50),
 				util.Prioritized(headingTransformer{}, 100),
 				util.Prioritized(linkTransformer{}, 200),
+				util.Prioritized(previewMarks{}, 250),
 				util.Prioritized(taskTransformer{}, 300),
 				util.Prioritized(extension.NewFootnoteASTTransformer(), 999),
 			),
@@ -83,12 +84,19 @@ func (a *Adapter) ParseTerminal(source []byte) ast.Node {
 	return a.md.Parser().Parse(text.NewReader(source), parser.WithContext(context))
 }
 
-func (a *Adapter) Render(src string) string { return a.RenderPreview(src, nil) }
+func (a *Adapter) Render(src string) string { return a.convert(src, nil, false) }
 
 func (a *Adapter) RenderPreview(src string, images ImageResolver) string {
+	return a.convert(src, images, true)
+}
+
+func (a *Adapter) convert(src string, images ImageResolver, preview bool) string {
 	var out bytes.Buffer
 	context := parser.NewContext()
 	context.Set(imageResolverKey, images)
+	if preview {
+		context.Set(previewSourceKey, src)
+	}
 	if err := a.md.Convert([]byte(newlines.Replace(src)), &out, parser.WithContext(context)); err != nil {
 		return ""
 	}

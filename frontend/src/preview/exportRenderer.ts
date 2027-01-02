@@ -4,6 +4,19 @@ import { renderSwatches } from './swatchService'
 import type { ExportPage } from '../types/export'
 import type { Note } from '../types/library'
 
+function mermaidWidth(value: string | null) {
+  if (!value || !/^[1-9]\d{0,3}%?$/.test(value)) return ''
+  if (value.endsWith('%') && Number(value.slice(0, -1)) > 100) return ''
+  return value
+}
+
+function applyMermaidWidth(node: HTMLElement, width: string) {
+  if (!width) return
+  node.dataset.width = width
+  node.style.width = width.endsWith('%') ? width : `${width}px`
+  node.style.maxWidth = '100%'
+}
+
 async function renderContent(
   note: Note,
   renderMarkdown: (body: string) => Promise<string>,
@@ -36,14 +49,22 @@ async function renderContent(
   ]) {
     const pre = code.parentElement
     if (!pre) continue
+    const width = mermaidWidth(pre.getAttribute('data-width'))
     try {
       const svg = await diagramService.renderSvg(code.textContent ?? '', false)
       const box = document.createElement('div')
       box.className = 'mermaid-diagram'
       box.innerHTML = svg
+      applyMermaidWidth(box, width)
+      const drawing = box.querySelector<SVGElement>('svg')
+      if (width && drawing) {
+        drawing.style.width = '100%'
+        drawing.style.maxWidth = '100%'
+        drawing.style.height = 'auto'
+      }
       pre.replaceWith(box)
     } catch {
-      void 0
+      applyMermaidWidth(pre, width)
     }
   }
   return div.innerHTML

@@ -16,7 +16,9 @@ function closeTopLayer() {
     return true
   }
   const floating = [
-    ...document.querySelectorAll('[role="menu"], .zoom-viewer, .dn-menu'),
+    ...document.querySelectorAll(
+      '[role="menu"], .zoom-viewer, .dn-select-panel',
+    ),
   ].at(-1)
   if (floating) {
     const escape = { key: 'Escape', bubbles: true, cancelable: true }

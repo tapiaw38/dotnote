@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { existsSync, readdirSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { crc32, deflateSync } from 'node:zlib'
@@ -57,12 +57,28 @@ const executablePath =
         .map((name) => join(cache, name, 'chrome-linux64/chrome'))
         .find(existsSync)
     : undefined)
-const server = await createServer({ server: { host: '127.0.0.1', port: 0 } })
+const mobile = process.env.IMAGE_MOBILE === '1'
+const server = await createServer({
+  mode: mobile ? 'mobile' : 'development',
+  server: {
+    host: '127.0.0.1',
+    port: Number(process.env.PORT ?? 0),
+    strictPort: true,
+  },
+})
 let browser
 try {
   await server.listen()
   browser = await chromium.launch({ executablePath, args: ['--no-sandbox'] })
-  const page = await browser.newPage()
+  const page = await browser.newPage(
+    mobile
+      ? {
+          viewport: { width: 390, height: 844 },
+          isMobile: true,
+          hasTouch: true,
+        }
+      : { viewport: { width: 1000, height: 800 } },
+  )
   const origin = server.resolvedUrls.local[0]
   const url = `${origin}__image-check`
   await page.route('**/media/**', async (route) => {
@@ -82,11 +98,14 @@ try {
       contentType: 'text/html',
       body: `
     <!doctype html>
-    <div class="editor-host" style="height: 280px; width: 480px; margin: 16px"></div>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <div class="${mobile ? 'mobile-app' : 'desktop-app'}"><div class="editor-host" style="height: 280px; width: ${mobile ? 350 : 480}px; margin: 16px"></div></div>
     <script type="module">
       import '/src/styles/app.css'
+      import '/src/styles/mobile.css'
       import { createMarkdownEditor } from '/src/editor/markdownEditor.ts'
-      import { parseImageAlt } from '/src/editor/imageSize.ts'
+      import { parseImageAlt, withSize } from '/src/editor/imageSize.ts'
+      window.withSize = withSize
       window.opened = null
             window.parseImageAlt = parseImageAlt
       window.editor = createMarkdownEditor(document.querySelector('.editor-host'), {
@@ -130,6 +149,216 @@ try {
   )
   assert.deepEqual(parsed, { alt: 'cat extra', width: '240', height: '60' })
 
+  assert.equal(
+    await page.evaluate(() => window.withSize('cat w:50% h:100', 'w:240')),
+    'cat w:240',
+  )
+  await load(
+    `![same w:100 h:75](dotnote-asset:${id}) ![same w:100 h:75](dotnote-asset:${id})`,
+  )
+  const selectedImage = page.locator('.cm-image-widget-img').nth(1)
+  await selectedImage.waitFor()
+  if (mobile) {
+    await page.evaluate(
+      () =>
+        document.activeElement instanceof HTMLElement &&
+        document.activeElement.blur(),
+    )
+    const bounds = await selectedImage.boundingBox()
+    const session = await page.context().newCDPSession(page)
+    await session.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [
+        { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 },
+      ],
+    })
+    await session.send('Input.dispatchTouchEvent', {
+      type: 'touchEnd',
+      touchPoints: [],
+    })
+    await session.detach()
+  } else await selectedImage.click()
+  await page.getByRole('toolbar', { name: 'Image size' }).waitFor()
+  assert.equal(await page.locator('.dn-image-resize').count(), mobile ? 0 : 1)
+  const placement = async (image) => {
+    const picture = await image.boundingBox()
+    const bar = await page.locator('.dn-image-controls').boundingBox()
+    assert.ok(
+      bar.y + bar.height <= picture.y + 1 ||
+        bar.y >= picture.y + picture.height - 1,
+      'toolbar does not cover the image',
+    )
+    return { picture, bar }
+  }
+  const upper = await placement(selectedImage)
+  assert.ok(
+    upper.bar.y + upper.bar.height <= upper.picture.y + 1,
+    'toolbar moves above when below is clipped',
+  )
+  await page.keyboard.press('Escape')
+  const firstImage = page.locator('.cm-image-widget-img').first()
+  if (mobile) await firstImage.tap()
+  else await firstImage.click()
+  const lower = await placement(firstImage)
+  assert.ok(
+    lower.bar.y >= lower.picture.y + lower.picture.height - 1,
+    'toolbar goes below when space allows',
+  )
+  await page.keyboard.press('Escape')
+  if (mobile) await selectedImage.tap()
+  else await selectedImage.click()
+  if (mobile)
+    assert.notEqual(
+      await page.evaluate(() =>
+        document.activeElement?.classList.contains('cm-content'),
+      ),
+      true,
+    )
+  await page.keyboard.press('Escape')
+  assert.equal(await page.locator('.dn-image-controls').count(), 0)
+  assert.equal(
+    await page.getByRole('toolbar', { name: 'Image size' }).count(),
+    0,
+  )
+  if (mobile) await selectedImage.tap()
+  else await selectedImage.click()
+  await page.getByRole('toolbar', { name: 'Image size' }).waitFor()
+  if (process.env.DOTNOTE_IMAGE_SHOTS) {
+    mkdirSync(process.env.DOTNOTE_IMAGE_SHOTS, { recursive: true })
+    await page.screenshot({
+      path: join(
+        process.env.DOTNOTE_IMAGE_SHOTS,
+        mobile ? 'editor-mobile.png' : 'editor-desktop.png',
+      ),
+    })
+  }
+  await page.getByRole('button', { name: 'Half', exact: true }).click()
+  assert.equal(
+    await page.evaluate(() => window.editor.getBody()),
+    `![same w:100 h:75](dotnote-asset:${id}) ![same w:50%](dotnote-asset:${id})`,
+  )
+  await page.locator('.cm-content').focus()
+  await page.keyboard.press('Control+z')
+  assert.equal(
+    await page.evaluate(() => window.editor.getBody()),
+    `![same w:100 h:75](dotnote-asset:${id}) ![same w:100 h:75](dotnote-asset:${id})`,
+  )
+  if (mobile) await selectedImage.tap()
+  else await selectedImage.click()
+  await page.getByRole('button', { name: 'Open image' }).click()
+  assert.equal(await page.evaluate(() => window.opened?.src), `/media/${id}`)
+  if (mobile) await selectedImage.tap()
+  else await selectedImage.click()
+  await page.locator('.cm-scroller').dispatchEvent('scroll')
+  assert.equal(
+    await page.locator('.dn-image-controls').count(),
+    1,
+    'a scroll event that moves nothing keeps the toolbar',
+  )
+  await page.locator('.cm-scroller').evaluate((scroller) => {
+    scroller.style.transform = 'translateY(40px)'
+    scroller.dispatchEvent(new Event('scroll'))
+    scroller.style.transform = ''
+  })
+  assert.equal(await page.locator('.dn-image-controls').count(), 0)
+  if (!mobile) {
+    await selectedImage.click()
+    const handle = page.getByRole('button', { name: 'Resize image' })
+    const bounds = await handle.boundingBox()
+    await page.mouse.move(bounds.x + 8, bounds.y + 8)
+    await page.mouse.down()
+    await page.mouse.move(bounds.x - 90, bounds.y + 8)
+    await page.mouse.up()
+    assert.match(
+      await page.evaluate(() => window.editor.getBody()),
+      /!\[same w:\d+\]/,
+    )
+    await page.locator('.cm-content').focus()
+    await page.keyboard.press('Control+z')
+    assert.equal(
+      await page.evaluate(() => window.editor.getBody()),
+      `![same w:100 h:75](dotnote-asset:${id}) ![same w:100 h:75](dotnote-asset:${id})`,
+    )
+    await selectedImage.click({ button: 'right' })
+    await page.getByRole('toolbar', { name: 'Image size' }).waitFor()
+    await page.mouse.click(900, 600)
+    assert.equal(await page.locator('.dn-image-controls').count(), 0)
+    assert.equal(
+      await page.getByRole('toolbar', { name: 'Image size' }).count(),
+      0,
+    )
+    await selectedImage.click()
+    const resize = page.getByRole('button', { name: 'Resize image' })
+    const corner = await resize.boundingBox()
+    await page.mouse.move(corner.x + 8, corner.y + 8)
+    await page.mouse.down()
+    await page.keyboard.down('Shift')
+    await page.mouse.move(corner.x + 100, corner.y + 8)
+    await page.mouse.up()
+    await page.keyboard.up('Shift')
+    assert.match(
+      await page.evaluate(() => window.editor.getBody()),
+      /!\[same w:(25|50|75|100)%\]/,
+    )
+    await page.locator('.cm-content').focus()
+    await page.keyboard.press('Control+z')
+    await selectedImage.click()
+    const cancel = await page
+      .getByRole('button', { name: 'Resize image' })
+      .boundingBox()
+    await page.mouse.move(cancel.x + 8, cancel.y + 8)
+    await page.mouse.down()
+    await page.mouse.move(cancel.x + 60, cancel.y + 8)
+    await page.keyboard.press('Escape')
+    await page.mouse.up()
+    assert.equal(
+      await page.evaluate(() => window.editor.getBody()),
+      `![same w:100 h:75](dotnote-asset:${id}) ![same w:100 h:75](dotnote-asset:${id})`,
+    )
+  }
+  if (!mobile) {
+    await page.evaluate(
+      (prefs) =>
+        window.editor.setPreferences({
+          ...prefs,
+          wrap: false,
+          wrapMode: 'off',
+        }),
+      on,
+    )
+    const longLine = `![same w:100](dotnote-asset:${id}) ${'longtext '.repeat(2500)}![same w:100](dotnote-asset:${id})`
+    await page.evaluate(
+      (text) => window.editor.setNote('long-line', text, true),
+      longLine,
+    )
+    await page.evaluate(() => {
+      const scroller = document.querySelector('.cm-scroller')
+      scroller.scrollLeft = scroller.scrollWidth
+    })
+    await page.waitForTimeout(500)
+    assert.equal(
+      await page.locator('.cm-image-widget-img').count(),
+      1,
+      'only the image in the visible part of the long line is rendered',
+    )
+    await page.locator('.cm-image-widget-img').evaluate((image) => {
+      image.click()
+      const bar = image
+        .closest('.cm-image-widget')
+        .querySelector('.dn-image-controls')
+      const half = [...bar.querySelectorAll('button')].find(
+        (button) => button.textContent === 'Half',
+      )
+      half.click()
+    })
+    const result = await page.evaluate(() => window.editor.getBody())
+    assert.equal(
+      result,
+      longLine.slice(0, -`![same w:100](dotnote-asset:${id})`.length) +
+        `![same w:50%](dotnote-asset:${id})`,
+    )
+    await page.evaluate((prefs) => window.editor.setPreferences(prefs), on)
+  }
   await load(`before\n![cat h:120](dotnote-asset:${id})\nafter`)
   await page.locator('.cm-image-widget-img').waitFor()
   let size = await box()

@@ -1,22 +1,13 @@
+import { isolateHistory } from '@codemirror/commands'
 import { StateField, type EditorState } from '@codemirror/state'
 import { EditorView, showTooltip, type Tooltip } from '@codemirror/view'
-
-type ImageHit = { from: number; to: number; alt: string; url: string }
-const imagePattern = /!\[([^\]]*)\]\(([^)\s]+)\)/g
-
-function imageAt(state: EditorState): ImageHit | null {
-  const head = state.selection.main.head
-  const line = state.doc.lineAt(head)
-  imagePattern.lastIndex = 0
-  for (const match of line.text.matchAll(imagePattern)) {
-    const from = line.from + (match.index ?? 0)
-    const to = from + match[0].length
-    if (head >= from && head <= to) {
-      return { from, to, alt: match[1] ?? '', url: match[2] ?? '' }
-    }
-  }
-  return null
-}
+import {
+  imageAtPosition,
+  imageAtWidget,
+  resizeImage,
+  withSize,
+} from './imageSize'
+import { sizeControls } from '../preview/sizeControls'
 
 const presets = [
   { label: 'Auto', width: '' },
@@ -25,55 +16,126 @@ const presets = [
   { label: 'Full', width: 'w:100%' },
 ]
 
-function withSize(alt: string, spec: string) {
-  const kept = alt
-    .split(/\s+/)
-    .filter((token) => token && !/^(?:[wh]:\d{1,4}%?)$/i.test(token))
-  if (spec) kept.push(spec)
-  return kept.join(' ')
-}
-
 export function imageToolbar() {
-  function create(view: EditorView) {
-    const dom = document.createElement('div')
-    dom.className = 'dn-image-toolbar'
-    dom.setAttribute('role', 'toolbar')
-    dom.setAttribute('aria-label', 'Image size')
-    dom.addEventListener('mousedown', (event) => event.preventDefault())
-    for (const preset of presets) {
-      const button = document.createElement('button')
-      button.type = 'button'
-      button.textContent = preset.label
-      button.title = `Image size: ${preset.label}`
-      button.addEventListener('click', () => {
-        const hit = imageAt(view.state)
-        if (!hit) return
-        const alt = withSize(hit.alt, preset.width)
-        const replacement = `![${alt}](${hit.url})`
-        view.dispatch({
-          changes: { from: hit.from, to: hit.to, insert: replacement },
-          selection: { anchor: hit.from + replacement.length },
-          userEvent: 'input',
-        })
-        view.focus()
-      })
-      dom.append(button)
-    }
-    return { dom }
-  }
-  function tooltip(state: EditorState): Tooltip | null {
-    const hit = imageAt(state)
+  const resume = EditorView.domEventHandlers({
+    pointerdown(event, view) {
+      if (
+        event.target instanceof Element &&
+        !event.target.closest('.cm-image-widget')
+      )
+        view.dom.classList.remove('dn-image-interacting')
+    },
+    keydown(event, view) {
+      if (event.key !== 'Escape')
+        view.dom.classList.remove('dn-image-interacting')
+    },
+  })
+  if (import.meta.env.MODE === 'mobile') return resume
+  const tooltip = (state: EditorState): Tooltip | null => {
+    if (state.readOnly) return null
+    const hit = imageAtPosition(state, state.selection.main.head)
     if (!hit) return null
-    return { pos: hit.from, above: true, create }
+    return {
+      pos: hit.from,
+      above: true,
+      create(view) {
+        const dom = document.createElement('div')
+        dom.className = 'dn-image-toolbar'
+        dom.setAttribute('role', 'toolbar')
+        dom.setAttribute('aria-label', 'Image size')
+        dom.addEventListener('mousedown', (event) => event.preventDefault())
+        for (const preset of presets) {
+          const button = document.createElement('button')
+          button.type = 'button'
+          button.textContent = preset.label
+          button.addEventListener('click', () => {
+            const current = imageAtPosition(
+              view.state,
+              view.state.selection.main.head,
+            )
+            if (!current || view.state.readOnly) return
+            const replacement = `![${withSize(current.alt, preset.width)}]${current.raw.slice(current.alt.length + 3)}`
+            view.dispatch({
+              changes: {
+                from: current.from,
+                to: current.to,
+                insert: replacement,
+              },
+              selection: { anchor: current.from + replacement.length },
+              userEvent: 'input',
+              annotations: isolateHistory.of('full'),
+            })
+            view.focus()
+          })
+          dom.append(button)
+        }
+        return { dom }
+      },
+    }
   }
-  return StateField.define<Tooltip | null>({
+  const field = StateField.define<Tooltip | null>({
     create: tooltip,
-    update(current, tr) {
-      if (tr.docChanged || !tr.startState.selection.eq(tr.state.selection)) {
-        return tooltip(tr.state)
-      }
+    update(current, transaction) {
+      if (
+        transaction.docChanged ||
+        !transaction.startState.selection.eq(transaction.state.selection)
+      )
+        return tooltip(transaction.state)
       return current
     },
-    provide: (f) => showTooltip.from(f),
+    provide: (field) => showTooltip.from(field),
   })
+  return [resume, field]
+}
+
+export function imageControls(
+  view: EditorView,
+  widget: HTMLElement,
+  ordinal: number,
+  expected: string,
+  open?: (src: string, alt: string) => void,
+) {
+  let cleanup: (() => void) | null = null
+  const close = () => {
+    const stop = cleanup
+    cleanup = null
+    stop?.()
+  }
+  const show = (image: HTMLImageElement) => {
+    close()
+    if (view.state.readOnly || !imageAtWidget(view, widget, ordinal, expected))
+      return
+    view.dom.classList.add('dn-image-interacting')
+    cleanup = sizeControls({
+      host: widget,
+      target: image,
+      openLabel: 'Open image',
+      resizable: import.meta.env.MODE !== 'mobile',
+      onSize: (width) => {
+        resizeImage(view, widget, ordinal, expected, width)
+      },
+      onOpen: () => open?.(image.getAttribute('src') ?? '', image.alt),
+      onClose: () => {
+        cleanup = null
+      },
+    })
+  }
+  const select = (event: MouseEvent) => {
+    if (!(event.target instanceof HTMLImageElement)) return
+    event.preventDefault()
+    event.stopPropagation()
+    show(event.target)
+  }
+  const prevent = (event: MouseEvent) => {
+    if (event.target instanceof HTMLImageElement) event.preventDefault()
+  }
+  widget.addEventListener('mousedown', prevent)
+  widget.addEventListener('click', select)
+  widget.addEventListener('contextmenu', select)
+  return () => {
+    close()
+    widget.removeEventListener('mousedown', prevent)
+    widget.removeEventListener('click', select)
+    widget.removeEventListener('contextmenu', select)
+  }
 }

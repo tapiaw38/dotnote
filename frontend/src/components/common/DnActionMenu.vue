@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { useSheetSwipe } from '../../composables/useSheetSwipe'
 import { isSeparator } from '../../types/menu'
 import type { ActionMenuEntry, ActionMenuItem } from '../../types/menu'
 import DnMenuPanel from './DnMenuPanel.vue'
@@ -13,6 +14,7 @@ const host = computed<HTMLElement | string>(
   () => props.anchor?.closest('dialog') ?? 'body',
 )
 const root = ref<HTMLElement | null>(null)
+const swipe = useSheetSwipe(root, () => emit('close'))
 const path = ref<number[]>([-1])
 const openDepth = ref(1)
 const position = ref({ left: '0px', top: '0px' })
@@ -182,6 +184,7 @@ onBeforeUnmount(() => {
   <Teleport :to="host">
     <MobileMenuBackdrop @close="emit('close')" />
     <div ref="root" class="dn-action-root" :style="position">
+      <div class="sheet-handle" aria-hidden="true" v-on="swipe"></div>
       <DnMenuPanel
         :items="items"
         :depth="0"

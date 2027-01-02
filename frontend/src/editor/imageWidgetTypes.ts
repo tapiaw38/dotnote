@@ -2,6 +2,9 @@ import { freshImage, retryImageEvent } from './imageRetry'
 import { EditorView, WidgetType } from '@codemirror/view'
 import { applyImageSize } from './imageSize'
 import { remoteImageBox } from '../preview/remoteImages'
+import { imageControls } from './imageToolbar'
+
+const controls = new WeakMap<HTMLElement, () => void>()
 
 export class ImageWidget extends WidgetType {
   constructor(
@@ -9,6 +12,8 @@ export class ImageWidget extends WidgetType {
     readonly alt: string,
     readonly width: string,
     readonly height: string,
+    readonly source: string,
+    readonly ordinal: number,
     readonly open?: (src: string, alt: string) => void,
   ) {
     super()
@@ -19,16 +24,26 @@ export class ImageWidget extends WidgetType {
       other.src === this.src &&
       other.alt === this.alt &&
       other.width === this.width &&
-      other.height === this.height
+      other.height === this.height &&
+      other.source === this.source &&
+      other.ordinal === this.ordinal
     )
   }
   ignoreEvent() {
     return true
   }
+  destroy(dom: HTMLElement) {
+    controls.get(dom)?.()
+    controls.delete(dom)
+  }
   toDOM(view: EditorView) {
     const wrap = document.createElement('div')
     wrap.className = 'cm-image-widget'
     wrap.contentEditable = 'false'
+    controls.set(
+      wrap,
+      imageControls(view, wrap, this.ordinal, this.source, this.open),
+    )
     const measure = () => view.requestMeasure()
     const mount = (src: string) => {
       const img = document.createElement('img')
@@ -70,6 +85,8 @@ export class RemoteWidget extends WidgetType {
     readonly alt: string,
     readonly width: string,
     readonly height: string,
+    readonly source: string,
+    readonly ordinal: number,
     readonly open?: (src: string, alt: string) => void,
   ) {
     super()
@@ -81,16 +98,26 @@ export class RemoteWidget extends WidgetType {
       other.url.href === this.url.href &&
       other.alt === this.alt &&
       other.width === this.width &&
-      other.height === this.height
+      other.height === this.height &&
+      other.source === this.source &&
+      other.ordinal === this.ordinal
     )
   }
   ignoreEvent() {
     return true
   }
+  destroy(dom: HTMLElement) {
+    controls.get(dom)?.()
+    controls.delete(dom)
+  }
   toDOM(view: EditorView) {
     const wrap = document.createElement('div')
     wrap.className = 'cm-image-widget'
     wrap.contentEditable = 'false'
+    controls.set(
+      wrap,
+      imageControls(view, wrap, this.ordinal, this.source, this.open),
+    )
     wrap.append(
       remoteImageBox({
         noteId: this.noteId,

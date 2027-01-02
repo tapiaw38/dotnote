@@ -43,10 +43,17 @@ func renderFencedCode(w util.BufWriter, source []byte, n ast.Node, entering bool
 	if block.Info != nil {
 		attributes = codeAttributes(block.Info.Segment.Value(source))
 	}
+	width := ""
 	if language := block.Language(source); len(language) > 0 {
 		class = ` class="language-` + attr(language) + `"`
+		if string(language) == "mermaid" && block.Info != nil {
+			width = mermaidWidth(block.Info.Segment.Value(source))
+		}
 	}
-	_, _ = w.WriteString("<pre" + attributes + "><code" + class + ">")
+	if width != "" {
+		attributes += ` data-width="` + attr([]byte(width)) + `"`
+	}
+	_, _ = w.WriteString("<pre" + attributes + sourceSpanAttr(block) + "><code" + class + ">")
 	for i := range block.Lines().Len() {
 		line := block.Lines().At(i)
 		escape(w, line.Value(source))

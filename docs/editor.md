@@ -26,6 +26,7 @@
 
 - Linked-folder image URLs include a version token from file mtime and size; refreshing after a folder link pauses, resumes, or relinks forces failed image widgets to recreate cleanly.
 - Image dimensions written as `w:`/`h:` rely on CSS (`max-width: 100%; height: auto` and `aspect-ratio` when both pixel dimensions are given) rather than DOM measurement so resizing the pane reflows without layout thrashing. Percentage heights have no reference container height and are ignored.
+- The size toolbar writes only a width (`w:240`, `w:50%`) in the image text or in the opening line of a Mermaid block, as one undo step. The preview HTML carries `data-md-start` and `data-md-end`, UTF-16 positions in the note body, so a click changes the right image even when two are identical. If the text at that position has changed, nothing is written and the preview renders again. Exports do not include those positions. Images written as HTML or by reference cannot be resized.
 - CodeMirror ships light-mode defaults for tooltips, search/ex panels, and completion menus; `styles/app.css` overrides them with theme CSS variables at matching selector specificity.
 
 ## Agent change marks

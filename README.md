@@ -7,7 +7,7 @@ A local-first Markdown notes app for Linux (Wayland and X11) and Windows, built 
 - **Organization:** nested notebooks with icons, tags, statuses (Active, On hold, Completed, Dropped), pinned notes, trash that empties after 30 days, and revisions compared with the current note.
 - **Workspaces:** focus the whole window on one notebook and the notebooks inside it.
 - **Note list:** task progress and highlighted search matches.
-- **Editor:** Markdown with edit, split and preview views; focus mode; optional Vim mode; several cursors; list indentation with `Tab`; tables, task lists, alerts, `$$…$$` math, Mermaid diagrams and emoji.
+- **Editor:** Markdown with edit, split and preview views; focus mode; optional Vim mode; several cursors; list indentation with `Tab`; tables, task lists, alerts, `$$…$$` math, Mermaid diagrams and emoji. Click an image, or a diagram in the preview, to change its size.
 - **Pasting links:** on request, a link with the page title or the code of a GitHub line range.
 - **Links:** between notes with `dotnote:<id>`, also to a heading or specific lines, with the list of notes that link to the open one.
 - **Templates** for notes and notebooks.

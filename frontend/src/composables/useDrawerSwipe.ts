@@ -25,7 +25,10 @@ export function useDrawerSwipe() {
     const target = event.target
     if (event.touches.length !== 1 || !(target instanceof Element)) return
     const area = drawerOpen.value ? '.m-drawer, .m-scrim' : '.m-list'
-    if (!target.closest(area) || target.closest('dialog, [popover], .dn-menu'))
+    if (
+      !target.closest(area) ||
+      target.closest('dialog, [popover], .dn-select-panel, .dn-action-root')
+    )
       return
     const shell = event.currentTarget as HTMLElement
     const width = shell.querySelector<HTMLElement>('.m-drawer')?.offsetWidth

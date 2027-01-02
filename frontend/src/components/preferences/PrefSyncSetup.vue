@@ -42,11 +42,11 @@ onBeforeUnmount(() => {
         />
       </label>
       <div class="dialog-actions">
-        <button type="submit" class="primary" :disabled="busy || !input.trim()">
-          Confirm and turn on
-        </button>
         <button type="button" :disabled="busy" @click="emit('cancel')">
           Cancel
+        </button>
+        <button type="submit" class="primary" :disabled="busy || !input.trim()">
+          Confirm and turn on
         </button>
       </div>
     </form>
@@ -64,17 +64,20 @@ onBeforeUnmount(() => {
       />
     </label>
     <div class="dialog-actions">
-      <button type="submit" class="primary" :disabled="busy || !input.trim()">
-        Join
-      </button>
       <button type="button" :disabled="busy" @click="emit('cancel')">
         Cancel
+      </button>
+      <button type="submit" class="primary" :disabled="busy || !input.trim()">
+        Join
       </button>
     </div>
   </form>
   <div v-else>
     <p class="dialog-hint">This device has the recovery key. Resume sync?</p>
     <div class="dialog-actions">
+      <button type="button" :disabled="busy" @click="emit('cancel')">
+        Cancel
+      </button>
       <button
         type="button"
         class="primary"
@@ -82,9 +85,6 @@ onBeforeUnmount(() => {
         @click="emit('resume')"
       >
         Resume
-      </button>
-      <button type="button" :disabled="busy" @click="emit('cancel')">
-        Cancel
       </button>
     </div>
   </div>

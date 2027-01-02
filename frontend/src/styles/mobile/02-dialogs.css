@@ -45,18 +45,51 @@
   background: var(--sidebar);
 }
 
-.mobile-app #workspaceDialog[open]::before,
-.mobile-app .dn-action-root::before,
-.mobile-app .dn-select-panel::before {
+.sheet-handle {
+  display: none;
+}
+
+.mobile-app .sheet-handle {
+  display: flex;
+  flex: none;
+  height: 28px;
+  align-items: flex-start;
+  justify-content: center;
+  touch-action: none;
+}
+
+.mobile-app #workspaceDialog > .sheet-handle {
+  height: 20px;
+}
+
+.mobile-app :is(#workspaceDialog .workspace-head, .dn-select-heading) {
+  touch-action: none;
+}
+
+.mobile-app .sheet-handle::before {
   content: '';
-  display: block;
   width: 36px;
   height: 4px;
-  flex: none;
-  margin: 8px auto;
+  margin-top: 8px;
   border-radius: 4px;
   background: var(--muted);
   opacity: 0.55;
+}
+
+.mobile-app
+  #workspaceDialog:has(.template-picker, .link-picker, .revision-list, .ai-edit)
+  > .sheet-handle {
+  display: none;
+}
+
+.mobile-app :is(#workspaceDialog, .dn-action-root, .dn-select-panel) {
+  transition: transform 180ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-app :is(#workspaceDialog, .dn-action-root, .dn-select-panel) {
+    transition: none;
+  }
 }
 
 .mobile-app #workspaceDialog[open] > #workspaceContent,

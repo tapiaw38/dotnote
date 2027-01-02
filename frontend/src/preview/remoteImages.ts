@@ -71,12 +71,17 @@ export function remoteImageBox(options: {
   width: string
   height: string
   resized?: () => void
+  marker?: HTMLElement
 }) {
-  const { noteId, url, alt, width, height, resized } = options
+  const { noteId, url, alt, width, height, resized, marker } = options
   const key = `${noteId}\n${url.href}`
   const box = document.createElement('span')
   box.className = 'dn-remote-image'
   box.dataset.key = key
+  for (const name of ['data-md-start', 'data-md-end', 'data-width']) {
+    const value = marker?.getAttribute(name)
+    if (value !== null && value !== undefined) box.setAttribute(name, value)
+  }
   const paint = () => {
     const state = remotes.get(key)?.state
     box.dataset.state = state ?? 'blocked'
