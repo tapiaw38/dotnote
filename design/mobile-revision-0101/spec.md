@@ -11,11 +11,11 @@ Las rutas de este documento salen del código de `main` (v0.8.1). Lo marcado com
 | 1 | Check y botones desalineados en Sync y AI | Error | Chico |
 | 2 | Bottom sheets que no se cierran al arrastrar | Error | Mediano |
 | 3 | Redimensionar imágenes y diagramas Mermaid | Mejora | Grande |
-| 4 | Insertar y pegar imágenes en mobile | Mejora | Mediano |
-| 5 | Compartir una nota con una IA | Mejora | Chico |
+| 4 | Compartir una nota con una IA | Mejora | Chico |
+| — | Insertar y pegar imágenes en mobile | Descartado | — |
 | — | Notificaciones y websockets | Fuera de alcance | — |
 
-Orden sugerido: 1, 2, 5, 4, 3.
+Orden sugerido: 1, 2, 4, 3.
 
 ---
 
@@ -140,32 +140,7 @@ Un solo comportamiento para las tres piezas, así todos los sheets actúan igual
 
 ---
 
-## 4. Insertar y pegar imágenes en mobile
-
-### Qué hay hoy
-
-- La barra de formato (`components/mobile/MobileFormatBar.vue`) tiene "Add photos", que abre el selector de archivos del sistema (`utils/pickFiles.ts`, `accept="image/*"`).
-- "Paste image" está oculto en mobile: `MobileNote.vue` lo saca del menú con `unsupported = new Set(['export', 'pasteImage'])`.
-- El editor sí toma imágenes que llegan por el evento `paste` (`usePasteAttachments` en `MarkdownEditorHost.vue`). Queda por probar si el teclado de Android (por ejemplo, pegar una captura desde el portapapeles de Gboard) entrega el archivo por ese evento **(inferido)**.
-
-### Cambio
-
-1. **Botón "Paste image" en la barra de formato**, al lado de "Add photos". Usa el `attachCommands.pasteImage` que ya existe (`navigator.clipboard.read()`). Si el WebView de Android no permite leer imágenes del portapapeles **(inferido: depende de la versión del WebView)**, el botón no se muestra y solo queda el pegado desde el teclado.
-2. **Compartir a Dotnote desde la galería u otra app** (share target de Android): al compartir una o varias imágenes, Android ofrece Dotnote. La app abre el selector de notas, con la nota abierta primero, y agrega las imágenes al final de la nota elegida o en el cursor si ya estaba editando.
-   - Necesita un `intent-filter` `ACTION_SEND` / `ACTION_SEND_MULTIPLE` con `image/*` en el manifest de Android, que vive en el repo `dotnote-app`, y un plugin de Capacitor que pase el intent al frontend. Elegir el paquete o escribir un plugin propio es una decisión de Walter. Este spec no instala nada.
-   - También puede recibir texto (`text/plain`) para crear una nota nueva, como mejora opcional.
-3. **Opción "Take photo"** en "Add photos", con `capture="environment"` en el input, así abre la cámara sin plugin.
-4. **Compresión:** todas las imágenes que entran por estas vías pasan por la misma compresión del spec de la rama `docs/spec-compresion-imagenes` (`design/cloud-sync/compresion-imagenes.md`): se comprime antes de cifrar y subir.
-
-### Criterios de aceptación
-
-- Desde la galería se puede compartir una foto a una nota sin abrir Dotnote antes.
-- Con una imagen en el portapapeles, se puede pegar desde la barra o desde el teclado.
-- Las imágenes insertadas desde mobile quedan como adjuntos con su link relativo, igual que en escritorio.
-
----
-
-## 5. Compartir una nota con una IA
+## 4. Compartir una nota con una IA
 
 ### Contexto
 
@@ -195,6 +170,10 @@ En `noteActions()` de `MobileContextMenu.vue`:
 
 ---
 
+## Descartado
+
+- **Insertar y pegar imágenes en mobile.** La barra de formato del editor ya tiene un botón de imagen ("Add photos" en `MobileFormatBar.vue`, se ve al deslizar la barra hacia el costado). Walter lo descartó el 02/01.
+
 ## Fuera de alcance
 
 - **Notificaciones y websockets en mobile** (avisos en segundo plano, reconexión automática). Walter pidió dejarlo para otro spec. Nota para ese spec: Android corta los websockets en segundo plano, así que los avisos tendrían que ir por push y el websocket solo con la app abierta.
@@ -209,6 +188,6 @@ En `noteActions()` de `MobileContextMenu.vue`:
 ## Preguntas abiertas
 
 1. **Menú de información:** ¿el que solo cierra con la X es el menú largo de la nota (`ModalForm`) o el de información (`DnActionMenu`)? Cambia dónde está el error, aunque la solución del punto 2 cubre a los dos.
-2. **Plugins nativos:** compartir a Dotnote (punto 4) y compartir desde Dotnote (punto 5) necesitan plugins de Capacitor en `dotnote-app`. ¿Preferís los oficiales o uno propio?
+2. **Plugin de compartir:** compartir desde Dotnote (punto 4) necesita un plugin de Capacitor en `dotnote-app`. ¿Preferís el oficial (`@capacitor/share`) o uno propio?
 3. **Token de tamaño en Mermaid:** ¿te sirve ` ```mermaid w:480 `, o preferís otra forma?
 4. **Imágenes al compartir con IA:** ¿alcanza con el texto por ahora?
