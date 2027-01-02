@@ -137,10 +137,12 @@ func TestDirectAgentTextWriteReplacesOriginButMetadataWriteDoesNot(t *testing.T)
 	fixture := newAgentFixture(t, domain.Note{ID: "note", Title: "Note", Body: "before", Status: domain.NoteStatusActive, UpdatedAt: 1})
 	fixture.configure(true, true)
 	fixture.connect()
+	at := time.Now()
+	fixture.svc.now = func() time.Time { return at }
 	read := fixture.call("read_note", map[string]any{"noteId": "note"})
 	context := map[string]any{"project": "fresh-project", "branch": "feature/a", "commit": "abcdef0123456789"}
 	fixture.call("update_note", map[string]any{"noteId": "note", "version": read["version"], "body": "after", "origin": context})
-	require.Equal(t, &domain.NoteOrigin{Client: "agent", Project: "fresh-project", Branch: "feature/a", Commit: "abcdef0123456789", At: fixture.svc.now().UnixMilli()}, fixture.lib.data.Notes[0].Origin)
+	require.Equal(t, &domain.NoteOrigin{Client: "agent", Project: "fresh-project", Branch: "feature/a", Commit: "abcdef0123456789", At: at.UnixMilli()}, fixture.lib.data.Notes[0].Origin)
 	updated := fixture.lib.data.Notes[0].Origin
 	read = fixture.call("read_note", map[string]any{"noteId": "note"})
 	fixture.call("set_note_status", map[string]any{"noteId": "note", "version": read["version"], "status": "Completed", "origin": map[string]any{"project": "ignored", "branch": "", "commit": ""}})
