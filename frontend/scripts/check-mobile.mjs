@@ -43,6 +43,8 @@ const api={
  GetWorkspaceSettings:()=>({data:{order:'updated-desc',fontSize:14,previewFontSize:14,fontFamily:'mono',fontWeight:400,lineHeight:1.6,wrap:true,statusBars:true,inlineImageWidgets:true,shortcuts:{}}}),
  ListTemplates:()=>({data:[]}),ListNotebookTemplates:()=>({data:[]}),IndexStatus:()=>({data:''}),GetOnboarding:()=>({data:{hidden:true,completed:[]}}),
  Session:()=>{if(sessionStorage.failLoad)throw new Error('closed');return {data:{signedIn:true,user:{id:'u',email:'ana@example.com',name:'Ana Torres'},coreUrl:''}}},
+ Get:()=>({data:{active:sessionStorage.ai?'test':'',suggestions:true,providers:[]}}),
+ Suggest:()=>({data:' and ship it'}),
  GetSyncStatus:()=>{if(sessionStorage.failLoad)throw new Error('closed');return {data:clone(window.syncStatus)}},
  RenderNote:()=>({data:'<h2>Before release</h2><ul><li>Link the Go core</li></ul><p>Sync stays <strong>encrypted</strong>.</p>'}),
 };
@@ -205,6 +207,8 @@ async function workspace(browser) {
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Leave workspace' }).tap()
   await page.locator('.m-trash').waitFor()
+  await page.locator('.m-trash').tap()
+  await page.getByText('Notes in the trash are deleted after 30 days.').waitFor()
   assert.deepEqual(page.failures, [])
   await page.context().close()
 }
@@ -270,6 +274,35 @@ async function swipe(browser) {
   await page.context().close()
 }
 
+async function suggestion(browser) {
+  const page = await open(browser, { width: 390, height: 844 })
+  await page.evaluate(() => sessionStorage.setItem('ai', '1'))
+  await page.reload()
+  const write = async (text) => {
+    await page.keyboard.press('End')
+    await page.keyboard.type(text)
+    await page.locator('.ai-ghost').waitFor()
+  }
+  await page.locator('[data-note="n4"]').tap()
+  await page.waitForTimeout(400)
+  await page.locator('.cm-line', { hasText: 'Short body' }).tap()
+  await write(' one')
+  await shot(page, 'suggestion')
+  assert.equal(await page.locator('.ai-ghost-hint').textContent(), 'Tab')
+  await page.locator('.ai-ghost-hint').tap()
+  assert.equal(await body(page), 'Short body one and ship it', 'tapping Tab accepts')
+  assert.ok(await page.evaluate(() => document.activeElement.classList.contains('cm-content')), 'accepting keeps the keyboard open')
+  await write(' two')
+  const text = await page.locator('.ai-ghost').evaluate((ghost) => { const r = ghost.getClientRects()[0]; return [r.left + r.width / 2, r.top + r.height / 2] })
+  await page.touchscreen.tap(...text)
+  assert.equal(await body(page), 'Short body one and ship it two and ship it', 'tapping the text accepts')
+  await write(' three')
+  await page.keyboard.type('x')
+  assert.equal(await body(page), 'Short body one and ship it two and ship it threex', 'typing on ignores it')
+  assert.deepEqual(page.failures, [])
+  await page.context().close()
+}
+
 async function loadError(browser) {
   const page = await open(browser, { width: 390, height: 844 })
   await page.evaluate(() => sessionStorage.setItem('failLoad', '1'))
@@ -298,6 +331,7 @@ try {
     await workspace(browser)
     await tablet(browser)
     await pull(browser)
+    await suggestion(browser)
     await loadError(browser)
     await swipe(browser)
     console.log('mobile shell: ok')

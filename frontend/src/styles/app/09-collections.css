@@ -23,6 +23,8 @@
 .ai-divider { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
 #aiInstruction { display: block; width: 100%; min-height: 75px; resize: vertical; border: 1px solid var(--line); border-radius: 4px; padding: 7px; background: var(--list); }
 .ai-ghost { color: var(--muted); opacity: .8; pointer-events: none; user-select: none; }
+.ai-ghost.tappable { pointer-events: auto; cursor: pointer; }
+.ai-ghost.tappable .ai-ghost-hint { padding: 4px 12px; border: 1px solid var(--line); border-radius: 6px; }
 .ai-ghost-hint { display: inline-block; font-family: var(--ui-font); margin-inline-start: 6px; }
 .ai-presets { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; }
 .ai-presets button { border: 1px solid var(--line); border-radius: 4px; padding: 3px 6px; background: var(--list); }

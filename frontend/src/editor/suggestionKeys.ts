@@ -1,6 +1,5 @@
-import { isolateHistory } from '@codemirror/commands'
 import { EditorView } from '@codemirror/view'
-import { ghostState } from './ghostText'
+import { acceptGhost, ghostState } from './ghostText'
 
 export function suggestionKeys({
   enabled,
@@ -16,22 +15,7 @@ export function suggestionKeys({
   return [
     {
       key: 'Tab',
-      run(view: EditorView) {
-        const ghost = view.state.field(ghostState)
-        if (
-          !enabled() ||
-          !ghost ||
-          view.state.selection.main.head !== ghost.pos
-        )
-          return false
-        view.dispatch({
-          changes: { from: ghost.pos, insert: ghost.text },
-          selection: { anchor: ghost.pos + ghost.text.length },
-          userEvent: 'input.complete',
-          annotations: isolateHistory.of('full'),
-        })
-        return true
-      },
+      run: (view: EditorView) => enabled() && acceptGhost(view),
     },
     {
       key: 'Escape',
