@@ -89,6 +89,9 @@ defineExpose<NoteListHeaderExpose>({ sortButton, filterButton })
       <UiIcon name="chrome-compose" />
     </button>
   </div>
+  <p v-if="store.collection === 'trash'" class="dialog-hint">
+    Notes in the trash are deleted after 30 days.
+  </p>
   <div class="search-box">
     <UiIcon id="searchGlyph" :name="filtering ? 'filter' : 'search'" />
     <input

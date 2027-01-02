@@ -33,7 +33,10 @@ func (e *Engine) syncAttachments(ctx context.Context, state domain.SyncState, us
 		return false, err
 	}
 	index := blobIndex(rows)
-	downloads, uploads := e.planBlobs(key, refs, index)
+	downloads, uploads, err := e.planBlobs(ctx, key, refs, index)
+	if err != nil {
+		return false, err
+	}
 	left := len(downloads) + len(uploads)
 	e.setBlobPending(left)
 	downloaded := false
@@ -65,18 +68,26 @@ func (e *Engine) syncAttachments(ctx context.Context, state domain.SyncState, us
 	if err := e.retireBlobs(ctx, state, key, refs, index); err != nil {
 		return downloaded, err
 	}
-	e.mu.Lock()
-	e.blobDirty = false
-	e.blobAt = e.clock.Now().UnixMilli()
-	e.mu.Unlock()
+	if err := e.reportUnused(ctx, state, key); err != nil {
+		e.touchBlobs()
+	} else {
+		e.mu.Lock()
+		e.blobDirty = false
+		e.blobAt = e.clock.Now().UnixMilli()
+		e.mu.Unlock()
+	}
 	return downloaded, nil
 }
 
-func (e *Engine) planBlobs(key synccrypto.LibraryKey, refs map[string]bool, index map[string]library.SyncBlob) (downloads, uploads []blobJob) {
+func (e *Engine) planBlobs(ctx context.Context, key synccrypto.LibraryKey, refs map[string]bool, index map[string]library.SyncBlob) (downloads, uploads []blobJob, err error) {
 	rejected := 0
 	for id := range refs {
 		job := blobJob{id: id, row: index[key.BlobEntityID(id)]}
-		local, live := e.files.Has(id), blobLive(job.row)
+		local, localErr := e.blobLocal(ctx, id)
+		if localErr != nil {
+			return nil, nil, localErr
+		}
+		live := blobLive(job.row)
 		if local == live {
 			continue
 		}
@@ -95,7 +106,7 @@ func (e *Engine) planBlobs(key synccrypto.LibraryKey, refs map[string]bool, inde
 	e.mu.Lock()
 	e.blobSkipped = rejected
 	e.mu.Unlock()
-	return downloads, uploads
+	return downloads, uploads, nil
 }
 
 func stopsBlobs(ctx context.Context, err error) bool {

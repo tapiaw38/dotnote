@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+import PrefSyncCompression from './PrefSyncCompression.vue'
 import type {
   PrefSyncSetupEmits,
   PrefSyncSetupProps,
@@ -28,6 +29,7 @@ onBeforeUnmount(() => {
       <button type="button" @click="emit('copy')">Copy</button>
       <button type="button" @click="emit('hide')">Hide code</button>
     </div>
+    <PrefSyncCompression />
     <form @submit.prevent="emit('confirm', input)">
       <label
         >Last group of the recovery code

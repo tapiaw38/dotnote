@@ -45,6 +45,7 @@ import (
 	"dotnote/internal/usecases/agent/core"
 	aiengine "dotnote/internal/usecases/aiassistant/engine"
 	backups "dotnote/internal/usecases/backups/engine"
+	"dotnote/internal/usecases/cleanup"
 	engine "dotnote/internal/usecases/foldersync/engine"
 	libraryusecases "dotnote/internal/usecases/library"
 )
@@ -60,18 +61,23 @@ type Context struct {
 	AgentSocket     *agentunix.Server
 	LocalAPI        *httpapi.Server
 	syncObserver    *syncwiring.Observer
+	cleanup         *cleanup.Scheduler
 }
 
 func build(profile config.Profile, library libraryrepo.Repository) *Context {
 	observer := syncwiring.New(library)
 	library = observer
+	files := attachmentsRepo.New(profile.Dir)
+	cited := attachmentsRepo.NewCited(files, func(sourceID string) (string, bool, error) {
+		return library.AttachmentAlias(context.Background(), sourceID)
+	})
 	stores := &repositories.Repositories{
 		Library:     library,
-		Attachments: attachmentsRepo.New(profile.Dir),
+		Attachments: files,
 		Profile:     profilefiles.New(profile.Dir),
 		Documents:   documentfiles.New(),
 		Scanner:     markdownio.NewScanner(),
-		Exporter:    markdownio.NewExporter(attachmentsRepo.New(profile.Dir)),
+		Exporter:    markdownio.NewExporter(cited),
 		LocalAPI:    localapisettings.New(profile.Dir),
 		Templates:   templates.NewRepository(),
 		Terminal:    terminalsettings.New(profile.Dir),
@@ -96,6 +102,8 @@ func build(profile config.Profile, library libraryrepo.Repository) *Context {
 	agentSocket := agentunix.New(profile.Dir)
 	clients.AgentSocket = agentSocket
 	backupService := backups.New(library, backupfiles.New(), stores.Attachments)
+	cleaner := cleanup.NewScheduler(cleanup.New(library, stores.Attachments, backupService, agentBridge, time.Now), cleanup.ScanInterval)
+	observer.SetCleanupListener(cleaner.Changed)
 	automaticBackup := backups.NewAutomatic(profile.Dir, backupService, backupfiles.New(), 650*time.Millisecond)
 	endpoints, _ := stores.Cloud.Load()
 	cloudSession := cloudaccount.New(authapi.NewClient(nil), coreapi.NewClient(nil), keyringstore.NewNamed("dotnote-cloud", profile.Dir), endpoints)
@@ -107,7 +115,7 @@ func build(profile config.Profile, library libraryrepo.Repository) *Context {
 	operations := usecases.NewUsecases(factory)
 	localAPI.SetHandler(httpapi.NewRouter(localAPI, operations.Library))
 	agentSocket.SetUsecases(operations.Agent)
-	agentBridge.SetAttachments(stores.Attachments)
+	agentBridge.SetAttachments(cited)
 	agentBridge.SetBacklinks(agentBacklinks(operations.Library.ListBacklinks))
 	agentBridge.SetNoteSynchronizer(folderSyncService)
 	agentBridge.SetFolderLinker(folderSyncService)
@@ -133,6 +141,7 @@ func build(profile config.Profile, library libraryrepo.Repository) *Context {
 		Agents:          agentBridge,
 		AgentSocket:     agentSocket,
 		syncObserver:    observer,
+		cleanup:         cleaner,
 	}
 }
 
@@ -141,6 +150,9 @@ func (c *Context) SetSyncEditListener(fn func()) {
 }
 
 func (c *Context) Close() error {
+	if c.cleanup != nil {
+		c.cleanup.Close()
+	}
 	return c.Repositories.Library.Close()
 }
 

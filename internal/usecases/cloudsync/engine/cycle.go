@@ -93,6 +93,7 @@ func (e *Engine) runCycle(ctx context.Context, state domain.SyncState) error {
 	if remote.LastSeq < state.Cursor {
 		return pause("library_changed")
 	}
+	e.rememberCompression(ctx, remote.CompressImages)
 	skipped := 0
 	dirty, err := e.store.CountSyncPending(ctx)
 	if err != nil {

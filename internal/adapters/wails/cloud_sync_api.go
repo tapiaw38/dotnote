@@ -77,3 +77,18 @@ func (a *CloudSyncAPI) DeleteCloudCopy() (*cloudsync.DeleteCloudCopyOutput, erro
 		return a.usecases.DeleteRemote.Execute(ctx, cloudsync.DeleteCloudCopyInput{})
 	})
 }
+func (a *CloudSyncAPI) SetSyncImageCompression(enabled bool) (*cloudsync.SetSyncImageCompressionOutput, error) {
+	return respond(a.access, func(ctx context.Context) (*cloudsync.SetSyncImageCompressionOutput, apperrors.ApplicationError) {
+		return a.usecases.SetImages.Execute(ctx, cloudsync.SetSyncImageCompressionInput{Enabled: enabled})
+	})
+}
+func (a *CloudSyncAPI) ListUnusedImages() (*cloudsync.ListUnusedImagesOutput, error) {
+	return respond(a.access, func(ctx context.Context) (*cloudsync.ListUnusedImagesOutput, apperrors.ApplicationError) {
+		return a.usecases.ListUnused.Execute(ctx, cloudsync.ListUnusedImagesInput{})
+	})
+}
+func (a *CloudSyncAPI) DeleteUnusedImages(items []cloudsync.UnusedImageRef) (*cloudsync.DeleteUnusedImagesOutput, error) {
+	return respond(a.access, func(ctx context.Context) (*cloudsync.DeleteUnusedImagesOutput, apperrors.ApplicationError) {
+		return a.usecases.DeleteUnused.Execute(ctx, cloudsync.DeleteUnusedImagesInput{Items: items})
+	})
+}

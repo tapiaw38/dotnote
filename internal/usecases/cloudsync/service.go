@@ -7,6 +7,7 @@ import (
 	"io"
 	"sync"
 
+	"dotnote/internal/adapters/integrations/imageshrink"
 	"dotnote/internal/platform/synccrypto"
 	"dotnote/internal/usecases/cloudsync/engine"
 	"github.com/google/uuid"
@@ -27,13 +28,35 @@ type Service struct {
 	client  engine.Client
 	secrets engine.Secrets
 	session engine.Session
+	files   engine.Files
 	mu      sync.Mutex
 	setup   *setupSecret
 }
 
 func NewService(store engine.Store, client engine.Client, secrets engine.Secrets, session engine.Session, clock engine.Clock, files engine.Files, changed func(), status func(engine.Status)) *Service {
 	syncEngine := engine.New(store, client, secrets, session, clock, files, changed, status)
-	return &Service{engine: syncEngine, runner: engine.NewRunner(syncEngine, clock), store: store, client: client, secrets: secrets, session: session}
+	var aliases engine.AttachmentAliases
+	if item, ok := store.(engine.AttachmentAliases); ok {
+		aliases = item
+	}
+	syncEngine.UseImages(imageshrink.New(), storedCompression{store: store}, aliases)
+	return &Service{engine: syncEngine, runner: engine.NewRunner(syncEngine, clock), store: store, client: client, secrets: secrets, session: session, files: files}
+}
+
+type storedCompression struct{ store engine.Store }
+
+func (c storedCompression) Enabled() bool {
+	reader, ok := c.store.(interface {
+		SyncCompressImages(context.Context) (bool, error)
+	})
+	if !ok {
+		return true
+	}
+	enabled, err := reader.SyncCompressImages(context.Background())
+	if err != nil {
+		return true
+	}
+	return enabled
 }
 
 func (s *Service) Start() { s.runner.Start() }

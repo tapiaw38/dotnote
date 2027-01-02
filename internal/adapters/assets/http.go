@@ -16,10 +16,15 @@ type LinkedImages interface {
 type MediaHandler struct {
 	service attachments.Repository
 	linked  LinkedImages
+	aliases attachments.AliasLookup
 }
 
 func NewMediaHandler(service attachments.Repository, linked LinkedImages) *MediaHandler {
 	return &MediaHandler{service: service, linked: linked}
+}
+
+func (h *MediaHandler) UseAliases(aliases attachments.AliasLookup) {
+	h.aliases = aliases
 }
 func (h *MediaHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
@@ -40,14 +45,23 @@ func (h *MediaHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	data, mime, err := h.service.ReadMedia(id)
+	real, aliased, err := attachments.ResolveCited(h.service, h.aliases, id)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	data, mime, err := h.service.ReadMedia(real)
 	if err != nil {
 		http.NotFound(w, r)
 		return
 	}
 	w.Header().Set("Content-Type", mime)
 	w.Header().Set("X-Content-Type-Options", "nosniff")
-	w.Header().Set("Cache-Control", "private, max-age=31536000, immutable")
+	cache := "private, max-age=31536000, immutable"
+	if aliased {
+		cache = "no-store"
+	}
+	w.Header().Set("Cache-Control", cache)
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write(data)
 }

@@ -3,6 +3,7 @@
 package wailsadapter
 
 import (
+	"context"
 	"io/fs"
 	"log"
 	"os"
@@ -102,7 +103,7 @@ func Run(assets fs.FS, icon []byte, profile config.Profile, initial ...string) e
 		MinHeight:                480,
 		Frameless:                true,
 		BackgroundColour:         options.NewRGBA(0, 0, 0, 0),
-		AssetServer:              &assetserver.Options{Assets: assets, Handler: assetsadapter.NewMediaHandler(application.Repositories.Attachments, application.FolderSync)},
+		AssetServer:              &assetserver.Options{Assets: assets, Handler: mediaHandler(application)},
 		EnableDefaultContextMenu: false,
 		DragAndDrop:              &options.DragAndDrop{EnableFileDrop: true},
 		Linux:                    &linux.Options{Icon: icon, WindowIsTranslucent: true},
@@ -115,4 +116,12 @@ func Run(assets fs.FS, icon []byte, profile config.Profile, initial ...string) e
 			OnSecondInstanceLaunch: app.focus,
 		},
 	})
+}
+
+func mediaHandler(application *bootstrap.Context) *assetsadapter.MediaHandler {
+	handler := assetsadapter.NewMediaHandler(application.Repositories.Attachments, application.FolderSync)
+	handler.UseAliases(func(sourceID string) (string, bool, error) {
+		return application.Repositories.Library.AttachmentAlias(context.Background(), sourceID)
+	})
+	return handler
 }

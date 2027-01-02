@@ -11,6 +11,9 @@ type Usecases struct {
 	ShowCode     ShowSyncRecoveryCodeUsecase
 	Disable      DisableSyncUsecase
 	DeleteRemote DeleteCloudCopyUsecase
+	SetImages    SetSyncImageCompressionUsecase
+	ListUnused   ListUnusedImagesUsecase
+	DeleteUnused DeleteUnusedImagesUsecase
 }
 
 func NewUsecases(service *Service) Usecases {
@@ -25,5 +28,8 @@ func NewUsecases(service *Service) Usecases {
 		ShowCode:     NewShowSyncRecoveryCodeUsecase(service),
 		Disable:      NewDisableSyncUsecase(service),
 		DeleteRemote: NewDeleteCloudCopyUsecase(service),
+		SetImages:    NewSetSyncImageCompressionUsecase(service),
+		ListUnused:   NewListUnusedImagesUsecase(service),
+		DeleteUnused: NewDeleteUnusedImagesUsecase(service),
 	}
 }

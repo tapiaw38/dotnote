@@ -14,6 +14,9 @@ type Engine struct {
 	session     Session
 	clock       Clock
 	files       Files
+	shrinker    ImageShrinker
+	compression ImageCompression
+	aliases     AttachmentAliases
 	changed     func()
 	status      func(Status)
 	mu          sync.Mutex
@@ -26,6 +29,8 @@ type Engine struct {
 	blobDirty   bool
 	blobBad     map[string]int64
 	blobAt      int64
+	unusedSent  string
+	unusedKnown bool
 	cycleCancel context.CancelFunc
 }
 
@@ -34,6 +39,12 @@ func New(store Store, client Client, secrets Secrets, session Session, clock Clo
 		clock = RealClock{}
 	}
 	return &Engine{store: store, client: client, secrets: secrets, session: session, clock: clock, files: files, changed: changed, status: status, phase: "off", blobDirty: true, blobBad: map[string]int64{}}
+}
+
+func (e *Engine) UseImages(shrinker ImageShrinker, compression ImageCompression, aliases AttachmentAliases) {
+	e.shrinker = shrinker
+	e.compression = compression
+	e.aliases = aliases
 }
 
 func (e *Engine) Status(ctx context.Context) (Status, error) {
@@ -68,6 +79,7 @@ func (e *Engine) Status(ctx context.Context) (Status, error) {
 		return Status{}, err
 	}
 	status.LastSyncedAt = synced
+	status.CompressImages = e.compressImages(ctx)
 	return status, nil
 }
 

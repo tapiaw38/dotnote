@@ -37,6 +37,7 @@ func Open(profile config.Profile) Session {
 	} else {
 		session.Context = New(profile)
 		session.Context.Agents.SetProposalStore(agentproposals.New(profile.Dir))
+		session.Context.cleanup.Start()
 	}
 	return session
 }

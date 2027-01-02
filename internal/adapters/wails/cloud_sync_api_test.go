@@ -30,7 +30,7 @@ func TestCloudSyncConfirmRequestAndResponse(t *testing.T) {
 		t.Fatal(err)
 	}
 	data, err := json.Marshal(out)
-	if err != nil || string(data) != `{"data":{"phase":"idle","reason":"","lastSyncedAt":null,"pending":0,"conflicts":0,"skipped":0}}` {
+	if err != nil || string(data) != `{"data":{"compressImages":false,"phase":"idle","reason":"","lastSyncedAt":null,"pending":0,"conflicts":0,"skipped":0}}` {
 		t.Fatal(string(data), err)
 	}
 }

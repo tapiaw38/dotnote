@@ -25,6 +25,9 @@ type memoryProposalStore struct {
 
 func (s *memoryProposalStore) Load() ([]byte, error) {
 	s.loadCount++
+	if s.data == nil && s.loadErr == nil {
+		return nil, os.ErrNotExist
+	}
 	return s.data, s.loadErr
 }
 func (s *memoryProposalStore) Save(data []byte) error {
@@ -239,4 +242,5 @@ func TestRestoreIgnoresCorruptProposalFile(t *testing.T) {
 	service.SetProposalStore(storage)
 	require.Empty(t, service.pending)
 	require.True(t, storage.cleared)
+	require.NoError(t, service.WithPendingBodies(func([]string) error { return nil }))
 }

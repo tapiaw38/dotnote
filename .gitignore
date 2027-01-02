@@ -30,3 +30,4 @@ frontend/package.json.md5
 coverage.out
 /frontend/dist-mobile/
 /mobile/build/
+design/cloud-sync/

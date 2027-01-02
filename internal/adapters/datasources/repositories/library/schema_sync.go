@@ -34,6 +34,14 @@ CREATE TABLE IF NOT EXISTS sync_blobs (
  deleted INTEGER NOT NULL DEFAULT 0,
  unreferenced_since INTEGER NOT NULL DEFAULT 0
 );
+CREATE TABLE IF NOT EXISTS attachment_aliases (
+ source_id TEXT PRIMARY KEY,
+ stored_id TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS attachment_orphans (
+ id TEXT PRIMARY KEY,
+ unreferenced_since INTEGER NOT NULL
+);
 `
 
 const syncTriggers = `

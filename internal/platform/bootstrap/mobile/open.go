@@ -15,6 +15,10 @@ import (
 )
 
 func Open(profileDir, timezone string, secrets Secrets, events Events) (*Session, error) {
+	return OpenWithClock(profileDir, timezone, secrets, events, time.Now)
+}
+
+func OpenWithClock(profileDir, timezone string, secrets Secrets, events Events, now func() time.Time) (*Session, error) {
 	if profileDir == "" {
 		return nil, errors.New("profile directory is required")
 	}
@@ -25,7 +29,9 @@ func Open(profileDir, timezone string, secrets Secrets, events Events) (*Session
 	if err != nil {
 		return nil, errors.New("time zone could not be loaded")
 	}
-	time.Local = location
+	if time.Local.String() != location.String() {
+		time.Local = location
+	}
 	profile := config.Profile{Dir: profileDir}
 	lock, err := profile.TryAcquireLock()
 	if err != nil {
@@ -37,7 +43,7 @@ func Open(profileDir, timezone string, secrets Secrets, events Events) (*Session
 	}
 	keyringstore.UseHost(secrets)
 	prepareNetwork()
-	session, err := compose(profile, lock, events)
+	session, err := compose(profile, lock, events, now)
 	if err != nil {
 		keyringstore.UseHost(nil)
 		_ = lock.Close()

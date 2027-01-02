@@ -153,6 +153,9 @@ function pickSort(value: string) {
           {{ sortSummary(store.order) }}
         </button>
       </header>
+      <p v-if="store.collection === 'trash'" class="dialog-hint">
+        Notes in the trash are deleted after 30 days.
+      </p>
       <div v-if="store.loadError" class="m-load-error" role="alert">
         <p>Your notes could not be opened. They are still on this device.</p>
         <button type="button" class="primary" @click="retry">Try again</button>

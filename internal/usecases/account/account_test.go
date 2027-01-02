@@ -67,6 +67,19 @@ func (s stubStore) Changes(context.Context, string, int64) (synccloud.ChangesPag
 func (s stubStore) Download(context.Context, string, []string) ([]synccloud.Object, error) {
 	return nil, s.err
 }
+func (s stubStore) GetPreferences(context.Context) (bool, error) { return true, s.err }
+func (s stubStore) PutPreferences(context.Context, bool) (bool, error) {
+	return true, s.err
+}
+func (s stubStore) ReportUnused(context.Context, string, []synccloud.UnusedItem) (int, error) {
+	return 0, s.err
+}
+func (s stubStore) ListUnused(context.Context) (synccloud.UnusedList, error) {
+	return synccloud.UnusedList{}, s.err
+}
+func (s stubStore) DeleteUnused(context.Context, []synccloud.UnusedRef) (synccloud.UnusedDelete, error) {
+	return synccloud.UnusedDelete{}, s.err
+}
 
 func TestAccountUseCases(t *testing.T) {
 	expired := appcontext.NewFactory(nil, &integrations.Integrations{CloudAccount: stubSession{err: authapi.ErrDeviceExpired}}, appcontext.Config{})

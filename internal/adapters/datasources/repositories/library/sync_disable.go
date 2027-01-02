@@ -3,6 +3,8 @@ package library
 import (
 	"context"
 	"database/sql"
+	"strconv"
+	"time"
 )
 
 func (r *repository) DisableSync(ctx context.Context) error {
@@ -53,5 +55,19 @@ func clearRestoredSync(ctx context.Context, path string) error {
 	}
 	defer db.Close()
 	db.SetMaxOpenConns(1)
-	return clearSyncState(ctx, db)
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	if err := clearSyncStateTx(ctx, tx); err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM attachment_orphans`); err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, `INSERT OR REPLACE INTO meta(key,value) VALUES('trash_purge_from',?)`, strconv.FormatInt(time.Now().UnixMilli(), 10)); err != nil {
+		return err
+	}
+	return tx.Commit()
 }

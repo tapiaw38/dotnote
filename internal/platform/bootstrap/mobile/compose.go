@@ -30,6 +30,7 @@ import (
 	aiengine "dotnote/internal/usecases/aiassistant/engine"
 	"dotnote/internal/usecases/attachments"
 	backups "dotnote/internal/usecases/backups/engine"
+	"dotnote/internal/usecases/cleanup"
 	"dotnote/internal/usecases/cloudsync"
 	"dotnote/internal/usecases/cloudsync/engine"
 	"dotnote/internal/usecases/library"
@@ -38,7 +39,7 @@ import (
 	webpageusecases "dotnote/internal/usecases/webpage"
 )
 
-func compose(profile config.Profile, lock *os.File, events Events) (*Session, error) {
+func compose(profile config.Profile, lock *os.File, events Events, now func() time.Time) (*Session, error) {
 	libraryRepo, err := openLibrary(profile)
 	if err != nil {
 		return nil, err
@@ -66,7 +67,11 @@ func compose(profile config.Profile, lock *os.File, events Events) (*Session, er
 	backupService := backups.New(observed, backupfiles.New(), files)
 	automatic := backups.NewAutomatic(profile.Dir, backupService, backupfiles.New(), 650*time.Millisecond)
 	factory := appcontext.NewFactory(stores, clients, appcontext.Config{ProfileDir: profile.Dir}, appcontext.WithAI(aiService), appcontext.WithBackups(backups.Backups{Service: backupService, Automatic: automatic}))
-	return wire(profile, lock, events, observed, files, factory, cloudSession, clients, libraryRepo, automatic), nil
+	opened := wire(profile, lock, events, observed, files, factory, cloudSession, clients, libraryRepo, automatic)
+	opened.cleanup = cleanup.NewScheduler(cleanup.New(observed, files, backupService, nil, now), cleanup.ScanInterval)
+	observed.SetCleanupListener(opened.cleanup.Changed)
+	opened.cleanup.Start()
+	return opened, nil
 }
 
 func wire(profile config.Profile, lock *os.File, events Events, observed *syncwiring.Observer, files attachmentsRepo.Repository, factory appcontext.Factory, cloudSession cloudaccount.Session, clients *integrations.Integrations, libraryRepo interface{ Notice() string }, automatic *backups.Automatic) *Session {
@@ -75,7 +80,7 @@ func wire(profile config.Profile, lock *os.File, events Events, observed *syncwi
 	syncService := cloudsync.NewService(observed, engine.AdaptClient(clients.CloudStore), syncwiring.NewSecrets(profile.Dir, identity), identity, engine.RealClock{}, files, func() {
 		emit(events, "library:changed")
 	}, func(status engine.Status) {
-		emit(events, "sync:status", cloudsync.StatusOutputData{Phase: status.Phase, Reason: status.Reason, LastSyncedAt: status.LastSyncedAt, Pending: status.Pending, Conflicts: status.Conflicts, Skipped: status.Skipped})
+		emit(events, "sync:status", cloudsync.StatusOutputData{CompressImages: status.CompressImages, Phase: status.Phase, Reason: status.Reason, LastSyncedAt: status.LastSyncedAt, Pending: status.Pending, Conflicts: status.Conflicts, Skipped: status.Skipped})
 	})
 	wailsadapter.SetAccountSessionListener(accountAPI, syncService.NotifySession)
 	observed.SetListener(syncService.NotifyEdit)
