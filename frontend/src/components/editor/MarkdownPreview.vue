@@ -8,6 +8,7 @@ import { ref, reactive } from 'vue'
 import { usePreviewFind } from '../../composables/usePreviewFind'
 import { usePreviewNavigation } from '../../composables/usePreviewNavigation'
 import { useNotePreview } from '../../composables/useNotePreview'
+import { usePreviewResize } from '../../composables/usePreviewResize'
 import { noteLinkText } from '../../utils/noteLinks'
 import { copyMenu } from '../../editor/copyLink'
 import ZoomViewer from '../common/ZoomViewer.vue'
@@ -16,7 +17,10 @@ const preview = usePreview()
 const { holdLink } = preview
 const settings = reactive(useEditorSettings())
 const article = ref<HTMLElement | null>(null)
-useNotePreview(article)
+const resizing = usePreviewResize(article, openTarget, () =>
+  rendering.refresh(),
+)
+const rendering = useNotePreview(article, resizing.onRender)
 
 const library = reactive({ ...useLibrary(), ...useNoteList() })
 
@@ -46,11 +50,9 @@ const { onPreviewKeydown, resetPreviewKeys, follow } = usePreviewNavigation({
   library,
 })
 
-function zoomTarget(event: MouseEvent) {
-  const target = event.target as Element | null
-  const image = target?.closest('img')
+function openTarget(target: Element) {
+  const image = target.matches('img') ? target : target.querySelector('img')
   if (image && article.value?.contains(image)) {
-    event.preventDefault()
     zoom.value = {
       kind: 'image',
       src: image.getAttribute('src') ?? '',
@@ -58,9 +60,8 @@ function zoomTarget(event: MouseEvent) {
     }
     return
   }
-  const diagram = target?.closest<HTMLElement>('[data-mermaid-source]')
+  const diagram = target.closest<HTMLElement>('[data-mermaid-source]')
   if (diagram && article.value?.contains(diagram)) {
-    event.preventDefault()
     zoom.value = {
       kind: 'diagram',
       source: diagram.dataset.mermaidSource ?? '',
@@ -68,7 +69,22 @@ function zoomTarget(event: MouseEvent) {
   }
 }
 
+function zoomTarget(event: MouseEvent) {
+  const target = event.target instanceof Element ? event.target : null
+  const item = target?.closest<HTMLElement>('img, [data-mermaid-source]')
+  if (!item || !article.value?.contains(item)) return
+  event.preventDefault()
+  resizing.close()
+  openTarget(item)
+}
+
+function previewClick(event: MouseEvent) {
+  resizing.onClick(event)
+  if (!event.defaultPrevented) void follow(event)
+}
+
 function previewMenu(event: MouseEvent) {
+  if (resizing.onContextmenu(event)) return
   holdLink(event)
   const target = event.target as Element | null
   const heading = target?.closest('h1, h2, h3, h4, h5, h6')
@@ -123,7 +139,13 @@ function previewMenu(event: MouseEvent) {
     ref="article"
     class="markdown"
     tabindex="0"
-    @click="follow"
+    @click="previewClick"
+    @pointerdown="resizing.onPointerdown"
+    @pointermove="resizing.onPointermove"
+    @touchstart.passive="resizing.onTouchstart"
+    @touchmove.passive="resizing.onTouchmove"
+    @touchend="resizing.onTouchend"
+    @touchcancel="resizing.onTouchend"
     @auxclick="holdLink"
     @dragstart="holdLink"
     @contextmenu="previewMenu"

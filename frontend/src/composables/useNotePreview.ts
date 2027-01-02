@@ -9,16 +9,50 @@ import { mathService } from '../preview/mathService'
 import { renderSwatches } from '../preview/swatchService'
 import { useUiStore } from '../stores/uiStore'
 import { markPreviewImage } from '../editor/imageRetry'
-import { sizeRenderedImages } from '../editor/imageSize'
+import { sizeRenderedImages, withSize } from '../editor/imageSize'
 import { remoteAddress, remoteImageBox } from '../preview/remoteImages'
 
-export function useNotePreview(target: Ref<HTMLElement | null>) {
+export function replacePreviewSize(
+  raw: string,
+  diagram: boolean,
+  width: string,
+) {
+  if (diagram) {
+    if (!/^(?:`{3,}|~{3,})[ \t]*mermaid(?:[ \t\r]|$)/i.test(raw)) return null
+    const ending = raw.endsWith('\r') ? '\r' : ''
+    const stripped = raw
+      .slice(0, raw.length - ending.length)
+      .replace(/(^|[ \t])(?:w|h):\d{1,4}%?(?=[ \t]|$)/gi, '')
+      .replace(/[ \t]+$/, '')
+    return `${stripped}${width ? ` ${width}` : ''}${ending}`
+  }
+  if (!raw.startsWith('![')) return null
+  let depth = 1
+  let end = 2
+  for (; end < raw.length; end++) {
+    if (raw[end] === '\\') {
+      end++
+      continue
+    }
+    if (raw[end] === '[') depth++
+    if (raw[end] === ']' && --depth === 0) break
+  }
+  if (raw[end] !== ']' || raw[end + 1] !== '(' || !raw.endsWith(')'))
+    return null
+  return `![${withSize(raw.slice(2, end), width)}]${raw.slice(end + 1)}`
+}
+
+export function useNotePreview(
+  target: Ref<HTMLElement | null>,
+  onRender: (noteId: string, body: string) => void = () => undefined,
+) {
   const library = reactive(useNoteList())
   const settings = reactive(useEditorSettings())
   const ui = useUiStore()
   const copyCode = useCopyCode()
   const sync = reactive(useFolderSync())
   let version = 0
+  let requested = { id: '', body: '' }
   let timer: ReturnType<typeof setTimeout> | undefined
 
   function refresh(immediate: boolean) {
@@ -29,7 +63,10 @@ export function useNotePreview(target: Ref<HTMLElement | null>) {
     }
     const { id, body } = library.selectedNote
     timer = setTimeout(
-      () => void settings.renderPreview(id, body),
+      () => {
+        requested = { id, body }
+        void settings.renderPreview(id, body)
+      },
       immediate ? 0 : 150,
     )
   }
@@ -57,6 +94,7 @@ export function useNotePreview(target: Ref<HTMLElement | null>) {
     async ([html, noteId, element]) => {
       const current = ++version
       if (!element) return
+      onRender(noteId, requested.id === noteId ? requested.body : '')
       element.innerHTML = html
       const highlighted = codeService.render(element, copyCode)
       for (const marker of element.querySelectorAll<HTMLElement>(
@@ -68,6 +106,7 @@ export function useNotePreview(target: Ref<HTMLElement | null>) {
           url
             ? remoteImageBox({
                 noteId,
+                marker,
                 url,
                 alt,
                 width: marker.dataset.width ?? '',
@@ -100,4 +139,10 @@ export function useNotePreview(target: Ref<HTMLElement | null>) {
   )
 
   onBeforeUnmount(() => clearTimeout(timer))
+  return {
+    refresh: () => {
+      settings.clearPreview()
+      refresh(true)
+    },
+  }
 }

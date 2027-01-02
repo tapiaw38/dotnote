@@ -36,7 +36,7 @@ func renderImage(w util.BufWriter, source []byte, n ast.Node, entering bool) (as
 	rawAlt := plainTextRaw(n, source)
 	alt, width, height := parseImageAlt(rawAlt)
 	if _, remote := n.AttributeString("dn-remote"); remote {
-		_, _ = w.WriteString(`<span class="md-remote-image" data-src="` + attr([]byte(address.(string))) + `" data-width="` + attr([]byte(width)) + `" data-height="` + attr([]byte(height)) + `">` + attr([]byte(alt)) + `</span>`)
+		_, _ = w.WriteString(`<span class="md-remote-image" data-src="` + attr([]byte(address.(string))) + `" data-width="` + attr([]byte(width)) + `" data-height="` + attr([]byte(height)) + `"` + sourceSpanAttr(n) + `>` + attr([]byte(alt)) + `</span>`)
 		return ast.WalkSkipChildren, nil
 	}
 	_, _ = w.WriteString(`<img src="` + attr([]byte(address.(string))) + `" alt="` + attr([]byte(alt)) + `" loading="lazy"`)
@@ -59,6 +59,7 @@ func renderImage(w util.BufWriter, source []byte, n ast.Node, entering bool) (as
 	if title := n.(*ast.Image).Title; len(title) > 0 {
 		_, _ = w.WriteString(` title="` + attr(title) + `"`)
 	}
+	_, _ = w.WriteString(sourceSpanAttr(n))
 	_ = w.WriteByte('>')
 	return ast.WalkSkipChildren, nil
 }

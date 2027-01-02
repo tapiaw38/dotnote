@@ -7,7 +7,7 @@ import {
   type DecorationSet,
   type ViewUpdate,
 } from '@codemirror/view'
-import { parseImageAlt } from './imageSize'
+import { imageLinePositions, parseImageAlt } from './imageSize'
 import { remoteAddress, unescapeDestination } from '../preview/remoteImages'
 import { inCode, imageSource } from './imageSources'
 import { ImageWidget, RemoteWidget } from './imageWidgetTypes'
@@ -19,6 +19,8 @@ function widgets(
 ): DecorationSet {
   const builder = new RangeSetBuilder<Decoration>()
   const tree = syntaxTree(view.state)
+  const lines = new Map<number, number[]>()
+  const seen = new Set<number>()
   for (const { from, to } of view.visibleRanges) {
     tree.iterate({
       from,
@@ -26,6 +28,17 @@ function widgets(
       enter(node) {
         if (inCode.has(node.name)) return false
         if (node.name !== 'Image') return
+        if (seen.has(node.from)) return false
+        seen.add(node.from)
+        const line = view.state.doc.lineAt(node.from)
+        let positions = lines.get(line.from)
+        if (!positions) {
+          positions = imageLinePositions(view.state, node.from)
+          lines.set(line.from, positions)
+        }
+        const ordinal = positions.indexOf(node.from)
+        if (ordinal < 0) return false
+        const source = view.state.doc.sliceString(node.from, node.to)
         let url = ''
         tree.iterate({
           from: node.from,
@@ -56,8 +69,17 @@ function widgets(
             block: false,
             side: 1,
             widget: src
-              ? new ImageWidget(src, alt, width, height, open)
-              : new RemoteWidget(noteId!, remote!, alt, width, height, open),
+              ? new ImageWidget(src, alt, width, height, source, ordinal, open)
+              : new RemoteWidget(
+                  noteId!,
+                  remote!,
+                  alt,
+                  width,
+                  height,
+                  source,
+                  ordinal,
+                  open,
+                ),
           }),
         )
         return false

@@ -28,8 +28,13 @@
 .cm-line.dn-nowrap { white-space: pre; }
 .editor-host .cm-scroller { overflow-x: auto; }
 .editor-host .cm-editor .cm-tooltip:is(.dn-image-toolbar, .dn-table-toolbar) { display: flex; gap: 2px; padding: 4px; background: var(--select-bg); color: var(--ink); border: 1px solid var(--menu-border); border-radius: 6px; box-shadow: var(--menu-shadow); }
+.editor-host .cm-editor.dn-image-interacting .cm-tooltip.dn-image-toolbar { display: none; }
 .editor-host .cm-scroller { container-type: inline-size; }
-.cm-image-widget { display: block; padding: 6px 0; max-width: calc(100cqw - 2 * var(--editor-padding, 14px)); }
+.cm-image-widget { position: relative; display: block; padding: 6px 0; max-width: calc(100cqw - 2 * var(--editor-padding, 14px)); }
+.dn-image-controls { position: absolute; z-index: 4; display: flex; flex-wrap: wrap; max-width: 100%; gap: 2px; padding: 4px; background: var(--select-bg); color: var(--ink); border: 1px solid var(--menu-border); border-radius: 6px; box-shadow: var(--menu-shadow); }
+.dn-image-controls button { color: inherit; cursor: pointer; }
+.dn-image-resize { position: absolute; z-index: 3; width: 16px; height: 16px; padding: 0; border: 2px solid var(--paper); border-radius: 3px; background: var(--accent); transform: translate(-50%, -50%); cursor: nwse-resize; touch-action: none; }
+.mobile-app .dn-image-controls button { min-height: 36px; padding: 6px; font-size: 13px; }
 .cm-image-widget.is-missing { display: none; }
 .dn-remote-image { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; max-width: 100%; padding: 6px 10px; border: 1px dashed var(--line); border-radius: 6px; font: 12px/1.5 var(--ui-font, sans-serif); white-space: normal; overflow-wrap: anywhere; }
 .dn-remote-image[data-state='loaded'] { display: inline; padding: 0; border: 0; }
@@ -59,7 +64,7 @@
 .markdown .math.display { display: block; overflow-x: auto; margin: 0.8em 0; text-align: center; }
 .markdown .math.math-error { color: var(--error-ink); background: var(--error-bg); border-radius: 3px; padding: 0 3px; font-family: var(--mono-font); }
 .markdown .color-swatch { display: inline-block; width: 1em; height: 1em; vertical-align: middle; margin-left: 4px; border-radius: 3px; border: 1px solid var(--line); }
-.markdown .mermaid-diagram { max-height: 520px; touch-action: none; }
+.markdown .mermaid-diagram { max-height: 520px; touch-action: pan-y; }
 .markdown .mermaid-diagram > svg, .markdown .mermaid-diagram > iframe { display: block; }
 .markdown .dn-find-mark { background: #ffe58a; color: inherit; }
 .markdown .dn-find-mark.current { background: #ffb347; }

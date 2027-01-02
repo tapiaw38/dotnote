@@ -36,7 +36,7 @@ func TestRenderNoteShowsOnlyResolvedImagesAndRenderStaysTheSame(t *testing.T) {
 	source := "![alt w:120](./img/x.png \"t\")\n\n![gone](./img/y.png)\n\n![f](file:///etc/x.png)\n\n![space](<a%20b.png>)"
 	html := renderNote(api, "n", source)
 	for _, want := range []string{
-		`<img src="/linked-media?note=n&amp;src=.%2Fimg%2Fx.png&amp;v=7" alt="alt" loading="lazy" width="120" title="t">`,
+		`<img src="/linked-media?note=n&amp;src=.%2Fimg%2Fx.png&amp;v=7" alt="alt" loading="lazy" width="120" title="t" data-md-start="0" data-md-end="29">`,
 		`<p>gone</p>`, `alt="space"`, `![f](file:///etc/x.png)`,
 	} {
 		if !strings.Contains(html, want) {
@@ -62,7 +62,7 @@ func TestRenderNoteLooksForTheNoteFileOnce(t *testing.T) {
 func TestRenderNoteOnlyMarksHTTPSImages(t *testing.T) {
 	api := markdownAPI(nil)
 	html := renderNote(api, "n", "![<b>\"x\" w:40](https://github.com@evil.com/x.png?a=1&amp;b=\"<i>)")
-	want := `<p><span class="md-remote-image" data-src="https://github.com@evil.com/x.png?a=1&amp;b=&quot;&lt;i&gt;" data-width="40" data-height="">&lt;b&gt;“x”</span></p>`
+	want := `<p><span class="md-remote-image" data-src="https://github.com@evil.com/x.png?a=1&amp;b=&quot;&lt;i&gt;" data-width="40" data-height="" data-md-start="0" data-md-end="64">&lt;b&gt;“x”</span></p>`
 	if strings.TrimSpace(html) != want {
 		t.Fatalf("got %s", html)
 	}

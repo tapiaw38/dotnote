@@ -1,3 +1,89 @@
+import { isolateHistory } from '@codemirror/commands'
+import { syntaxTree } from '@codemirror/language'
+import type { EditorState } from '@codemirror/state'
+import type { EditorView } from '@codemirror/view'
+
+export function withSize(alt: string, spec: string) {
+  const kept = alt
+    .split(/\s+/)
+    .filter((token) => token && !/^(?:[wh]:\d{1,4}%?)$/i.test(token))
+  if (spec) kept.push(spec)
+  return kept.join(' ')
+}
+
+export function imageAtPosition(state: EditorState, pos: number) {
+  const line = state.doc.lineAt(pos)
+  let result: { from: number; to: number; raw: string; alt: string } | null =
+    null
+  syntaxTree(state).iterate({
+    from: line.from,
+    to: line.to,
+    enter(node) {
+      if (node.name !== 'Image' || node.from > pos || node.to < pos) return
+      const raw = state.doc.sliceString(node.from, node.to)
+      const match = /^!\[((?:\\.|[^\]])*)\]\(/.exec(raw)
+      if (match) result = { from: node.from, to: node.to, raw, alt: match[1] }
+      return false
+    },
+  })
+  return result as { from: number; to: number; raw: string; alt: string } | null
+}
+
+export function imageLinePositions(state: EditorState, pos: number): number[] {
+  const line = state.doc.lineAt(pos)
+  const positions: number[] = []
+  syntaxTree(state).iterate({
+    from: line.from,
+    to: line.to,
+    enter(node) {
+      if (node.name !== 'Image' || node.from < line.from || node.to > line.to)
+        return
+      positions.push(node.from)
+      return false
+    },
+  })
+  return positions
+}
+
+export function imageAtWidget(
+  view: EditorView,
+  widget: HTMLElement,
+  ordinal: number,
+  expected: string,
+): { from: number; to: number; raw: string; alt: string } | null {
+  if (!widget.isConnected) return null
+  let pos: number
+  try {
+    pos = view.posAtDOM(widget)
+  } catch {
+    return null
+  }
+  const from = imageLinePositions(view.state, pos)[ordinal]
+  if (from === undefined) return null
+  const result = imageAtPosition(view.state, from)
+  return result?.from === from && result.raw === expected ? result : null
+}
+
+export function resizeImage(
+  view: EditorView,
+  widget: HTMLElement,
+  ordinal: number,
+  expected: string,
+  width: string,
+) {
+  if (view.state.readOnly) return false
+  const hit = imageAtWidget(view, widget, ordinal, expected)
+  if (!hit) return false
+  const replacement = `![${withSize(hit.alt, width)}]${hit.raw.slice(hit.alt.length + 3)}`
+  if (replacement !== hit.raw)
+    view.dispatch({
+      changes: { from: hit.from, to: hit.to, insert: replacement },
+      userEvent: 'input',
+      annotations: isolateHistory.of('full'),
+    })
+  return true
+}
+
 const sizeToken = /^([wh]):(\d{1,4}%?)$/i
 
 export function parseImageAlt(raw: string): {
